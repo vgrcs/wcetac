@@ -1,0 +1,9 @@
+
+READING ASSEMBLER /home/victorr/Workspace/WcetAI/wcetac/data/fibcall.s
+
+FIXPOINT SOLVER=  : 0.169 sec
+LP SOLVER=  : 0.014 sec
+WCET= 877.0
+COMPLETE CERTIFICATE SIZE= 94859 bytes
+GENERATION TIME SUPPLIER= : 1.835 sec
+

@@ -44,6 +44,7 @@ module Control.Monad.LPMonad.Internal (
 -- 	newVariables'
 	) where
 
+import Control.Monad (liftM)
 import Control.Monad.State.Strict
 import Control.Monad.Identity
 
@@ -63,7 +64,7 @@ type LPT v c = StateT (LP v c)
 runLPM :: (Ord v, Group c) => LPM v c a -> (a, LP v c)
 runLPM = runIdentity . runLPT
 
-runLPT :: (Ord v, Group c) => LPT v c m a -> m (a, LP v c)
+runLPT :: (Ord v, Group c, Monad m) => LPT v c m a -> m (a, LP v c)
 runLPT m = runStateT m (LP Max zero [] mempty mempty)
 
 -- | Constructs a linear programming problem.

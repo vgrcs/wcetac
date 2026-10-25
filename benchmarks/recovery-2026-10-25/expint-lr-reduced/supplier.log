@@ -1,0 +1,7 @@
+
+READING ASSEMBLER /home/victorr/Workspace/WcetAI/wcetac/data/expint.s
+
+USING THE LR-SERVER ABSTRACTION
+wcetac-recovery-baseline: invalid interval bounds
+CallStack (from HasCallStack):
+  error, called at src/Analyzer/ValueAbstraction.hs:89:15 in wcetac-1.0.0-inplace:Analyzer.ValueAbstraction

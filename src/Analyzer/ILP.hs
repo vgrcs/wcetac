@@ -14,7 +14,7 @@
 -----------------------------------------------------------------------------
 {-# LANGUAGE FlexibleContexts #-}
 {-# LANGUAGE NamedFieldPuns #-}
-module Analyzer.ILP ( calculation, maxCountAt, processCallingContexts, convert
+module Analyzer.ILP ( calculation, maxCountAt, processCallingContexts, convert, checkerProblem
 
 ) where
 
@@ -27,6 +27,7 @@ import qualified Data.Vec as Vec
 import Data.List hiding (group)
 import Data.Maybe
 import Data.Word
+import Control.Monad (foldM, unless)
 import Control.Monad.Reader
 import Control.Exception
 import System.IO.Unsafe
@@ -37,6 +38,7 @@ import System.IO.Unsafe
 import Analyzer.Semantics hiding (Expr, Cons)
 import Analyzer.Label
 import Analyzer.Certificate
+import qualified Analyzer.LPChecker as Checker
 import Analyzer.Analysis
 import Analyzer.PipelineModel
 import Analyzer.Lattice
@@ -81,20 +83,28 @@ calculation rel acc edges mode side solutions
             eqs <- equations n rel' []
             case side of
                  Supplier -> do
+                            let program = lp (nub eqs) (nub n) rel acc edges False
+                            problem <- either (ioError . userError) return
+                                              (checkerProblem program)
                             ret  <-  glpSolveVars simplexDefaults "default.lp"
-                                     (lp (nub eqs) (nub n) rel acc edges False)
-                            let (returncode, Just (wcet, tuples, vars, values, dual_values)) = ret
-                            return (accum ++ (False, wcet, values, dual_values):[])
-                 Consumer->  do
-                            let (wcet, dual, primal) = fromJust solutions
-                            verf <- verify (nub eqs) (nub n) rel acc edges (wcet, dual, primal)
-                            return (accum ++ (verf, wcet, dual, primal):[])
+                                     program
+                            case ret of
+                              (Success, Just (wcet, _, _, values, dualValues)) -> do
+                                (w, p, d) <- either
+                                  (ioError . userError . ("LP solver certificate rejected: " ++))
+                                  return
+                                  (Checker.certifySolverResult problem (wcet, values, dualValues))
+                                return (accum ++ [(True, w, p, d)])
+                              (code, _) -> ioError (userError
+                                ("GLPK did not return an optimal solution (termination: " ++
+                                 show code ++ ")"))
+                 Consumer -> case solutions of
+                   Nothing -> ioError (userError "Missing LP certificate")
+                   Just solution@(wcet, primal, dual) -> do
+                     valid <- verify (nub eqs) (nub n) rel acc edges solution
+                     return (accum ++ [(valid, wcet, primal, dual)])
 
    foldM calcproc [] [nodes']
-
-int_ x = case abs ((abs x) - (abs ((fromIntegral . round . realToFrac) x))) <= 10^^(-5) of
-              True -> True
-              False -> error $ "not integer " ++ (show x)
 
 equations
   :: Stateable a => [Int]
@@ -139,70 +149,41 @@ verify ::
   -> IO Bool
 
 verify eqs nodes rel acc edges (wcet, primal, dual)
-  =  do
+  = evaluate $ case checkerProblem (lp eqs nodes rel acc edges True) of
+      Left _ -> False
+      Right problem -> case Checker.checkCertificate problem (wcet, primal, dual) of
+        Left _ -> False
+        Right () -> True
 
-     (returncode2, Just (m,n,mat, bounds, coefs, vars)) -- rows * column
-           <- --tic "GET" $
-              glpSolveMatrix simplexDefaults  (lp eqs nodes rel acc edges True)
-
-     let axx = map (\(row, coefs) ->
-                      let v = foldl (\accum (ix, c) ->
-                                       let x = primal Map.! ix
-                                       in accum ++ (x:[])
-                                    ) [] coefs
-                      in (row, v)
-                  ) mat
-
-     let ax = map (\(row, coefs) ->
-                      let v = foldl (\accum (ix, c) ->
-                                       let x = primal Map.! ix
-                                       in accum + x*c
-                                    ) 0 coefs
-                      in (row, v)
-                  ) mat
-
-     let column n = map (\(row, coefs) ->
-                            let i = findIndex (\(c,v) -> c == n) coefs
-                            in case i of
-                                    Just ix -> let (_,v) = coefs !! ix
-                                              in (row, v)
-                                    Nothing -> (row, 0.0)
-                        ) mat
-
-     let yss = map column [1..n]
-
-     let ya = map (\c -> let col = column c
-                        in foldl (\accum (ix, c) -> let (_,x) = col !! (ix-1)
-                                                   in accum + (x*c)
-                                 ) 0 (Map.toList dual)
-                  ) [1..n]
-
-
-     let solutionP = and (zipWith (\(i, bounds) (j, verf) ->
-                                      case bounds of
-                                           Equ b -> verf == b
-                                           UBound b -> verf <= b
-                                  ) bounds ax)
-
-     let solutionD = and (zipWith (\(i, coef) (verf) -> let  verf' = fromIntegral (round (realToFrac verf))
-                                                             b = verf' >= coef
-                                                       in b
-                         ) coefs ya)
-
-     let primalDualEqual = let cx = zipWith (\(i,c) (j,x) -> c*x) coefs (Map.toList primal)
-                               yb = zipWith (\(i,y) (j,b) -> case b of
-                                                                 Equ b' -> y * b'
-                                                                 UBound b' -> y * b'
-                                            ) (Map.toList dual) bounds
-                               cx' =   (fromIntegral . round . realToFrac) (sum cx)
-                               yb' =   (fromIntegral . round . realToFrac) (sum yb)
-                           in  (fromIntegral . round . realToFrac) (sum cx) ==
-                               (fromIntegral . round . realToFrac) (sum yb)
-
-     let sameWCET = let cx = zipWith (\(i,c) (j,x) -> c*x) coefs (Map.toList primal)
-                    in sum cx == wcet
-
-     return $ solutionD && solutionP && primalDualEqual && sameWCET
+-- Build the checking problem directly from the integer LP specification.  The
+-- ascending variable order and constraint-list order are the same as those in
+-- GLPK.Internal.writeProblem; no optimizer or floating conversion is involved.
+checkerProblem :: LP String Int -> Either String Checker.Problem
+checkerProblem program = do
+  unless (direction program == Max) (Left "LP checker only supports maximization")
+  unless (all (== Free) (Map.elems (varBounds program)))
+    (Left "LP checker requires free columns; encode bounds as rows")
+  unless (all (== ContVar) (Map.elems (varTypes program)))
+    (Left "LP checker requires the continuous flow relaxation")
+  let variables = Map.fromList (zip (Map.keys (allVars program)) [1..])
+      coefficients row = Map.fromList
+        [(variables Map.! name, toInteger coefficient)
+        | (name, coefficient) <- Map.toList row]
+      convertRow (Constr _ row bounds) = do
+        bound <- case bounds of
+          Equ value -> Right (Checker.EqualTo (toInteger value))
+          UBound value -> Right (Checker.AtMost (toInteger value))
+          _ -> Left "LP checker only supports equality and upper-bound rows"
+        return (Checker.Row (coefficients row) bound)
+  rows <- mapM convertRow (constraints program)
+  return Checker.Problem
+    { Checker.rowCount = length rows
+    , Checker.columnCount = Map.size variables
+    , Checker.problemRows = Map.fromList (zip [1..] rows)
+    , Checker.objectiveCoefficients = Map.fromList
+        [(index, toInteger (Map.findWithDefault 0 name (objective program)))
+        | (name, index) <- Map.toList variables]
+    }
 
 
 negateN (ILPNode i) = ILPNode (negate i)
@@ -228,9 +209,6 @@ plusAlgebra pcs [] costs dbg accum
 
 plusAlgebra pcs is costs dbg accum
   =  do
-     let locals i = filter select costs where select p = i == (syntax p)
-         rdts = foldl collect Nothing where collect a p = mplus a (connections p)
-
      let pairs = map (\p@Prop { syntax, pc } -> (syntax , pc) ) costs
          local (i, pc') = filter select costs where select p = (pc p) == pc'
          collect a p = max a ((relative . prop) p)

@@ -1,0 +1,13 @@
+{
+  "ghc": "9.8.4",
+  "cabal": "3.10.3.0",
+  "glpk": "5.0",
+  "test_command": "CABAL_DIR=/tmp/wcetac-cabal cabal test --offline --builddir=/tmp/wcetac-build --extra-include-dirs=/tmp/wcetac-native/include --extra-lib-dirs=/tmp/wcetac-native/lib --test-show-details=direct",
+  "haskell_dependencies": "cabal.project.freeze",
+  "native_headers": "GLPK 5.0 official source header under /tmp/wcetac-native/include; installed zlib development headers",
+  "native_library": "/tmp/wcetac-native/lib/libglpk.so links to installed /usr/lib64/libglpk.so.40",
+  "source_distribution": "benchmark-results/recovery-2026-10-25/wcetac-1.0.0.tar.gz",
+  "source_distribution_sha256": "9f3d41d3b19d40a83aea71363946b672ba0e4bd33fd0e7c70bf318349fe790db",
+  "regression_log_sha256": "87b75eb73b1631cf06ee6f58ffea8285c45c388c007f6dc2e63591934d2a119f",
+  "archive_note": "JSON and logs copied unchanged from /tmp/wcetac-recovery-results. Full artifacts retained under git-ignored benchmark-results/recovery-2026-10-25. Documentation and extra-source-files packaging references added after benchmark run."
+}

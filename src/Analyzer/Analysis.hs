@@ -15,7 +15,7 @@
 {-# LANGUAGE FlexibleContexts #-}
 {-# LANGUAGE TypeSynonymInstances #-}
 {-# LANGUAGE NamedFieldPuns #-}
-module Analyzer.Analysis ( analysis, ReductionMode (..), transformACC, defaultCFG,
+module Analyzer.Analysis ( analysis, analysisWithLimit, ReductionMode (..), transformACC, defaultCFG,
                            Relations
 
 ) where
@@ -52,6 +52,7 @@ import Analyzer.IR
 import Analyzer.PipelineModel
 import Analyzer.MOP hiding (insideLoop)
 import Analyzer.GraphMLBackend
+import Analyzer.Frontier (explore, defaultFlowBudget)
 
 
 data ReductionMode = NotReduced | Reduced deriving (Show, Eq)
@@ -93,8 +94,19 @@ analysis
   -> ReductionMode
   -> IO (Relations a, Relations a, Relations a, Invs (CPU a), EdgeCount, EdgeCount)
 
-analysis str cert mode
-  = do progOrError <- asmString str
+analysis = analysisWithLimit defaultFlowBudget
+
+-- | Complete exploration is required in both reduction passes. The limit is
+-- a resource cap, not an execution bound; exhaustion raises Unknown.
+analysisWithLimit
+  :: (Show a, Cost a, Ord a, FiveStagePipeline a, Show (Node (CPU a)), Show (Core a))
+  => Int -> String -> Maybe (Cert (CPU a)) -> ReductionMode
+  -> IO (Relations a, Relations a, Relations a, Invs (CPU a), EdgeCount, EdgeCount)
+analysisWithLimit limit str cert mode
+  = do case cert of
+         Nothing -> return ()
+         Just _ -> ioError (userError "LOOP BOUND UNKNOWN: legacy one-pass consumption is unsupported; use reference replay")
+       progOrError <- asmString str
        let (lTab, program)  = case progOrError of
                                    Left parsed -> parsed
                                    Right err -> error ("Parser: " ++ show err)
@@ -120,7 +132,7 @@ analysis str cert mode
        (TransSys rel, st )
          <- runStateT  (abstractProgram instrs ((toInteger.length) instrs) (TransSys [emptyRelation]))
                        trace
-       accAnalysis cpu cert rel program instrs mode
+       accAnalysis limit cpu cert rel mode
 
 
 
@@ -142,7 +154,7 @@ defaultCFG fix cpu rel
               Nothing -> (initialize cpu (ppoint startLabel) size, bottom, bottom)
               Just c -> (invariants c, iterations c, edgeCount c)
 
-        initialSt = St { labelSt = initial, invs = invsS, edges = edgesS, activeSt = (0,0) }
+        initialSt = St { labelSt = startLabel, invs = invsS, edges = edgesS, activeSt = (0,0) }
 
     cfg <- runStateT (mop EmptyGraph)
            initial { relational = rel, startLabel = startLabel, noConc = True, debug = False }
@@ -154,85 +166,25 @@ defaultCFG fix cpu rel
 type Relations a = [Rel (St (CPU a))]
 
 accAnalysis
-  :: (Show a, Cost a,  Ord a, FiveStagePipeline a, Show (Node (CPU a)), Show (Core a)) => CPU a
-  -> Maybe (Cert (CPU a))
-  -> Relations a
-  -> t
-  -> t1
-  -> ReductionMode
+  :: (Show a, Cost a, Ord a, FiveStagePipeline a, Show (Node (CPU a)), Show (Core a))
+  => Int -> CPU a -> Maybe (Cert (CPU a)) -> Relations a -> ReductionMode
   -> IO (Relations a, Relations a, Relations a, Invs (CPU a), EdgeCount, EdgeCount)
-
-accAnalysis cpu fix rel prog instrs NotReduced
-  = do
-    (startLabel, invsS, _, cfg', initialSt, rel',_) <- defaultCFG fix cpu rel
-    case fix of
-         Nothing -> do
-                   ((meta, logs), st) <- runStateT
-                                         (runWriterT
-                                         (runReaderT (generator Supplier return cfg') Nothing))
-                                         initial
-                   processGraphML logs
-
-                   out@St { invs = cert, edges = le } <- meta initialSt
-
-                   return (rel', rel', rel', cert, le, le)
-
-         Just _  -> do
-                   ((meta, logs), st) <- runStateT
-                                           (runWriterT
-                                           (runReaderT (generator Consumer return cfg') Nothing ))
-                                           initial
-
-                   out@St { invs = cert, edges = le }
-                        <- meta $ initialSt { invs = resetCert cpu (ipoint startLabel) invsS }
-
-                   return (rel', rel', rel', cert, le, le)
-
-accAnalysis cpu fix rel prog instrs Reduced
-  = do
-    (startLabel, invsS, iterationsS, cfg', initialSt, rel', _) <- defaultCFG fix cpu rel
-    case fix of
-         Nothing -> do ((t, logs1), st) <- runStateT
-                                               (runWriterT
-                                               (runReaderT
-                                               (generator Supplier return cfg' ) Nothing ))
-                                               initial
-
-                       out@St { invs = cert, edges = iterationsS' } <- --tic "CERT" $
-                                                                       t initialSt
-
-                       cfg'' <- evalStateT (transform cfg') (TransformState { count = iterationsS' , traceT = False}) -- iterationsS'
-
-                       ((t', logs2), st) <- runStateT
-                                                (runWriterT
-                                                (runReaderT
-                                                (generator Supplier return cfg'') Nothing))
-                                                initial
-
-                       let rel'' = (sort . toList) cfg''
-
-                       out@St { invs = cert', edges = edgesS' } <- --tic "REDUCED" $
-                                                                   t' initialSt
-
-                       return (rel', rel'', rel'', cert', iterationsS', edgesS' )
-
-         Just _ -> do  cfg_ <- evalStateT (transform cfg') (TransformState { count = iterationsS, traceT = False})
-
-                       let cfg'' = (normalize . transformACC) cfg_
-
-                       ((t', logs), st) <- runStateT
-                                                (runWriterT
-                                                (runReaderT
-                                                (generator Consumer return cfg'') Nothing))
-                                                initial
-
-                       let rel'' = toList cfg_
-
-                       out@St { invs = cert', edges = edgesS' }
-                           <- --tic "VERIFY REDUCED" $
-                              t' initialSt { invs = resetCert cpu (ipoint startLabel) invsS }
-
-                       return (rel', rel'', rel'', cert', iterationsS, edgesS')
+accAnalysis limit cpu fix rel mode = do
+  (_, _, _, cfg, initialSt, original, _) <- defaultCFG fix cpu rel
+  first <- explore limit cfg initialSt
+  case mode of
+    NotReduced -> do
+      -- Retain graph visualization, without evaluating the legacy iterator.
+      ((_, logs), _) <- runStateT
+        (runWriterT (runReaderT (generator Supplier return cfg) Nothing)) initial
+      processGraphML logs
+      return (original, original, original, invs first, edges first, edges first)
+    Reduced -> do
+      reduced <- evalStateT (transform cfg)
+        (TransformState { count = edges first, traceT = False })
+      second <- explore limit reduced initialSt
+      let relations = sort (toList reduced)
+      return (original, relations, relations, invs second, edges first, edges second)
 
 
 transformACC

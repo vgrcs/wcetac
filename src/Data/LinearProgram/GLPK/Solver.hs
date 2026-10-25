@@ -67,16 +67,16 @@ glpSolveMatrix :: (Ord v, Real c, Show v) => GLPOpts -> LP v c
                                                       [(Int, Bounds Double)],
                                                       [(Int, Double)], -- )) --,
                                                       Map v Int))
-glpSolveMatrix opts@SimplexOpts{} lp = runGLPK $ do
-        (code, vars) <- doGLP opts lp
-	liftM (code, ) $ maybe (return Nothing) ( \ vars ->
-	    do  m <- getNumRows
-                n <- getNumCols
-                bounds <- sequence [do { b <- rowBounds j ; return (j, b) }  | j <- [1..m]  ]
-                coefs <- sequence [do { c <- getObjCoef j; return (j,c) } | j <- [1..n] ]
-		mat <- getRows
-		--error (show (m, n, coefs))
-	        return (Just (m, n, mat, bounds, coefs, vars))) vars
+-- Matrix extraction must not run the optimizer.  The options argument is kept
+-- for compatibility with callers of the historical API.
+glpSolveMatrix _ lp = runGLPK $ do
+        vars <- writeProblem lp
+        m <- getNumRows
+        n <- getNumCols
+        bounds <- mapM (\j -> liftM (j,) (rowBounds j)) [1..m]
+        coefs <- mapM (\j -> liftM (j,) (getObjCoef j)) [1..n]
+        mat <- getRows
+        return (Success, Just (m, n, mat, bounds, coefs, vars))
 
 {-# SPECIALIZE glpSolveVars
      :: (Ord v, Show v) => GLPOpts -> String -> LP v Double -> IO (ReturnCode, Maybe (Double, Map v Double, Map v Double,Map Int Double, Map Int Double)),
@@ -96,7 +96,6 @@ glpSolveVars opts@SimplexOpts{} file lp = runGLPK $ do
 	    do obj <- getObjVal
 	       numRows <- getNumRows
 	       numCols <- getNumCols
-	       ret <- getStatus
 	
 	       --writeGLPLP file lp
                n <- getNumCols
@@ -164,9 +163,10 @@ doGLP :: (Ord v, Real c) => GLPOpts -> LP v c -> GLPK (ReturnCode, Maybe (Map v 
 doGLP SimplexOpts{..} lp = do
 	vars <- writeProblem lp
 	success <- solveSimplex msgLev tmLim presolve
-	--success <- solveInternal
-	bad <- getBadRay
-	maybe (return (success, guard (gaveAnswer success) >> Just vars)) (fail . show) bad
+	status <- getStatus
+	-- A feasible iterate at a time/iteration limit is not an upper-bound
+	-- certificate for a maximization problem.  Only expose an optimal result.
+	return (success, guard (success == Success && status == SolutionOptimal) >> Just vars)
 doGLP MipOpts{..} lp = do
 	vars <- writeProblem lp
 	success <- mipSolve msgLev brTech btTech ppTech fpHeur cuts mipGap tmLim presolve

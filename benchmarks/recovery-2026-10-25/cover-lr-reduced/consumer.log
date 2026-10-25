@@ -1,0 +1,10 @@
+
+READING ASSEMBLER /home/victorr/Workspace/WcetAI/wcetac/data/cover.s
+
+USING THE LR-SERVER ABSTRACTION
+REFERENCE REPLAY VALIDATION (recomputes abstract evidence)
+REFERENCE ANALYSIS=  : 0.245 sec
+LP CERTIFICATE CHECK=  : 0.001 sec
+REFERENCE VALIDATION TIME= : 7.611 sec
+CERTIFICATE VALIDATION: OK (reference replay)
+

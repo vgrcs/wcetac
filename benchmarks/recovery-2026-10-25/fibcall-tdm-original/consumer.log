@@ -1,0 +1,9 @@
+
+READING ASSEMBLER /home/victorr/Workspace/WcetAI/wcetac/data/fibcall.s
+
+REFERENCE REPLAY VALIDATION (recomputes abstract evidence)
+REFERENCE ANALYSIS=  : 0.049 sec
+LP CERTIFICATE CHECK=  : 0.006 sec
+REFERENCE VALIDATION TIME= : 3.169 sec
+CERTIFICATE VALIDATION: OK (reference replay)
+

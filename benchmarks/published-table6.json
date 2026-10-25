@@ -1,0 +1,18 @@
+{
+  "source": "Certifying execution time in multicores, Science of Computer Programming 111 (2015), 505–534, Table 6",
+  "purpose": "Historical reference only. Equivalence of the supplied assembly, tool revision, and experimental setup has not been established.",
+  "benchmarks": {
+    "bs": {"lr": 1162, "tdm": 1036},
+    "bsort": {"lr": 1459, "tdm": 1311},
+    "cnt": {"lr": 1291, "tdm": 1157},
+    "cover": {"lr": 787, "tdm": 699},
+    "crc": {"lr": 3153, "tdm": 2820},
+    "expint": {"lr": 2121, "tdm": 1906},
+    "fdct": {"lr": 10890, "tdm": 9886},
+    "fibcall": {"lr": 985, "tdm": 877},
+    "matmult": {"lr": 2558, "tdm": 2322},
+    "minmax": {"lr": 983, "tdm": 864},
+    "prime": {"lr": 1055, "tdm": 937},
+    "ud": {"lr": 3943, "tdm": 3464}
+  }
+}

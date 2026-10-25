@@ -47,7 +47,7 @@ import Analyzer.Semantics hiding (apply, update)
 -- Standard libraries.
 -----------------------------------------------------------------------------
 import Data.Word
-import Data.Bits
+import Data.Bits hiding (And)
 import Data.Vec
 import Data.Array
 import Data.Maybe
@@ -202,11 +202,13 @@ operators (Rsb op1 op2 op3) = List.nub [op1,op2, op3]
 operators (Mul op1 op2 op3) = List.nub [op1,op2, op3]
 operators (SMul op1 op2 op3 op4) = List.nub [op1,op2, op3, op4]
 operators (Mov op1 (Con con)) = [op1]
-operators (Movne op1 (Con con)) = [op1]
-operators (Movls op1 (Con con)) = [op1]
-operators (Moveq op1 (Con con)) = [op1]
-operators (Movhi op1 (Con con)) = [op1]
-operators (Movge op1 (Reg r)) = [op1, (Reg r)]
+-- Predicated writes read the comparison flags as well as their data operands.
+-- Decoding them before a preceding Cmp has finished captures stale predicates.
+operators (Movne op1 (Con con)) = [op1, Reg CPSR]
+operators (Movls op1 (Con con)) = [op1, Reg CPSR]
+operators (Moveq op1 (Con con)) = [op1, Reg CPSR]
+operators (Movhi op1 (Con con)) = [op1, Reg CPSR]
+operators (Movge op1 (Reg r)) = [op1, Reg r, Reg CPSR]
 operators (Mov op1 (Reg r)) = [op1, (Reg r)]
 operators (Mov op1 (ArithShiftL r _)) = [op1, (Reg r)]
 operators (Mov op1 (ArithShiftR r _)) = [op1, (Reg r)]

@@ -22,6 +22,7 @@ module Analyzer.GraphMLBackend ( NodeType (..), Eval (..),
 -- Standard libraries.
 -----------------------------------------------------------------------------
 import Control.Monad.State
+import Control.Monad (liftM)
 import Data.Map
 import Data.Maybe
 import qualified Data.List as List

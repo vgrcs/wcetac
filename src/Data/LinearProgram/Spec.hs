@@ -154,8 +154,10 @@ instance (NFData v, NFData c) => NFData (LP v c) where
 	rnf LP{..} = direction `deepseq` objective `deepseq` constraints `deepseq`
 		varBounds `deepseq` rnf varTypes
 
-instance NFData VarKind
-instance NFData Direction
+instance NFData VarKind where
+	rnf value = value `seq` ()
+instance NFData Direction where
+	rnf value = value `seq` ()
 instance NFData c => NFData (Bounds c) where
 	rnf Free = ()
 	rnf (Equ c) = rnf c

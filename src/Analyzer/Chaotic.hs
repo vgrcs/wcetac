@@ -17,7 +17,7 @@
 {-# LANGUAGE FlexibleContexts #-}
 {-# LANGUAGE UndecidableInstances  #-}
 {-# LANGUAGE CPP #-}
-module Analyzer.Chaotic ( chaotic
+module Analyzer.Chaotic ( chaotic, cpuCoveredBy
 
 ) where
 
@@ -52,6 +52,7 @@ import Analyzer.Lattice
 import Analyzer.Container
 import Analyzer.Semantics
 import Analyzer.ScreenPrinter
+import Analyzer.Serializer (sameEvidence)
 
 
 
@@ -84,15 +85,53 @@ chaotic rel cert Supplier cpu
 
 chaotic rel cert Consumer cpu
    =  do
+      Control.unless (member (ipoint (sink rel)) cert) $
+        ioError (userError "certificate is missing a destination invariant")
       cpu' <- read_ cert (sink rel)
-      let cpu'' = join cpu' cpu
-      let core' = multi cpu' ! snd (active cpu')
-          core'' = multi cpu'' ! snd (active cpu'')
-      if  List.minimum (pipeline core') == List.minimum (pipeline core')
-          then return $ unsafePerformIO $ stabilize rel cpu' cpu'' cert True
-          else do
-               cert'  <- store cert rel cpu''
-               return $ unsafePerformIO $ stabilize rel cpu' cpu'' cert' False
+      -- Normalize calling contexts and control flags as the supplier does, but
+      -- never repair supplied evidence by joining the computed successor into it.
+      tentative <- store cert rel cpu
+      successor <- read_ tentative (sink rel)
+      if cpuCoveredBy successor cpu'
+        then stabilizeNode cert rel successor
+        else ioError (userError ("certificate is not a post-fixpoint at " ++ show (sink rel)))
+
+-- A conservative structural inclusion check for the legacy local checker.
+-- Existing Eq CPU/PState/Coord deliberately erase information and cannot be
+-- used to establish this obligation. Require identical resource abstractions
+-- and retain every distinct timing state. This may reject widened certificates;
+-- the public consumer therefore uses the independently regenerated reference
+-- evidence in ACC.receiver, not the historical one-pass traversal.
+cpuCoveredBy :: Eq a => CPU a -> CPU a -> Bool
+cpuCoveredBy BottomCPU _ = True
+cpuCoveredBy _ BottomCPU = False
+cpuCoveredBy candidate bound =
+  sameEvidence (memory candidate) (memory bound) &&
+  sameEvidence (context candidate) (context bound) &&
+  active candidate == active bound &&
+  stable candidate == stable bound &&
+  parallel candidate == parallel bound &&
+  all coveredCore (toList (multi candidate))
+  where
+    coveredCore (key, core) = case lookup key (multi bound) of
+      Nothing -> False
+      Just upper -> coreId core == coreId upper &&
+        sameEvidence (registers core) (registers upper) &&
+        sameEvidence (instrMem core) (instrMem upper) &&
+        all (\p -> any (samePipelineState p) (pipeline upper)) (pipeline core)
+
+samePipelineState :: Eq a => PState a -> PState a -> Bool
+samePipelineState a b =
+  simtime a == simtime b && nextpc a == nextpc b && cpsr a == cpsr b &&
+  sameEvidence (regfile a) (regfile b) && sameEvidence (mem a) (mem b) &&
+  sameEvidence (shared a) (shared b) && sameEvidence (targets a) (targets b) &&
+  final a == final b && stableP a == stableP b && parallelP a == parallelP b &&
+  busytime a == busytime b && busyPeriods a == busyPeriods b &&
+  let Coord xs = coords a
+      Coord ys = coords b
+      sameTask x y = property x == property y && stage x == stage y &&
+                     sameEvidence (task x) (task y)
+  in and (zipWith sameTask (Vec.toList xs) (Vec.toList ys))
 
 stabilize
    :: (Show a, Eq a, Cost a, Ord a, Transition r) => r
@@ -131,7 +170,6 @@ stabilizeLoop rel cpu' cpu'' cert
                   regs'' = registers core''
              case (getReg regs' CPSR, getReg regs'' CPSR) of
                   (CtrVal c', CtrVal c'') -> do
-                      do
                       let existing = toList $ back c'
                           new = toList $ back c''
                           f (aa, va) (ab,vb)

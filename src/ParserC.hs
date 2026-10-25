@@ -9,7 +9,6 @@ import Data.Maybe
 import qualified Data.Map as Map
 import Control.Monad.Cont
 import Control.Monad.Identity
-import Control.Monad.Error
 import Control.Monad.Reader
 import Control.Monad.State
 import Control.Monad.Writer
@@ -248,7 +247,7 @@ happyReduction_7 (_ `HappyStk`
 	_ `HappyStk`
 	happyRest)
 	 = HappyAbsSyn6
-		 (TupE [LitE (IntegerL happy_var_2), LitE (IntegerL happy_var_4)]
+                 (TupE [Just (LitE (IntegerL happy_var_2)), Just (LitE (IntegerL happy_var_4))]
 	) `HappyStk` happyRest
 
 happyReduce_8 = happySpecReduce_3  7 happyReduction_8

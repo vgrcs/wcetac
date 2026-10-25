@@ -1,0 +1,297 @@
+# Contract for edge counts obtained by loop unfolding
+
+This document specifies the count obligation for the frontier repair of the
+existing abstract execution and loop unfolding. It does not introduce a separate
+ranking or recurrence engine. It is a specification and conditional proof
+outline, not a completed soundness proof of the analyzer. The historical
+counterexamples remain in the
+[loop-bound audit](LOOP_BOUND_AUDIT.md); the wider assumptions are recorded in the
+[proof-to-code map](PROOF_CODE_MAP.md).
+
+## Quantity being bounded
+
+Fix the parsed program, initial-state assumptions, supported machine semantics,
+and control-flow graph. For a concrete execution prefix `t`, let
+
+```
+visits(t, e) = number of traversals of directed edge e in t.
+```
+
+A successful finite result `B` must satisfy
+
+```
+for every permitted concrete execution prefix t and every CFG edge e:
+    visits(t, e) <= B[e].
+```
+
+In particular, every complete permitted execution must satisfy every capacity
+constraint passed to the LP. The requirement concerns traversal occurrences,
+not distinct states, pipeline cycles, solver iterations, or visits made by a
+fixed-point worklist. Componentwise upper bounds need not all be attained by
+one execution; losing that correlation can overestimate the LP optimum safely.
+
+Each edge identity must match the graph consumed by the LP. Calls and returns
+must be mapped to their actual caller/return edges before counts are combined.
+A missing map entry is not evidence of zero traversals. `BottomL` and `TopL 0`
+denote zero, not an unknown bound. A finite `TopL Int` must remain nonnegative;
+overflow must reject the result rather than wrap to a smaller capacity.
+
+`Semantics.pairsToEdges` sums bounds for dynamic return destinations that map
+to one static return relation. This may overestimate when the destinations
+belong to mutually exclusive paths, but cannot discard a required occurrence.
+It rejects missing or ambiguous static mappings, negative counts and overflow.
+The previous key-renaming operation could silently retain only one colliding
+return count; that is not a valid aggregation rule.
+
+## Accumulated invariant and current frontier
+
+Two roles must remain distinct even if the implementation shares storage:
+
+* **Accumulated invariant:** `I[p]` contains states observed at program point
+  `p` across all processed histories. Its join or widening summarizes
+  reachability. Stabilization can establish closure when transfers and orders
+  are sound; it does not bound the number of visits to `p`.
+* **Current frontier:** an abstract state together with its count vector
+  represents the current position of one or more execution histories still
+  being unfolded. Its register values, memory, flags, calling context and
+  pending instruction effects must describe those histories. Alternative
+  frontier states may be joined only by an operation that contains all of them.
+
+The coverage invariant is: every concrete history not yet completed has a
+represented pending continuation, and its counts are bounded by that
+continuation's count vector. Completed histories have their own accumulated
+count summary. For a feasible edge `e`, a sound abstract transition advances
+the frontier and increments that edge's count once. If a transition is proved
+infeasible for the entire input frontier, it contributes no traversal.
+
+For example, `x = 1; y = 5; while (x > 0) { --y; if (y == 0) x = 0; }`
+has unchanged tested value `x` through four body iterations. The current `y`,
+or its memory location in the memory fixture, must continue to advance.
+An unchanged projection onto `x` supplies no completion argument. Replacing
+that projection by equality of an abstract full state also does not establish
+a finite traversal bound: an abstract state can cover several concrete visits.
+
+Historical pipeline snapshots are not automatically a separate frontier.
+The repaired traversal requires one current pipeline state for each live
+continuation. For a reduced sequential block, the final chronological snapshot
+becomes the next live state; all block snapshots are retained as certificate
+history. Accumulated invariant states are never read back into a live path.
+This removes historical maximum-cost selection from the flow scheduler.
+Correctness of each pipeline transfer, including its memory operations, remains
+a premise; the separation does not establish it. The separate use of joined
+history to extract timing costs also retains its own preservation obligation.
+
+## Completion and unknown results
+
+A loop invocation is complete only when every represented continuation has
+either exited through a feasible exit or is proved infeasible. A false guard
+discharges the particular continuation tested; it does not discharge another
+pending branch, call, or loop entry. Exit states from earlier iterations must
+remain represented if both continuation and exit were possible. The final
+count summary is the componentwise maximum over all completed alternatives.
+
+The following are **not** successful completion conditions:
+
+* `DataStable`, `stableFixpoint`, or an unchanged `Control.back` projection;
+* a resource limit, recursion limit, timeout, or count overflow;
+* failure to represent an instruction, address, return target, or branch;
+* a feasible LP or a successful replay of the same incomplete analysis.
+
+If unfolding cannot establish completion within its supported semantics and
+budget, it must return an explicit unknown/failure. Partial counts may be
+diagnostic output but must not become finite LP capacities or an accepted
+certificate. A repeated abstract frontier can justify stopping computation
+with an unknown result; it is not by itself proof of concrete nontermination.
+Complementing a branch flag must implement the guard's other successor, not
+manufacture an exit because an invariant stabilized.
+
+## Conditional prefix simulation argument
+
+Let `(a, C)` represent a frontier: abstract machine state `a` and a vector `C`
+of cumulative edge-count upper bounds. A concrete history ending in state `s`
+with count vector `n` is represented when `s` belongs to the concretization of
+`a`, its control location and call continuation agree, and `n <= C`
+componentwise. Accumulated invariant evidence is stored separately.
+
+The required premises are sound initial-state coverage, instruction and block
+transfers, branch filtering, memory effects and return handling; enumeration
+of every permitted CFG successor; and no removal of an active alternative
+without a sound infeasibility or coverage argument. For reduced graphs, these
+premises additionally require a concrete-to-reduced edge mapping. Subject to
+those premises:
+
+1. **Initialization.** Every allowed initial state has a frontier with zero
+   traversal counts. Any synthetic entry edge is counted when traversed.
+2. **Transition.** For edge `e`, sound transfer covers every concrete successor
+   represented by the input. Incrementing `C[e]` gives
+   `n + unit(e) <= C + unit(e)` for every such concrete traversal. If transfer
+   proves the successor empty, it represents no traversal and needs no count.
+3. **Alternatives.** Copying the incoming frontier/count vector and exploring
+   both guards preserves every concrete choice. The implementation retains
+   active alternatives separately. If a later implementation joins them, that
+   join must preserve the union of their states and the componentwise maximum
+   of their counts.
+4. **Continuation.** Sequential code, another loop iteration and a callee all
+   receive the current cumulative vector. Returning or exiting moves a
+   frontier to its actual continuation; an early loop exit is retained while
+   other paths continue. No invariant-stability test removes a history.
+5. **Completion.** After all active histories finish, take the componentwise
+   maximum of completed count vectors. Every concrete complete execution is
+   represented, so its vector is bounded by this maximum. Its prefixes have
+   no larger counts. Sound exhaustion also rules out an unrepresented infinite
+   continuation; if exhaustion cannot be established, no finite result is
+   returned.
+
+This proves the counting construction conditional on those semantic premises.
+It does not prove that all current transformers satisfy them. A budget is a
+termination mechanism for the analyzer: it may stop the induction early with
+an unknown result, never with the partial vector advertised as a bound. This
+is the additional argument needed beyond reachability post-fixed-point closure.
+
+## Composition rules
+
+| Construct | Required count behavior | Active implementation |
+| --- | --- | --- |
+| Straight-line edge | Increment once for every represented feasible occurrence, even if its destination invariant is unchanged. | `Frontier.advance` calls `Interpreter.transfFrontier`, checks raw destination infeasibility and increments the actual edge. |
+| Sequential composition | Carry incoming cumulative counts into the continuation; repeated execution of an edge adds occurrences. | `Frontier.walk` for `Seq` places both subgraphs on that path's continuation list. |
+| Alternative paths | Start alternatives with the same incoming count vector; retain both feasible state alternatives. Distinct branch-local maxima need not be jointly realizable. | `Frontier.walk` for `Choice` enqueues two paths, using `ProgramFlow.compl` for the complementary guard. It does not join live paths. |
+| Loop | Retain completed exits while continuing enabled frontiers. Include each back edge, body edge and actual exit occurrence. A failed test must not erase earlier counts or feasible exits. | `Frontier.walk` for `Rec (Leaf guard) body` enqueues the complementary continuation at every test and separately enqueues guard, body and the next iteration. Subsequent transfers check feasibility. |
+| Nested loop | Each outer iteration carries its counts into a fresh inner invocation with the current entry state. Inner traversal counts accumulate across successive outer iterations. A shortcut `outer bound * inner bound` requires a uniform inner bound for every possible entry and context. | The same `walk` continuation list handles nested `Rec` graphs from `MOP.recursive`; no multiplication shortcut is used. |
+| Procedure call | Preserve caller context, carry cumulative counts through the callee and resume the matching return. Successive calls add occurrences of shared callee edges. | `transfFrontier` reuses `Container.updateCallingContext`, `returnCallingContext` and `store`'s context updates. Unsupported `Iter`/recursive shapes fail explicitly instead of invoking the legacy `($$$$)` operator. |
+| Completion | Combine counts only when all paths finish or are proved infeasible. | `walk` requires an empty continuation list at `Exit -1` with empty call contexts. It maximizes completed path counts, requires at least one completed path and waits for the worklist to empty. |
+| Reduced graph | Establish counts separately for original and reduced edges, with a traversal-preserving mapping for each combined block. Neither a count map nor an edge index may be reused without that mapping. | `Analysis.accAnalysis` completes `explore` on the original graph, calls `IR.transform`, then completes a fresh `explore` on the reduced graph. `pairsToEdges` / `ILP.convert` map the resulting capacities. |
+
+For a conventional loop entered once with `N` body iterations, the condition
+can be evaluated `N + 1` times, the taken back edge `N` times, and the normal
+exit once. The graph's own instruction/edge convention determines which of
+these quantities belongs in each map entry. The test suite should compare
+the same concrete edges, not assume that every loop-associated count equals
+the number of body iterations. Early exits and multiple calls make this
+distinction especially important.
+
+## Correspondence and manuscript reuse
+
+The active traversal is [Frontier.hs](../src/Analyzer/Frontier.hs): `explore`,
+its local `walk` and `advance`, and `record`. `record` updates a separate
+write-only evidence history; it does not update live path states. The public
+entry point is [Analysis.analysisWithLimit](../src/Analyzer/Analysis.hs).
+The reused state and legacy traversal definitions are in
+[Certificate.hs](../src/Analyzer/Certificate.hs),
+[Semantics.hs](../src/Analyzer/Semantics.hs),
+[ProgramFlow.hs](../src/Analyzer/ProgramFlow.hs),
+[Operators.hs](../src/Analyzer/Operators.hs),
+[Compiler.hs](../src/Analyzer/Compiler.hs), and
+[Container.hs](../src/Analyzer/Container.hs).
+The pipeline boundary is
+[PipelineModel.merge](../src/Analyzer/PipelineModel.hs), reached through
+[Interpreter.transfFrontier](../src/Analyzer/Interpreter.hs). This transfer
+does not invoke `chaotic` or `ProgramFlow.iterations`.
+
+The thesis's flow map and natural-count order (section 6.4.1, printed
+pages 82–83), transition instrumentation (pages 84–86), and sequential and
+alternative composition (section 5.2.1, pages 62–64) supply useful structure.
+Virtual unfolding and calling contexts (section 6.5) also remain useful.
+Their reuse is conditional on the concrete-count coverage invariant above.
+The assertion that the number of iterations before value stabilization is
+itself an upper bound (page 85), and the segment-stabilization stopping rule
+(section 6.6.5, pages 118–119), cannot discharge this obligation. The
+[audited fixtures](../benchmarks/proof-audit/loop-bound) demonstrate why.
+
+At the start of this repair, `ProgramFlow.iterations` suppressed increments on
+`DataStable`; `fixpoint` stopped on `stableLoop || stableFixpoint`; and
+`Operators.(++++)` returned `compl s` on that stop. These are historical
+implementation facts, not the completion rule specified here. The legacy
+operators explain the original traversal and remain useful correspondence
+references. The graph generator is still constructed for visualization in
+original mode, but its legacy execution function is not run. Passing a
+certificate to the old `analysis ... (Just cert)` route is explicitly rejected;
+public verification regenerates evidence through reference replay.
+
+The public `--flow-budget N` option defaults to `10000` and limits attempted
+relation transfers, including infeasible ones, separately for each analysis
+pass. It does not assign a bound to any program loop. A reduced analysis can
+therefore use up to that budget in each of its two passes. Exhaustion,
+unsupported graph forms, and unfinished continuations produce an explicit
+unknown/failure. Replay uses the same bounded analysis; failure to regenerate
+complete evidence is rejection, not validation of the supplied partial bound.
+The exact integrated behavior and tests are recorded separately from the
+immutable recovery baseline.
+
+The budget does not preempt computation inside a single legacy pipeline
+transfer. External process timeouts and heap caps remain separate controls;
+their exhaustion is not the explicit unknown diagnostic from `explore`.
+
+The supported scope also excludes complementary splitting without a `CtrVal`
+CPSR and blocks containing duplicate equal instructions. `Frontier.complement`
+checks the former; `advance` checks the latter before simulation. The legacy
+`Interpreter.targetPc_` uses the first equal instruction's position, and the
+pipeline also identifies tasks by instruction equality. Repeated occurrences
+within a `Cons` block therefore require a separate position-indexed execution
+repair. Returning unknown is intentional; the default reduced mode can reject
+an input that completes with `--noreduce`.
+
+## Acceptance evidence and remaining proof work
+
+Required regressions compare actual per-edge counts against an independent
+concrete oracle for direct, indirect-register and memory-progress loops,
+branching bodies, nested loops and successive calls. Finite successful results
+must dominate the oracle counts; exact equality is desirable but unnecessary.
+Zero-iteration and exit edges need explicit coverage. Unsupported or
+nonterminating cases must demonstrate bounded, explicit failure without a
+certificate. Both reduction modes need checks where supported.
+
+[LoopBoundTests.hs](../tests/LoopBoundTests.hs) exercises concrete-count
+domination, reduced-block coverage, two feasible alternatives, zero iterations,
+return aggregation and explicit failure cases. The
+[CLI integration tests](../tests/CLIIntegrationTests.hs) check generation and
+independent replay, rejection with an insufficient budget, and absence of a new
+certificate on unknown results. A test timeout is treated as a test failure,
+not as the expected unknown diagnostic.
+
+The [full Cabal regression suite passed](../audit/2026-10-25/frontier-repair/regression.log).
+The [archived CLI run](../audit/2026-10-25/frontier-repair/cli-results.json)
+records successful generation and independent replay for `direct5`, `indirect5`,
+`branching5` and `nested3x2` under both LR and TDM arbitration and both reduction
+modes: 16 configurations. The original graphs' positive edge counts
+[exactly match the independent oracle](../audit/2026-10-25/frontier-repair/count-comparisons.json)
+for these four inputs. The regression suite separately checks reduced-block
+coverage and count domination, zero iterations, alternative-path maximum and
+return-count summation. This does not imply equality of timing estimates:
+under LR, the branching fixture gives 418 with the original graph and 424 when reduced.
+Those figures are model outputs, not measurements of physical execution time.
+
+`memory5` remains unknown at a budget of `2000` in both modes, despite its
+concrete five body traversals. Conditional moves now wait for the CPSR hazard
+and preserve both old and assigned destinations when the abstract predicate
+admits both outcomes. With this correction, weak memory updates retain enough
+uncertainty to keep the loop feasible. Earlier prototype agreement for this
+fixture relied on the superseded predicate behavior and is not evidence for
+the final implementation. Selecting sound strong versus weak memory updates
+requires a separate design and proof; it is not folded into this repair.
+
+The archived CLI run also records unknown with no certificate for `mainwhile`
+at a budget of `2000` in both modes. Its smaller CLI regression uses the
+original graph and a budget of `50`. The frontier retains a feasible
+continuation when pipeline memory joins lose precision. Reporting unknown is
+an intentional loss of coverage compared with the earlier recovery. Alongside
+`memory5`, the constant loop fails explicitly at a budget of `30` in both modes,
+giving six archived unknown/no-certificate configurations, all under LR.
+More budget is not a general precision repair, and an unknown result does not
+establish concrete nontermination. The
+[independent oracle results](../audit/2026-10-25/frontier-repair/oracle-results.json)
+separately record a repeating concrete state for the constant-loop fixture.
+Integrated logs remain separate from the immutable historical audit artifacts.
+
+The self-edge regression uses real parsed branch relations assembled into an
+explicit structured CFG. It shows that a completed alternative does not close
+the frontier while a self-edge remains live. The legacy `MOP` frontend does
+not yet reconstruct that self-targeting branch correctly; full frontend
+self-loop support is therefore not established. Unfinished-continuation and
+source-consistency checks reject that unsupported traversal instead of
+publishing finite counts.
+
+These finite checks establish behavior on their fixtures. General correctness
+still requires sound instruction and memory semantics, complete branch/return
+coverage, frontier-preserving pipeline operations, safe count composition and
+the graph-to-LP mapping. Exact LP certificate checking establishes optimality
+for its input model; it cannot repair an underestimated capacity upstream.

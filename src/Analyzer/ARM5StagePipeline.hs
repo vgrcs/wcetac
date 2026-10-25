@@ -41,7 +41,7 @@ import Data.Number.PartialOrd
 -- Standard libraries.
 -----------------------------------------------------------------------------
 import Data.Word
-import Data.Bits
+import Data.Bits hiding (And)
 import Data.Vec
 import Data.Array
 import qualified Data.Map as Map
@@ -122,21 +122,7 @@ pairs stub (Reg reg1) op2 0
                 else ([fromInteger a, fromInteger c], [fromInteger b, fromInteger d])
 
 pairs stub (Reg reg1) op2 3
-  = do
-    let  (l1,h1) = fromValue $ getRegStub stub reg1
-         (l2,h2) = case op2 of
-                        Con c -> (c, c)
-                        Reg r -> fromValue $ getRegStub stub r
-
-         a = l1
-         c = if h1 < h2 then h1 else h2-1
-
-         b = if l1 < l2 then l2 else l1+1
-         d = h2
-
-    return $ if l1 > h2 || a > c || b > d
-                then ([], [])
-                else ([a,c], [b,d])
+  = return (unsignedPairs stub reg1 op2 True)
 
 
 
@@ -169,21 +155,39 @@ pairs stub (Reg reg1) op2 2
                 else ([fromInteger a, fromInteger c], [fromInteger b, fromInteger d])
 
 pairs stub (Reg reg1) op2 4
-  = do
-    let  (l1,h1) = fromValue $ getRegStub stub reg1
-         (l2,h2) = case op2 of
-                        Con c -> (c, c)
-                        Reg r -> fromValue $ getRegStub stub r
+  = return (unsignedPairs stub reg1 op2 False)
 
-         a = if l1 > l2 then l1 else l2+1
-         c = h1
+-- A signed interval crossing zero is disconnected in unsigned order.  Split
+-- it before projecting the guard, and calculate strict bounds in Integer so
+-- that 0-1 and 0xffffffff+1 cannot wrap into feasible machine values.
+unsignedSegments :: Interval -> [(Integer, Integer)]
+unsignedSegments (lo, hi)
+  | lower > upper = []
+  | upper < 0 = [(lower + modulus, upper + modulus)]
+  | lower >= 0 = [(lower, upper)]
+  | otherwise = [(0, upper), (lower + modulus, modulus - 1)]
+  where
+    lower = toInt32 lo
+    upper = toInt32 hi
+    modulus = 4294967296
 
-         b = l2
-         d = if h1 > h2 then h2 else h1-1
-
-    return $ if h1 < l2 || a > c || b > d
-                then ([], [])
-                else ([a, c], [b, d])
+unsignedPairs :: Stubs -> RegisterName -> Operand -> Bool -> ([Word32], [Word32])
+unsignedPairs stub reg1 op2 lessThan
+  = let left = unsignedSegments (fromValue (getRegStub stub reg1))
+        right = unsignedSegments (case op2 of
+                    Con c -> (c,c)
+                    Reg r -> fromValue (getRegStub stub r)
+                    _ -> error "unsigned comparison: expected a register or constant")
+        projectLT (a,b) (c,d)
+          | a < d = [((a, min b (d-1)), (max c (a+1), d))]
+          | otherwise = []
+        project a b = if lessThan then projectLT a b else List.map swap (projectLT b a)
+        swap (a,b) = (b,a)
+        projected = List.concat [project a b | a <- left, b <- right]
+        endpoints (a,b) = [fromInteger a, fromInteger b]
+    -- Every projected segment stays within one signed half.  abstraction takes
+    -- the signed hull of these endpoints, including all feasible projections.
+    in (List.concatMap (endpoints . fst) projected, List.concatMap (endpoints . snd) projected)
 
 
 -- | Definition of backward analysis for the interval abstraction.
@@ -241,13 +245,13 @@ backwardAnalysis2
   -> Value
   -> IO Stubs
 backwardAnalysis2 stub (Con c) value
-  = do
-    if not $ elem c (concretization value)
-       then do
-            case value of
-                 RegVal (l,u) -> return bottom
-                 _ -> return bottom
-       else return stub
+  = let member = case value of
+                   Bottom -> False
+                   RegVal (l,u) -> toInt32 l <= toInt32 c && toInt32 c <= toInt32 u
+                   _ -> error "backwardAnalysis2: expected an interval or Bottom"
+    -- Enumerating the concretization can require billions of steps for an
+    -- ordinary comparison once an interval spans the full signed word range.
+    in return (if member then stub else bottom)
 
 backwardAnalysis2 stub (Reg r) value
   = do
@@ -257,21 +261,19 @@ backwardAnalysis2 stub (Reg r) value
 
 
 widening :: (Value, Value) -> Int -> (Value, Value)
-widening (i1, i2) 0
-  = ( (below i2) - (RegVal (fromInteger 1)) ,
-      (above i1) + (RegVal (fromInteger 1)) )
+-- The cases returned by pairs are already the interval projections of
+-- the guard relation.  Guard bounds are mathematical constraints, not machine
+-- instructions: expanding to a word limit and adding/subtracting one would
+-- wrap and discard the refinement needed to bound countdown loops.
+widening (i1, i2) 0 = (i1, i2) -- signed less-than
 widening (i1, i2) 1
   = ( i1, i2 )
-widening (i1, i2) 2
-  = ( (above i2) + (RegVal (fromInteger 1)) ,
-      (below i1) - (RegVal (fromInteger 1)) )
-widening (i1, i2) 3
-  = ( (below i2) - (RegVal (fromInteger 1)) ,
-      (above i1) + (RegVal (fromInteger 1)) )
-widening (i1, i2) 4
-  = ( (above i2) + (RegVal (fromInteger 1)) ,
-      (below i1) - (RegVal (fromInteger 1)) )
+widening (i1, i2) 2 = (i1, i2) -- signed greater-than
+widening (i1, i2) 3 = (i1, i2) -- unsigned less-than, after segment projection
+widening (i1, i2) 4 = (i1, i2) -- unsigned greater-than, after segment projection
 
+compareRegs2 _ (Reg reg1) (Reg reg2) op
+  | reg1 == reg2 && op `elem` [0,2,3,4] = return Map.empty
 compareRegs2 stub (Reg reg1) op2 op
   =  do
      combinations <- pairs  stub (Reg reg1) op2 op
@@ -499,56 +501,24 @@ executeInstr_ cycles task@Task { taskInstr = Mov (Reg reg1) (Reg reg2) } stub
                             task = Executed task stub' }
 
 executeInstr_ cycles task@Task { taskInstr = Movne (Reg reg1) (Con con) } stub
-  = do
-    let CtrVal status@Control { control = cpsr } = getRegStub stub CPSR
-        eq = getControlEQ $ control status
-        stub' = if eq == 0
-                   then  setRegStub stub reg1 (RegVal (con, con))
-                   else  stub
-    return $ AbsTaskState { property = executedALU cycles, stage = MEM,
-                            task = Executed task stub' }
+  = conditionalMove cycles task stub reg1 (RegVal (con, con))
+      [getControlLT, getControlGT] [getControlEQ]
 
 executeInstr_ cycles task@Task { taskInstr = Moveq (Reg reg1) (Con con) } stub
-  = do
-    let CtrVal status@Control { control = cpsr } = getRegStub stub CPSR
-        eq = getControlEQ $ control status
-        stub' = if eq == 1
-                   then  setRegStub stub reg1 (RegVal (con, con))
-                   else  stub
-    return $ AbsTaskState { property = executedALU cycles, stage = MEM,
-                            task = Executed task stub' }
+  = conditionalMove cycles task stub reg1 (RegVal (con, con))
+      [getControlEQ] [getControlLT, getControlGT]
 
 executeInstr_ cycles task@Task { taskInstr = Movls (Reg reg1) (Con con) } stub
-  = do
-    let CtrVal status@Control { control = cpsr } = getRegStub stub CPSR
-        lo = getControlLO $ control status
-        eq = getControlEQ $ control status
-        stub' = if eq == 1 || lo == 1
-                   then  setRegStub stub reg1 (RegVal (con, con))
-                   else  stub
-    return $ AbsTaskState { property = executedALU cycles, stage = MEM,
-                            task = Executed task stub' }
+  = conditionalMove cycles task stub reg1 (RegVal (con, con))
+      [getControlLO, getControlEQ] [getControlHI]
 
 executeInstr_ cycles task@Task { taskInstr = Movhi (Reg reg1) (Con con) } stub
-  = do
-    let CtrVal status@Control { control = cpsr } = getRegStub stub CPSR
-        hi = getControlHI $ control status
-        stub' = if hi == 1
-                   then  setRegStub stub reg1 (RegVal (con, con))
-                   else  stub
-    return $ AbsTaskState { property = executedALU cycles, stage = MEM,
-                            task = Executed task stub' }
+  = conditionalMove cycles task stub reg1 (RegVal (con, con))
+      [getControlHI] [getControlLO, getControlEQ]
 
 executeInstr_ cycles task@Task { taskInstr = Movge (Reg reg1) (Reg reg2) } stub
-  = do
-    let CtrVal status@Control { control = cpsr } = getRegStub stub CPSR
-        gt = getControlGT $ control status
-        eq = getControlEQ $ control status
-        stub' = if eq == 1 || gt == 1
-                   then  setRegStub stub reg1 $ getRegStub stub reg2
-                   else  stub
-    return $ AbsTaskState { property = executedALU cycles, stage = MEM,
-                            task = Executed task stub' }
+  = conditionalMove cycles task stub reg1 (getRegStub stub reg2)
+      [getControlGT, getControlEQ] [getControlLT]
 
 executeInstr_ cycles task@Task { taskInstr = Mov (Reg reg1) (ArithShiftL reg2 off) } stub
   = do
@@ -1100,6 +1070,22 @@ executeInstr_ cycles  task@Task { taskInstr = Ldmfd op1 (Mrg regList) } stub
 
 executeInstr_ cycles  task@Task { taskInstr = i } stub
   = error $ "not implemented " ++ show i
+
+-- Comparison bits describe possible relations, not a single concrete CPSR.
+-- When both predicate outcomes are possible, retain both the old destination
+-- and the assigned value. Missing predicate information also admits both.
+conditionalMove cycles task stub destination assigned yes no = do
+  let possible = case getRegStub stub CPSR of
+        CtrVal status -> (any (\f -> f (control status) == 1) yes,
+                          any (\f -> f (control status) == 1) no)
+        _ -> (True, True)
+      old = getRegStub stub destination
+      result = case possible of
+        (True, False) -> assigned
+        (False, True) -> old
+        _ -> join old assigned
+  return $ AbsTaskState { property = executedALU cycles, stage = MEM,
+                          task = Executed task (setRegStub stub destination result) }
 
 
 memoryInstr_ cycles task@Task { taskInstr = Str (Reg reg1) op2, taskRegisters = file, taskShared = m } stub

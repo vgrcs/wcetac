@@ -18,13 +18,10 @@ import Arm.Decoder
 
 import qualified Data.Map as Map
 import qualified Data.List as List
-import Data.Foldable
+import Data.Foldable (toList)
 import Data.Word
 import qualified Data.Sequence as Seq
-import Data.List
-import qualified Data.Vec as Vec
-import System.IO.Unsafe
-import Control.Monad
+import Data.List (findIndex)
 
 
 class LRUCache a where
@@ -65,18 +62,18 @@ instance Show L2Box where
 
 instance LRUCache L1Box where
          bottomLRU = (L1Box $ emptyCache L1)
-         mergeBoxLRU a b age op
+         mergeBoxLRU a b _ _
            = let L1Box ca  = a
                  L1Box cb  = b
-                 c' = unsafePerformIO $ mergeLRU ca cb age op
+                 c' = mergeMustLRU ca cb
              in (L1Box c')
 
 instance LRUCache L2Box where
          bottomLRU = (L2Box $ emptyCache L2)
-         mergeBoxLRU a b age op
+         mergeBoxLRU a b _ _
             = let L2Box ca = a
                   L2Box cb = b
-                  c' = unsafePerformIO $ mergeLRU ca cb age op
+                  c' = mergeMustLRU ca cb
               in (L2Box c')
 
 
@@ -87,40 +84,23 @@ mergeLRU
       -> ([Address] -> [Address] -> [Address])
       -> IO Cache
 
-mergeLRU cA cB age op
-    = do
-      let elemA = List.map (\ line -> List.map fst line) (toList cA)
-          elemB = List.map (\ line -> List.map fst line) (toList cB)
-          lA = toList cA
-          lB = toList cB
-          sA = filter (/= []) lA
-          sB = filter (/= []) lB
-          addrs = op (List.concat (toList elemA)) (List.concat (toList elemB))
-          f d c addr = do
-                     let lineA = access cA addr
-                         lineB = access cB addr
-                     case (lineA, lineB) of
-                          (Hit la, Hit lb) ->
-                                 if la /= lb
-                                    then do
-                                         c' <- updateCacheAt d addr la lb age c cA cB
-                                         return c'
-                                    else do
-                                         let c' = Seq.adjust nub la c
-                                         return c'
-                          (Hit l, Miss) -> return c
-                          (Miss, Hit l) -> return c
-                          (Miss, Miss) -> return c
-          c = if sB > sA
-                 then Seq.fromList (List.zipWith (++) lB lA)
-                 else Seq.fromList (List.zipWith (++) lA lB)
-      let debug = False
-      c' <- foldM (f debug) c addrs
+-- The legacy parameters are retained for callers, but these boxes represent
+-- must caches: joining always intersects residency and takes the older age.
+mergeLRU cA cB _ _ = return (mergeMustLRU cA cB)
 
-      let c'' = filter (\l -> not $ List.null l) $ toList c'
-          diff = Seq.length c' - List.length c''
-          c_ = Seq.fromList (c''  ++ (replicate diff [] ) )
-      return c_
+mergeMustLRU :: Cache -> Cache -> Cache
+mergeMustLRU cA cB
+  | Seq.length cA /= Seq.length cB = error "cannot join caches of different capacities"
+  | otherwise = Map.foldlWithKey' insert empty common
+  where
+    entries cache = Map.fromList
+      [(addr, (age, value)) | (age, line) <- zip [0..] (toList cache), (addr, value) <- line]
+    common = Map.intersectionWith (,) (entries cA) (entries cB)
+    empty = Seq.replicate (Seq.length cA) []
+    insert cache addr ((ageA, valueA), (ageB, valueB))
+      -- Different instruction contents cannot justify a known cached value.
+      | valueA /= valueB = cache
+      | otherwise = Seq.adjust ((addr, valueA) :) (max ageA ageB) cache
 
 
 data CacheWrapper = CacheWrapper Cache
@@ -171,34 +151,5 @@ hit addr coll
   =  let  map = Map.fromList coll
           addrs = Map.keys map
      in  List.elem addr addrs
-
-
-updateCacheAt
-   ::  Bool
-       -> Address
-       -> Int
-       -> Int
-       -> (Int -> Int -> Bool)
-       -> Cache -> Cache -> Cache
-       -> IO Cache
-
-updateCacheAt d addr la lb age cache _ _
-   =  do
-      let  (line, index) = if la == lb
-                              then (Seq.index cache la, la)
-                           else if lb `age` la
-                              then (Seq.index cache lb, lb)
-                           else if la `age` lb
-                              then (Seq.index cache la, la)
-                           else error "comparing ages"
-
-           pos = findIndex (\(a,_) -> a == addr) line
-      let  (line', content )
-               = case pos of
-                      Just p -> let c = line !! p
-                                in (List.delete c line, c)
-
-      return $ Seq.update index line' cache
-
 
 

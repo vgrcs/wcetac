@@ -256,17 +256,33 @@ pairsToEdges
   -> Map Integer Loop
 
 pairsToEdges lns rel
-  = let  f (start, end)
-            = let g r = if (ppoint.source) r == start && (ppoint.sink) r == end && (not (exit (sink r)))
-                           then True
-                           else if (ppoint.source) r == start && (exit (sink r))
-                                then True
-                                else False
-                  in case List.findIndex g rel of
-                          Just ix -> toInteger ix
-                          Nothing -> error ("pairsToEdges " ++ show (start, end) ++ "\n" ++ show lns)
-
-    in mapKeys f lns
+  = foldlWithKey' add empty lns
+  where
+    unknown reason = error ("LOOP BOUND UNKNOWN: pairsToEdges " ++ reason)
+    -- A return instruction can execute at several dynamic return addresses.
+    -- Its one static IPET edge must bound the total of those occurrences;
+    -- mapKeys silently discarded all but one of the colliding counts.
+    edgeIndex pair@(start, end) =
+      let exact = [ toInteger ix | (ix, r) <- zip [0 :: Int ..] rel,
+                    ppoint (source r) == start, ppoint (sink r) == end,
+                    not (exit (sink r)) ]
+          returns = [ toInteger ix | (ix, r) <- zip [0 :: Int ..] rel,
+                      ppoint (source r) == start, exit (sink r) ]
+          matches = if List.null exact then returns else exact
+      in case matches of
+           [ix] -> ix
+           [] -> unknown ("has no static relation for " ++ show pair)
+           _ -> unknown ("has ambiguous static relations for " ++ show pair)
+    amount BottomL = 0 -- The legacy Loop domain defines BottomL as zero.
+    amount (TopL n)
+      | n >= 0 = toInteger n
+      | otherwise = unknown "received a negative execution count"
+    add result pair count =
+      let ix = edgeIndex pair
+          total = amount count + maybe 0 amount (lookup ix result)
+      in if total > toInteger (maxBound :: Int)
+           then unknown ("execution-count overflow at " ++ show pair)
+           else insert ix (TopL (fromInteger total)) result
 
 
 
@@ -293,7 +309,6 @@ instance (Show a, Eq a, Cost a, Ord a) => Lattice (Invs (CPU a)) where
                                           (Just r1, Just r2) -> Just (List.union r1 r2)
                               infeasible = infeasibleNode a && infeasibleNode b
                               debug = unsafePerformIO $ do
-                                      do
                                       let at = k
                                       if True --at == 18
                                          then do

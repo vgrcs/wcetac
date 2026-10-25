@@ -125,17 +125,17 @@ solveSimplex msglev tmLim presolve = GLP $ \ lp -> liftM (toEnum . fromIntegral)
 solveInternal :: GLPK ReturnCode
 solveInternal = GLP $ \ lp -> liftM (toEnum . fromIntegral) $ glpSolveInternal lp
 
-getStatus :: GLPK ReturnCode
-getStatus = GLP $ \ lp -> liftM (toEnum . fromIntegral) $ glpGetStatus lp
+getStatus :: GLPK SolutionStatus
+getStatus = GLP $ \ lp -> liftM (solutionStatusFromCode . fromIntegral) $ glpGetStatus lp
 
-getPrimStatus :: GLPK ReturnCode
-getPrimStatus = GLP $ \ lp -> liftM (toEnum . fromIntegral) $ glpGetPrimStatus lp
+getPrimStatus :: GLPK SolutionStatus
+getPrimStatus = GLP $ \ lp -> liftM (solutionStatusFromCode . fromIntegral) $ glpGetPrimStatus lp
 
-getDualStatus :: GLPK ReturnCode
-getDualStatus = GLP $ \ lp -> liftM (toEnum . fromIntegral) $ glpGetDualStatus lp
+getDualStatus :: GLPK SolutionStatus
+getDualStatus = GLP $ \ lp -> liftM (solutionStatusFromCode . fromIntegral) $ glpGetDualStatus lp
 
-iptStatus :: GLPK ReturnCode
-iptStatus = GLP $ \ lp -> liftM (toEnum . fromIntegral) $ iptGetStatus lp
+iptStatus :: GLPK SolutionStatus
+iptStatus = GLP $ \ lp -> liftM (solutionStatusFromCode . fromIntegral) $ iptGetStatus lp
 
 getMsgLev :: MsgLev -> CInt
 getMsgLev = fromIntegral . fromEnum

@@ -1,0 +1,707 @@
+[
+  {
+    "source": "direct5.s",
+    "concrete_counts": [
+      {
+        "edge": [
+          0,
+          1
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          1,
+          2
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          2,
+          3
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          3,
+          4
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          4,
+          5
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          5,
+          7
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          6,
+          7
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          7,
+          8
+        ],
+        "count": 6
+      },
+      {
+        "edge": [
+          8,
+          6
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          8,
+          9
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          9,
+          10
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          10,
+          11
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          11,
+          -1
+        ],
+        "count": 1
+      }
+    ]
+  },
+  {
+    "source": "indirect5.s",
+    "concrete_counts": [
+      {
+        "edge": [
+          0,
+          1
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          1,
+          2
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          2,
+          3
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          3,
+          4
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          4,
+          5
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          5,
+          6
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          6,
+          10
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          7,
+          8
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          8,
+          9
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          9,
+          10
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          10,
+          11
+        ],
+        "count": 6
+      },
+      {
+        "edge": [
+          11,
+          7
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          11,
+          12
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          12,
+          13
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          13,
+          14
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          14,
+          -1
+        ],
+        "count": 1
+      }
+    ]
+  },
+  {
+    "source": "memory5.s",
+    "concrete_counts": [
+      {
+        "edge": [
+          0,
+          1
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          1,
+          2
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          2,
+          3
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          3,
+          4
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          4,
+          5
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          5,
+          6
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          6,
+          7
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          7,
+          8
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          8,
+          15
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          9,
+          10
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          10,
+          11
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          11,
+          12
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          12,
+          13
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          13,
+          14
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          14,
+          15
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          15,
+          16
+        ],
+        "count": 6
+      },
+      {
+        "edge": [
+          16,
+          9
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          16,
+          17
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          17,
+          18
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          18,
+          19
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          19,
+          -1
+        ],
+        "count": 1
+      }
+    ]
+  },
+  {
+    "source": "branching5.s",
+    "concrete_counts": [
+      {
+        "edge": [
+          0,
+          1
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          1,
+          2
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          2,
+          3
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          3,
+          4
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          4,
+          5
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          5,
+          6
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          6,
+          7
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          7,
+          16
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          8,
+          9
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          9,
+          10
+        ],
+        "count": 2
+      },
+      {
+        "edge": [
+          9,
+          12
+        ],
+        "count": 3
+      },
+      {
+        "edge": [
+          10,
+          11
+        ],
+        "count": 2
+      },
+      {
+        "edge": [
+          11,
+          13
+        ],
+        "count": 2
+      },
+      {
+        "edge": [
+          12,
+          13
+        ],
+        "count": 3
+      },
+      {
+        "edge": [
+          13,
+          14
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          14,
+          15
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          15,
+          16
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          16,
+          17
+        ],
+        "count": 6
+      },
+      {
+        "edge": [
+          17,
+          8
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          17,
+          18
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          18,
+          19
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          19,
+          20
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          20,
+          -1
+        ],
+        "count": 1
+      }
+    ]
+  },
+  {
+    "source": "nested3x2.s",
+    "concrete_counts": [
+      {
+        "edge": [
+          0,
+          1
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          1,
+          2
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          2,
+          3
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          3,
+          4
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          4,
+          5
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          5,
+          6
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          6,
+          13
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          7,
+          8
+        ],
+        "count": 3
+      },
+      {
+        "edge": [
+          8,
+          10
+        ],
+        "count": 3
+      },
+      {
+        "edge": [
+          9,
+          10
+        ],
+        "count": 6
+      },
+      {
+        "edge": [
+          10,
+          11
+        ],
+        "count": 9
+      },
+      {
+        "edge": [
+          11,
+          9
+        ],
+        "count": 6
+      },
+      {
+        "edge": [
+          11,
+          12
+        ],
+        "count": 3
+      },
+      {
+        "edge": [
+          12,
+          13
+        ],
+        "count": 3
+      },
+      {
+        "edge": [
+          13,
+          14
+        ],
+        "count": 4
+      },
+      {
+        "edge": [
+          14,
+          7
+        ],
+        "count": 3
+      },
+      {
+        "edge": [
+          14,
+          15
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          15,
+          16
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          16,
+          17
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          17,
+          -1
+        ],
+        "count": 1
+      }
+    ]
+  },
+  {
+    "source": "constantloop.s",
+    "termination": "exact_repeating_state",
+    "cycle_start_step": 7,
+    "cycle_steps": 3,
+    "cycle_edge_counts": [
+      {
+        "edge": [
+          6,
+          7
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          7,
+          8
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          8,
+          6
+        ],
+        "count": 1
+      }
+    ]
+  }
+]

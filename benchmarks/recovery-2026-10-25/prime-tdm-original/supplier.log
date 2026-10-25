@@ -1,0 +1,9 @@
+
+READING ASSEMBLER /home/victorr/Workspace/WcetAI/wcetac/data/prime.s
+
+FIXPOINT SOLVER=  : 0.178 sec
+LP SOLVER=  : 0.024 sec
+WCET= 937.0
+COMPLETE CERTIFICATE SIZE= 144118 bytes
+GENERATION TIME SUPPLIER= : 1.176 sec
+

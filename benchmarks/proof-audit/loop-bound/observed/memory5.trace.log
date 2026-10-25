@@ -1,0 +1,3 @@
+TRACE continue-loop label=9 stableLoop=False stableFixpoint=False branch=True continue=True
+TRACE stableLoop=True edge=(16,9) existing=[(r0,reg=[1,1])] new=[(r0,reg=[1,1])]
+TRACE continue-loop label=9 stableLoop=True stableFixpoint=False branch=True continue=False

@@ -15,6 +15,7 @@
 module ForSyDe.Backend.GraphML.Ppr where
 
 import ForSyDe.Backend.Ppr
+import Prelude hiding ((<>))
 import ForSyDe.Backend.GraphML.AST
 
 import Data.Maybe (fromJust)

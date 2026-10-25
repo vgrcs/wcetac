@@ -1,0 +1,9 @@
+
+READING ASSEMBLER /home/victorr/Workspace/WcetAI/wcetac/data/bs.s
+
+REFERENCE REPLAY VALIDATION (recomputes abstract evidence)
+REFERENCE ANALYSIS=  : 0.104 sec
+LP CERTIFICATE CHECK=  : 0.006 sec
+REFERENCE VALIDATION TIME= : 3.978 sec
+CERTIFICATE VALIDATION: OK (reference replay)
+

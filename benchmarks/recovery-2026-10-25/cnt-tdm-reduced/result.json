@@ -1,0 +1,48 @@
+{
+  "benchmark": "cnt",
+  "arbiter": "tdm",
+  "reduction": "reduced",
+  "source_sha256": "6375d81eea49267f9eb1b772d6c77e2a4611e87980c592568592d3125e729738",
+  "supplier": {
+    "command": [
+      "/tmp/wcetac-recovery-baseline",
+      "cnt",
+      "--datadir=/home/victorr/Workspace/WcetAI/wcetac/data",
+      "--verbose",
+      "--tdm",
+      "+RTS",
+      "-M1024m",
+      "-RTS",
+      "--certificate",
+      "/tmp/wcetac-recovery-results/cnt-tdm-reduced/certificate.bin"
+    ],
+    "returncode": 0,
+    "timeout": false,
+    "wall_seconds": 0.8669762560166419,
+    "log": "/tmp/wcetac-recovery-results/cnt-tdm-reduced/supplier.log"
+  },
+  "status": "passed",
+  "wcet": 1170.0,
+  "published_table6_wcet": 1157,
+  "difference_from_table6": 13.0,
+  "certificate_bytes": 82823,
+  "certificate_sha256": "92253e7120b7b4a1e4034ae192a5763b6c314ab5106e9080d3759039e60f6374",
+  "consumer": {
+    "command": [
+      "/tmp/wcetac-recovery-baseline",
+      "cnt",
+      "--datadir=/home/victorr/Workspace/WcetAI/wcetac/data",
+      "--verbose",
+      "--tdm",
+      "+RTS",
+      "-M1024m",
+      "-RTS",
+      "--verify",
+      "/tmp/wcetac-recovery-results/cnt-tdm-reduced/certificate.bin"
+    ],
+    "returncode": 0,
+    "timeout": false,
+    "wall_seconds": 4.578028470015852,
+    "log": "/tmp/wcetac-recovery-results/cnt-tdm-reduced/consumer.log"
+  }
+}

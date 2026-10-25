@@ -24,7 +24,6 @@ module Analyzer.LPModel ( solveModelVars, verifyModel
 import Data.List
 import qualified Data.Map as Map
 import System.IO.Unsafe
-import Control.Exception
 
 -----------------------------------------------------------------------------
 -- Local libraries.
@@ -35,6 +34,7 @@ import Analyzer.Label
 import Analyzer.Semantics
 import Analyzer.Certificate
 import Analyzer.ILP
+import qualified Analyzer.LPChecker as Checker
 import Arm.Pipeline
 
 type Labels = String
@@ -55,56 +55,6 @@ model (s :: Set Labels)
        subject_to "outgoing" [ x(i) %== sum [ y(j) | j<-e , nodes(i) %<< (edges(j)) ] | i <- s]
        subject_to "bounds" [ y(j) %<= bounds(j) | j<-e ]
 
-
-checker2 (rs :: Set Int)
-         (cs :: Set Int)
-         (primal :: Solution_ Int)
-         (dual :: Solution_ Int)
-         (bounds :: Solution_ Int)
-         (costs :: Solution_ Int)
-         (rows :: RowSolution_ Int)
-         (columns :: RowSolution_ Int)
-         (wcet :: Solution)
-
-  = let axb = and [ costs(i) <= (approx . sum) [ d*dual(j) | (j,d) <- c ]  | i <- cs, let c = columns (i) ]
-        yxc = and [ bounds(i) >= sum [ c*primal (j) | (j,c) <- r ] | i <- rs, let r = rows(i) ]
-        dp = sum [ primal(i)*costs(i)  | i <- cs] == (approx . sum) [ dual(i)*bounds(i)  | i <- rs]
-        same = wcet == sum [ primal(i)*costs(i)  | i <- cs]
-    in  axb && yxc && same && dp
-
-approx = \x -> (fromIntegral . round . realToFrac) (int_ x)
-
-int_ x = assert (abs ((abs x) - ((fromIntegral . round . realToFrac) x)) <= 10^^(-5)) x
-
-
-checkerInstance rel invariants count rows columns matrix primal dual bounds coefs wcet
-  = let primal_ = solution_ $ Map.toList primal
-        dual_ = solution_ $ Map.toList dual
-        bounds_ = solution_ $ map (\(i,b) -> case b of
-                                      Equ b -> (i, b)
-                                      UBound b -> (i, b)  ) bounds
-        coefs_ = solution_ $ coefs
-
-        column n = map (\(row, cs) ->
-                            let i = findIndex (\(c,_) -> c == n) cs
-                            in case i of
-                                    Just ix -> (n, snd $ cs !! (ix))
-                                    Nothing -> (n, 0.0)
-                        ) matrix
-
-        colInRow = let col n  = map (\(row, cs) ->
-                                      let i = findIndex (\(c,_) -> c == n) cs
-                                      in case i of
-                                              Just ix -> (row, snd $ cs !! (ix))
-                                              Nothing -> (row, 0.0) ) matrix
-                   in zip [1..columns] (map col [1..columns])
-
-        columns_ = row_ $ colInRow
-
-        rows_ = row_ $ matrix
-
-        cInstance = (checker2 [1..rows] [1..columns] primal_ dual_ bounds_ coefs_ rows_  columns_ wcet)
-     in cInstance
 
 modelInstance rel invariants count
   = let pairs = foldl (\a r -> if exit (sink r)
@@ -154,18 +104,23 @@ solveModelVars
   -> Double
 
 solveModelVars rel invariants count
-  = let lp = modelInstance rel invariants count
-        solution = unsafePerformIO $ glpSolveVars simplexDefaults "new.lp" (runGLPK lp)
-        (returncode, Just (wcet, tuples, vars, values, dual_values)) = solution
-    in wcet
+  = let program = runGLPK (modelInstance rel invariants count)
+        solution = unsafePerformIO $ glpSolveVars simplexDefaults "new.lp" program
+    in case (checkerProblem program, solution) of
+      (Right problem, (Success, Just (wcet, _, _, primal, dual))) ->
+        case Checker.certifySolverResult problem (wcet, primal, dual) of
+          Right (verifiedWCET, _, _) -> verifiedWCET
+          Left reason -> error ("LP solver certificate rejected: " ++ reason)
+      (Left reason, _) -> error reason
+      (_, (code, _)) -> error ("GLPK did not return an optimal solution: " ++ show code)
 
 
 verifyModel rel invariants count (wcet, primal, dual)
-  = let lp = modelInstance rel invariants count
-        solution = unsafePerformIO $ glpSolveMatrix simplexDefaults (runGLPK lp)
-        (returncode2, Just (m,n,mat, bounds, coefs, vars)) = solution
-        checker = checkerInstance rel invariants count m n mat primal dual bounds coefs wcet
-    in (checker)
+  = case checkerProblem (runGLPK (modelInstance rel invariants count)) of
+      Left _ -> False
+      Right problem -> case Checker.checkCertificate problem (wcet, primal, dual) of
+        Left _ -> False
+        Right () -> True
 
 
 runGLPK :: LPM String Int () -> LP String Int

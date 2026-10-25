@@ -21,7 +21,7 @@ where
 ----------------------------------------------------------------------
 -- Standard libraries.
 ----------------------------------------------------------------------
-import Data.Bits
+import Data.Bits hiding (And)
 import Data.Int
 import Data.Maybe
 import Debug.Trace
@@ -52,34 +52,35 @@ decode word
         firstOp = nthReg (bits (19, 16))
         op2 = case (bit 35, bit 34, bit 33, bit 32, bit 25) of
                 (0,0,0,0,0)  -- register
-                  -> Reg (nthReg (bits (3, 0)))
+                  -> Just (Reg (nthReg (bits (3, 0))))
                 (0,0,0,0,1)  -- (16 truncated to 11) 8-bit immediate
                   -> let c = fromIntegral (bits (11, 0))
-                    in Con c
+                    in Just (Con c)
                 (0,0,0,1,0)
                   -> let r = nthReg (bits (3, 0))
                          off = bits (9, 4)
-                    in ArithShiftL r (fromIntegral off)
+                    in Just (ArithShiftL r (fromIntegral off))
                 (0,0,1,1,0)
                   -> let r = nthReg (bits (3, 0))
                          off = bits (9, 4)
-                    in ArithShiftR r (fromIntegral off)
+                    in Just (ArithShiftR r (fromIntegral off))
                 (0,1,0,1,0)
                   -> let r = nthReg (bits (3, 0))
                          off = bits (9, 4)
-                    in BinShiftL r (fromIntegral off)
+                    in Just (BinShiftL r (fromIntegral off))
                 (0,1,1,1,0)
                   -> let r = nthReg (bits (3, 0))
                          off = bits (9, 4)
-                    in BinShiftR r (fromIntegral off)
+                    in Just (BinShiftR r (fromIntegral off))
                 (1,0,0,1,0)
                   -> let r1 = nthReg (bits (3, 0))
                          r2 = nthReg (bits (7, 4))
-                    in ArithRegShiftL r1 r2
+                    in Just (ArithRegShiftL r1 r2)
                 (1,0,1,1,0)
                   -> let r1 = nthReg (bits (3, 0))
                          r2 = nthReg (bits (7, 4))
-                    in ArithRegShiftR r1 r2
+                    in Just (ArithRegShiftR r1 r2)
+                _ -> Nothing
 
     in case bits (27, 24) of
          0xF -> let s = fromIntegral (bits (23, 0))
@@ -90,79 +91,45 @@ decode word
                   0x5 -> decodeBranch word
                   0x6 -> decodeConst word
                   _   -> case (bits (27, 26)) of
-                           0x0  -- multiplication or data processing instructions
-                             -> decodeMulOrDp word destReg firstOp op2
-                           0x1  -- data transfer instructions
-                             -> decodeDataTrans word destReg
+                           0x0 -> decodeMulOrDp word destReg firstOp op2
+                           0x1 -> decodeDataTrans word destReg
                            _ -> Nothing
 
 
 ----------------------------------------
 decodeConst word
   = let bits = splitWord word
-    in case bits (13, 9) of
-            0x1 -> case bits (22, 14) of
-                        0x01 -> let cycles = fromIntegral (bits (8, 0))
-                              in Just (Printf (Con cycles))
-                        0x02 -> let cycles = fromIntegral (bits (8, 0))
-                              in Just (PThreadCreate (Con cycles))
-                        0x03 -> let cycles = fromIntegral (bits (8, 0))
-                              in Just (PThreadExit (Con cycles))
-                        0x04 -> let cycles = fromIntegral (bits (8, 0))
-                              in Just (Exit (Con cycles))
-                        0x05 -> let cycles = fromIntegral (bits (8, 0))
-                              in Just (PthreadMutexLock (Con cycles))
-                        0x06 -> let cycles = fromIntegral (bits (8, 0))
-                              in Just (PthreadCondWait (Con cycles))
-                        0x07 -> let cycles = fromIntegral (bits (8, 0))
-                              in Just (PthreadMutexUnlock (Con cycles))
-                        0x08 -> let cycles = fromIntegral (bits (8, 0))
-                              in Just (PthreadMutexDestroy (Con cycles))
-                        0x09 -> let cycles = fromIntegral (bits (8, 0))
-                              in Just (PthreadCondSignal (Con cycles))
-                        0x0A -> let cycles = fromIntegral (bits (8, 0))
-                              in Just (PthreadMutexattrInit (Con cycles))
-                        0x0B -> let cycles = fromIntegral (bits (8, 0))
-                              in Just (PthreadMutexattrSetpshared (Con cycles))
-                        0x0C -> let cycles = fromIntegral (bits (8, 0))
-                              in Just (PthreadMutexInit (Con cycles))
-                        0x0D -> let cycles = fromIntegral (bits (8, 0))
-                              in Just (PthreadMutexattrDestroy (Con cycles))
-            0x2 -> case bits (22, 14) of
-                        0x01 -> let cycles = fromIntegral (bits (8, 0))
-                              in Just (ShmOpen (Con cycles))
-                        0x02 -> let cycles = fromIntegral (bits (8, 0))
-                              in Just (ShmUnlink (Con cycles))
-                        0x03 -> let cycles = fromIntegral (bits (8, 0))
-                              in Just (Ftruncate (Con cycles))
-                        0x04 -> let cycles = fromIntegral (bits (8, 0))
-                              in Just (Mmap (Con cycles))
-                        0x05 -> let cycles = fromIntegral (bits (8, 0))
-                              in Just (Munmap (Con cycles))
-            0x3 -> case bits (22, 14) of
-                        0x01 -> let cycles = fromIntegral (bits (8, 0))
-                              in Just (Fork (Con cycles))
-                        0x02 -> let cycles = fromIntegral (bits (8, 0))
-                              in Just (Waitpid (Con cycles))
-                        0x03 -> let cycles = fromIntegral (bits (8, 0))
-                              in Just (Generic (Con cycles))
+        key = (bits (13, 9), bits (22, 14))
+        cycles = Con (fromIntegral (bits (8, 0)))
+        constructors =
+          [ ((1, 1), Printf), ((1, 2), PThreadCreate), ((1, 3), PThreadExit)
+          , ((1, 4), Exit), ((1, 5), PthreadMutexLock), ((1, 6), PthreadCondWait)
+          , ((1, 7), PthreadMutexUnlock), ((1, 8), PthreadMutexDestroy)
+          , ((1, 9), PthreadCondSignal), ((1, 10), PthreadMutexattrInit)
+          , ((1, 11), PthreadMutexattrSetpshared), ((1, 12), PthreadMutexInit)
+          , ((1, 13), PthreadMutexattrDestroy)
+          , ((2, 1), ShmOpen), ((2, 2), ShmUnlink), ((2, 3), Ftruncate)
+          , ((2, 4), Mmap), ((2, 5), Munmap)
+          , ((3, 1), Fork), ((3, 2), Waitpid), ((3, 3), Generic)
+          ]
+    in fmap ($ cycles) (lookup key constructors)
 
 ----------------------------------------
 decodeMulOrDp word destReg firstOp op2
   = let bits = splitWord word
         bit x = splitWord word (x, x)
-    in case (bits (27, 24), bit 7, bit 4) of
-         (0, 1, 1)
+    in case (bits (27, 21), bits (35, 32), bit 7, bit 4) of
+         (0, 0, 1, 1)
            -> let rm = nthReg (bits (3, 0)) --snd
                   rd = nthReg (bits (19, 16)) --fst
                   rs = nthReg (bits (11, 8)) --
               in Just (Mul (Reg rd) (Reg rm) (Reg rs))
-         (0, 1, 0)
+         (0, 0, 1, 0)
            -> let rm = nthReg (bits (3, 0)) --snd
                   rd = nthReg (bits (19, 16)) --fst
                   rs = nthReg (bits (11, 8))
               in Just (SMul (Reg rd) (Reg rm) (Reg rs) (Reg destReg))
-         _ -> decodeDataProc (bits (24, 21)) destReg firstOp op2 word
+         _ -> op2 >>= \operand -> decodeDataProc (bits (24, 21)) destReg firstOp operand word
 
 
 convertWordToInt :: Word32 -> Int32
@@ -233,7 +200,7 @@ decodeDataProc opcode destReg firstOp op2 word
                     (0x9) -> Just (Movls (Reg destReg) op2)
                     (0x8) -> Just (Movhi (Reg destReg) op2)
                     (0xA) -> Just (Movge (Reg destReg) op2)
-                    other -> error $ "decode " ++ show other
+                    _ -> Nothing
        0x05 -> Just (Mvn (Reg destReg) op2)
        0x06 -> Just (Adr (Reg destReg) op2)
        0x0E -> Just (Bic (Reg destReg) (Reg firstOp) op2)
@@ -244,9 +211,10 @@ decodeMReg word firstOp
   = let bits = splitWord word
         bit x = splitWord word (x, x)
         instr = case (bit 39, bit 20) of
-                     (0x0, 0x0) -> Ldmfd
-                     (0x0, 0x1) -> Stmfd
-                     (0x1, 0x1) -> Stmia
+                     (0x0, 0x0) -> Just Ldmfd
+                     (0x0, 0x1) -> Just Stmfd
+                     (0x1, 0x1) -> Just Stmia
+                     _ -> Nothing
         rn = case (bit 21) of
                0x0 -> Reg firstOp
                0x1 -> (Aut (Reg firstOp))
@@ -255,7 +223,7 @@ decodeMReg word firstOp
           | odd n  = (nthReg regNum) : (regList (n `div` 2) (regNum + 1))
           | even n = regList (n `div` 2) (regNum + 1)
         regs = regList (fromIntegral (bits (15, 0))) 0
-    in Just (instr rn (Mrg regs))
+    in fmap (\constructor -> constructor rn (Mrg regs)) instr
 
 
 ----------------------------------------
@@ -302,6 +270,7 @@ decodeDataTrans word destReg
                           in if bit 37 == 0x00
                                 then Just $ BasShift baseReg  (BinShiftL shiftReg (fromIntegral offset_))
                                 else Just $ BasShift baseReg  (BinShiftR shiftReg (fromIntegral offset_))
+                _ -> Nothing
 
      in op2 >>= (\op2' -> Just (instr (Reg destReg) op2'))
 

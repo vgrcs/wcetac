@@ -1,5 +1,52 @@
-This is the WCETAC tool, a Worst-Case Execution Time (WCET) Analyzer/Checker.
-Please read the file “manual.pdf”  inside the “docs” directory 
-in order to execute a local installation of the “wcetac” (Haskell) tool.
+WCETAC is a research prototype of a Worst-Case Execution Time analyzer/checker.
+
+The recovery iteration builds with GHC 9.8.4, Cabal 3.10 and GLPK 5.0.
+Install the GLPK and zlib development headers/libraries, then run:
+
+    cabal update
+    cabal build all
+    cabal test --test-show-details=direct
+    cabal run wcetac -- direct5 --datadir benchmarks/proof-audit/loop-bound --check
+
+To generate and check in independent processes:
+
+    cabal run wcetac -- direct5 --datadir benchmarks/proof-audit/loop-bound --certificate direct5.cert
+    cabal run wcetac -- direct5 --datadir benchmarks/proof-audit/loop-bound --verify direct5.cert
+
+Use the same --tdm and --noreduce options when generating and checking.
+The default model is the LR abstraction and the reduced dependency graph.
+
+The checker now replays the abstract analysis and checks the LP certificate
+exactly. This reference mode does not reproduce the publication's lightweight
+one-pass checker or its verification-time and compressed-certificate claims.
+Successful verification establishes consistency with this prototype's analysis;
+it does not establish the remaining abstract interpreter's soundness.
+
+The subsequent loop-count repair separates current execution paths from the
+accumulated invariant. It unfolds feasible paths until they finish; invariant
+stability no longer supplies a finite traversal bound. --flow-budget limits
+attempted relation transfers per analysis pass (default 10000), not program
+iterations. Exhausting that budget
+reports an unknown bound and rejects certificate generation/verification.
+This deliberately loses coverage on some previously accepted inputs: mainwhile
+can retain an imprecise, feasible loop frontier instead of proving its exit.
+Increasing the budget does not resolve that abstraction limitation in general.
+Reduced blocks with repeated identical instructions are currently unsupported;
+--noreduce may avoid that grouping.
+See docs/LOOP_COUNT_CONTRACT.md for the count contract and remaining assumptions.
+The frontier validation logs are in audit/2026-10-25/frontier-repair.
+
+See docs/REPRODUCIBILITY.md for the repairs, scope, benchmark procedure and
+remaining research obligations, and docs/RECOVERY_RESULTS.md for the recorded
+historical 48-configuration run and comparison with the publication. Those
+results precede the frontier repair and do not describe its acceptance rate.
+The original
+docs/manual.pdf is retained as historical documentation; its installation/checker
+instructions are superseded.
+
+The subsequent proof audit is recorded in docs/MANUSCRIPT_REVIEW.md and
+docs/PROOF_CODE_MAP.md. Finite mathematical witnesses can be checked with:
+
+    python3 scripts/check_manuscript_witnesses.py
 
 -Vitor Rodrigues

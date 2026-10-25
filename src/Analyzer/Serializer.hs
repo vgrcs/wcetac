@@ -1,38 +1,23 @@
 -----------------------------------------------------------------------------
---
--- Module      :  Analyzer.Serializer
--- Copyright   :  None
--- License     :  BSD3
---
--- Maintainer  :  Vitor Rodrigues
--- Stability   :
--- Portability :
---
--- |
---
+-- Complete, versioned certificate transport. The old serializer omitted tags
+-- and semantic fields and was only usable for approximate size measurements.
 -----------------------------------------------------------------------------
-{-# LANGUAGE TypeSynonymInstances #-}
-{-# LANGUAGE NamedFieldPuns #-}
 {-# LANGUAGE FlexibleInstances #-}
+{-# LANGUAGE NamedFieldPuns #-}
 {-# LANGUAGE ScopedTypeVariables #-}
-module Analyzer.Serializer (
+module Analyzer.Serializer
+  ( CertificateFile(..), certificateModelId, readCertificateFile,
+    writeCertificateFile, sameEvidence ) where
 
-) where
-
------------------------------------------------------------------------------
--- Standard libraries.
------------------------------------------------------------------------------
+import Control.Exception (SomeException, evaluate, try)
+import Control.Monad (unless)
 import Data.Binary
-import Data.Map
-import Control.Monad
-import qualified Data.Vec as Vec
-import qualified Data.Sequence as Seq
+import qualified Data.ByteString as StrictByteString
 import qualified Data.ByteString.Lazy as ByteString
-import Codec.Compression.GZip
+import qualified Codec.Compression.GZip as GZip
+import qualified Data.Vec as Vec
+import Data.Word
 
------------------------------------------------------------------------------
--- Local libraries.
------------------------------------------------------------------------------
 import Arm.CPU
 import Arm.Memory
 import Arm.Register
@@ -43,511 +28,558 @@ import Arm.Operand
 import Analyzer.Stack
 import Analyzer.LRU
 import Analyzer.Label
-import Analyzer.Lattice
 import Analyzer.ValueAbstraction
 import Analyzer.Certificate
 import Analyzer.PipelineModel
 
-instance Binary Label where
-   put Empty     =  putWord8 0
-   put (Head l)  =  do {  put l}
-   put (NodeL l) =  do {  put l}
-   put (ExitL l) =  do {  put l}
-   put (CallL l) =  do {  put l}
-   put (RootL l) =  do {  put l}
-   put (HookL l) =  do {  put l}
+-- This identifies the implemented timing/abstraction model, not a signature.
+-- Source and mode are checked against the consumer's independent inputs.
+certificateModelId :: String
+certificateModelId = "wcetac-reference-v2:frontier1:arm5:lru1024:l2=0:tdm2:slot1:lr=1,0.5"
 
-   get = do t <- get :: Get Word8
-            case t of
-                 0 -> return Empty
-                 1 -> do {v <- get; return (Head v)}
-                 2 -> do {v <- get; return (NodeL v)}
-                 4 -> do {v <- get; return (ExitL v)}
-                 5 -> do {v <- get; return (CallL v)}
-                 6 -> do {v <- get; return (RootL v)}
-                 7 -> do {v <- get; return (HookL v)}
+data CertificateFile = CertificateFile
+  { certificateSource :: String
+  , certificateReduced :: Bool
+  , certificateTDM :: Bool
+  , certificatePayload :: Cert (CPU WCET)
+  }
+
+instance Binary CertificateFile where
+  put CertificateFile {certificateSource, certificateReduced, certificateTDM, certificatePayload} = do
+    put ("WCETAC-CERT" :: String)
+    put (1 :: Word16)
+    put certificateModelId
+    put certificateSource
+    put certificateReduced
+    put certificateTDM
+    put certificatePayload
+  get = do
+    magic <- get :: Get String
+    version <- get :: Get Word16
+    model <- get :: Get String
+    unless (magic == "WCETAC-CERT" && version == 1) $
+      fail "unsupported certificate format (expected WCETAC-CERT version 1)"
+    unless (model == certificateModelId) $ fail "certificate timing model does not match this analyzer"
+    CertificateFile <$> get <*> get <*> get <*> get
+
+-- Structural equality deliberately bypasses the analyzer's coarse Eq instances
+-- (notably CPU, Control and PState), which are unsuitable for evidence validation.
+sameEvidence :: Binary a => a -> a -> Bool
+sameEvidence a b = encode a == encode b
+
+writeCertificateFile :: FilePath -> CertificateFile -> IO ()
+writeCertificateFile path = ByteString.writeFile path . GZip.compress . encode
+
+readCertificateFile :: FilePath -> IO (Either String CertificateFile)
+readCertificateFile path = do
+  result <- try $ do
+    bytes <- StrictByteString.readFile path
+    case decodeOrFail (GZip.decompress (ByteString.fromStrict bytes)) of
+      Left (_, _, message) -> return (Left message)
+      Right (rest, _, envelope) -> do
+        unless (ByteString.null rest) $ fail "trailing data in certificate"
+        -- Force the complete decoded value while malformed input is caught here.
+        _ <- evaluate (ByteString.length (encode envelope))
+        return (Right envelope)
+  case result of
+    Left (err :: SomeException) -> return (Left (show err))
+    Right decoded -> return decoded
+
+instance Binary b => Binary (Cert b) where
+  put x = do
+    put (invariants x)
+    put (edgeCount x)
+    put (iterations x)
+    put (wcet x)
+    put (primal x)
+    put (dual x)
+  get = Cert <$> get <*> get <*> get <*> get <*> get <*> get
+
+instance Binary b => Binary (Node b) where
+  put x = do
+    put (value x)
+    put (stableFixpoint x)
+    put (stableValue x)
+    put (stableLoop x)
+    put (insideLoop x)
+    put (contexts x)
+    put (redirect x)
+    put (infeasibleNode x)
+  get = Node <$> get <*> get <*> get <*> get <*> get <*> get <*> get <*> get
+
+instance Binary Stable where
+  put DataStable = do { putWord8 0 }
+  put MemStable = do { putWord8 1 }
+  put PipelineStable = do { putWord8 2 }
+  get = do
+    tag <- getWord8
+    case tag of
+      0 -> pure DataStable
+      1 -> pure MemStable
+      2 -> pure PipelineStable
+      _ -> fail "invalid Stable tag"
+
+instance Binary InLoop where
+  put No = do { putWord8 0 }
+  put (Yes a0) = do { putWord8 1; put a0 }
+  get = do
+    tag <- getWord8
+    case tag of
+      0 -> pure No
+      1 -> Yes <$> get
+      _ -> fail "invalid InLoop tag"
+
+instance Binary Loop where
+  put BottomL = do { putWord8 0 }
+  put (TopL a0) = do { putWord8 1; put a0 }
+  get = do
+    tag <- getWord8
+    case tag of
+      0 -> pure BottomL
+      1 -> TopL <$> get
+      _ -> fail "invalid Loop tag"
+
+instance Binary Label where
+  put Empty = do { putWord8 0 }
+  put (Head a0) = do { putWord8 1; put a0 }
+  put (NodeL a0) = do { putWord8 2; put a0 }
+  put (ExitL a0) = do { putWord8 3; put a0 }
+  put (CallL a0) = do { putWord8 4; put a0 }
+  put (RootL a0) = do { putWord8 5; put a0 }
+  put (HookL a0) = do { putWord8 6; put a0 }
+  get = do
+    tag <- getWord8
+    case tag of
+      0 -> pure Empty
+      1 -> Head <$> get
+      2 -> NodeL <$> get
+      3 -> ExitL <$> get
+      4 -> CallL <$> get
+      5 -> RootL <$> get
+      6 -> HookL <$> get
+      _ -> fail "invalid Label tag"
 
 instance Binary Identifier where
-   put i@Identifier { labelId, procedure, ilvpos}
-      = do { put labelId; put procedure; put ilvpos}
-
-   get = do a <- get
-            b <- get
-            c <- get
-            return Identifier {labelId=a, procedure=b, ilvpos=c}
-
+  put x = do
+    put (labelId x)
+    put (procedure x)
+    put (ilvpos x)
+  get = Identifier <$> get <*> get <*> get
 
 instance Binary Proc where
-   put i@Proc { procId, section, procName}
-      = do { put procId; put section; put procName }
+  put x = do
+    put (procId x)
+    put (section x)
+    put (procName x)
+  get = Proc <$> get <*> get <*> get
 
-   get = do a <- get
-            b <- get
-            c <- get
-            return Proc {procId=a, section=b, procName=c}
+instance Binary a => Binary (CPU a) where
+  put BottomCPU = putWord8 0
+  put x = do
+    putWord8 1
+    put (memory x)
+    put (multi x)
+    put (active x)
+    put (context x)
+    put (stable x)
+    put (parallel x)
+  get = do
+    tag <- getWord8
+    case tag of
+      0 -> pure BottomCPU
+      1 -> CPU <$> get <*> get <*> get <*> get <*> get <*> get
+      _ -> fail "invalid CPU tag"
 
---instance (Binary a) => Binary (Invs a) where
---  put i = put (i :: Map Point (Node a))
-
-instance (Binary b) => Binary (Node b) where
-   put (node@Node { value = a,  redirect = b } )
-       = do {put a; put b}
-       -- = do {put b}
-
-   get = do a <- get
-            b <- get
-            return (Node { value = a, stableFixpoint = False, stableLoop = False,
-                           stableValue = [], insideLoop = No,
-                           contexts = [], redirect = b, infeasibleNode = False})
-
-
---instance (Binary a) => Binary (MultiCore a) where
---   put m = put (m :: Data.Map.Map Int (Core a))
-
-
-instance (Binary a) => Binary (CPU a) where
-   put BottomCPU = put (0 :: Word8)
-   put cpu = do put (1 :: Word8)
-                put (memory cpu)
-                put (multi cpu)
-                put (active cpu)
-                put (context cpu)
-                --put (infeasibleArch cpu)
-                put (parallel cpu)
-                put (stable cpu)
-
-   get = do a <- get
-            b <- get
-            c <- get
-            d <- get
-            --e <- get
-            f <- get
-            g <- get
-            return (CPU {  memory = a , multi = b,  active = c, context = d, --infeasibleArch = e,
-                           parallel = f, stable = g })
-
---instance Binary Cache where
---   put c = put (c :: Seq.Seq [CacheLine])
+instance Binary a => Binary (Core a) where
+  put x = do
+    put (registers x)
+    put (pipeline x)
+    put (coreId x)
+    put (instrMem x)
+  get = Core <$> get <*> get <*> get <*> get
 
 instance Binary SharedMemory where
-   put m = do
-           put (datam m)
-           put (stack m)
-   get = do
-         m1 <- get
-         m2 <- get
-         return $ SharedMemory { datam = m1, stack = m2 }
+  put x = do
+    put (datam x)
+    put (stack x)
+  get = SharedMemory <$> get <*> get
 
-instance (Binary a ) => Binary (Stack a) where
-    put (St s) = put s
-    get = do {s <- get; return (St s)}
+instance Binary a => Binary (Stack a) where
+  put (St xs) = put xs
+  get = St <$> get
 
 instance Binary DataMem where
-   put (DataMem s) = do put s
-   get = liftM DataMem get
-
-instance (Binary a) => Binary (Core a) where
-   put core = do put $ instrMem core
-                 put $ registers core
-                 put $ pipeline core
-                 --put $ coreId core
-
-   get = do s <- get
-            r <- get
-            p <- get
-            i <- get
-            return (Core {instrMem = s,  registers = r, pipeline = p, coreId = i })
-
-instance Binary Memory where
-   put m
-     = do put (must m)
-          put (mustL1 m)
-          put (mustL2 m)
-
-   get = do m3 <- get
-            m5 <- get
-            m7 <- get
-            return (Memory { must = m3, mustL1 = m5, mustL2 = m7})
-
-instance Binary L2Box where
-   put (L2Box l2) = put l2
-   get = do {l2 <- get; return (L2Box l2)}
-
-instance Binary L1Box where
-   put (L1Box l1) = do put l1
-
-   get = do l1 <- get
-            return (L1Box l1)
-
-
-
-
-
-instance Binary Value where
-   put Bottom  =  put (0 :: Word8)
-   put (RegVal v) =  do {  put v}
-   put (PtrVal v) =  do {  put v}
-   put (CtrVal v) =  do {  put v}
-   put (StdVal v) =  do {  put v}
-   put (BackVal v) =  do {  put v}
-   put (CharVal v) =  do {  put v}
-   put (MemVal v) =  do {  put v}
-   put (ConVal v) =  do {  put v}
-
-   get = do t <- get :: Get Word8
-            case t of
-                 0 -> return Bottom
-                 1 -> do {v <- get; return (RegVal v)}
-                 2 -> do {v <- get; return (PtrVal v)}
-                 6 -> do {v <- get; return (CtrVal v)}
-                 7 -> do {v <- get; return (StdVal v)}
-                 8 -> do {v <- get; return (BackVal v)}
-                 9 -> do {v <- get; return (CharVal v)}
-                 10 -> do {v <- get; return (MemVal v)}
-                 11 -> do {v <- get; return (ConVal v)}
-
-instance Binary Control where
-   put c = do
-           put $ control c
-           put $ lessthan c
-           put $ equal c
-           put $ greaterthan c
-           put $ back c
-           put $ lower c
-           put $ higher c
-           put $ lowersame c
-           put $ highersame c
-
-   get = do cpsr <- get
-            lt <- get
-            eq <- get
-            gt <- get
-            b <- get
-            l <- get
-            h <- get
-            ls <- get
-            hs <- get
-            return (Control { control = cpsr,  lessthan = lt, equal = eq, greaterthan = gt, back = b,
-                              lower = l, higher = h, lowersame = ls, highersame = hs })
-
---instance Binary Stubs where
---   put s = put (s :: Map RegisterName Value)
+  put (DataMem xs) = put xs
+  get = DataMem <$> get
 
 instance Binary Registers where
-   put (Registers r) = put r
-   get = do {r <- get; return (Registers r) }
+  put (Registers xs) = put xs
+  get = Registers <$> get
 
+instance Binary Memory where
+  put x = do
+    put (must x)
+    put (mustL1 x)
+    put (mustL2 x)
+  get = Memory <$> get <*> get <*> get
 
-instance (Binary a) => Binary (PState a) where
-   put (s@PState { simtime = a, nextpc = b, cpsr = c, regfile = d,
-                   mem = e, shared = f, coords = g, targets = h, final = i, busytime = l} )
-       = do {put a; put b; put c; put d; put e; put f; put g; put h; put i; put l}
+instance Binary L1Box where
+  put (L1Box xs) = put xs
+  get = L1Box <$> get
 
-   get = do
-         a <- get
-         b <- get
-         c <- get
-         d <- get
-         e <- get
-         f <- get
-         g <- get
-         h <- get
-         i <- get
-         l <- get
-         return (PState { simtime = a, nextpc = b, cpsr = c, regfile = d,
-                          mem = e, shared = f, coords = g, targets = h, final = i,
-                          stableP = False, busytime = l, parallelP = False, busyPeriods = (0,0) } )
+instance Binary L2Box where
+  put (L2Box xs) = put xs
+  get = L2Box <$> get
 
+instance Binary Value where
+  put Bottom = do { putWord8 0 }
+  put (RegVal a0) = do { putWord8 1; put a0 }
+  put (BackVal a0) = do { putWord8 2; put a0 }
+  put (MemVal a0) = do { putWord8 3; put a0 }
+  put (PtrVal a0) = do { putWord8 4; put a0 }
+  put (PcVal a0) = do { putWord8 5; put a0 }
+  put (LrVal a0) = do { putWord8 6; put a0 }
+  put (SpVal a0) = do { putWord8 7; put a0 }
+  put (ConVal a0) = do { putWord8 8; put a0 }
+  put (CtrVal a0) = do { putWord8 9; put a0 }
+  put (StdVal a0) = do { putWord8 10; put a0 }
+  put (CharVal a0) = do { putWord8 11; put a0 }
+  get = do
+    tag <- getWord8
+    case tag of
+      0 -> pure Bottom
+      1 -> RegVal <$> get
+      2 -> BackVal <$> get
+      3 -> MemVal <$> get
+      4 -> PtrVal <$> get
+      5 -> PcVal <$> get
+      6 -> LrVal <$> get
+      7 -> SpVal <$> get
+      8 -> ConVal <$> get
+      9 -> CtrVal <$> get
+      10 -> StdVal <$> get
+      11 -> CharVal <$> get
+      _ -> fail "invalid Value tag"
+
+instance Binary Control where
+  put x = do
+    put (control x)
+    put (lower x)
+    put (lowersame x)
+    put (lessthan x)
+    put (equal x)
+    put (greaterthan x)
+    put (higher x)
+    put (highersame x)
+    put (back x)
+  get = Control <$> get <*> get <*> get <*> get <*> get <*> get <*> get <*> get <*> get
+
+instance Binary a => Binary (PState a) where
+  put x = do
+    put (simtime x)
+    put (nextpc x)
+    put (cpsr x)
+    put (regfile x)
+    put (mem x)
+    put (shared x)
+    put (coords x)
+    put (targets x)
+    put (final x)
+    put (stableP x)
+    put (parallelP x)
+    put (busytime x)
+    put (busyPeriods x)
+  get = PState <$> get <*> get <*> get <*> get <*> get <*> get <*> get <*> get <*> get <*> get <*> get <*> get <*> get
 
 instance Binary OpCode where
-   put (OpCode w) = do {put (0 :: Word8); put w}
-   put BottomW = put (1 :: Word8)
-
-   get = do  t <- get :: Get Word8
-             case t of
-                  0 -> do {w <- get; return (OpCode w)}
-                  1 -> return BottomW
+  put (OpCode a0) = do { putWord8 0; put a0 }
+  put BottomW = do { putWord8 1 }
+  get = do
+    tag <- getWord8
+    case tag of
+      0 -> OpCode <$> get
+      1 -> pure BottomW
+      _ -> fail "invalid OpCode tag"
 
 instance Binary RegisterName where
-   put R0   = putWord8 0
-   put R1   = putWord8 1
-   put R2   = putWord8 2
-   put R3   = putWord8 3
-   put R4   = putWord8 4
-   put R5   = putWord8 5
-   put R6   = putWord8 6
-   put R7   = putWord8 7
-   put R8   = putWord8 8
-   put R9   = putWord8 9
-   put R10  = putWord8 10
-   put R11  = putWord8 11
-   put R12  = putWord8 12
-   put R13  = putWord8 13
-   put R14  = putWord8 14
-   put R15  = putWord8 15
-   put CPSR = putWord8 16
-   put SP   = putWord8 17
-   put FP   = putWord8 18
-   put IP   = putWord8 19
-   put LR   = putWord8 20
-   put PC   = putWord8 21
+  put = putWord8 . fromIntegral . fromEnum
+  get = do
+    tag <- getWord8
+    if fromIntegral tag <= fromEnum SL
+      then pure (toEnum (fromIntegral tag))
+      else fail "invalid register tag"
 
-   get = do t <- get :: Get Word8
-            case t of
-                  0 -> return R0
-                  1 -> return R1
-                  2 -> return R2
-                  3 -> return R3
-                  4 -> return R4
-                  5 -> return R5
-                  6 -> return R6
-                  7 -> return R7
-                  8 -> return R8
-                  9 -> return R9
-                  10 -> return R10
-                  11 -> return R11
-                  12 -> return R12
-                  13 -> return R13
-                  14 -> return R14
-                  15 -> return R15
-                  16 -> return CPSR
-                  17 -> return SP
-                  18 -> return FP
-                  19 -> return IP
-                  20 -> return LR
-                  21 -> return PC
-
-
-instance (Binary a) => Binary (Coord a) where
-   put (Coord vec) = put vec
-   get = do {vec <- get; return (Coord vec)}
-
+instance Binary a => Binary (Coord a) where
+  put (Coord xs) = mapM_ put (Vec.toList xs)
+  get = do
+    a <- get
+    b <- get
+    c <- get
+    pure (Coord (a Vec.:. b Vec.:. c Vec.:. ()))
 
 instance Binary Instruction where
-   put (Add op1 op2 op3) = do {put op1; put op2; put op3}
-   put (And op1 op2 op3) = do {put op1; put op2; put op3}
-   put (B op) = do {put op}
-   put (Beq op) = do {put op}
-   put (Bgt op) = do {put op}
-   put (Bic op1 op2 op3) = do {put op1; put op2; put op3}
-   put (Bl op) = do {put op}
-   put (Blt op) = do {put op}
-   put (Bne op) = do {put op}
-   put (Cmp op1 op2) = do {put op1; put op2}
-   put (Eor op1 op2 op3) = do {put op1; put op2; put op3}
-   put (Ldmia op1 op2) = do {put op1; put op2}
-   put (Ldmfd op1 op2) = do {put op1; put op2}
-   put (Ldr op1 op2) = do {put op1; put op2}
-   put (Ldrb op1 op2) = do {put op1; put op2}
-   put (Mov op1 op2) = do {put op1; put op2}
-   put (Mul op1 op2 op3) = do {put op1; put op2; put op3}
-   put (Orr op1 op2 op3) = do {put op1; put op2; put op3}
-   put (Stmfd op1 op2) = do {put op1; put op2}
-   put (Str op1 op2) = do {put op1; put op2}
-   put (Strb  op1 op2) = do {put op1; put op2}
-   put (Sub op1 op2 op3) = do {put op1; put op2; put op3}
-   put (Swi op) = do {put op}
-   put (PthreadMutexLock op) = do {put op}
-   put (PthreadCondWait  op) = do {put op}
-   put (PthreadMutexUnlock op) = do {put op}
-   put (PthreadMutexDestroy op) = do {put op}
-   put (PthreadCondSignal op) = do {put op}
-   put (PthreadMutexattrInit op) = do {put op}
-   put (PthreadMutexattrSetpshared op) = do {put op}
-   put (ShmOpen op) = do {put op}
-   put (ShmUnlink op) = do {put op}
-   put (Ftruncate op) = do {put op}
-   put (Mmap op) = do {put op}
-   put (Munmap op) = do {put op}
-   put (PthreadMutexInit op) = do {put op}
-   put (PthreadMutexattrDestroy op) = do {put op}
-   put (Fork op) = do {put op}
-   put (Waitpid op) = do {put op}
-   put Nop = putWord8 1 -- 40
-   put (Ble op) = do {put op}
-   put (Printf op) = do {put op}
-   put (Strh  op1 op2) = do {put op1; put op2}
-   put (Ldrh op1 op2) = do {put op1; put op2}
-   put (Bge op) = do {put op}
-   put (Bls op) = do {put op}
-   put (Ldrsh op1 op2) = do {put op1; put op2}
-   put (Mvn op1 op2) = do {put op1; put op2}
-   put (Rsb op1 op2 op3) = do {put op1; put op2; put op3}
-   put (Generic op1 ) = do {put op1 }
-   put (Movge op1 op2) = do {put op1; put op2}
-   put (Movne op1 op2) = do {put op1; put op2}
-   put (Moveq op1 op2) = do {put op1; put op2}
-   put (Movls op1 op2) = do {put op1; put op2}
-   put (Movhi op1 op2) = do {put op1; put op2}
-   put other = error $ "put? " ++ show other
+  put (Add a0 a1 a2) = do { putWord8 0; put a0; put a1; put a2 }
+  put (And a0 a1 a2) = do { putWord8 1; put a0; put a1; put a2 }
+  put (B a0) = do { putWord8 2; put a0 }
+  put (Beq a0) = do { putWord8 3; put a0 }
+  put (Bgt a0) = do { putWord8 4; put a0 }
+  put (Bic a0 a1 a2) = do { putWord8 5; put a0; put a1; put a2 }
+  put (Bl a0) = do { putWord8 6; put a0 }
+  put (Blt a0) = do { putWord8 7; put a0 }
+  put (Bx a0) = do { putWord8 8; put a0 }
+  put (Bne a0) = do { putWord8 9; put a0 }
+  put (Bge a0) = do { putWord8 10; put a0 }
+  put (Ble a0) = do { putWord8 11; put a0 }
+  put (Bls a0) = do { putWord8 12; put a0 }
+  put (Blo a0) = do { putWord8 13; put a0 }
+  put (Bhs a0) = do { putWord8 14; put a0 }
+  put (Bhi a0) = do { putWord8 15; put a0 }
+  put (Bcc a0) = do { putWord8 16; put a0 }
+  put (Adr a0 a1) = do { putWord8 17; put a0; put a1 }
+  put (Cmp a0 a1) = do { putWord8 18; put a0; put a1 }
+  put (Eor a0 a1 a2) = do { putWord8 19; put a0; put a1; put a2 }
+  put (Ldmia a0 a1) = do { putWord8 20; put a0; put a1 }
+  put (Ldmfd a0 a1) = do { putWord8 21; put a0; put a1 }
+  put (Ldr a0 a1) = do { putWord8 22; put a0; put a1 }
+  put (Ldrls a0 a1) = do { putWord8 23; put a0; put a1 }
+  put (Ldrb a0 a1) = do { putWord8 24; put a0; put a1 }
+  put (Ldrh a0 a1) = do { putWord8 25; put a0; put a1 }
+  put (Ldrsh a0 a1) = do { putWord8 26; put a0; put a1 }
+  put (Mov a0 a1) = do { putWord8 27; put a0; put a1 }
+  put (Movlt a0 a1) = do { putWord8 28; put a0; put a1 }
+  put (Movne a0 a1) = do { putWord8 29; put a0; put a1 }
+  put (Moveq a0 a1) = do { putWord8 30; put a0; put a1 }
+  put (Movge a0 a1) = do { putWord8 31; put a0; put a1 }
+  put (Movls a0 a1) = do { putWord8 32; put a0; put a1 }
+  put (Movhi a0 a1) = do { putWord8 33; put a0; put a1 }
+  put (Movcs a0 a1) = do { putWord8 34; put a0; put a1 }
+  put (Movcc a0 a1) = do { putWord8 35; put a0; put a1 }
+  put (Mvn a0 a1) = do { putWord8 36; put a0; put a1 }
+  put (Mul a0 a1 a2) = do { putWord8 37; put a0; put a1; put a2 }
+  put (SMul a0 a1 a2 a3) = do { putWord8 38; put a0; put a1; put a2; put a3 }
+  put (Orr a0 a1 a2) = do { putWord8 39; put a0; put a1; put a2 }
+  put (Stmfd a0 a1) = do { putWord8 40; put a0; put a1 }
+  put (Stmia a0 a1) = do { putWord8 41; put a0; put a1 }
+  put (Str a0 a1) = do { putWord8 42; put a0; put a1 }
+  put (Strb a0 a1) = do { putWord8 43; put a0; put a1 }
+  put (Strh a0 a1) = do { putWord8 44; put a0; put a1 }
+  put (Strsh a0 a1) = do { putWord8 45; put a0; put a1 }
+  put (Sub a0 a1 a2) = do { putWord8 46; put a0; put a1; put a2 }
+  put (Rsb a0 a1 a2) = do { putWord8 47; put a0; put a1; put a2 }
+  put (Swi a0) = do { putWord8 48; put a0 }
+  put Nop = do { putWord8 49 }
+  put (Ann1 a0) = do { putWord8 50; put a0 }
+  put (Ann2 a0 a1) = do { putWord8 51; put a0; put a1 }
+  put (Ann3 a0 a1 a2) = do { putWord8 52; put a0; put a1; put a2 }
+  put (Printf a0) = do { putWord8 53; put a0 }
+  put (Const a0) = do { putWord8 54; put a0 }
+  put (PThreadCreate a0) = do { putWord8 55; put a0 }
+  put (PThreadExit a0) = do { putWord8 56; put a0 }
+  put (Exit a0) = do { putWord8 57; put a0 }
+  put (PthreadMutexLock a0) = do { putWord8 58; put a0 }
+  put (PthreadCondWait a0) = do { putWord8 59; put a0 }
+  put (PthreadMutexUnlock a0) = do { putWord8 60; put a0 }
+  put (PthreadMutexDestroy a0) = do { putWord8 61; put a0 }
+  put (PthreadCondSignal a0) = do { putWord8 62; put a0 }
+  put (PthreadMutexattrInit a0) = do { putWord8 63; put a0 }
+  put (PthreadMutexattrSetpshared a0) = do { putWord8 64; put a0 }
+  put (ShmOpen a0) = do { putWord8 65; put a0 }
+  put (ShmUnlink a0) = do { putWord8 66; put a0 }
+  put (Ftruncate a0) = do { putWord8 67; put a0 }
+  put (Mmap a0) = do { putWord8 68; put a0 }
+  put (Munmap a0) = do { putWord8 69; put a0 }
+  put (PthreadMutexInit a0) = do { putWord8 70; put a0 }
+  put (PthreadMutexattrDestroy a0) = do { putWord8 71; put a0 }
+  put (Fork a0) = do { putWord8 72; put a0 }
+  put (Waitpid a0) = do { putWord8 73; put a0 }
+  put (Generic a0) = do { putWord8 74; put a0 }
+  get = do
+    tag <- getWord8
+    case tag of
+      0 -> Add <$> get <*> get <*> get
+      1 -> And <$> get <*> get <*> get
+      2 -> B <$> get
+      3 -> Beq <$> get
+      4 -> Bgt <$> get
+      5 -> Bic <$> get <*> get <*> get
+      6 -> Bl <$> get
+      7 -> Blt <$> get
+      8 -> Bx <$> get
+      9 -> Bne <$> get
+      10 -> Bge <$> get
+      11 -> Ble <$> get
+      12 -> Bls <$> get
+      13 -> Blo <$> get
+      14 -> Bhs <$> get
+      15 -> Bhi <$> get
+      16 -> Bcc <$> get
+      17 -> Adr <$> get <*> get
+      18 -> Cmp <$> get <*> get
+      19 -> Eor <$> get <*> get <*> get
+      20 -> Ldmia <$> get <*> get
+      21 -> Ldmfd <$> get <*> get
+      22 -> Ldr <$> get <*> get
+      23 -> Ldrls <$> get <*> get
+      24 -> Ldrb <$> get <*> get
+      25 -> Ldrh <$> get <*> get
+      26 -> Ldrsh <$> get <*> get
+      27 -> Mov <$> get <*> get
+      28 -> Movlt <$> get <*> get
+      29 -> Movne <$> get <*> get
+      30 -> Moveq <$> get <*> get
+      31 -> Movge <$> get <*> get
+      32 -> Movls <$> get <*> get
+      33 -> Movhi <$> get <*> get
+      34 -> Movcs <$> get <*> get
+      35 -> Movcc <$> get <*> get
+      36 -> Mvn <$> get <*> get
+      37 -> Mul <$> get <*> get <*> get
+      38 -> SMul <$> get <*> get <*> get <*> get
+      39 -> Orr <$> get <*> get <*> get
+      40 -> Stmfd <$> get <*> get
+      41 -> Stmia <$> get <*> get
+      42 -> Str <$> get <*> get
+      43 -> Strb <$> get <*> get
+      44 -> Strh <$> get <*> get
+      45 -> Strsh <$> get <*> get
+      46 -> Sub <$> get <*> get <*> get
+      47 -> Rsb <$> get <*> get <*> get
+      48 -> Swi <$> get
+      49 -> pure Nop
+      50 -> Ann1 <$> get
+      51 -> Ann2 <$> get <*> get
+      52 -> Ann3 <$> get <*> get <*> get
+      53 -> Printf <$> get
+      54 -> Const <$> get
+      55 -> PThreadCreate <$> get
+      56 -> PThreadExit <$> get
+      57 -> Exit <$> get
+      58 -> PthreadMutexLock <$> get
+      59 -> PthreadCondWait <$> get
+      60 -> PthreadMutexUnlock <$> get
+      61 -> PthreadMutexDestroy <$> get
+      62 -> PthreadCondSignal <$> get
+      63 -> PthreadMutexattrInit <$> get
+      64 -> PthreadMutexattrSetpshared <$> get
+      65 -> ShmOpen <$> get
+      66 -> ShmUnlink <$> get
+      67 -> Ftruncate <$> get
+      68 -> Mmap <$> get
+      69 -> Munmap <$> get
+      70 -> PthreadMutexInit <$> get
+      71 -> PthreadMutexattrDestroy <$> get
+      72 -> Fork <$> get
+      73 -> Waitpid <$> get
+      74 -> Generic <$> get
+      _ -> fail "invalid Instruction tag"
 
-
-   get = do t <- get :: Get Word8
-            case t of
-                 0 -> liftM3 Add get get get
-                 1 -> liftM3 And get get get
-                 2 -> liftM B get
-                 3 -> liftM Beq get
-                 4 -> liftM Bgt get
-                 5 -> liftM3 Bic get get get
-                 6 -> liftM Bl get
-                 7 -> liftM Blt get
-                 8 -> liftM Bne get
-                 9 -> liftM2 Cmp get get
-                 10 -> liftM3 Eor get get get
-                 11 -> liftM2 Ldmia get get
-                 12 -> liftM2 Ldmfd get get
-                 13 -> liftM2 Ldr get get
-                 14 -> liftM2 Ldrb get get
-                 15 -> liftM2 Mov get get
-                 16 -> liftM3 Mul get get get
-                 17 -> liftM3 Orr get get get
-                 19 -> liftM2 Stmfd get get
-                 20 -> liftM2 Str get get
-                 21 -> liftM2 Strb get get
-                 22 -> liftM3 Sub get get get
-                 23 -> liftM Swi get
-                 24 -> liftM PthreadMutexLock get
-                 25 -> liftM PthreadCondWait get
-                 26 -> liftM PthreadMutexUnlock get
-                 27 -> liftM PthreadMutexDestroy get
-                 28 -> liftM PthreadCondSignal get
-                 29 -> liftM PthreadMutexattrInit get
-                 30 -> liftM PthreadMutexattrSetpshared get
-                 31 -> liftM ShmOpen get
-                 32 -> liftM ShmUnlink get
-                 33 -> liftM Ftruncate get
-                 34 -> liftM Mmap get
-                 35 -> liftM Munmap get
-                 36 -> liftM PthreadMutexInit get
-                 37 -> liftM PthreadMutexattrDestroy get
-                 38 -> liftM Fork get
-                 39 -> liftM Waitpid get
-                 40 -> return Nop
-                 41 -> liftM Ble get
-                 42 -> liftM Printf get
-
-
-instance (Binary a) => Binary (AbsTaskState a) where
-   put (a@AbsTaskState {property = i, stage = s, task = t} )
-     = do put i
-          put s
-          put t
-
-   get = do i <- get
-            s <- get
-            t <- get
-            return (AbsTaskState {property = i, stage = s, task = t} )
-
-
-instance (Binary a) => Binary (Vec.Vec3 a) where
-   put vec = put (Vec.toList vec)
-   get = get
+instance Binary a => Binary (AbsTaskState a) where
+  put x = do
+    put (property x)
+    put (stage x)
+    put (task x)
+  get = AbsTaskState <$> get <*> get <*> get
 
 instance Binary Stage where
-  put FI  =  putWord8 0
-  put DI  =  putWord8 1
-  put EX  =  putWord8 2
-  put MEM =  putWord8 3
-  put WB  =  putWord8 4
-
-  get = do  t <- get :: Get Word8
-            case t of
-                 0 -> return FI
-                 1 -> return DI
-                 2 -> return EX
-                 3 -> return MEM
-                 4 -> return WB
+  put FI = do { putWord8 0 }
+  put DI = do { putWord8 1 }
+  put EX = do { putWord8 2 }
+  put MEM = do { putWord8 3 }
+  put WB = do { putWord8 4 }
+  get = do
+    tag <- getWord8
+    case tag of
+      0 -> pure FI
+      1 -> pure DI
+      2 -> pure EX
+      3 -> pure MEM
+      4 -> pure WB
+      _ -> fail "invalid Stage tag"
 
 instance Binary TaskState where
-  put (Ready t) = do {put t}
-  put (Fetched t s) = do { put t; put s}
-  put (Decoded t s) = do { put t; put s}
-  put (Stalled r t s) = do { put r; put t; put s}
-  put (Executed t s) = do { put t; put s}
-  put (Done t) = do { put t}
-
-  get = do  t <- get :: Get Word8
-            case t of
-                 0 -> do {t <- get; return (Ready t)}
-                 1 -> do {t <- get; s <- get; return (Fetched t s)}
-                 2 -> do {t <- get; s <- get; return (Decoded t s)}
-                 3 -> do {r <- get; t <- get; s <- get; return (Stalled r t s)}
-                 4 -> do {t <- get; s <- get; return (Executed t s)}
-                 5 -> do {t <- get; return (Done t)}
-
+  put (Ready a0) = do { putWord8 0; put a0 }
+  put (Fetched a0 a1) = do { putWord8 1; put a0; put a1 }
+  put (Decoded a0 a1) = do { putWord8 2; put a0; put a1 }
+  put (Stalled a0 a1 a2) = do { putWord8 3; put a0; put a1; put a2 }
+  put (Executed a0 a1) = do { putWord8 4; put a0; put a1 }
+  put (Done a0) = do { putWord8 5; put a0 }
+  get = do
+    tag <- getWord8
+    case tag of
+      0 -> Ready <$> get
+      1 -> Fetched <$> get <*> get
+      2 -> Decoded <$> get <*> get
+      3 -> Stalled <$> get <*> get <*> get
+      4 -> Executed <$> get <*> get
+      5 -> Done <$> get
+      _ -> fail "invalid TaskState tag"
 
 instance Binary Reason where
-  put Structural = put (0 :: Word8)
-  put Data = put (1 :: Word8)
-
-  get = do  t <- get :: Get Word8
-            case t of
-                 0 -> return Structural
-                 1 -> return Data
-
+  put Structural = do { putWord8 0 }
+  put Data = do { putWord8 1 }
+  get = do
+    tag <- getWord8
+    case tag of
+      0 -> pure Structural
+      1 -> pure Data
+      _ -> fail "invalid Reason tag"
 
 instance Binary Operand where
-  put (Aut op) = do {put op}
-  put (Bas n i) = do {put n; put i}
-  put (Con w) = do {put w}
-  put (Ind n) = do {put n}
-  put (Mrg l) = do {put l}
-  put (Pos op i) = do {put op; put i}
-  put (Reg n) = do {put n}
-  put (Rel i) = do { put i}
-  put (Lab s) = do {put s}
-  put (ArithShiftL n i) = do {put n; put i}
-  put (ArithShiftR n i) = do {put n; put i}
-  put (BinShiftL n i) = do {put n; put i}
-  put (BinShiftR n i) = do {put n; put i}
-  put (BasShift n i) = do { put n; put i}
-  put (ArithRegShiftL n i) = do {put n; put i}
-  put (ArithRegShiftR n i) = do {put n; put i}
-
-
-  get = do  t <- get :: Get Word8
-            case t of
-                 0 -> do {op <- get; return (Aut op)}
-                 1 -> do {n <- get; i <- get; return (Bas n i)}
-                 2 -> do {w <- get; return (Con w)}
-                 3 -> do {n <- get; return (Ind n)}
-                 4 -> do {l <- get; return (Mrg l)}
-                 5 -> liftM2 Pos get get
-                 6 -> liftM Reg get
-                 7 -> liftM Rel get
-                 8 -> liftM Lab get
-                 9 -> do {n <- get; i <- get; return (ArithShiftL n i)}
-                 10 -> do {n <- get; i <- get; return (ArithShiftR n i)}
-                 11 -> do {n <- get; i <- get; return (BinShiftL n i)}
-                 12 -> do {n <- get; i <- get; return (BinShiftR n i)}
-
-
-
+  put (Aut a0) = do { putWord8 0; put a0 }
+  put (Bas a0 a1) = do { putWord8 1; put a0; put a1 }
+  put (BasShift a0 a1) = do { putWord8 2; put a0; put a1 }
+  put (Con a0) = do { putWord8 3; put a0 }
+  put (Ind a0) = do { putWord8 4; put a0 }
+  put (Mrg a0) = do { putWord8 5; put a0 }
+  put (Pos a0 a1) = do { putWord8 6; put a0; put a1 }
+  put (Reg a0) = do { putWord8 7; put a0 }
+  put (Rel a0) = do { putWord8 8; put a0 }
+  put (Lab a0) = do { putWord8 9; put a0 }
+  put (LabRel a0 a1) = do { putWord8 10; put a0; put a1 }
+  put (ArithShiftL a0 a1) = do { putWord8 11; put a0; put a1 }
+  put (ArithShiftR a0 a1) = do { putWord8 12; put a0; put a1 }
+  put (ArithRegShiftL a0 a1) = do { putWord8 13; put a0; put a1 }
+  put (ArithRegShiftR a0 a1) = do { putWord8 14; put a0; put a1 }
+  put (BinShiftL a0 a1) = do { putWord8 15; put a0; put a1 }
+  put (BinShiftR a0 a1) = do { putWord8 16; put a0; put a1 }
+  get = do
+    tag <- getWord8
+    case tag of
+      0 -> Aut <$> get
+      1 -> Bas <$> get <*> get
+      2 -> BasShift <$> get <*> get
+      3 -> Con <$> get
+      4 -> Ind <$> get
+      5 -> Mrg <$> get
+      6 -> Pos <$> get <*> get
+      7 -> Reg <$> get
+      8 -> Rel <$> get
+      9 -> Lab <$> get
+      10 -> LabRel <$> get <*> get
+      11 -> ArithShiftL <$> get <*> get
+      12 -> ArithShiftR <$> get <*> get
+      13 -> ArithRegShiftL <$> get <*> get
+      14 -> ArithRegShiftR <$> get <*> get
+      15 -> BinShiftL <$> get <*> get
+      16 -> BinShiftR <$> get <*> get
+      _ -> fail "invalid Operand tag"
 
 instance Binary Task where
-   put (t@Task { taskInstr = a, taskNextPc = b, taskCpsr = c, taskRegisters = d,
-                 taskMemory = e, taskShared = f } )
-     =  do {put a; put b; put c; put d; put e; put f}
-
-   get = do a <- get
-            b <- get
-            c <- get
-            d <- get
-            e <- get
-            f <- get
-            return (Task { taskInstr = a, taskNextPc = b, taskCpsr = c, taskRegisters = d,
-                           taskMemory = e, taskShared = f } )
-
+  put x = do
+    put (taskInstr x)
+    put (taskNextPc x)
+    put (taskCpsr x)
+    put (taskRegisters x)
+    put (taskMemory x)
+    put (taskShared x)
+  get = Task <$> get <*> get <*> get <*> get <*> get <*> get
 
 instance Binary WCET where
-   put (w@WCET { taskcycles = a, delay = b, arrival = c, finish = d, cpu = e, busy = f } )
-     = do {put a; put b; put c; put d; put e; put f}
-
-   get = do a <- get
-            b <- get
-            c <- get
-            d <- get
-            e <- get
-            f <- get
-            return (WCET { taskcycles = a, arrival = c, finish = d, cpu = e, delay = b, busy = f } )
+  put x = do
+    put (taskcycles x)
+    put (arrival x)
+    put (finish x)
+    put (delay x)
+    put (cpu x)
+    put (busy x)
+  get = WCET <$> get <*> get <*> get <*> get <*> get <*> get

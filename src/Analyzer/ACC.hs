@@ -14,7 +14,8 @@
 -----------------------------------------------------------------------------
 {-# LANGUAGE FlexibleContexts #-}
 {-# LANGUAGE NamedFieldPuns #-}
-module Analyzer.ACC ( timeStamp, receiver, sender, defensive
+module Analyzer.ACC ( timeStamp, receiver, receiverWithLimit, sender, senderTo,
+                      senderToWithLimit, defensive
 
 ) where
 
@@ -29,12 +30,13 @@ import Data.Word
 import Text.Printf
 import Control.Exception
 import System.CPUTime
-import System.Cmd
+import System.Process (system)
 import qualified Data.Binary as Binary
 import qualified Data.ByteString.Lazy as ByteString
 import qualified Codec.Compression.GZip as GZip
 import System.IO.Unsafe
 import Control.Monad
+import Data.IORef (readIORef)
 
 -----------------------------------------------------------------------------
 -- Local libraries.
@@ -44,6 +46,7 @@ import Arm.Pipeline
 import Arm.Instruction
 import Analyzer.Certificate
 import Analyzer.Analysis
+import Analyzer.Frontier (defaultFlowBudget)
 import Analyzer.Semantics
 import Analyzer.ILP
 import Analyzer.Lattice
@@ -65,11 +68,22 @@ process
      -> Bool
      -> IO (Relations t, Relations t, Relations t, Cert (CPU t))
 
-process cert fname mode verbosity
+process = processWithLimit defaultFlowBudget
+
+processWithLimit
+  :: (Cost t, Show t, Ord t, Ord (Coord t), Show (Node (CPU t)), Show (Core t)) =>
+     Int
+     -> Maybe (Cert (CPU t))
+     -> FilePath
+     -> ReductionMode
+     -> Bool
+     -> IO (Relations t, Relations t, Relations t, Cert (CPU t))
+
+processWithLimit limit cert fname mode verbosity
   = do str <- readFile fname
 
        (r, linear, rel, acc, original, edges) <- timeStamp verbosity "FIXPOINT SOLVER= " $
-                                                 analysis str cert mode
+                                                 analysisWithLimit limit str cert mode
 
        let edges'  = pairsToEdges edges rel
            acc_ = Map.mapWithKey (\ k n -> unsafePerformIO (convert k n)) acc
@@ -101,23 +115,43 @@ receiver
   -> Bool
   -> IO Bool
 
-receiver str cert@Cert { invariants = acc, wcet = w, primal = p, dual = d }  mode verbosity
-  = do
-    (r, linear, rel, acc', original, edges) <- timeStamp verbosity "FIXPOINT CHECKER= " $
-                                               analysis str (Just cert) mode
+receiver = receiverWithLimit defaultFlowBudget
 
-    let edges' = pairsToEdges edges rel
+receiverWithLimit
+  :: Int
+  -> String
+  -> Cert (CPU WCET)
+  -> ReductionMode
+  -> Bool
+  -> IO Bool
 
-    let solutions = Just (w, p, d)
-        acc_ = Map.mapWithKey (\ k n -> unsafePerformIO (convert k n)) acc
-
-    wcets <- timeStamp verbosity "LP CHECKER= " $
-             calculation rel acc_ edges' mode Consumer solutions
-
-    let (verify, wcet', primal', dual') = head wcets
-    --let okay = verifyModel rel acc_ edges' (w, p, d)
-    --putStrLn ("WCET Verification= " ++ show (w, verify)) --okay
-    return verify
+receiverWithLimit limit str cert@Cert { wcet = w, primal = p, dual = d } mode verbosity
+  = catch checkReplay rejected
+  where
+    -- Reference validation deliberately recomputes the abstract evidence from
+    -- the source. The historical one-pass checker relies on coarse equality and
+    -- skips loop subgraphs; its published checking-time claim does not apply to
+    -- this recovery mode. No LP optimization is performed by the consumer.
+    checkReplay = do
+      putStrLn "REFERENCE REPLAY VALIDATION (recomputes abstract evidence)"
+      (_, _, rel, acc, original, edges) <- timeStamp verbosity "REFERENCE ANALYSIS= " $
+                                           analysisWithLimit limit str Nothing mode
+      let supplied = (invariants cert, iterations cert, edgeCount cert)
+          regenerated = (acc, original, edges)
+      if not (sameEvidence supplied regenerated)
+        then do
+          putStrLn "CERTIFICATE REJECTED: invariant or flow evidence differs from source analysis"
+          return False
+        else do
+          let edges' = pairsToEdges edges rel
+          acc' <- Map.traverseWithKey convert acc
+          results <- timeStamp verbosity "LP CERTIFICATE CHECK= " $
+                       calculation rel acc' edges' mode Consumer (Just (w, p, d))
+          return (not (null results) && all (\(valid, _, _, _) -> valid) results)
+    rejected :: SomeException -> IO Bool
+    rejected err = do
+      putStrLn ("CERTIFICATE REJECTED: " ++ displayException err)
+      return False
 
 defensive
   :: String -> ReductionMode -> Maybe (Cert (CPU WCET))
@@ -150,21 +184,24 @@ defensive fileName rmode boot
 
 acc str cert Reduced
   = do
-    cert'' <- chaoticTransf [] [] cert Reduced
-    serialize Reduced True (Map.size (invariants cert)) (invariants cert'')
-    return (str, cert'')
+    saveCertificate "certificate.bin" str Reduced True cert
+    return (str, cert)
 
 
 acc str cert NotReduced
   = do
-    cert'' <- chaoticTransf [] [] cert NotReduced
-    serialize NotReduced True 0 (invariants cert'')
-    return (str, cert'')
+    saveCertificate "certificate.bin" str NotReduced True cert
+    return (str, cert)
 
 
 sender :: String -> ReductionMode -> Bool -> IO (String, Cert (CPU WCET))
+sender = senderTo "certificate.bin"
 
-sender fileName rmode verbose
+senderTo :: FilePath -> String -> ReductionMode -> Bool -> IO (String, Cert (CPU WCET))
+senderTo = senderToWithLimit defaultFlowBudget
+
+senderToWithLimit :: Int -> FilePath -> String -> ReductionMode -> Bool -> IO (String, Cert (CPU WCET))
+senderToWithLimit limit certificatePath fileName rmode verbose
    =  do  let sourceFile = fileName ++ ".c"
               machineFile =  fileName ++ ".s"
               outputFile = fileName ++ "_out.c"
@@ -176,7 +213,7 @@ sender fileName rmode verbose
 
           --putStrLn (show (exit_s, exit_o, exit_d))
 
-          (r, linear, rel, cert) <- process Nothing machineFile rmode verbose
+          (r, linear, rel, cert) <- processWithLimit limit Nothing machineFile rmode verbose
           str <- readFile machineFile
           --putStrLn "Processing DWARF"
           --(table, vars) <- processDwarf sourceFile dwarf cert
@@ -184,17 +221,10 @@ sender fileName rmode verbose
           --dbc sourceFile vars
           --backannotation fileName cert table rel
 
-          cert' <- if rmode == Reduced
-                      then chaoticTransf r rel cert rmode >>= \c ->
-                           let Rel (_, expr, source) = (maximum rel)
-                               points = (fromInteger (ppoint (labelSt source))) +
-                                        (length (toListExpr expr)) + 1
-                           in  serialize rmode verbose points (invariants c) >>
-                           return c
-                      else serialize rmode verbose 0 (invariants cert) >>
-                           return cert
-
-          return (str, cert')
+          -- Preserve complete semantic state. The legacy lossy certificate
+          -- reduction below is not suitable for independent replay validation.
+          saveCertificate certificatePath str rmode verbose cert
+          return (str, cert)
 
 
 removePointAfterReduce r rel
@@ -238,19 +268,13 @@ chaoticTransf r rel cert@Cert { invariants } rmode
    return (cert { invariants = acc} )
 
 
-serialize mode verbose points acc
-  = do
-    --Binary.encodeFile "serial.txt" acc
-    --(ByteString.writeFile "serial.txt"  .  Binary.encode) acc
-    let string = (GZip.compress  .  Binary.encode) acc
-
-    when verbose
-         (putStrLn ("CERTIFICATE SIZE= " ++ show (round ((fromIntegral (ByteString.length string))/1024)) ++ "Kb"))
-
-    when (verbose && mode == Reduced)
-         (putStrLn ("REDUCTION OF PROGRAM POINTS= " ++ show points ++ " -> " ++ (show (Map.size acc))))
-
-    (ByteString.writeFile "certificate.bin" . GZip.compress  .  Binary.encode) acc
+saveCertificate path source mode verbose cert = do
+  usingTDM <- readIORef lrServerOff
+  let envelope = CertificateFile source (mode == Reduced) usingTDM cert
+  writeCertificateFile path envelope
+  when verbose $ do
+    bytes <- ByteString.readFile path
+    putStrLn ("COMPLETE CERTIFICATE SIZE= " ++ show (ByteString.length bytes) ++ " bytes")
 
 
 timeStamp :: Bool -> String -> IO t -> IO t

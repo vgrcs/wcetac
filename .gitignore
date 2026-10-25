@@ -1,0 +1,12 @@
+dist/
+dist-newstyle/
+cabal.project.local
+*.hi
+*.o
+*.dyn_hi
+*.dyn_o
+certificate.bin
+dependency.graphm
+dependency.graphml
+benchmark-results/
+__pycache__/

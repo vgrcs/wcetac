@@ -1,0 +1,6 @@
+
+READING ASSEMBLER /home/victorr/Workspace/WcetAI/wcetac/benchmarks/proof-audit/loop-bound/nested3x2.s
+
+REFERENCE REPLAY VALIDATION (recomputes abstract evidence)
+CERTIFICATE VALIDATION: OK (reference replay)
+

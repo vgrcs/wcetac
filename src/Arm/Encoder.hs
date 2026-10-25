@@ -21,7 +21,7 @@ where
 ----------------------------------------------------------------------
 -- Standard libraries.
 ----------------------------------------------------------------------
-import Data.Bits
+import Data.Bits hiding (And)
 import Data.Int
 import Data.Word
 import Data.Array
@@ -94,13 +94,22 @@ splitWord_ word (hi, lo)
 
 
 ----------------------------------------------------------------------
--- Encode an instruction into a Word32.
+-- Encode an instruction into the internal Word64 format (not ARM machine code).
 ----------------------------------------------------------------------
 encode
   :: Instruction
   -> Word64
 
-encode (Printf (Con cycles))
+-- Reject operands that the internal format cannot preserve.  In particular,
+-- never accept a truncated immediate or an aliased opcode as the input program.
+encode instruction
+  = let word = encodeUnchecked instruction
+    in case decode word of
+         Just decoded | decoded == instruction -> word
+         _ -> error ("Encode: unsupported or lossy representation of " ++ show instruction)
+
+encodeUnchecked :: Instruction -> Word64
+encodeUnchecked (Printf (Con cycles))
   = let w =  concatFields 0
              [ (13, 9, 0x1)                  -- type
              , (22, 14, 0x01)                 -- opcode
@@ -109,7 +118,7 @@ encode (Printf (Con cycles))
              ]
     in w
 
-encode (PThreadCreate (Con cycles))
+encodeUnchecked (PThreadCreate (Con cycles))
   = let w =  concatFields 0
              [ (13, 9, 0x1)                  -- type
              , (22, 14, 0x02)                 -- opcode
@@ -118,7 +127,7 @@ encode (PThreadCreate (Con cycles))
              ]
     in w
 
-encode (PThreadExit (Con cycles))
+encodeUnchecked (PThreadExit (Con cycles))
   = let w =  concatFields 0
              [ (13, 9, 0x1)                  -- type
              , (22, 14, 0x03)                  -- opcode
@@ -127,7 +136,7 @@ encode (PThreadExit (Con cycles))
              ]
     in w
 
-encode (Exit (Con cycles))
+encodeUnchecked (Exit (Con cycles))
   = let w =  concatFields 0
              [ (13, 9, 0x1)                  -- type
              , (22, 14, 0x04)                  -- opcode
@@ -137,7 +146,7 @@ encode (Exit (Con cycles))
     in w
 
 
-encode (PthreadMutexLock (Con cycles))
+encodeUnchecked (PthreadMutexLock (Con cycles))
   = let w =  concatFields 0
              [ (13, 9, 0x1)                 -- type
              , (22, 14, 0x05)                  -- opcode
@@ -146,7 +155,7 @@ encode (PthreadMutexLock (Con cycles))
              ]
     in w
 
-encode (PthreadCondWait (Con cycles))
+encodeUnchecked (PthreadCondWait (Con cycles))
   = let w =  concatFields 0
              [ (13, 9, 0x1)                 -- type
              , (22, 14, 0x06)                  -- opcode
@@ -155,7 +164,7 @@ encode (PthreadCondWait (Con cycles))
              ]
     in w
 
-encode (PthreadMutexUnlock (Con cycles))
+encodeUnchecked (PthreadMutexUnlock (Con cycles))
   = let w =  concatFields 0
              [ (13, 9, 0x1)                 -- type
              , (22, 14, 0x07)                  -- opcode
@@ -164,7 +173,7 @@ encode (PthreadMutexUnlock (Con cycles))
              ]
     in w
 
-encode (PthreadMutexDestroy (Con cycles))
+encodeUnchecked (PthreadMutexDestroy (Con cycles))
   = let w =  concatFields 0
              [ (13, 9, 0x1)                 -- type
              , (22, 14, 0x08)                  -- opcode
@@ -173,7 +182,7 @@ encode (PthreadMutexDestroy (Con cycles))
              ]
     in w
 
-encode (PthreadCondSignal (Con cycles))
+encodeUnchecked (PthreadCondSignal (Con cycles))
   = let w =  concatFields 0
              [ (13, 9, 0x1)                 -- type
              , (22, 14, 0x09)                  -- opcode
@@ -182,7 +191,7 @@ encode (PthreadCondSignal (Con cycles))
              ]
     in w
 
-encode (PthreadMutexattrInit (Con cycles))
+encodeUnchecked (PthreadMutexattrInit (Con cycles))
   = let w =  concatFields 0
              [ (13, 9, 0x1)                 -- type
              , (22, 14, 0x0A)                  -- opcode
@@ -191,7 +200,7 @@ encode (PthreadMutexattrInit (Con cycles))
              ]
     in w
 
-encode (PthreadMutexattrSetpshared (Con cycles))
+encodeUnchecked (PthreadMutexattrSetpshared (Con cycles))
   = let w =  concatFields 0
              [ (13, 9, 0x1)                 -- type
              , (22, 14, 0x0B)                  -- opcode
@@ -200,7 +209,7 @@ encode (PthreadMutexattrSetpshared (Con cycles))
              ]
     in w
 
-encode (PthreadMutexInit (Con cycles))
+encodeUnchecked (PthreadMutexInit (Con cycles))
   = let w =  concatFields 0
              [ (13, 9, 0x1)                 -- type
              , (22, 14, 0x0C)                  -- opcode
@@ -209,7 +218,7 @@ encode (PthreadMutexInit (Con cycles))
              ]
     in w
 
-encode (PthreadMutexattrDestroy (Con cycles))
+encodeUnchecked (PthreadMutexattrDestroy (Con cycles))
   = let w =  concatFields 0
              [ (13, 9, 0x1)                 -- type
              , (22, 14, 0x0D)                  -- opcode
@@ -219,7 +228,7 @@ encode (PthreadMutexattrDestroy (Con cycles))
     in w
 
 
-encode (ShmOpen (Con cycles))
+encodeUnchecked (ShmOpen (Con cycles))
   = let w =  concatFields 0
              [ (13, 9, 0x2)                 -- type
              , (22, 14, 0x01)                 -- opcode
@@ -229,7 +238,7 @@ encode (ShmOpen (Con cycles))
     in w
 
 
-encode (ShmUnlink (Con cycles))
+encodeUnchecked (ShmUnlink (Con cycles))
   = let w =  concatFields 0
              [ (13, 9, 0x2)                 -- type
              , (22, 14, 0x02)                  -- opcode
@@ -238,7 +247,7 @@ encode (ShmUnlink (Con cycles))
              ]
     in w
 
-encode (Ftruncate (Con cycles))
+encodeUnchecked (Ftruncate (Con cycles))
   = let w =  concatFields 0
              [ (13, 9, 0x2)                 -- type
              , (22, 14, 0x03)                  -- opcode
@@ -247,7 +256,7 @@ encode (Ftruncate (Con cycles))
              ]
     in w
 
-encode (Mmap (Con cycles))
+encodeUnchecked (Mmap (Con cycles))
   = let w =  concatFields 0
              [ (13, 9, 0x2)                 -- type
              , (22, 14, 0x04)                  -- opcode
@@ -256,7 +265,7 @@ encode (Mmap (Con cycles))
              ]
     in w
 
-encode (Munmap (Con cycles))
+encodeUnchecked (Munmap (Con cycles))
   = let w =  concatFields 0
              [ (13, 9, 0x2)                 -- type
              , (22, 14, 0x5)                  -- opcode
@@ -265,7 +274,7 @@ encode (Munmap (Con cycles))
              ]
     in w
 
-encode (Fork (Con cycles))
+encodeUnchecked (Fork (Con cycles))
   = let w =  concatFields 0
              [ (13, 9, 0x3)                 -- type
              , (22, 14, 0x01)                  -- opcode
@@ -274,7 +283,7 @@ encode (Fork (Con cycles))
              ]
     in w
 
-encode (Waitpid (Con cycles))
+encodeUnchecked (Waitpid (Con cycles))
   = let w =  concatFields 0
              [ (13, 9, 0x3)                 -- type
              , (22, 14, 0x02)                  -- opcode
@@ -283,7 +292,7 @@ encode (Waitpid (Con cycles))
              ]
     in w
 
-encode (Generic (Con cycles))
+encodeUnchecked (Generic (Con cycles))
   = let w =  concatFields 0
              [ (13, 9, 0x3)                 -- type
              , (22, 14, 0x03)                  -- opcode
@@ -295,83 +304,60 @@ encode (Generic (Con cycles))
 
 ----------------------------------------
 -- add three registers
-encode (Add (Reg r1) (Reg r2) op2)
+encodeUnchecked (Add (Reg r1) (Reg r2) op2)
   = let w1 = concatFields 0
                [ condAl                 -- condition
                , (24, 21, 0x04)         -- opcode
                , (19, 16, regIndex r2)  -- first operand register
                , (15, 12, regIndex r1)  -- destination register
                ]
-        w2 = concatFields 0
-               (case op2 of
-                  Reg r3
-                    -> [(25, 25, 0), (3, 0, regIndex r3)]   -- second operand is register
-                  Con c1
-                   -- -> [(25, 25, 1), (7, 0, to8to16to32 c1)]            -- 8-bit constant
-                    -> [(25, 25, 1), (11, 0, to16to32to64 c1)]            -- 16-bit constant
-               )
+        w2 = encodeRegOrImmediate op2
     in w1 .|. w2
 
 ----------------------------------------
 -- logical bit-wise and
-encode (And (Reg r1) (Reg r2) op2)
+encodeUnchecked (And (Reg r1) (Reg r2) op2)
   = let w1 = concatFields 0
                [ condAl                 -- condition
                , (24, 21, 0x08)         -- opcode
                , (19, 16, regIndex r2)  -- first operand register
                , (15, 12, regIndex r1)  -- destination register
                ]
-        w2 = concatFields 0
-               (case op2 of
-                  Reg r3
-                    -> [(3, 0, regIndex r3)]   -- second operand register
-                  Con c1
-                   -- -> [(7, 0, to8to16to32 c1)]            -- 8-bit constant
-                    -> [ (11, 0, to16to32to64 c1)
-                       ,(25, 25, 0x01)
-                      ]            -- 16-bit constant
-               )
+        w2 = encodeRegOrImmediate op2
     in w1 .|. w2
 
 ----------------------------------------
 -- branch unconditionally
-encode (B (Rel rel))
+encodeUnchecked (B (Rel rel))
   = encodeBranch  (31, 28, 0xE) rel
 
 
 ----------------------------------------
 -- branch if equal
-encode (Beq (Rel rel))
+encodeUnchecked (Beq (Rel rel))
   = encodeBranch condEq rel
 
 ----------------------------------------
 -- branch if greater than
-encode (Bgt (Rel rel))
+encodeUnchecked (Bgt (Rel rel))
   = encodeBranch condGt rel
 
 ----------------------------------------
 -- bit clear
-encode (Bic (Reg r1) (Reg r2) op2)
+encodeUnchecked (Bic (Reg r1) (Reg r2) op2)
   = let w1 = concatFields 0
                [ condAl                 -- condition
                , (24, 21, 0x0E)         -- opcode
                , (19, 16, regIndex r2)  -- first operand register
                , (15, 12, regIndex r1)  -- destination register
                ]
-        w2 = concatFields 0
-               (case op2 of
-                  Reg r3
-                    -> [(3, 0, regIndex r3)]   -- second operand register
-                  Con c1
-                   -- -> [(7, 0, to8to16to32 c1)]            -- 8-bit constant
-                    -> [(11, 0, to16to32to64 c1)]            -- 16-bit constant
-               )
+        w2 = encodeRegOrImmediate op2
     in w1 .|. w2
 
 
 ----------------------------------------
 -- load a label into a register
-encode (Adr (Reg r1)  (Rel label))
+encodeUnchecked (Adr (Reg r1)  (Rel label))
   = if label > 0
        then  concatFields 0
                [ condAl                 -- condition
@@ -396,39 +382,39 @@ encode (Adr (Reg r1)  (Rel label))
 
 ----------------------------------------
 -- branch and link
-encode (Bl (Rel rel))
+encodeUnchecked (Bl (Rel rel))
   = encodeBranch (31, 28, 0xE) rel .|. concatFields 0 [(24, 24, 1)]
 
 ----------------------------------------
 -- branch if less than
-encode (Blt (Rel rel))
+encodeUnchecked (Blt (Rel rel))
   = encodeBranch condLt rel
 
 ----------------------------------------
 -- branch if not equal
-encode (Bne (Rel rel))
+encodeUnchecked (Bne (Rel rel))
   = encodeBranch condNe rel
 
 ----------------------------------------
 -- branch if greater than or equal
-encode (Bge (Rel rel))
+encodeUnchecked (Bge (Rel rel))
   = encodeBranch condGe rel
 
 ----------------------------------------
 -- branch if less than or equal
-encode (Ble (Rel rel))
+encodeUnchecked (Ble (Rel rel))
   = encodeBranch condLe rel
 
 
 ----------------------------------------
 -- branch if below or equal
-encode (Bls (Rel rel))
+encodeUnchecked (Bls (Rel rel))
   = encodeBranch condLs rel
 
 
 ----------------------------------------
 -- compare two operands
-encode (Cmp (Reg r1) op2)
+encodeUnchecked (Cmp (Reg r1) op2)
   = let w1 = concatFields 0
                [ condAl                  -- condition
                , (24, 21, 0x0A)          -- opcode
@@ -439,52 +425,45 @@ encode (Cmp (Reg r1) op2)
 
 ----------------------------------------
 -- logical bit-wise exclusive or
-encode (Eor (Reg r1) (Reg r2) op2)
+encodeUnchecked (Eor (Reg r1) (Reg r2) op2)
   = let w1 = concatFields 0
                [ condAl                 -- condition
                , (24, 21, 0x01)         -- opcode
                , (19, 16, regIndex r2)  -- first operand register
                , (15, 12, regIndex r1)  -- destination register
                ]
-        w2 = concatFields 0
-               (case op2 of
-                  Reg r3
-                    -> [(3, 0, regIndex r3)]   -- second operand register
-                  Con c1
-                   -- -> [(7, 0, to8to16to32 c1)]            -- 8-bit constant
-                    -> [(11, 0, to16to32to64 c1)]            -- 16-bit constant
-               )
+        w2 = encodeRegOrImmediate op2
     in w1 .|. w2
 
 ----------------------------------------
 -- load multiple registers
-encode (Ldmia op1 (Mrg regs))
+encodeUnchecked (Ldmia op1 (Mrg regs))
   = encodeMReg 0x0 0x0 op1 regs
 
-encode (Ldmfd op1 (Mrg regs))
+encodeUnchecked (Ldmfd op1 (Mrg regs))
   = encodeMReg 0x0 0x0 op1 regs
 
 ----------------------------------------
 -- load register
-encode (Ldr (Reg r1) op2)
+encodeUnchecked (Ldr (Reg r1) op2)
   = encodeLdrStr 0x0 0x1 0x0 r1 op2  condAl
 
 ----------------------------------------
 -- load register, unsigned byte
-encode (Ldrb (Reg r1) op2)
+encodeUnchecked (Ldrb (Reg r1) op2)
   = encodeLdrStr 0x0 0x0 0x0 r1 op2  condAl
 
 -- load register, half word
-encode (Ldrh (Reg r1) op2)
+encodeUnchecked (Ldrh (Reg r1) op2)
   = encodeLdrStr 0x0 0x0 0x1 r1 op2  condAl
 
 -- load register, half word
-encode (Ldrsh (Reg r1) op2)
+encodeUnchecked (Ldrsh (Reg r1) op2)
   = encodeLdrStr 0x0 0x1 0x1 r1 op2  condAl
 
 ----------------------------------------
 -- move register to register
-encode (Mov (Reg r1) op2)
+encodeUnchecked (Mov (Reg r1) op2)
   = let w1 = concatFields 0
                [ condAl                  -- condition
                , (24, 21, 0x0D)          -- opcode
@@ -493,7 +472,7 @@ encode (Mov (Reg r1) op2)
         w2 = encodeOp2 op2
     in w1 .|. w2
 
-encode (Movlt (Reg r1) op2)
+encodeUnchecked (Movlt (Reg r1) op2)
   = let w1 = concatFields 0
                [ condLt                  -- condition
                , (24, 21, 0x0D)          -- opcode
@@ -502,7 +481,7 @@ encode (Movlt (Reg r1) op2)
         w2 = encodeOp2 op2
     in w1 .|. w2
 
-encode (Movne (Reg r1) op2)
+encodeUnchecked (Movne (Reg r1) op2)
   = let w1 = concatFields 0
                [ condNe                  -- condition
                , (24, 21, 0x0D)          -- opcode
@@ -511,7 +490,7 @@ encode (Movne (Reg r1) op2)
         w2 = encodeOp2 op2
     in w1 .|. w2
 
-encode (Moveq (Reg r1) op2)
+encodeUnchecked (Moveq (Reg r1) op2)
   = let w1 = concatFields 0
                [ condEq                  -- condition
                , (24, 21, 0x0D)          -- opcode
@@ -520,7 +499,7 @@ encode (Moveq (Reg r1) op2)
         w2 = encodeOp2 op2
     in w1 .|. w2
 
-encode (Movls (Reg r1) op2)
+encodeUnchecked (Movls (Reg r1) op2)
   = let w1 = concatFields 0
                [ condLs                  -- condition
                , (24, 21, 0x0D)          -- opcode
@@ -529,7 +508,7 @@ encode (Movls (Reg r1) op2)
         w2 = encodeOp2 op2
     in w1 .|. w2
 
-encode (Movhi (Reg r1) op2)
+encodeUnchecked (Movhi (Reg r1) op2)
   = let w1 = concatFields 0
                [ condHi                  -- condition
                , (24, 21, 0x0D)          -- opcode
@@ -538,7 +517,7 @@ encode (Movhi (Reg r1) op2)
         w2 = encodeOp2 op2
     in w1 .|. w2
 
-encode (Movge (Reg r1) op2)
+encodeUnchecked (Movge (Reg r1) op2)
   = let w1 = concatFields 0
                [ condGe                  -- condition
                , (24, 21, 0x0D)          -- opcode
@@ -549,7 +528,7 @@ encode (Movge (Reg r1) op2)
 
 ----------------------------------------
 -- move register to register
-encode (Mvn (Reg r1) op2)
+encodeUnchecked (Mvn (Reg r1) op2)
   = let w1 = concatFields 0
                [ condAl                  -- condition
                , (24, 21, 0x05)          -- opcode
@@ -560,7 +539,7 @@ encode (Mvn (Reg r1) op2)
 
 ----------------------------------------
 -- multiply
-encode (Mul (Reg r1) (Reg r2) (Reg r3))
+encodeUnchecked (Mul (Reg r1) (Reg r2) (Reg r3))
   = concatFields 0
       [ condAl
       , (19, 16, regIndex r1)
@@ -572,7 +551,7 @@ encode (Mul (Reg r1) (Reg r2) (Reg r3))
 
 ----------------------------------------
 -- multiply
-encode (SMul (Reg r1) (Reg r2) (Reg r3) (Reg r4))
+encodeUnchecked (SMul (Reg r1) (Reg r2) (Reg r3) (Reg r4))
   = concatFields 0
       [ condAl
       , (19, 16, regIndex r1)
@@ -585,102 +564,80 @@ encode (SMul (Reg r1) (Reg r2) (Reg r3) (Reg r4))
 
 ----------------------------------------
 -- logical bit-wise or
-encode (Orr (Reg r1) (Reg r2) op2)
+encodeUnchecked (Orr (Reg r1) (Reg r2) op2)
   = let w1 = concatFields 0
                [ condAl                 -- condition
                , (24, 21, 0x0C)         -- opcode
                , (19, 16, regIndex r2)  -- first operand register
                , (15, 12, regIndex r1)  -- destination register
                ]
-        w2 = concatFields 0
-               (case op2 of
-                  Reg r3
-                    -> [(3, 0, regIndex r3)]   -- second operand register
-                  Con c1
-                   -- -> [(7, 0, to8to16to32 c1)]            -- 8-bit constant
-                    -> [(11, 0, to16to32to64 c1)]            -- 16-bit constant
-               )
+        w2 = encodeRegOrImmediate op2
     in w1 .|. w2
 
 ----------------------------------------
 -- load multiple registers
-encode (Stmia op1 (Mrg regs))
+encodeUnchecked (Stmia op1 (Mrg regs))
   = encodeMReg 0x1 0x1 op1 regs
 
-encode (Stmfd op1 (Mrg regs))
+encodeUnchecked (Stmfd op1 (Mrg regs))
   = encodeMReg 0x1 0x0 op1 regs
 ----------------------------------------
 -- store register
-encode (Str (Reg r1) op2)
+encodeUnchecked (Str (Reg r1) op2)
   = encodeLdrStr 0x1 0x1 0x0 r1 op2  condAl
 
 ----------------------------------------
 -- store register
-encode (Strh (Reg r1) op2)
+encodeUnchecked (Strh (Reg r1) op2)
   = encodeLdrStr 0x1 0x0 0x1 r1 op2  condAl
 
 ----------------------------------------
 -- store register, unsigned byte
-encode (Strb (Reg r1) op2)
+encodeUnchecked (Strb (Reg r1) op2)
   = encodeLdrStr 0x1 0x0 0x0 r1 op2   condAl
 
 ----------------------------------------
 -- add three registers
-encode (Sub (Reg r1) (Reg r2) op2)
+encodeUnchecked (Sub (Reg r1) (Reg r2) op2)
   = let w1 = concatFields 0
                [ condAl                 -- condition
                , (24, 21, 0x02)         -- opcode
                , (19, 16, regIndex r2)  -- first operand register
                , (15, 12, regIndex r1)  -- destination register
                ]
-        w2 = concatFields 0
-               (case op2 of
-                  Reg r3
-                    -> [(3, 0, regIndex r3)]   -- second operand register
-                  Con c1
-                    -- -> [(25, 25, 1), (7, 0, to8to16to32 c1)]            -- 8-bit constant
-                    -> [(25, 25, 1), (11, 0, to16to32to64 c1)]            -- 16-bit constant (11)
-
-               )
+        w2 = encodeRegOrImmediate op2
     in  w1 .|. w2
 
 
 ----------------------------------------
 -- add three registers
-encode (Rsb (Reg r1) (Reg r2) op2)
+encodeUnchecked (Rsb (Reg r1) (Reg r2) op2)
   = let w1 = concatFields 0
                [ condAl                 -- condition
                , (24, 21, 0x03)         -- opcode
                , (19, 16, regIndex r2)  -- first operand register
                , (15, 12, regIndex r1)  -- destination register
                ]
-        w2 = concatFields 0
-               (case op2 of
-                  Reg r3
-                    -> [(3, 0, regIndex r3)]   -- second operand register
-                  Con c1
-                    -- -> [(25, 25, 1), (7, 0, to8to16to32 c1)]            -- 8-bit constant
-                    -> [(25, 25, 1), (11, 0, to16to32to64 c1)]            -- 16-bit constant (11)
-
-               )
+        w2 = encodeRegOrImmediate op2
     in  w1 .|. w2
 
 ----------------------------------------
 -- software interrupt
-encode (Swi (Con c))
+encodeUnchecked (Swi (Con c))
   = concatFields 0 [ condAl
                    , (27, 24, 0xF)
-                   ] .|. (to16to32to64 c)
+                   , (23, 0, fromIntegral c)
+                   ]
 
 
-encode (b) = error ("Encode: " ++ show b)
+encodeUnchecked (b) = error ("Encode: " ++ show b)
 ----------------------------------------------------------------------
 -- helper functions
 
 encodeBranch cond rel
-  = concatFields 0 [ cond,
-  (27, 25, 0x5)
-  ] .|. (to16to32to64 rel)
+  | rel < -32768 || rel > 32767
+      = error ("Encode: branch displacement outside signed 16-bit range: " ++ show rel)
+  | otherwise = concatFields 0 [ cond, (27, 25, 0x5) ] .|. to16to32to64 rel
 
 
 to16to32 n = (fromIntegral (fromIntegral n :: Word16) :: Word32)
@@ -688,6 +645,11 @@ to16to32 n = (fromIntegral (fromIntegral n :: Word16) :: Word32)
 to16to32to64 n = (fromIntegral (fromIntegral (fromIntegral n :: Word16) :: Word32) :: Word64)
 
 to8to16to32 n = (fromIntegral (fromIntegral (fromIntegral n :: Word8) :: Word16) :: Word32)
+
+-- Preserve the existing accepted operand subset for three-operand arithmetic.
+encodeRegOrImmediate op@(Reg _) = encodeOp2 op
+encodeRegOrImmediate op@(Con _) = encodeOp2 op
+encodeRegOrImmediate op = error ("Encode: unsupported arithmetic operand " ++ show op)
 
 encodeOp2 op
   = concatFields 0
@@ -697,7 +659,7 @@ encodeOp2 op
         Con c1
           -> [ (25, 25, 0x01)         -- ``#'' field
              --, (7, 0, to8to16to32 c1)             -- 8-bit immediate
-             , (11, 0, to16to32to64 c1)             -- 16-bit immediate
+             , (11, 0, fromIntegral c1)             -- 12-bit immediate
              ]
         ArithShiftL r c1
           -> [  (3, 0, regIndex r)
@@ -706,7 +668,7 @@ encodeOp2 op
              , (33, 33, 0x00)             -- 8-bit immediate
              , (34, 34, 0x00)
              , (35, 35, 0x00)
-             , (9, 4, to16to32to64 c1)             -- 16-bit immediate
+             , (9, 4, fromIntegral c1)             -- 16-bit immediate
              ]
         ArithShiftR r c1
           -> [  (3, 0, regIndex r)
@@ -715,7 +677,7 @@ encodeOp2 op
              , (33, 33, 0x01)             -- 8-bit immediate
              , (34, 34, 0x00)
              , (35, 35, 0x00)
-             , (9, 4, to16to32to64 c1)             -- 16-bit immediate
+             , (9, 4, fromIntegral c1)             -- 16-bit immediate
              ]
         BinShiftL r c1
           -> [  (3, 0, regIndex r)
@@ -724,7 +686,7 @@ encodeOp2 op
              , (33, 33, 0x00)             -- 8-bit immediate
              , (34, 34, 0x01)
              , (35, 35, 0x00)
-             , (9, 4, to16to32to64 c1)             -- 16-bit immediate
+             , (9, 4, fromIntegral c1)             -- 16-bit immediate
              ]
         BinShiftR r c1
           -> [  (3, 0, regIndex r)
@@ -733,7 +695,7 @@ encodeOp2 op
              , (33, 33, 0x01)             -- 8-bit immediate
              , (34, 34, 0x01)             -- 8-bit immediate
              , (35, 35, 0x00)
-             , (9, 4, to16to32to64 c1)             -- 16-bit immediate
+             , (9, 4, fromIntegral c1)             -- 16-bit immediate
              ]
         ArithRegShiftL r1 r2
           -> [  (3, 0, regIndex r1)
@@ -753,6 +715,7 @@ encodeOp2 op
              , (35, 35, 0x01)
              , (7, 4, regIndex r2)             -- 16-bit immediate
              ]
+        other -> error ("Encode: unsupported data operand " ++ show other)
        )
 
 -- encode a multiple register load or store
@@ -774,6 +737,7 @@ encodeMReg ls mode op1 regs
                   Reg reg
                     -> [ (19, 16, regIndex reg)
                        ]
+                  other -> error ("Encode: unsupported multiple-transfer base " ++ show other)
                )
         w3 = concatFields 0
                (map (\reg -> let i = fromIntegral (regIndex reg) in (i, i, 1)) regs)
@@ -882,7 +846,6 @@ encodeLdrStr ls bw extra r1 op2 cond
                        ]
                   other -> error $ "encode" ++ show other
                )
-	res = w1 .|. w2
     in  w1 .|. w2
     {-in case op2 of
             Con _ -> error (show (op2, splitWord w2 (11, 0)))
@@ -901,9 +864,9 @@ concatFields
 
 concatFields word [] = word
 concatFields word ((hi, lo, val) : fields)
-  = let mask = fromIntegral (2 ^ (hi - lo + 1) - 1)
-        val' = val .&. mask
-    in concatFields (word .|. (val' `shiftL` lo)) fields
+  | val > mask = error ("Encode: value " ++ show val ++ " does not fit field " ++ show (hi, lo))
+  | otherwise = concatFields (word .|. (val `shiftL` lo)) fields
+  where mask = 2 ^ (hi - lo + 1) - 1
 
 
 
@@ -919,7 +882,9 @@ regIndex IP = (fromIntegral . (index (R0, CPSR))) R12
 regIndex SP = (fromIntegral . (index (R0, CPSR))) R13
 regIndex LR = (fromIntegral . (index (R0, CPSR))) R14
 regIndex PC = (fromIntegral . (index (R0, CPSR))) R15
-regIndex r  = (fromIntegral . (index (R0, CPSR))) r
+regIndex r
+  | fromEnum r <= fromEnum R15 = fromIntegral (fromEnum r)
+  | otherwise = error ("Encode: unsupported register " ++ show r)
 
 
 

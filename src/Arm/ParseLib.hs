@@ -28,6 +28,7 @@ module Arm.ParseLib
 
 import Data.Char
 import Control.Monad
+import Control.Applicative (Alternative(empty, (<|>)))
 
 infixr 5 +++
 
@@ -38,6 +39,17 @@ newtype Parser a   = P (String -> [(a,String)])
 instance Functor Parser where
    -- map         :: (a -> b) -> (Parser a -> Parser b)
    fmap f (P p)    = P (\inp -> [(f v, out) | (v,out) <- p inp])
+
+instance Applicative Parser where
+   pure v = P (\inp -> [(v,inp)])
+   (<*>) = ap
+
+instance Alternative Parser where
+   empty = P (const [])
+   P p <|> P q = P (\inp -> p inp ++ q inp)
+
+instance MonadFail Parser where
+   fail _ = empty
 
 instance Monad Parser where
    -- return      :: a -> Parser a

@@ -1,0 +1,10 @@
+
+READING ASSEMBLER /home/victorr/Workspace/WcetAI/wcetac/data/minmax.s
+
+USING THE LR-SERVER ABSTRACTION
+REFERENCE REPLAY VALIDATION (recomputes abstract evidence)
+REFERENCE ANALYSIS=  : 0.132 sec
+LP CERTIFICATE CHECK=  : 0.006 sec
+REFERENCE VALIDATION TIME= : 2.481 sec
+CERTIFICATE VALIDATION: OK (reference replay)
+

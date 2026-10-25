@@ -1,0 +1,9 @@
+
+READING ASSEMBLER /home/victorr/Workspace/WcetAI/wcetac/data/ud.s
+
+FIXPOINT SOLVER=  : 0.420 sec
+LP SOLVER=  : 0.018 sec
+WCET= 3465.0
+COMPLETE CERTIFICATE SIZE= 1320855 bytes
+GENERATION TIME SUPPLIER= : 25.833 sec
+

@@ -1,4 +1,4 @@
-{-# LANGUAGE MultiParamTypeClasses,FlexibleInstances, TypeSynonymInstances #-}
+{-# LANGUAGE MultiParamTypeClasses,FlexibleInstances, TypeSynonymInstances, FlexibleContexts #-}
 module AMPL.AMPL
             (Set, Param, Param_, LPVal (..), Solution, Solution_, RowSolution, RowSolution_,
              Expr (..),   -- ^ types

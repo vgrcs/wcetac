@@ -1,0 +1,6 @@
+
+READING ASSEMBLER /home/victorr/Workspace/WcetAI/wcetac/benchmarks/proof-audit/loop-bound/branching5.s
+
+REFERENCE REPLAY VALIDATION (recomputes abstract evidence)
+CERTIFICATE VALIDATION: OK (reference replay)
+

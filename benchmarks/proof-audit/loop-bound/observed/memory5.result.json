@@ -1,0 +1,16 @@
+{
+  "command": [
+    "/tmp/wcetac-recovery-baseline",
+    "--datadir",
+    "/tmp/wcetac-loop-audit",
+    "--noreduce",
+    "--certificate",
+    "/tmp/wcetac-loop-audit/memory5/certificate.bin",
+    "memory5",
+    "+RTS",
+    "-M1024m",
+    "-RTS"
+  ],
+  "exit": 1,
+  "elapsed": 0.065
+}

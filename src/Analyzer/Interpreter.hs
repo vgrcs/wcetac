@@ -14,7 +14,7 @@
 {-# LANGUAGE NamedFieldPuns  #-}
 {-# LANGUAGE FlexibleContexts #-}
 {-# LANGUAGE UndecidableInstances #-}
-module Analyzer.Interpreter ( transf, targetPc,
+module Analyzer.Interpreter ( transf, transfFrontier, targetPc,
 
 ) where
 
@@ -107,6 +107,26 @@ transf side r
             step = (sim . expr) r
             eval = lift r step side
         apply s eval
+
+
+-- | Transfer a single live continuation. Unlike 'transf', this does not read
+-- accumulated invariants, invoke chaotic iteration, or infer an edge count.
+-- The caller supplies only the current source node and checks feasibility.
+-- Keeping store separate from chaotic also handles a self-edge correctly.
+transfFrontier
+   :: (Show a, Cost a, Ord a, FiveStagePipeline a)
+   => Rel (St (CPU a))
+   -> St (CPU a)
+   -> IO (Rel (St (CPU a)), Invs (CPU a))
+transfFrontier r s = do
+  cpu <- read (invs s) r
+  current <- updateCallingContext r cpu
+  result <- evalStateT simulate
+    SimContext { simRel = r, simCPU = current { active = activeSt s, stable = False },
+                 simTask = Nothing, simInstrs = toListExpr (expr r) }
+  actual <- returnCallingContext r result
+  stored <- store (invs s) actual result
+  return (actual, stored)
 
 
 targetInstr

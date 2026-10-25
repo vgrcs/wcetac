@@ -1,0 +1,9 @@
+
+READING ASSEMBLER /home/victorr/Workspace/WcetAI/wcetac/data/minmax.s
+
+FIXPOINT SOLVER=  : 0.301 sec
+LP SOLVER=  : 0.033 sec
+WCET= 824.0
+COMPLETE CERTIFICATE SIZE= 120525 bytes
+GENERATION TIME SUPPLIER= : 1.501 sec
+

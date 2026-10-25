@@ -1,0 +1,9 @@
+
+READING ASSEMBLER /home/victorr/Workspace/WcetAI/wcetac/data/matmult.s
+
+FIXPOINT SOLVER=  : 0.335 sec
+LP SOLVER=  : 0.053 sec
+WCET= 2322.0
+COMPLETE CERTIFICATE SIZE= 186471 bytes
+GENERATION TIME SUPPLIER= : 2.535 sec
+

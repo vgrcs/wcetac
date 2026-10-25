@@ -23,9 +23,7 @@ module Analyzer.ValueAbstraction ( Value (..), Interval, Control (..), toInt32, 
 -- Standard libraries.
 -----------------------------------------------------------------------------
 import Data.Word
-import Data.Bits
-import Data.Map
-import Data.Maybe
+import Data.Map (Map)
 import Data.Number.PartialOrd
 
 
@@ -83,28 +81,38 @@ data Control = Control { control :: Word32,
 instance Eq Control where
   a == b = control a == control b
 
-normalize (a, b) = if toInt32 a <= toInt32 b then (a, b) else (b, a)
+-- Intervals use signed ordering, but arithmetic is the machine's modulo-2^32
+-- arithmetic.  Wrapping a mathematical range across the signed discontinuity
+-- needs two intervals; this domain conservatively uses the full range instead.
+machineRange :: Integer -> Integer -> Interval
+machineRange lo hi
+  | lo > hi = error "invalid interval bounds"
+  | (lo - min_value) `div` modulus == (hi - min_value) `div` modulus
+      = (fromInteger lo, fromInteger hi)
+  | otherwise = (fromInteger min_value, fromInteger max_value)
+  where modulus = 4294967296
 
 instance Num Interval where
   (a,b) + (c,d)
     = let (a', b') =  (toInt32 a, toInt32 b)
           (c', d') =  (toInt32 c, toInt32 d)
-          (x, y) =  (max min_value (a' + c'), min max_value (b' + d'))
-      in normalize (fromIntegral x :: Word32, fromIntegral y :: Word32)
+      in machineRange (a' + c') (b' + d')
   (a,b) - (c,d)
     = let (a', b') =  (toInt32 a, toInt32 b)
           (c', d') =  (toInt32 c, toInt32 d)
-          (x, y) =  (max min_value (a' - c'), min max_value (b' - d'))
-      in normalize (fromIntegral x :: Word32, fromIntegral y :: Word32)
+      in machineRange (a' - d') (b' - c')
   (a,b) * (c,d)
     = let (a', b') =  (toInt32 a, toInt32 b)
           (c', d') =  (toInt32 c, toInt32 d)
-      in normalize
-         ( fromIntegral (min (min (a' * c') (a' * d')) (min (b' * c') (b' * d'))) :: Word32,
-           fromIntegral (max (max (a' * c') (a' * d')) (max (b' * c') (b' * d'))) :: Word32 )
-  abs (a, b) = (abs a, abs b)
+          products = [a' * c', a' * d', b' * c', b' * d']
+      in machineRange (minimum products) (maximum products)
+  abs (a, b)
+    = let a' = toInt32 a
+          b' = toInt32 b
+          lo = if a' <= 0 && b' >= 0 then 0 else min (abs a') (abs b')
+      in machineRange lo (max (abs a') (abs b'))
   fromInteger a = (fromIntegral a :: Word32, fromIntegral a :: Word32)
-  signum (a,b) = error $ "signum not implemented for Interval"
+  signum (a,b) = (fromInteger (signum (toInt32 a)), fromInteger (signum (toInt32 b)))
 
 
 
@@ -168,7 +176,7 @@ max_value :: Integer
 max_value = 2147483647
 
 min_value :: Integer
-min_value = -512
+min_value = -2147483648
 
 
 toInt32

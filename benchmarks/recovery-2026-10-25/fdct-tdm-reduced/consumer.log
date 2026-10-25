@@ -1,0 +1,7 @@
+
+READING ASSEMBLER /home/victorr/Workspace/WcetAI/wcetac/data/fdct.s
+
+REFERENCE REPLAY VALIDATION (recomputes abstract evidence)
+CERTIFICATE REJECTED: heap overflow
+REFERENCE VALIDATION TIME= : 2.665 sec
+CERTIFICATE VALIDATION: FAILED: reference validation failed
