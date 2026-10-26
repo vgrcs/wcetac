@@ -19,6 +19,12 @@ U x <= u        upper-bound rows
 x in R^n        no implicit nonnegativity restriction
 ```
 
+The active v6 transfer model encodes `d_e >= 0` explicitly as rows
+`-d_e <= 0`, alongside capacity rows and dynamic flow conservation. Its columns
+are still free at this checking interface, so the dual equations below apply
+unchanged. See the [timing composition contract](TIMING_COMPOSITION_CONTRACT.md)
+for the represented-execution-to-objective argument.
+
 The current model coefficients and right-hand sides are integers. Write `a` for
 the multipliers of equality rows and `b` for those of upper-bound rows. The
 corresponding dual minimizes `e^T a + u^T b`, subject to:
@@ -118,6 +124,11 @@ and supplies valid alternatives attaining 2. A further equal-cost version
 accepts the fractional optimal point `(1/2,1/2)`.
 
 ## Corrected total-unimodularity argument and scope
+
+The active v6 matrix is directly a directed incidence matrix with positive and
+negative unit rows for edge bounds. It satisfies the same induction argument
+below, including self-edges whose incidence columns are zero. The following
+node-variable formulation explains the manuscript and historical prototype.
 
 The intended model has, for each node `v`, incoming and outgoing flow equations
 of the form:

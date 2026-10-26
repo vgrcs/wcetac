@@ -6,12 +6,16 @@ accepted result bounds every permitted execution. This document states that
 target precisely and separates the links that still need proof. It complements
 the manuscript [proof-to-code map](PROOF_CODE_MAP.md); it does not replace the
 historical audit records or turn benchmark agreement into a theorem.
-It describes the active [model-v4 implementation](../src/Analyzer/Serializer.hs).
+It describes the active [model-v6 implementation](../src/Analyzer/Serializer.hs).
 Earlier memory/frontier archives identify their own models and remain historical
 evidence, not validation of later source changes.
 The [v4 validation manifest](../audit/2026-10-26/soundness-repair/manifest.json)
 and [regression log](../audit/2026-10-26/soundness-repair/regression.log) identify
-the source snapshot checked alongside these arguments.
+the preceding source snapshot. The subsequent
+[plural-continuation contract](PIPELINE_ALTERNATIVES_CONTRACT.md) states the
+v5 lifting argument and the separate live/evidence ownership rules.
+The [v6 timing contract](TIMING_COMPOSITION_CONTRACT.md) adds the explicit
+charge ledger and dynamic-flow composition argument.
 
 ## The claim to establish
 
@@ -26,8 +30,8 @@ The desired result is:
 > If the analyzer and certificate checker accept with bound `B`, every execution
 > of `P` from `I` allowed by `M` terminates, and its elapsed time is at most `B`.
 
-For a complete concrete execution `tau`, let `d(tau)` count edge occurrences
-and let `x(tau)` count the associated LP nodes. A sufficient proof chain is:
+For a complete concrete execution `tau`, let `d(tau)` count actual transfer
+occurrences. A sufficient proof chain for the active edge-variable LP is:
 
 ```text
 initial-state coverage
@@ -40,13 +44,13 @@ represented path + correct count composition
       => d(tau) is bounded by the generated capacities
 
 correct graph mapping and entry/exit equations
-      => z(tau) = (x(tau), d(tau)) is feasible for the generated LP
+      => d(tau) is feasible for the generated LP
 
 conservative timing charges and complete attribution
-      => elapsed(tau) <= c^T z(tau)
+      => elapsed(tau) <= c^T d(tau)
 
 exact feasible dual certificate with objective B
-      => c^T z(tau) <= B
+      => c^T d(tau) <= B
 ```
 
 The final two inequalities give the time bound. They are different obligations:
@@ -289,16 +293,20 @@ componentwise maximum. Nested iterations and successive calls compose actual
 traversals rather than using abstract stabilization as an execution bound.
 
 `Frontier.advance` requires one current pipeline state for each live path.
-Sequential `Cons` execution records every timing snapshot but retains only the
-last as the next live state. Accumulated history is not fed back into the live
+Sequential `Cons` execution returns an explicit final endpoint and separately
+records every timing snapshot. Accumulated history is not fed back into the live
 machine. This is why the old `merge` operation's selection of a maximum-cost
 state must not be cited as an active pruning defect in this traversal. Any
 future merging of live alternatives would need a complete-state simulation or
 dominance theorem; equal elapsed costs alone do not supply one.
 
-The pipeline boundary now rejects distinct states even when invoked outside
-that frontier, and its equality compares complete fields and ordered task
-slots. Register retirement uses the current task's sequential post-state,
+Model v5 exposes pointwise transfer and exploration over collections of complete
+live alternatives. Each includes its own resources and call context; history
+is returned separately. The low-level singleton adapter still requires one
+state or identical copies: an ambiguous raw `Core.pipeline` list with joined
+outer resources is not a collection of complete continuations. State equality
+compares complete fields and ordered task slots. Register retirement uses the
+current task's sequential post-state,
 following the same ownership distinction as committed memory; it does not join
 an overwritten register with its previous value.
 
@@ -332,55 +340,43 @@ are rejected. [`PipelineStateTests`](../tests/PipelineStateTests.hs) preserves
 the concrete-LRU witness. This fixes that propagation case; it is not a proof
 of the complete cache-transfer, speculation or pipeline-timing semantics.
 
-## The unresolved timing-to-LP link
+## Timing-to-LP composition, model v6
 
-`Interpreter.squash` advances the pipeline until the requested instruction
-completes. `ILP.convert` extracts its task cost and next-PC/context information;
-`maxCountAt`, `maxs` and `sums` select and combine those observations into LP
-node coefficients. The calculation uses node-address arithmetic and return
-hooks, including inferred contiguous ranges inside reduced blocks.
+The old node objective reconstructed charges through `ILP.convert`,
+`maxCountAt`, PC ranges and return hooks. A cold first instruction advances
+the simulator clock by 11 but records task cost 7, falsifying the proposed
+local task-charge coverage lemma. More seriously, a return into a loop header
+was absent from the static flow equalities. The resulting LP could force the
+caller's tail counts to zero. A complete regression program received an exact
+old LP certificate of **135**, below its terminal simulator clock of **408**
+(**414** reduced) under LR arbitration. This supersedes the earlier audit's
+statement that no accepted timing underbound had been demonstrated: the witness
+is an internal underbound relative to the analyzer, not a hardware measurement.
 
-One concrete flow-mapping error was found before the current gate. Placing a
-helper before `main` and calling it twice made the first sorted relation the
-helper edge `0 -> 1`, traversed twice, while the actual main entry `15 -> 16`
-was traversed once. The hardcoded normalization `d0 = 1` then excluded that
-real execution vector. This falsifies trace inclusion for that layout; it
-does not by itself exhibit an accepted unsafe WCET.
+Model v6 replaces that active mapping with an explicit ledger. Each retirement
+is charged `max(clock advance, retired task cost)`; sequential charges are
+summed, and the maximum transfer charge is recorded by its actual source and
+destination. Dynamic return destinations are retained. The LP directly
+multiplies those coefficients by matching edge counts, with nonnegative
+capacities and flow conservation from the actual main entry to the root exit.
+It no longer depends on `d0 = 1`, node-zero timing exceptions, inferred PC
+ranges, or static return-to-exit edges. Helper-before-main layouts are supported
+by this boundary. Legacy node-mapping helpers remain for diagnostics.
 
-`ILP.validateFlowInputs` now requires the first relation to originate at
-`RootL main/main` at point zero, with exactly one outgoing relation, no incoming
-relation and capacity one. Under the trace-to-CFG correspondence premise, every
-execution starts on that edge and cannot revisit it, justifying `d0 = 1` for
-this restricted shape. Other layouts fail with `LP MAPPING UNKNOWN`; generalized
-entry reindexing is not implemented, since point zero also has special timing
-attribution. The gate additionally requires exact capacity-map coverage,
-nonnegative capacities and representable node identifiers. Selected costs must
-be nonnegative; coefficient sums use mathematical integers and reject results
-outside `Int`. These checks address the observed entry error and representation
-limits, not the remaining charge attribution proof.
+The [timing composition contract](TIMING_COMPOSITION_CONTRACT.md) gives the
+argument: local clock differences telescope; a completed represented path's
+dynamic counts satisfy the generated flow constraints and capacity bounds;
+cost maxima bound every occurrence; and exact LP duality supplies the final
+upper bound. No benchmarking premise is needed for these implications. The
+consumer regenerates and compares the ledger as part of reference replay.
 
-For soundness, one must establish both of the following:
-
-1. **Clock coverage.** Every elapsed cycle of a permitted complete execution
-   has a conservative charge among the retained observations. This includes
-   startup/drain, stalls, shared-resource waiting, speculative work discarded
-   by a branch flush and any variable-duration instruction. Summing overlapping
-   task residence times can overestimate, but overlap alone does not prove
-   that all cycles have been charged.
-2. **Attribution coverage.** Each required charge is included in a coefficient
-   multiplied by an execution count at least as large as its occurrences.
-   Maximum over alternatives and sum over sequential instructions are valid
-   only after that mapping is established. Return hooks, repeated calls,
-   entry/exit nodes and graph reduction cannot silently omit charges.
-
-These are decisive open links in the current whole-analyzer argument. No
-accepted unsafe timing bound has been demonstrated by this audit. Nor has the
-absence of such a witness established those links. A narrow next step is an
-explicit charge/occurrence ledger at the interpreter-to-LP boundary, with
-structural coverage checks and a local inequality relating each pipeline clock
-advance to its assigned charges. A check against a simulator clock can catch
-internal inconsistency; the simulator itself still needs a concrete timing
-simulation theorem.
+This closes composition for the represented simulator executions, conditional
+on the frontier and retirement correspondence arguments. The pipeline clock
+still needs a concrete timing simulation theorem, including startup, drain,
+speculation, hazards and external-function summaries. In particular, summary
+durations currently change task costs without equivalent clock delays. The
+new charge bounds clock time and task-cost sums separately; their maximum does
+not establish an unproved combined physical-time model.
 
 ## Status of the chain
 
@@ -392,8 +388,8 @@ simulation theorem.
 | Control flow | Source/destination checks, actual-PC consistency, unsupported-shape rejection. | Every permitted branch, call, return and reduction must preserve traces. |
 | Counts and completion | Prefix-simulation argument under sound transfers; no stability-based completion; explicit unknown on incomplete exploration. | Discharge its transfer/CFG premises and rule out hidden divergence. |
 | Bus timing | Blocking LR/TDM formulas and checked request/clock domain. | Hardware service premise and scheduler invariant; arbitrary release phases are not implicit. |
-| Pipeline/cache timing | Separate live paths, exact state identity, sequential retirement and fetch-transition cache propagation. | Stage, cache, hazard and flush simulation, including clock coverage. |
-| LP construction | Checked entry shape, capacity-map coverage, nonnegative costs and overflow-safe sums feed a continuous model. | Complete trace feasibility and timing-charge attribution, including graph/return mapping; generalized entry layouts remain unsupported. |
+| Pipeline/cache timing | Separate live paths, exact state identity, sequential retirement and fetch-transition cache propagation. Explicit retirement charges cover the represented clock. | Concrete stage, cache, hazard, flush and summary-duration simulation; hardware completion convention. |
+| LP construction | Actual dynamic endpoints, actual entry, checked cost/capacity maps and nonnegative flows. A telescoping/counting argument connects completed represented paths to the objective. | Discharge source/CFG and machine-timing premises; mechanize implementation correspondence. |
 | LP witness | [Exact duality argument](LP_CERTIFICATE_ARGUMENT.md) for the generated matrix; unsupported domains rejected. | Mechanized code correspondence and trustworthy upstream model. |
 | Consumer and transport | Complete source/model-bound evidence and independent-process reference replay. | Producer and replay share the analyzer; this is not the published independently justified one-pass checker. |
 
@@ -413,18 +409,20 @@ They support that work without replacing its quantified statements.
 2. **Establish pipeline simulation and time coverage.** Prove that scheduling,
    retirement, cache accesses and flushes preserve all relevant concrete states
    and elapsed time under the blocking/private-memory assumptions. Establish
-   the service premise and allowed initial TDM phases. Then prove that every
-   elapsed cycle is covered by retained charges, including discarded work.
+   the service premise and allowed initial TDM phases, including how library
+   duration annotations affect clocks and future request phases. The v6 ledger
+   already covers each represented simulator-clock advance.
 3. **Prove trace and count mapping.** Connect parsed source to the structured CFG,
    complementary branches, calls/returns and reduced blocks. Discharge the
    frontier induction's premises, entry/exit conventions and count aggregation.
    An actual-PC mismatch gate helps reject unsupported paths, but cannot prove
    that the CFG included every permitted path in the first place.
-4. **Prove the objective mapping.** Show that the charged trace maps to a feasible
-   LP vector and that each charge appears in the coefficient/count product at
-   least as often as it is incurred. This includes entry-edge choice, return
-   hooks, block-PC ranges and checked coefficient arithmetic. The exact LP
-   duality argument can then close the upper-bound chain.
+4. **Discharge the composition premises.** The v6 dynamic-flow and retirement
+   ledger argument supplies trace feasibility and charge attribution for
+   completed represented paths. Connect its trace/clock premises to the source
+   and hardware semantics; mechanize the arithmetic, map and transport
+   correspondence where feasible. The exact LP duality argument then closes
+   the concrete upper-bound chain.
 
 Mechanized correspondence for the implementation and a smaller one-pass
 semantic checker are subsequent assurance tasks. Reference replay does not

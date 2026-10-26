@@ -1,0 +1,241 @@
+{
+  "thread_id": "TvNdO5WHTP2dg6jcZhItsw",
+  "interaction_id": "hQ0HT64dRCSTj3-wfUjK8Q",
+  "url": "https://consensus.app/search/prepare-a-related-work-literature-review-and-criti/TvNdO5WHTP2dg6jcZhItsw/",
+  "filename": "Prepare a related-work literature review and critical assessment of a proposed c.md",
+  "created_at": "2026-10-26T10:38:25.106804Z",
+  "stats": {
+    "retrieved": 158493,
+    "eligible": 89,
+    "included": 20
+  },
+  "full_text_paper_ids": [
+    "be0a264be602538785d6eafbd0b7b69e",
+    "e0fe1ddd99755f31ad3b72213ef600ca",
+    "9fa44a2611b05f449ed189319adff144",
+    "e283930cedb15e14afb8fe6197e736da",
+    "0e763f7fb1a3537e8c51c67a18d922c3",
+    "525b29c2e49255d89048101af3fc1f12",
+    "245b36fcd0805172b01c259b30365a87",
+    "64deb477460653fd9fc8dea1d74f3fea",
+    "bbcd6b8807a1583eb6e1f4c72a505e3e",
+    "b69b09d9f37c5cdabdcc8df5e2cbf4f5",
+    "8f95ed2fb33b5336b7f7ddec88c58ec4"
+  ],
+  "citations": [
+    {
+      "n": 1,
+      "title": "Efficient Analysis of Pipeline Models for WCET Computation",
+      "authors": [
+        "Stephan Wilhelm"
+      ],
+      "year": 2007,
+      "doi": "10.4230/oasics.wcet.2005.814",
+      "url": "https://consensus.app/papers/efficient-analysis-of-pipeline-models-for-wcet-wilhelm/e283930cedb15e14afb8fe6197e736da/"
+    },
+    {
+      "n": 2,
+      "title": "Design and analysis of SIC: a provably timing-predictable pipelined processor core",
+      "authors": [
+        "S. Hahn",
+        "Jan Reineke"
+      ],
+      "year": 2018,
+      "doi": "10.1007/s11241-019-09341-z",
+      "url": "https://consensus.app/papers/design-and-analysis-of-sic-a-provably-timingpredictable-hahn-reineke/64deb477460653fd9fc8dea1d74f3fea/"
+    },
+    {
+      "n": 3,
+      "title": "Computing Execution Times With Execution Decision Diagrams in the Presence of Out-of-Order Resources",
+      "authors": [
+        "Z. Bai",
+        "Hugues Cassé",
+        "T. Carle",
+        "Christine Rochange"
+      ],
+      "year": 2022,
+      "doi": "10.1109/tcad.2023.3258752",
+      "url": "https://consensus.app/papers/computing-execution-times-with-execution-decision-bai-cassé/9fa44a2611b05f449ed189319adff144/"
+    },
+    {
+      "n": 4,
+      "title": "Formal modeling and verification for amplification timing anomalies in the superscalar TriCore architecture",
+      "authors": [
+        "Benjamin Binder",
+        "Mihail Asavoae",
+        "F. Brandner",
+        "M. Jan"
+      ],
+      "year": 2022,
+      "doi": "10.1007/s10009-022-00655-1",
+      "url": "https://consensus.app/papers/formal-modeling-and-verification-for-amplification-binder-asavoae/5390ce40ac8c503b92c494d5f32d2e5c/"
+    },
+    {
+      "n": 5,
+      "title": "Certifying execution time in multicores",
+      "authors": [
+        "V. Rodrigues",
+        "Benny Akesson",
+        "Mário Florido",
+        "S. D. de Sousa",
+        "João Pedro Pedroso",
+        "Pedro B. Vasconcelos"
+      ],
+      "year": 2015,
+      "doi": "10.1016/j.scico.2015.06.006",
+      "url": "https://consensus.app/papers/certifying-execution-time-in-multicores-rodrigues-akesson/f84f0b5715cd5d7b97596358f39bd6f7/"
+    },
+    {
+      "n": 6,
+      "title": "Towards Symbolic State Traversal for Efficient WCET Analysis of Abstract Pipeline and Cache Models",
+      "authors": [
+        "Stephan Wilhelm",
+        "Björn Wachter"
+      ],
+      "year": 2007,
+      "doi": "10.4230/oasics.wcet.2007.1190",
+      "url": "https://consensus.app/papers/towards-symbolic-state-traversal-for-efficient-wcet-wilhelm-wachter/41d34f1c39505f26b8e8ccffc375763c/"
+    },
+    {
+      "n": 7,
+      "title": "Modelling and proving the monotonicity of processor pipelines in Coq",
+      "authors": [
+        "Alban Gruin",
+        "Armelle Bonenfant",
+        "T. Carle",
+        "Christine Rochange"
+      ],
+      "year": 2024,
+      "doi": "10.1109/memocode63347.2024.00007",
+      "url": "https://consensus.app/papers/modelling-and-proving-the-monotonicity-of-processor-gruin-bonenfant/245b36fcd0805172b01c259b30365a87/"
+    },
+    {
+      "n": 8,
+      "title": "Improving the Performance of WCET Analysis in the Presence of Variable Latencies",
+      "authors": [
+        "Z. Bai",
+        "H. Cassé",
+        "Marianne De Michiel",
+        "T. Carle",
+        "Christine Rochange"
+      ],
+      "year": 2020,
+      "doi": "10.1145/3372799.3394371",
+      "url": "https://consensus.app/papers/improving-the-performance-of-wcet-analysis-in-the-presence-bai-cassé/b69b09d9f37c5cdabdcc8df5e2cbf4f5/"
+    },
+    {
+      "n": 9,
+      "title": "T-CREST: Time-predictable multi-core architecture for embedded systems",
+      "authors": [
+        "Martin Schoeberl",
+        "Sahar Abbaspour",
+        "Benny Akesson",
+        "N. Audsley",
+        "Raffaele Capasso",
+        "Jamie Garside",
+        "K. Goossens",
+        "Sven Goossens",
+        "Scott Hansen",
+        "R. Heckmann",
+        "Stefan Hepp",
+        "Benedikt Huber",
+        "Alexander Jordan",
+        "Evangelia Kasapaki",
+        "Jens Knoop",
+        "Yong-Hui Li",
+        "Daniel Prokesch",
+        "W. Puffitsch",
+        "P. Puschner",
+        "André Rocha",
+        "Cláudio Silva",
+        "Jens Sparsø",
+        "Alessandro Tocchi"
+      ],
+      "year": 2015,
+      "doi": "10.1016/j.sysarc.2015.04.002",
+      "url": "https://consensus.app/papers/tcrest-timepredictable-multicore-architecture-for-schoeberl-abbaspour/8f95ed2fb33b5336b7f7ddec88c58ec4/"
+    },
+    {
+      "n": 10,
+      "title": "Optimizing WCET Analysis on Timing-Anomaly-Free Architectures",
+      "authors": [
+        "Bin-Ze Jiang"
+      ],
+      "year": 2025,
+      "doi": "10.1109/iccea65460.2025.11103315",
+      "url": "https://consensus.app/papers/optimizing-wcet-analysis-on-timinganomalyfree-jiang/515016cc7b9352a597a8e40000df7b72/"
+    },
+    {
+      "n": 11,
+      "title": "Safe and precise WCET determination by abstract interpretation of pipeline models",
+      "authors": [
+        "Stephan Thesing"
+      ],
+      "year": 2004,
+      "doi": "10.22028/d291-25797",
+      "url": "https://consensus.app/papers/safe-and-precise-wcet-determination-by-abstract-thesing/bbcd6b8807a1583eb6e1f4c72a505e3e/"
+    },
+    {
+      "n": 12,
+      "title": "The worst-case execution-time problem—overview of methods and survey of tools",
+      "authors": [
+        "R. Wilhelm",
+        "Jakob Engblom",
+        "Andreas Ermedahl",
+        "N. Holsti",
+        "Stephan Thesing",
+        "D. Whalley",
+        "G. Bernat",
+        "C. Ferdinand",
+        "R. Heckmann",
+        "T. Mitra",
+        "F. Mueller",
+        "I. Puaut",
+        "P. Puschner",
+        "Jan Staschulat",
+        "P. Stenstrom"
+      ],
+      "year": 2008,
+      "doi": "10.1145/1347375.1347389",
+      "url": "https://consensus.app/papers/the-worstcase-executiontime-problem—overview-of-methods-wilhelm-engblom/bb6755b08aa55f2abb1b22a6fea8dca9/"
+    },
+    {
+      "n": 13,
+      "title": "Modeling out-of-order processors for WCET analysis",
+      "authors": [
+        "Xianfeng Li",
+        "Abhik Roychoudhury",
+        "T. Mitra"
+      ],
+      "year": 2006,
+      "doi": "10.1007/s11241-006-9205-5",
+      "url": "https://consensus.app/papers/modeling-outoforder-processors-for-wcet-analysis-li-roychoudhury/c6941dfb75785fe490b62f697f53ae88/"
+    },
+    {
+      "n": 14,
+      "title": "Scalable and precise estimation and debugging of the worst-case execution time for analysis-friendly processors: a comeback of model checking",
+      "authors": [
+        "M. Becker",
+        "Ravindra Metta",
+        "R. Venkatesh",
+        "Samarjit Chakraborty"
+      ],
+      "year": 2018,
+      "doi": "10.1007/s10009-018-0497-2",
+      "url": "https://consensus.app/papers/scalable-and-precise-estimation-and-debugging-of-the-becker-metta/525b29c2e49255d89048101af3fc1f12/"
+    },
+    {
+      "n": 15,
+      "title": "Exact WCET Analysis over Symbolic Explicit Paths",
+      "authors": [
+        "J. Jaffar",
+        "Andrew E. Santosa",
+        "R. Voicu"
+      ],
+      "year": null,
+      "doi": null,
+      "url": "https://consensus.app/papers/exact-wcet-analysis-over-symbolic-explicit-paths-jaffar-santosa/a2cf64975c4c5d86bce6198f704fca9e/"
+    }
+  ],
+  "note": "Unedited generated Consensus report. Critical repository-specific assessment and bibliographic corrections are separate; report claims are not treated as verified merely because they are cited."
+}

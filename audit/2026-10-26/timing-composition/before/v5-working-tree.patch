@@ -1,0 +1,606 @@
+diff --git a/docs/ANALYZER_SOUNDNESS.md b/docs/ANALYZER_SOUNDNESS.md
+index 104724f..897c7a8 100644
+--- a/docs/ANALYZER_SOUNDNESS.md
++++ b/docs/ANALYZER_SOUNDNESS.md
+@@ -6,12 +6,14 @@ accepted result bounds every permitted execution. This document states that
+ target precisely and separates the links that still need proof. It complements
+ the manuscript [proof-to-code map](PROOF_CODE_MAP.md); it does not replace the
+ historical audit records or turn benchmark agreement into a theorem.
+-It describes the active [model-v4 implementation](../src/Analyzer/Serializer.hs).
++It describes the active [model-v5 implementation](../src/Analyzer/Serializer.hs).
+ Earlier memory/frontier archives identify their own models and remain historical
+ evidence, not validation of later source changes.
+ The [v4 validation manifest](../audit/2026-10-26/soundness-repair/manifest.json)
+ and [regression log](../audit/2026-10-26/soundness-repair/regression.log) identify
+-the source snapshot checked alongside these arguments.
++the preceding source snapshot. The subsequent
++[plural-continuation contract](PIPELINE_ALTERNATIVES_CONTRACT.md) states the
++v5 lifting argument and the separate live/evidence ownership rules.
+ 
+ ## The claim to establish
+ 
+@@ -289,16 +291,20 @@ componentwise maximum. Nested iterations and successive calls compose actual
+ traversals rather than using abstract stabilization as an execution bound.
+ 
+ `Frontier.advance` requires one current pipeline state for each live path.
+-Sequential `Cons` execution records every timing snapshot but retains only the
+-last as the next live state. Accumulated history is not fed back into the live
++Sequential `Cons` execution returns an explicit final endpoint and separately
++records every timing snapshot. Accumulated history is not fed back into the live
+ machine. This is why the old `merge` operation's selection of a maximum-cost
+ state must not be cited as an active pruning defect in this traversal. Any
+ future merging of live alternatives would need a complete-state simulation or
+ dominance theorem; equal elapsed costs alone do not supply one.
+ 
+-The pipeline boundary now rejects distinct states even when invoked outside
+-that frontier, and its equality compares complete fields and ordered task
+-slots. Register retirement uses the current task's sequential post-state,
++Model v5 exposes pointwise transfer and exploration over collections of complete
++live alternatives. Each includes its own resources and call context; history
++is returned separately. The low-level singleton adapter still requires one
++state or identical copies: an ambiguous raw `Core.pipeline` list with joined
++outer resources is not a collection of complete continuations. State equality
++compares complete fields and ordered task slots. Register retirement uses the
++current task's sequential post-state,
+ following the same ownership distinction as committed memory; it does not join
+ an overwritten register with its previous value.
+ 
+diff --git a/docs/REPRODUCIBILITY.md b/docs/REPRODUCIBILITY.md
+index 04ebe25..101ad13 100644
+--- a/docs/REPRODUCIBILITY.md
++++ b/docs/REPRODUCIBILITY.md
+@@ -35,6 +35,7 @@ correspondence with this executable, including changes made during recovery.
+ | Register state, model v4 | Numeric tags share interval hull/intersection; unknown register alternatives cannot become zero. Retirement replaces sequential state, and writes invalidate stale comparison projections. |
+ | Pipeline and control flow, model v4 | Full state identity, rejection of distinct live-state merging, cache recency committed at each actual fetch, and computed continuation checks. Data-only LDM continues normally; PC source operands remain separate from successor addresses. |
+ | Timing and LP boundary, model v4 | Blocking LR/TDM request checks, exact clock conversions, checked cost sums, complete return redirects and explicit LP entry-layout validation. |
++| Plural continuations, model v5 | Pointwise transfer and exploration over complete live alternatives; explicit endpoint/history separation; independent resource and call contexts; one shared exploration budget and maximum completed-path counts. |
+ | Build | Modern library/executable/test split and compatibility repairs for GHC 9.8.4; no hardcoded `/opt/local/lib`. |
+ 
+ The public checker deliberately uses **reference replay**. The old traversal
+@@ -138,6 +139,24 @@ one return from `loop` to `main`. Count regressions cover both graph modes.
+ These finite results supersede neither the old archive nor the need for a
+ general simulation proof.
+ 
++## Plural pipeline continuation iteration
++
++Model v5 separates live endpoints from chronological instruction histories and
++exposes pointwise transfer/exploration over complete alternatives. Each input
++keeps its architectural resources and return context. The usual CLI still uses
++its existing singleton initial state. The
++[plural-state contract](PIPELINE_ALTERNATIVES_CONTRACT.md) gives the conditional
++lifting argument; the [validation manifest](../audit/2026-10-26/pipeline-alternatives/manifest.json)
++and [full regression log](../audit/2026-10-26/pipeline-alternatives/regression.log)
++record this revision's checks. Old v4 certificates require regeneration.
++
++The new local timing witness uses synthetic idle entry states: cold cache at
++time zero completes at eleven, while warm cache at time one completes at nine.
++Both successors survive. This shows why current elapsed time is insufficient
++for selection, without establishing a reachable whole-program WCET counterexample.
++Register/memory correlation, independent return contexts, maximum alternative
++counts, unfinished alternatives and source-map isolation are also checked.
++
+ ## Whole-analyzer soundness iteration
+ 
+ Model v4 combines the earlier frontier and word-memory repairs with the local
+diff --git a/src/Analyzer/Certificate.hs b/src/Analyzer/Certificate.hs
+index d99f6a1..1452aa4 100644
+--- a/src/Analyzer/Certificate.hs
++++ b/src/Analyzer/Certificate.hs
+@@ -15,7 +15,8 @@
+ module Analyzer.Certificate (
+   Invs (..), ACC (..), NodeCount (..), EdgeCount (..), Node (..) , InLoop (..), Loop (..), Cert (..),
+   Primal, Dual , InvsWrapper (..), Context (..), Stable (..),
+-  NodeCountWrapper (..), EdgeCountWrapper (..), Times (..), Redirects, Prop (..), Point (..)
++  NodeCountWrapper (..), EdgeCountWrapper (..), Times (..), Redirects, Prop (..), Point (..),
++  TimingEvidence (..)
+ ) where
+ 
+ 
+@@ -83,6 +84,13 @@ data InvsWrapper a = InvsWrapper (Invs a)
+ type NodeCount = Map Integer Loop
+ type EdgeCount = Map (Integer, Integer) Loop
+ 
++-- | Charges belong to actual transfers, including their dynamic return
++-- destinations. Maxima summarize costs only; they are never resumable states.
++data TimingEvidence = TimingEvidence
++  { timingEntry :: Point
++  , transferCosts :: Map (Point, Point) Int
++  } deriving (Eq, Show)
++
+ -- |
+ data NodeCountWrapper = NodeCountWrapper NodeCount
+ data EdgeCountWrapper = EdgeCountWrapper EdgeCount
+@@ -102,6 +110,7 @@ type Dual = Map Int Double
+ data Cert b = Cert { invariants :: Invs b,
+                      edgeCount :: EdgeCount,
+                      iterations :: EdgeCount,
++                     timingEvidence :: TimingEvidence,
+                      wcet :: Double,
+                      primal :: Primal,
+                      dual :: Dual }
+diff --git a/src/Analyzer/Frontier.hs b/src/Analyzer/Frontier.hs
+index b8972a6..f8f01b8 100644
+--- a/src/Analyzer/Frontier.hs
++++ b/src/Analyzer/Frontier.hs
+@@ -1,14 +1,15 @@
+ {-# LANGUAGE BangPatterns #-}
+ -- | Bounded exploration of the structured abstract execution semantics.
+ -- A resource limit produces Unknown, never a finite execution-count claim.
+-module Analyzer.Frontier ( explore, defaultFlowBudget ) where
++module Analyzer.Frontier ( explore, exploreAlternatives, exploreWithTiming,
++                           exploreAlternativesWithTiming, defaultFlowBudget ) where
+ 
+ import Control.Monad (unless, when)
+ import qualified Data.List as List
+ import qualified Data.Map.Strict as Map
+ 
+ import Analyzer.Certificate
+-import Analyzer.Interpreter (transfFrontier)
++import Analyzer.Interpreter (transfFrontier, FrontierTransfer (..))
+ import qualified Analyzer.IR as IR
+ import Analyzer.Label
+ import Analyzer.Lattice
+@@ -34,46 +35,89 @@ unknown reason = ioError (userError ("LOOP BOUND UNKNOWN: " ++ reason))
+ explore
+   :: (Show a, Cost a, Ord a, FiveStagePipeline a)
+   => Int -> IR.CFG (St (CPU a)) -> St (CPU a) -> IO (St (CPU a))
+-explore limit graph initialState = do
++explore limit graph initialState = exploreAlternatives limit graph [initialState]
++
++exploreWithTiming
++  :: (Show a, Cost a, Ord a, FiveStagePipeline a)
++  => Int -> IR.CFG (St (CPU a)) -> St (CPU a) -> IO (St (CPU a), TimingEvidence)
++exploreWithTiming limit graph initialState = exploreAlternativesWithTiming limit graph [initialState]
++
++-- | Explore a collecting set of complete entry alternatives. Resource state,
++-- call stack and the subsequently accumulated count vector stay separate.
++-- The common graph starts at the same label/core for every input. The result
++-- is evidence and maximum counts, not a CPU that may be resumed as a join.
++exploreAlternatives
++  :: (Show a, Cost a, Ord a, FiveStagePipeline a)
++  => Int -> IR.CFG (St (CPU a)) -> [St (CPU a)] -> IO (St (CPU a))
++exploreAlternatives limit graph initialStates =
++  fst <$> exploreAlternativesWithTiming limit graph initialStates
++
++-- | The ledger is write-only like invariant history. Its cost maxima cannot
++-- influence simulation, branch feasibility, or termination of any work item.
++exploreAlternativesWithTiming
++  :: (Show a, Cost a, Ord a, FiveStagePipeline a)
++  => Int -> IR.CFG (St (CPU a)) -> [St (CPU a)] -> IO (St (CPU a), TimingEvidence)
++exploreAlternativesWithTiming _ _ [] = unknown "no initial alternatives supplied"
++exploreAlternativesWithTiming limit graph initialStates@(initialState:_) = do
+   when (limit <= 0) $ unknown "the exploration budget must be positive"
+-  start <- currentNode initialState
+   let at = ipoint (labelSt initialState)
+-      live = initialState { invs = Map.singleton at (reset start), edges = Map.empty }
+-      history = Map.singleton at (reset start)
+-  (finished, counts, observed) <- walk 0 0 Map.empty history [([graph], live)]
++  unless (all (\s -> labelSt s == labelSt initialState && activeSt s == activeSt initialState)
++              initialStates) $
++    unknown "initial alternatives must share the entry label and active core"
++  entries <- mapM (\s -> do
++    start <- currentNode s
++    case value start of
++      BottomCPU -> unknown "bottom CPU in a live continuation"
++      cpu -> unless (active cpu == activeSt s) $
++        unknown "initial alternative active core disagrees with continuation"
++    core <- activeCore (value start)
++    unless (length (pipeline core) == 1) $
++      unknown "a live continuation must have exactly one current pipeline state"
++    let node = reset start
++    return s { invs = Map.singleton at node, edges = Map.empty }) initialStates
++  let history = Map.unionsWith mergeNode (map invs entries)
++  (finished, counts, costs, observed) <- walk 0 0 Map.empty Map.empty history [([graph], s) | s <- entries]
+   when (finished == 0) $ unknown "no feasible terminating continuation"
+   let zeros = Map.fromList
+         [ ((ipoint (source r), ipoint (sink r)), TopL 0) | r <- IR.toList graph ]
+-  return initialState { invs = Map.union observed (invs initialState),
+-                        edges = Map.union counts zeros }
++      finalCounts = Map.union counts zeros
++      -- Static return-to-exit placeholders may be unexecuted. Retaining them
++      -- with zero capacity/charge is harmless; actual returns keep their own
++      -- destination keys. No charge is silently invented for a visited edge.
++      finalCosts = Map.union costs (Map.map (const 0) zeros)
++  return (initialState { invs = Map.union observed (invs initialState),
++                         edges = finalCounts },
++          TimingEvidence at finalCosts)
+   where
+-    walk !_ !finished counts history [] = return (finished, counts, history)
+-    walk !used !finished counts history (([], s):pending) = do
++    walk !_ !finished counts costs history [] = return (finished, counts, costs, history)
++    walk !used !finished counts costs history (([], s):pending) = do
+       node <- currentNode s
+       unless (exit (labelSt s) && ipoint (labelSt s) == -1 && null (contexts node)) $
+         unknown ("unfinished continuation at " ++ show (labelSt s))
+-      walk used (finished + 1) (Map.unionWith max counts (edges s)) history pending
+-    walk !used !finished counts history ((cfg:todo, s):pending) = case cfg of
+-      IR.EmptyGraph -> walk used finished counts history ((todo, s):pending)
+-      IR.Seq a b -> walk used finished counts history ((a:b:todo, s):pending)
++      walk used (finished + 1) (Map.unionWith max counts (edges s)) costs history pending
++    walk !used !finished counts costs history ((cfg:todo, s):pending) = case cfg of
++      IR.EmptyGraph -> walk used finished counts costs history ((todo, s):pending)
++      IR.Seq a b -> walk used finished counts costs history ((a:b:todo, s):pending)
+       IR.Leaf r -> do
+         when (used >= limit) $
+           unknown ("exploration budget exhausted after " ++ show used ++ " transfers")
+         result <- advance r s
+         case result of
+-          Nothing -> walk (used + 1) finished counts history pending
+-          Just (next, fresh, actual) ->
++          Nothing -> walk (used + 1) finished counts costs history pending
++          Just (next, fresh, actual, charge) ->
+             let history' = record actual fresh history
+-            in walk (used + 1) finished counts history' ((todo, next):pending)
++                pair = (ipoint (source actual), ipoint (sink actual))
++                costs' = Map.insertWith max pair charge costs
++            in walk (used + 1) finished counts costs' history' ((todo, next):pending)
+       IR.Choice guard left right -> do
+         alternative <- complement s
+-        walk used finished counts history
++        walk used finished counts costs history
+           ((IR.Leaf guard:left:todo, s):(right:todo, alternative):pending)
+       -- MOP places the complementary fall-through after Rec. Retain that
+       -- continuation at EVERY test; its transfer will check feasibility.
+       IR.Rec (IR.Leaf guard) body -> do
+         alternative <- complement s
+-        walk used finished counts history
++        walk used finished counts costs history
+           ((todo, alternative):(IR.Leaf guard:body:cfg:todo, s):pending)
+       _ -> unknown "unsupported recursive or concurrent control-flow structure"
+ 
+@@ -98,11 +142,12 @@ explore limit graph initialState = do
+       core <- activeCore cpu
+       unless (length (pipeline core) == 1) $
+         unknown "a live continuation must have exactly one current pipeline state"
+-      (actual, fresh) <- transfFrontier r s
++      transfer <- transfFrontier r s
+         { invs = Map.singleton (ipoint (source r)) current }
+-      let destination = ipoint (sink actual)
+-      result <- maybe (unknown "transfer omitted its destination") return
+-                      (Map.lookup destination fresh)
++      let actual = frontierRelation transfer
++          fresh = frontierEvidence transfer
++          result = frontierLive transfer
++          destination = ipoint (sink actual)
+       -- store records the raw infeasibility flag before normalizing control.
+       if infeasibleNode result then return Nothing else do
+         let edge = (ipoint (source actual), destination)
+@@ -110,19 +155,12 @@ explore limit graph initialState = do
+         count <- case previous of
+           TopL n | n >= 0 && n < maxBound -> return (TopL (n + 1))
+           _ -> unknown "execution-count overflow or invalid counter"
+-        endCore <- activeCore (value result)
+-        case pipeline endCore of
+-          [] -> unknown "transfer produced no current pipeline state"
+-          states -> do
+-            -- Cons executes sequentially: retain all timing snapshots in the
+-            -- certificate, but only the final snapshot is the live state.
+-            let cpu' = value result
+-                liveCore = endCore { pipeline = [last states] }
+-                liveCPU = cpu' { multi = Map.insert (snd (active cpu')) liveCore (multi cpu') }
+-                liveNode = (reset result) { value = liveCPU }
+-                next = s { labelSt = sink actual, invs = Map.singleton destination liveNode,
+-                           edges = Map.insert edge count (edges s) }
+-            return (Just (next, fresh, actual))
++        -- The interpreter returns the endpoint explicitly. Chronological
++        -- snapshots are only passed to record, never selected or resumed.
++        let next = s { labelSt = sink actual,
++                       invs = Map.singleton destination (reset result),
++                       edges = Map.insert edge count (edges s) }
++        return (Just (next, fresh, actual, frontierCharge transfer))
+ 
+     currentNode s = maybe (unknown "missing current continuation") return
+                          (Map.lookup (ipoint (labelSt s)) (invs s))
+diff --git a/src/Analyzer/Interpreter.hs b/src/Analyzer/Interpreter.hs
+index 33efb08..93ca329 100644
+--- a/src/Analyzer/Interpreter.hs
++++ b/src/Analyzer/Interpreter.hs
+@@ -14,9 +14,11 @@
+ {-# LANGUAGE NamedFieldPuns  #-}
+ {-# LANGUAGE FlexibleContexts #-}
+ {-# LANGUAGE UndecidableInstances #-}
+-module Analyzer.Interpreter ( transf, transfFrontier, targetPc,
+-
+-) where
++module Analyzer.Interpreter
++  ( transf, transfFrontier, transfFrontiers, targetPc
++  , PipelineHistory (..), PipelineExecution (..), FrontierTransfer (..)
++  , simulateAlternatives
++  ) where
+ 
+ 
+ -----------------------------------------------------------------------------
+@@ -28,6 +30,7 @@ import Data.Map hiding (update)
+ import Data.Word
+ import Data.Maybe
+ import qualified Data.List as List
++import qualified Data.Vec as Vec
+ import Control.Monad
+ import Control.Exception
+ import Control.Monad.State hiding (lift,join)
+@@ -109,6 +112,69 @@ transf side r
+         apply s eval
+ 
+ 
++-- | Chronological instruction-completion snapshots, never a set of inputs.
++-- Keep this distinct from the singleton endpoint carried by executionLive.
++newtype PipelineHistory a = PipelineHistory { pipelineSnapshots :: [PState a] }
++
++-- | One complete input gives one completion in the current deterministic
++-- per-input pipeline model. The outer CPU retains the input's call context
++-- and resources; different inputs are never joined before simulation.
++data PipelineExecution a = PipelineExecution
++  { executionLive :: CPU a
++  , executionHistory :: PipelineHistory a
++  , executionCharge :: Int
++  }
++
++-- | The destination after Container.store has normalized branch controls and
++-- updated the call stack. Evidence is separate and must not be resumed.
++data FrontierTransfer a = FrontierTransfer
++  { frontierRelation :: Rel (St (CPU a))
++  , frontierLive :: Node (CPU a)
++  , frontierEvidence :: Invs (CPU a)
++  , frontierCharge :: Int
++  }
++
++-- | Pointwise lifting over complete alternatives. A PState alone omits the
++-- outer resource state and call context; callers must supply those together.
++-- Each evalStateT starts with a fresh task and the full instruction sequence.
++simulateAlternatives
++  :: (Show a, Ord a, FiveStagePipeline a)
++  => Rel (St (CPU a)) -> [CPU a] -> IO [PipelineExecution a]
++simulateAlternatives r inputs = do
++  supportedRelation r
++  forM inputs $ \cpu -> do
++    requireActiveCore cpu
++    evalStateT simulateLive
++      SimContext { simRel = r, simCPU = cpu, simTask = Nothing,
++                   simInstrs = toListExpr (expr r) }
++
++-- These public simulation boundaries must not rely on Frontier's caller-side
++-- checks: the instruction matcher is not occurrence-aware yet.
++supportedRelation :: Rel (St (CPU a)) -> IO ()
++supportedRelation r = do
++  unless (sequential (expr r)) $
++    ioError (userError "PIPELINE UNKNOWN: threaded/interleaved transfer requires separate semantics")
++  let instructions = toListExpr (expr r)
++  unless (length instructions == length (List.nub instructions)) $
++    ioError (userError "PIPELINE UNKNOWN: repeated instruction requires position-aware simulation")
++  where
++    sequential (Exec _) = True
++    sequential (Cons _ rest) = sequential rest
++    sequential _ = False
++
++requireActiveCore :: CPU a -> IO ()
++requireActiveCore BottomCPU =
++  ioError (userError "PIPELINE UNKNOWN: bottom CPU in a live alternative")
++requireActiveCore cpu = unless (Data.Map.member (snd (active cpu)) (multi cpu)) $
++  ioError (userError "PIPELINE UNKNOWN: missing active core")
++
++-- | Each alternative has its own source map, context updates and PC check.
++-- A failed transfer fails the whole collection, never silently removes it.
++transfFrontiers
++  :: (Show a, Ord a, FiveStagePipeline a)
++  => Rel (St (CPU a)) -> [St (CPU a)] -> IO [FrontierTransfer a]
++transfFrontiers r = mapM (transfFrontier r)
++
+ -- | Transfer a single live continuation. Unlike 'transf', this does not read
+ -- accumulated invariants, invoke chaotic iteration, or infer an edge count.
+ -- The caller supplies only the current source node and checks feasibility.
+@@ -117,13 +183,25 @@ transfFrontier
+    :: (Show a, Cost a, Ord a, FiveStagePipeline a)
+    => Rel (St (CPU a))
+    -> St (CPU a)
+-   -> IO (Rel (St (CPU a)), Invs (CPU a))
++   -> IO (FrontierTransfer a)
+ transfFrontier r s = do
+-  cpu <- read (invs s) r
++  supportedRelation r
++  unless (ipoint (source r) == ipoint (labelSt s)) $
++    ioError (userError "PIPELINE UNKNOWN: control-flow source mismatch")
++  sourceNode <- maybe (ioError (userError "PIPELINE UNKNOWN: missing current source"))
++                      return (Data.Map.lookup (ipoint (source r)) (invs s))
++  requireActiveCore (value sourceNode)
++  unless (active (value sourceNode) == activeSt s) $
++    ioError (userError "PIPELINE UNKNOWN: live alternative active core disagrees with continuation")
++  -- Accumulated destination evidence must not participate in store's context
++  -- updates. The source is the only live input, including on a self-edge.
++  let sourceInvs = Data.Map.singleton (ipoint (source r)) sourceNode
++  cpu <- read sourceInvs r
+   current <- updateCallingContext r cpu
+-  result <- evalStateT simulate
++  execution <- evalStateT simulateLive
+     SimContext { simRel = r, simCPU = current { active = activeSt s, stable = False },
+                  simTask = Nothing, simInstrs = toListExpr (expr r) }
++  let result = executionLive execution
+   actual <- returnCallingContext r result
+   -- A syntactic return/call edge cannot stand in for a different computed
+   -- program counter. Accept only a singleton control target matching this
+@@ -139,8 +217,18 @@ transfFrontier r s = do
+       ioError (userError ("CONTROL FLOW UNKNOWN: computed program counter " ++ show (lo,hi) ++
+         " does not match " ++ show (sink actual) ++ " after " ++ show (expr r) ++
+         " from " ++ show (source r)))
+-  stored <- store (invs s) actual result
+-  return (actual, stored)
++  stored <- store sourceInvs actual result
++  let destination = ipoint (sink actual)
++  node <- maybe (ioError (userError "PIPELINE UNKNOWN: missing live destination"))
++                return (Data.Map.lookup destination stored)
++  -- Container stores the post-call/return stack on Node. Make the live CPU
++  -- agree with it too; never resume the pre-store CPU returned by simulation.
++  let live = node { value = (value node) { context = contexts node } }
++      evidence = Data.Map.insert destination
++        (node { value = withHistory (executionHistory execution) (value node) }) stored
++  return FrontierTransfer { frontierRelation = actual, frontierLive = live,
++                            frontierEvidence = evidence,
++                            frontierCharge = executionCharge execution }
+ 
+ 
+ targetInstr
+@@ -176,21 +264,72 @@ simulate
+    :: (Show a, Eq a, FiveStagePipeline a, Ord a) =>
+    StateT (SimContext a) IO (CPU a)
+ 
+-simulate = merge >>= collection squash >>= update
++simulate = do
++  execution <- simulateLive
++  return (withHistory (executionHistory execution) (executionLive execution))
++
++-- The endpoint is returned explicitly by collection. It is not reconstructed
++-- by taking the last member of a list whose meaning might be alternatives.
++simulateLive
++   :: (Show a, Ord a, FiveStagePipeline a)
++   => StateT (SimContext a) IO (PipelineExecution a)
++simulateLive = do
++  input <- merge
++  instructions <- gets simInstrs
++  (task, endpoint, history) <- collection squash input
++  charge <- liftIO (chargeCompletions input endpoint instructions history)
++  live <- update (task, [endpoint])
++  return PipelineExecution { executionLive = live,
++                             executionHistory = PipelineHistory history,
++                             executionCharge = charge }
++
++-- Each chronological retirement pays at least the clock advance since the
++-- preceding boundary and retains its original task-cost observation. Summing
++-- these charges telescopes over the simulator clock. This does not establish
++-- correspondence of that clock (or duration annotations) with real hardware.
++chargeCompletions :: Cost a => PState a -> PState a -> [Instruction] -> [PState a] -> IO Int
++chargeCompletions input endpoint instructions history = do
++  unless (length instructions == length history && not (List.null history)) $
++    unknown "instruction/completion occurrence mismatch"
++  (clock, total) <- foldM charge (simtime input, 0) (zip instructions history)
++  unless (clock == simtime endpoint) $ unknown "completion clock differs from live endpoint"
++  return total
++  where
++    unknown reason = ioError (userError ("TIMING UNKNOWN: " ++ reason))
++    charge (previous, total) (instruction, current) = do
++      let now = simtime current
++          Coord slots = coords current
++      unless (previous >= 0 && now >= previous) $ unknown "nonmonotone retirement clock"
++      cost <- case [slot | slot <- Vec.toList slots, stage slot == WB] of
++        [AbsTaskState { task = Done task, property = cost }]
++          | taskInstr task == instruction -> return (relative cost)
++        _ -> unknown "retirement has no unique matching writeback charge"
++      unless (cost >= 0) $ unknown "negative retired instruction charge"
++      let next = toInteger total + toInteger (max (now - previous) cost)
++      unless (next <= toInteger (maxBound :: Int)) $ unknown "transfer charge overflow"
++      return (now, fromInteger next)
++
++withHistory :: PipelineHistory a -> CPU a -> CPU a
++withHistory (PipelineHistory snapshots) cpu =
++  cpu { multi = Data.Map.adjust (\core -> core { pipeline = snapshots })
++                  (snd (active cpu)) (multi cpu) }
+ 
+ 
+ collection ::(Instruction -> (PState a) -> StateT (SimContext a) IO (Task, (PState a)))
+-              -> (PState a) -> StateT (SimContext a) IO (Task, [(PState a)])
++              -> PState a -> StateT (SimContext a) IO (Task, PState a, [PState a])
+ 
+ collection f s
+   = do
+-    (i: is) <- gets simInstrs
++    instructions <- gets simInstrs
++    (i,is) <- case instructions of
++      [] -> liftIO $ ioError (userError "PIPELINE UNKNOWN: empty instruction sequence")
++      first:rest -> return (first,rest)
+     (s', y) <- next i s >>= f i
+     if is == []
+-       then return (s', y:[])
++       then return (s', y, [y])
+        else do
+-            (s'', ys) <- withStateT (\c -> c { simTask = Just s', simInstrs = is} ) (collection f y)
+-            return (s'', y : ys)
++            (s'', endpoint, ys) <- withStateT (\c -> c { simTask = Just s', simInstrs = is} ) (collection f y)
++            return (s'', endpoint, y : ys)
+ 
+ next :: Instruction -> PState a -> StateT (SimContext a) IO (PState a)
+ next instruction input
+diff --git a/src/Analyzer/Serializer.hs b/src/Analyzer/Serializer.hs
+index 3a3d337..e9de311 100644
+--- a/src/Analyzer/Serializer.hs
++++ b/src/Analyzer/Serializer.hs
+@@ -35,7 +35,7 @@ import Analyzer.PipelineModel
+ -- This identifies the implemented timing/abstraction model, not a signature.
+ -- Source and mode are checked against the consumer's independent inputs.
+ certificateModelId :: String
+-certificateModelId = "wcetac-reference-v4:frontier1:word-memory1:word-semantics1:registers1:pipeline1:blocking-time1:arm5:lru1024:l2=0:tdm2:slot1:lr=1,0.5"
++certificateModelId = "wcetac-reference-v5:frontier2:word-memory1:word-semantics1:registers1:pipeline2:blocking-time1:arm5:lru1024:l2=0:tdm2:slot1:lr=1,0.5"
+ 
+ data CertificateFile = CertificateFile
+   { certificateSource :: String
+diff --git a/tests/CertificateTests.hs b/tests/CertificateTests.hs
+index e72431f..5bad177 100644
+--- a/tests/CertificateTests.hs
++++ b/tests/CertificateTests.hs
+@@ -168,6 +168,17 @@ runCertificateTests = do
+     assertTest "different timing model rejected" $ case mismatched of
+       Left message -> "timing model" `isInfixOf` message
+       Right _ -> False
++    let previousModel = BS.concat
++          [ encode ("WCETAC-CERT" :: String), encode (1 :: Word16),
++            encode ("wcetac-reference-v4:frontier1:word-memory1:word-semantics1:registers1:pipeline1:blocking-time1:arm5:lru1024:l2=0:tdm2:slot1:lr=1,0.5" :: String),
++            encode (certificateSource sampleEnvelope), encode True, encode False,
++            encode sampleCertificate ]
++    BS.writeFile path (GZip.compress previousModel)
++    previous <- readCertificateFile path
++    assertTest "v4 evidence requires regeneration for the plural continuation model" $
++      case previous of
++        Left message -> "timing model" `isInfixOf` message
++        Right _ -> False
+     BS.writeFile path (BS.pack [0,1,2,3])
+     malformed <- readCertificateFile path
+     assertTest "malformed compressed certificate rejected" (either (const True) (const False) malformed)
+diff --git a/tests/Main.hs b/tests/Main.hs
+index 5dcd179..7a5c036 100644
+--- a/tests/Main.hs
++++ b/tests/Main.hs
+@@ -3,6 +3,7 @@ module Main where
+ import MemoryTests (runMemoryTests)
+ import WordSemanticsTests (runWordSemanticsTests)
+ import PipelineStateTests (runPipelineStateTests)
++import PipelineAlternativesTests (runPipelineAlternativesTests)
+ import TimingTests (runTimingTests)
+ import RegisterDomainTests (runRegisterDomainTests)
+ import ControlFlowTests (runControlFlowTests)
+@@ -23,6 +24,7 @@ main = do
+   runRegisterDomainTests
+   runTimingTests
+   runPipelineStateTests
++  runPipelineAlternativesTests
+   runMemoryTests
+   runPipelineMemoryTests
+   runCertificateTests
+diff --git a/wcetac.cabal b/wcetac.cabal
+index cad5429..bd2b226 100644
+--- a/wcetac.cabal
++++ b/wcetac.cabal
+@@ -20,6 +20,7 @@ extra-source-files: docs/manual.pdf docs/REPRODUCIBILITY.md docs/RECOVERY_RESULT
+                     docs/LP_CERTIFICATE_ARGUMENT.md docs/LOOP_BOUND_AUDIT.md
+                     docs/LOOP_COUNT_CONTRACT.md
+                     docs/MEMORY_UPDATE_CONTRACT.md docs/ANALYZER_SOUNDNESS.md
++                    docs/PIPELINE_ALTERNATIVES_CONTRACT.md docs/PIPELINE_RELATED_WORK_REVIEW.md
+                     scripts/benchmark.py benchmarks/published-table6.json
+                     scripts/check_manuscript_witnesses.py
+                     tests/MutateCertificate.hs cabal.project cabal.project.freeze
+@@ -36,6 +37,10 @@ extra-source-files: docs/manual.pdf docs/REPRODUCIBILITY.md docs/RECOVERY_RESULT
+                     audit/2026-10-26/soundness-repair/*.hs
+                     audit/2026-10-26/soundness-repair/*.s
+                     audit/2026-10-26/soundness-repair/*.py
++                    audit/2026-10-26/pipeline-alternatives/*.json
++                    audit/2026-10-26/pipeline-alternatives/*.log
++                    audit/2026-10-26/pipeline-related-work/*.json
++                    audit/2026-10-26/pipeline-related-work/*.md
+                     benchmarks/proof-audit/loop-bound/*.s
+                     benchmarks/proof-audit/loop-bound/*.hs
+                     benchmarks/proof-audit/loop-bound/*.py
+@@ -148,7 +153,7 @@ test-suite regression
+   type: exitcode-stdio-1.0
+   hs-source-dirs: tests
+   main-is: Main.hs
+-  other-modules: LPCheckerTests LPMappingTests SemanticsTests WordSemanticsTests RegisterDomainTests TimingTests PipelineStateTests ControlFlowTests CertificateTests CLIIntegrationTests LoopBoundTests MemoryTests PipelineMemoryTests Paths_wcetac
++  other-modules: LPCheckerTests LPMappingTests SemanticsTests WordSemanticsTests RegisterDomainTests TimingTests PipelineStateTests PipelineAlternativesTests ControlFlowTests CertificateTests CLIIntegrationTests LoopBoundTests MemoryTests PipelineMemoryTests Paths_wcetac
+   autogen-modules: Paths_wcetac
+   build-depends: wcetac, filepath
+   build-tool-depends: wcetac:wcetac

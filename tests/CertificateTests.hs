@@ -90,6 +90,7 @@ sampleCertificate = Cert
   (Map.fromList [(7, node sampleCPU),(-1,node BottomCPU)])
   (Map.fromList [((0,7),TopL 3),((7,-1),BottomL)])
   (Map.singleton (0,7) (TopL 5))
+  (TimingEvidence 0 (Map.fromList [((0,7),11),((7,-1),0)]))
   33 (Map.fromList [(1,3),(2,1)]) (Map.fromList [(1,-2),(2,3)])
   where node cpu = Node cpu True [DataStable,MemStable,PipelineStable] True
                     (Yes sampleLabels) sampleLabels (Just sampleLabels) True
@@ -121,6 +122,8 @@ runCertificateTests = do
       Right _ -> False
   assertTest "exact evidence includes flow bounds" $
     not (sameEvidence sampleCertificate sampleCertificate {edgeCount = Map.empty})
+  assertTest "exact evidence includes transfer charges" $
+    not (sameEvidence sampleCertificate sampleCertificate {timingEvidence = TimingEvidence 0 Map.empty})
   assertTest "exact evidence includes LP witness" $
     not (sameEvidence sampleCertificate sampleCertificate {primal = Map.empty})
   assertTest "exact evidence includes control refinement" $
@@ -168,6 +171,17 @@ runCertificateTests = do
     assertTest "different timing model rejected" $ case mismatched of
       Left message -> "timing model" `isInfixOf` message
       Right _ -> False
+    let previousModel = BS.concat
+          [ encode ("WCETAC-CERT" :: String), encode (1 :: Word16),
+            encode ("wcetac-reference-v5:frontier2:word-memory1:word-semantics1:registers1:pipeline2:blocking-time1:arm5:lru1024:l2=0:tdm2:slot1:lr=1,0.5" :: String),
+            encode (certificateSource sampleEnvelope), encode True, encode False,
+            encode sampleCertificate ]
+    BS.writeFile path (GZip.compress previousModel)
+    previous <- readCertificateFile path
+    assertTest "v5 evidence requires regeneration for the transfer timing model" $
+      case previous of
+        Left message -> "timing model" `isInfixOf` message
+        Right _ -> False
     BS.writeFile path (BS.pack [0,1,2,3])
     malformed <- readCertificateFile path
     assertTest "malformed compressed certificate rejected" (either (const True) (const False) malformed)

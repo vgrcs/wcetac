@@ -3,7 +3,11 @@ module Main where
 import MemoryTests (runMemoryTests)
 import WordSemanticsTests (runWordSemanticsTests)
 import PipelineStateTests (runPipelineStateTests)
+import PipelineAlternativesTests (runPipelineAlternativesTests)
 import TimingTests (runTimingTests)
+import TransferTimingTests (runTransferTimingTests)
+import TimingLPTests (runTimingLPTests)
+import TimingCompositionTests (runTimingCompositionTests)
 import RegisterDomainTests (runRegisterDomainTests)
 import ControlFlowTests (runControlFlowTests)
 import PipelineMemoryTests (runPipelineMemoryTests)
@@ -18,11 +22,15 @@ main :: IO ()
 main = do
   runLPCheckerTests
   runLPMappingTests
+  runTimingLPTests
+  runTimingCompositionTests
   runSemanticsTests
   runWordSemanticsTests
   runRegisterDomainTests
   runTimingTests
+  runTransferTimingTests
   runPipelineStateTests
+  runPipelineAlternativesTests
   runMemoryTests
   runPipelineMemoryTests
   runCertificateTests

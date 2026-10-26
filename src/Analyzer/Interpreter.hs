@@ -14,9 +14,11 @@
 {-# LANGUAGE NamedFieldPuns  #-}
 {-# LANGUAGE FlexibleContexts #-}
 {-# LANGUAGE UndecidableInstances #-}
-module Analyzer.Interpreter ( transf, transfFrontier, targetPc,
-
-) where
+module Analyzer.Interpreter
+  ( transf, transfFrontier, transfFrontiers, targetPc
+  , PipelineHistory (..), PipelineExecution (..), FrontierTransfer (..)
+  , simulateAlternatives
+  ) where
 
 
 -----------------------------------------------------------------------------
@@ -28,6 +30,7 @@ import Data.Map hiding (update)
 import Data.Word
 import Data.Maybe
 import qualified Data.List as List
+import qualified Data.Vec as Vec
 import Control.Monad
 import Control.Exception
 import Control.Monad.State hiding (lift,join)
@@ -109,6 +112,69 @@ transf side r
         apply s eval
 
 
+-- | Chronological instruction-completion snapshots, never a set of inputs.
+-- Keep this distinct from the singleton endpoint carried by executionLive.
+newtype PipelineHistory a = PipelineHistory { pipelineSnapshots :: [PState a] }
+
+-- | One complete input gives one completion in the current deterministic
+-- per-input pipeline model. The outer CPU retains the input's call context
+-- and resources; different inputs are never joined before simulation.
+data PipelineExecution a = PipelineExecution
+  { executionLive :: CPU a
+  , executionHistory :: PipelineHistory a
+  , executionCharge :: Int
+  }
+
+-- | The destination after Container.store has normalized branch controls and
+-- updated the call stack. Evidence is separate and must not be resumed.
+data FrontierTransfer a = FrontierTransfer
+  { frontierRelation :: Rel (St (CPU a))
+  , frontierLive :: Node (CPU a)
+  , frontierEvidence :: Invs (CPU a)
+  , frontierCharge :: Int
+  }
+
+-- | Pointwise lifting over complete alternatives. A PState alone omits the
+-- outer resource state and call context; callers must supply those together.
+-- Each evalStateT starts with a fresh task and the full instruction sequence.
+simulateAlternatives
+  :: (Show a, Ord a, FiveStagePipeline a)
+  => Rel (St (CPU a)) -> [CPU a] -> IO [PipelineExecution a]
+simulateAlternatives r inputs = do
+  supportedRelation r
+  forM inputs $ \cpu -> do
+    requireActiveCore cpu
+    evalStateT simulateLive
+      SimContext { simRel = r, simCPU = cpu, simTask = Nothing,
+                   simInstrs = toListExpr (expr r) }
+
+-- These public simulation boundaries must not rely on Frontier's caller-side
+-- checks: the instruction matcher is not occurrence-aware yet.
+supportedRelation :: Rel (St (CPU a)) -> IO ()
+supportedRelation r = do
+  unless (sequential (expr r)) $
+    ioError (userError "PIPELINE UNKNOWN: threaded/interleaved transfer requires separate semantics")
+  let instructions = toListExpr (expr r)
+  unless (length instructions == length (List.nub instructions)) $
+    ioError (userError "PIPELINE UNKNOWN: repeated instruction requires position-aware simulation")
+  where
+    sequential (Exec _) = True
+    sequential (Cons _ rest) = sequential rest
+    sequential _ = False
+
+requireActiveCore :: CPU a -> IO ()
+requireActiveCore BottomCPU =
+  ioError (userError "PIPELINE UNKNOWN: bottom CPU in a live alternative")
+requireActiveCore cpu = unless (Data.Map.member (snd (active cpu)) (multi cpu)) $
+  ioError (userError "PIPELINE UNKNOWN: missing active core")
+
+-- | Each alternative has its own source map, context updates and PC check.
+-- A failed transfer fails the whole collection, never silently removes it.
+transfFrontiers
+  :: (Show a, Ord a, FiveStagePipeline a)
+  => Rel (St (CPU a)) -> [St (CPU a)] -> IO [FrontierTransfer a]
+transfFrontiers r = mapM (transfFrontier r)
+
 -- | Transfer a single live continuation. Unlike 'transf', this does not read
 -- accumulated invariants, invoke chaotic iteration, or infer an edge count.
 -- The caller supplies only the current source node and checks feasibility.
@@ -117,13 +183,25 @@ transfFrontier
    :: (Show a, Cost a, Ord a, FiveStagePipeline a)
    => Rel (St (CPU a))
    -> St (CPU a)
-   -> IO (Rel (St (CPU a)), Invs (CPU a))
+   -> IO (FrontierTransfer a)
 transfFrontier r s = do
-  cpu <- read (invs s) r
+  supportedRelation r
+  unless (ipoint (source r) == ipoint (labelSt s)) $
+    ioError (userError "PIPELINE UNKNOWN: control-flow source mismatch")
+  sourceNode <- maybe (ioError (userError "PIPELINE UNKNOWN: missing current source"))
+                      return (Data.Map.lookup (ipoint (source r)) (invs s))
+  requireActiveCore (value sourceNode)
+  unless (active (value sourceNode) == activeSt s) $
+    ioError (userError "PIPELINE UNKNOWN: live alternative active core disagrees with continuation")
+  -- Accumulated destination evidence must not participate in store's context
+  -- updates. The source is the only live input, including on a self-edge.
+  let sourceInvs = Data.Map.singleton (ipoint (source r)) sourceNode
+  cpu <- read sourceInvs r
   current <- updateCallingContext r cpu
-  result <- evalStateT simulate
+  execution <- evalStateT simulateLive
     SimContext { simRel = r, simCPU = current { active = activeSt s, stable = False },
                  simTask = Nothing, simInstrs = toListExpr (expr r) }
+  let result = executionLive execution
   actual <- returnCallingContext r result
   -- A syntactic return/call edge cannot stand in for a different computed
   -- program counter. Accept only a singleton control target matching this
@@ -139,8 +217,18 @@ transfFrontier r s = do
       ioError (userError ("CONTROL FLOW UNKNOWN: computed program counter " ++ show (lo,hi) ++
         " does not match " ++ show (sink actual) ++ " after " ++ show (expr r) ++
         " from " ++ show (source r)))
-  stored <- store (invs s) actual result
-  return (actual, stored)
+  stored <- store sourceInvs actual result
+  let destination = ipoint (sink actual)
+  node <- maybe (ioError (userError "PIPELINE UNKNOWN: missing live destination"))
+                return (Data.Map.lookup destination stored)
+  -- Container stores the post-call/return stack on Node. Make the live CPU
+  -- agree with it too; never resume the pre-store CPU returned by simulation.
+  let live = node { value = (value node) { context = contexts node } }
+      evidence = Data.Map.insert destination
+        (node { value = withHistory (executionHistory execution) (value node) }) stored
+  return FrontierTransfer { frontierRelation = actual, frontierLive = live,
+                            frontierEvidence = evidence,
+                            frontierCharge = executionCharge execution }
 
 
 targetInstr
@@ -176,21 +264,72 @@ simulate
    :: (Show a, Eq a, FiveStagePipeline a, Ord a) =>
    StateT (SimContext a) IO (CPU a)
 
-simulate = merge >>= collection squash >>= update
+simulate = do
+  execution <- simulateLive
+  return (withHistory (executionHistory execution) (executionLive execution))
+
+-- The endpoint is returned explicitly by collection. It is not reconstructed
+-- by taking the last member of a list whose meaning might be alternatives.
+simulateLive
+   :: (Show a, Ord a, FiveStagePipeline a)
+   => StateT (SimContext a) IO (PipelineExecution a)
+simulateLive = do
+  input <- merge
+  instructions <- gets simInstrs
+  (task, endpoint, history) <- collection squash input
+  charge <- liftIO (chargeCompletions input endpoint instructions history)
+  live <- update (task, [endpoint])
+  return PipelineExecution { executionLive = live,
+                             executionHistory = PipelineHistory history,
+                             executionCharge = charge }
+
+-- Each chronological retirement pays at least the clock advance since the
+-- preceding boundary and retains its original task-cost observation. Summing
+-- these charges telescopes over the simulator clock. This does not establish
+-- correspondence of that clock (or duration annotations) with real hardware.
+chargeCompletions :: Cost a => PState a -> PState a -> [Instruction] -> [PState a] -> IO Int
+chargeCompletions input endpoint instructions history = do
+  unless (length instructions == length history && not (List.null history)) $
+    unknown "instruction/completion occurrence mismatch"
+  (clock, total) <- foldM charge (simtime input, 0) (zip instructions history)
+  unless (clock == simtime endpoint) $ unknown "completion clock differs from live endpoint"
+  return total
+  where
+    unknown reason = ioError (userError ("TIMING UNKNOWN: " ++ reason))
+    charge (previous, total) (instruction, current) = do
+      let now = simtime current
+          Coord slots = coords current
+      unless (previous >= 0 && now >= previous) $ unknown "nonmonotone retirement clock"
+      cost <- case [slot | slot <- Vec.toList slots, stage slot == WB] of
+        [AbsTaskState { task = Done task, property = cost }]
+          | taskInstr task == instruction -> return (relative cost)
+        _ -> unknown "retirement has no unique matching writeback charge"
+      unless (cost >= 0) $ unknown "negative retired instruction charge"
+      let next = toInteger total + toInteger (max (now - previous) cost)
+      unless (next <= toInteger (maxBound :: Int)) $ unknown "transfer charge overflow"
+      return (now, fromInteger next)
+
+withHistory :: PipelineHistory a -> CPU a -> CPU a
+withHistory (PipelineHistory snapshots) cpu =
+  cpu { multi = Data.Map.adjust (\core -> core { pipeline = snapshots })
+                  (snd (active cpu)) (multi cpu) }
 
 
 collection ::(Instruction -> (PState a) -> StateT (SimContext a) IO (Task, (PState a)))
-              -> (PState a) -> StateT (SimContext a) IO (Task, [(PState a)])
+              -> PState a -> StateT (SimContext a) IO (Task, PState a, [PState a])
 
 collection f s
   = do
-    (i: is) <- gets simInstrs
+    instructions <- gets simInstrs
+    (i,is) <- case instructions of
+      [] -> liftIO $ ioError (userError "PIPELINE UNKNOWN: empty instruction sequence")
+      first:rest -> return (first,rest)
     (s', y) <- next i s >>= f i
     if is == []
-       then return (s', y:[])
+       then return (s', y, [y])
        else do
-            (s'', ys) <- withStateT (\c -> c { simTask = Just s', simInstrs = is} ) (collection f y)
-            return (s'', y : ys)
+            (s'', endpoint, ys) <- withStateT (\c -> c { simTask = Just s', simInstrs = is} ) (collection f y)
+            return (s'', endpoint, y : ys)
 
 next :: Instruction -> PState a -> StateT (SimContext a) IO (PState a)
 next instruction input

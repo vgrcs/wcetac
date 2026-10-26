@@ -35,6 +35,8 @@ correspondence with this executable, including changes made during recovery.
 | Register state, model v4 | Numeric tags share interval hull/intersection; unknown register alternatives cannot become zero. Retirement replaces sequential state, and writes invalidate stale comparison projections. |
 | Pipeline and control flow, model v4 | Full state identity, rejection of distinct live-state merging, cache recency committed at each actual fetch, and computed continuation checks. Data-only LDM continues normally; PC source operands remain separate from successor addresses. |
 | Timing and LP boundary, model v4 | Blocking LR/TDM request checks, exact clock conversions, checked cost sums, complete return redirects and explicit LP entry-layout validation. |
+| Plural continuations, model v5 | Pointwise transfer and exploration over complete live alternatives; explicit endpoint/history separation; independent resource and call contexts; one shared exploration budget and maximum completed-path counts. |
+| Timing composition, model v6 | Per-retirement charges cover simulator clock advances and retain task-cost observations. Dynamic transfer endpoints, including returns, directly index LP costs/counts; actual entry and explicit nonnegative flow constraints replace static PC/return-hook attribution. |
 | Build | Modern library/executable/test split and compatibility repairs for GHC 9.8.4; no hardcoded `/opt/local/lib`. |
 
 The public checker deliberately uses **reference replay**. The old traversal
@@ -138,7 +140,40 @@ one return from `loop` to `main`. Count regressions cover both graph modes.
 These finite results supersede neither the old archive nor the need for a
 general simulation proof.
 
+## Plural pipeline continuation iteration
+
+Model v5 separates live endpoints from chronological instruction histories and
+exposes pointwise transfer/exploration over complete alternatives. Each input
+keeps its architectural resources and return context. The usual CLI still uses
+its existing singleton initial state. The
+[plural-state contract](PIPELINE_ALTERNATIVES_CONTRACT.md) gives the conditional
+lifting argument; the [validation manifest](../audit/2026-10-26/pipeline-alternatives/manifest.json)
+and [full regression log](../audit/2026-10-26/pipeline-alternatives/regression.log)
+record this revision's checks. Old v4 certificates require regeneration.
+
+The new local timing witness uses synthetic idle entry states: cold cache at
+time zero completes at eleven, while warm cache at time one completes at nine.
+Both successors survive. This shows why current elapsed time is insufficient
+for selection, without establishing a reachable whole-program WCET counterexample.
+Register/memory correlation, independent return contexts, maximum alternative
+counts, unfinished alternatives and source-map isolation are also checked.
+
 ## Whole-analyzer soundness iteration
+
+The active model is v6. Its [timing composition contract](TIMING_COMPOSITION_CONTRACT.md)
+documents an internal underbound in the old mapping: a helper returning into
+a loop header could make the LP omit the caller's tail. The old certified LR
+bound was 135, below terminal simulator clocks 408 and 414 in the two graph
+modes. The repaired bounds for this fixture are 848 and 850 respectively.
+These are simulator/LP correspondence results, not measured hardware bounds
+or precision claims. Both LR/TDM arbiters and both graph modes are covered by
+the new regressions, along with helper-before-main layout and altered timing
+evidence. Earlier certificates require regeneration.
+The [v6 validation manifest](../audit/2026-10-26/timing-composition/manifest.json),
+[regression log](../audit/2026-10-26/timing-composition/regression.log) and
+[CLI results](../audit/2026-10-26/timing-composition/cli-results.json) record the
+tested source, executable and outcomes. Archived v5 packets and failure logs
+retain the pre-repair underbound evidence.
 
 Model v4 combines the earlier frontier and word-memory repairs with the local
 transformer and pipeline repairs listed above. Older certificates are rejected
@@ -151,10 +186,10 @@ Two new counterexamples matter beyond numeric precision. A cache hit failed to
 update committed LRU recency, so a later access could be classified as a must-hit
 after its line should have been evicted. The cache now follows actual fetch
 transitions. Separately, the LP fixed its first sorted edge count to one even
-when that edge belonged to a helper called twice. The accepted layout now
-requires a single entry at `main`, program point zero, with no incoming edge
-and entry capacity one. Arbitrary procedure layouts require a revised
-entry/cost mapping before they can be accepted.
+when that edge belonged to a helper called twice. Model v4 imposed an entry
+layout gate. Model v6 replaces that active LP mapping with conservation from
+the actual entry point and direct dynamic-edge charges; the helper-before-main
+fixture now generates and validates a bound in both graph modes.
 
 Self-targeting branches expose an instruction-occurrence limitation: multiple
 in-flight copies can retain different comparison metadata while sharing the
@@ -165,10 +200,10 @@ rejection is a supported-language boundary, not an occurrence-preservation proof
 
 The timing scope remains the declared blocking instruction-memory model with
 private data memory. Overlapping requests, invalid clocks and arithmetic
-overflow fail explicitly. Complete pipeline/cache simulation, coverage of
-elapsed cycles by retained timing charges, and their attribution to feasible
-LP execution vectors remain open obligations. Reference replay shares those
-obligations with the supplier.
+overflow fail explicitly. Model v6 provides the composition argument from
+represented clock advances to feasible LP execution vectors. Complete concrete
+pipeline/cache simulation and library-duration timing remain open obligations.
+Reference replay shares those obligations with the supplier.
 
 The [model-v4 archive](../audit/2026-10-26/soundness-repair) records a
 [passing full regression](../audit/2026-10-26/soundness-repair/regression.log),

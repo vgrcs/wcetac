@@ -1,0 +1,64 @@
+Build profile: -w ghc-9.8.4 -O1
+In order, the following will be built (use -v for more details):
+ - wcetac-1.0.0 (lib) (file audit/2026-10-26/pipeline-alternatives/regression.log changed)
+ - wcetac-1.0.0 (exe:wcetac) (dependency rebuilt)
+ - wcetac-1.0.0 (test:regression) (dependency rebuilt)
+Preprocessing library for wcetac-1.0.0..
+Building library for wcetac-1.0.0..
+[41 of 73] Compiling Analyzer.Frontier ( src/Analyzer/Frontier.hs, /tmp/wcetac-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/build/Analyzer/Frontier.o, /tmp/wcetac-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/build/Analyzer/Frontier.dyn_o ) [Source file changed]
+
+src/Analyzer/Frontier.hs:35:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined in ‘Analyzer.ARM5StagePipeline’
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        explore :: (Show a, Cost a, Ord a, FiveStagePipeline a) =>
+                   Int -> IR.CFG (St (CPU a)) -> St (CPU a) -> IO (St (CPU a))
+   |
+35 |   :: (Show a, Cost a, Ord a, FiveStagePipeline a)
+   |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Frontier.hs:44:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined in ‘Analyzer.ARM5StagePipeline’
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        exploreAlternatives :: (Show a,
+                                Cost a,
+                                Ord a,
+                                FiveStagePipeline a) =>
+                               Int -> IR.CFG (St (CPU a)) -> [St (CPU a)] -> IO (St (CPU a))
+   |
+44 |   :: (Show a, Cost a, Ord a, FiveStagePipeline a)
+   |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+Preprocessing executable 'wcetac' for wcetac-1.0.0..
+Building executable 'wcetac' for wcetac-1.0.0..
+[2 of 2] Linking /tmp/wcetac-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/x/wcetac/build/wcetac/wcetac [Library changed]
+Preprocessing test suite 'regression' for wcetac-1.0.0..
+Building test suite 'regression' for wcetac-1.0.0..
+[17 of 17] Linking /tmp/wcetac-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression [Library changed]
+Running 1 test suites...
+Test suite regression: RUNNING...
+LP certificate checks passed (valid, tampered, malformed, and nonfinite witnesses).
+LP mapping boundary tests passed.
+Semantic regression tests passed (arithmetic, guards, predicated moves, must-cache joins, encoding).
+Word semantics containment checks passed (bitwise, shifts, signed long multiply).
+register domain tests passed
+Blocking LR/TDM timing and checked-clock regressions passed.
+Pipeline exact-state preservation and sequential register retirement checks passed.
+Pipeline timing witness: cold 0 -> 11; warm 1 -> 9 (LR, synthetic entry states).
+Plural pipeline execution checks passed (correlations, endpoints, timing reversal, returns, counts, unfinished alternatives).
+Memory regressions passed.
+Pipeline memory commit and snapshot checks passed.
+Loop-bound regressions passed.
+Control-flow checks passed (data LDM, actual return target, complete redirects).
+CLI certificate integration checks passed.
+All regression tests passed.
+Test suite regression: PASS
+Test suite logged to:
+/tmp/wcetac-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/test/wcetac-1.0.0-regression.log
+1 of 1 test suites (1 of 1 test cases) passed.

@@ -1,0 +1,51 @@
+{
+  "captured_utc": "2026-10-26T16:18:02.622929+00:00",
+  "git_head": "bf3f60db8036b86ee7b2a8cdb80f2bc4f5d3eff7",
+  "git_status": " M docs/ANALYZER_SOUNDNESS.md\n M docs/REPRODUCIBILITY.md\n M src/Analyzer/Frontier.hs\n M src/Analyzer/Interpreter.hs\n M src/Analyzer/Serializer.hs\n M tests/CertificateTests.hs\n M tests/Main.hs\n M wcetac.cabal\n?? audit/2026-10-26/pipeline-alternatives/\n?? audit/2026-10-26/pipeline-related-work/\n?? docs/PIPELINE_ALTERNATIVES_CONTRACT.md\n?? docs/PIPELINE_RELATED_WORK_REVIEW.md\n?? tests/PipelineAlternativesTests.hs\n",
+  "git_diff_stat": " docs/ANALYZER_SOUNDNESS.md  |  20 ++++---\n docs/REPRODUCIBILITY.md     |  19 +++++++\n src/Analyzer/Frontier.hs    |  64 +++++++++++++--------\n src/Analyzer/Interpreter.hs | 134 +++++++++++++++++++++++++++++++++++++++-----\n src/Analyzer/Serializer.hs  |   2 +-\n tests/CertificateTests.hs   |  11 ++++\n tests/Main.hs               |   2 +\n wcetac.cabal                |   7 ++-\n 8 files changed, 212 insertions(+), 47 deletions(-)\n",
+  "note": "Probe links the pre-ledger installed wcetac package; snapshots taken after witness run. Working tree includes uncommitted plural-state v5 iteration; this is an internal analyzer-clock underbound witness, not hardware timing evidence.",
+  "hashes": {
+    "shared-return-tail-reduced.bin": "446d2a22194ccc0345505a5a360748f41207c77e79ffa9db8af76fb1644d9d20",
+    "cli-reduced.log": "58e87cfde73962e699049bc808f650d58747a2d8dab04ef08ad30ba87f054e09",
+    "shared-return-tail-original.bin": "49a3cb6925b8a4a5756d6d3baf4e3c1096f2fed7995ad87cbd6a99f171f012b4",
+    "cli-original.log": "58e87cfde73962e699049bc808f650d58747a2d8dab04ef08ad30ba87f054e09",
+    "wcetac-before-ledger": "d962d705433d6c8d1ebdc62d0604f3615c8c829663c9f75d18be57b70d553f6b",
+    "shared-return-tail-reduced.log": "70a78c4c3c2ab9ae86c836bce6282e068450c3c56c0c56b758fa95b98c37877a",
+    "shared-return-tail-original.log": "d2ec45ce575d8eebd5fd9c3d8ff19cd521e3cf70e3a22f8115059b393ef46677",
+    "probe": "31014c25170399034c14dcb8e4f000783a98618a31a8b5a762530c11a77562d9",
+    "Main.o": "859cf570ef1f3e0a4771125f7689812bd02d6ee24f548a3bca369d43b99c00ef",
+    "shared-return-tail.s": "576b8839eb954eee0de8ed0a1d7057f1466da5e3148e1f534856fde08d5f4e93",
+    "shared-return-loop-reduced.log": "8b625a96a5eed811ce772076cd5152b3a4d35d5793dc216e9a5a822f5d1c326d",
+    "shared-return-loop-original.log": "782f821cdbfec214f31680a35dfaa2b63742fd59aa8c4d77bde970e65792e72d",
+    "shared-return-loop.s": "b05c8bb9bd9033cef5ffc001ad354899e52b82e78d1deb57a19a34af02bb8a41",
+    "out.graphml": "c909e86543767812c61e02e94ddb3a49a9027c89654ded031f84443ff32e2ed1",
+    "debug.xml": "ad797f91445280bc7ffa2279bea8ba01b1c89bf566989c50a7073735f803644f",
+    "mainwhile-reduced.log": "c37e5cad932664eed0fff0e30e99f1c0177a88c99d8308f3d863b481de691286",
+    "mainwhile-original.log": "431e7302e3c07478b58ce7a097d2ab941f60a127add6018864a36699dd6f5a9d",
+    "Main.hi": "b1e3b9c5c6684906d5700b9f5892c3218638c943fde4a48ef00a0371ae6568c4",
+    "Probe.hs": "53404c2a30577fbe9410f5440e297d371428fc2396b0fa332bec3a14fe842ffb",
+    "source-snapshot/src/Analyzer/Serializer.hs": "e0a0eacd25e326a7ad9408003df44ddc86b12628887ee2d69c0ffce62d1621af",
+    "source-snapshot/src/Analyzer/ACC.hs": "8e8ffff7dcb38692385061a79716cecb83aa7a389c0e2fd5b90698fc27400a8f",
+    "source-snapshot/src/Analyzer/Analysis.hs": "07527906b1dde999559028e4ba810dad2273e7449dada95411a4c67ea0760a14",
+    "source-snapshot/src/Analyzer/Semantics.hs": "33e80188a0265ab11645304e17f9b3225ecb6e01367534fc1a59ce1839ac1d4e",
+    "source-snapshot/src/Analyzer/Interpreter.hs": "194800b4b89bc278be988408bfb4d2ab0e3ebcd231a24358b39456addd175afd",
+    "source-snapshot/src/Analyzer/Frontier.hs": "b21ac9559cafce214591e7ea768a5131158f62fd049d81803535c0cbcfbe3b79",
+    "source-snapshot/src/Analyzer/ILP.hs": "b174a1dbb62b4abb109a20962696f863f3641f450bb33fb0500adf73f7779a59"
+  },
+  "accepted_cli_evidence": {
+    "original": {
+      "wcet": 135,
+      "terminal_simtime": 408,
+      "log": "cli-original.log",
+      "certificate": "shared-return-tail-original.bin"
+    },
+    "reduced": {
+      "wcet": 135,
+      "terminal_simtime": 414,
+      "log": "cli-reduced.log",
+      "certificate": "shared-return-tail-reduced.bin"
+    },
+    "arbiter": "LR",
+    "note": "Both frozen pre-ledger CLI --check runs accepted their certificates through reference replay. Terminal clocks come from the independently executed linked probe with the same pre-ledger analysis package."
+  }
+}

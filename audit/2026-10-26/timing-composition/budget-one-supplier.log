@@ -1,0 +1,5 @@
+
+READING ASSEMBLER /tmp/wcetac-timing-v6-vz4riq93/inputs/shared-return-tail.s
+
+USING THE LR-SERVER ABSTRACTION
+wcetac: user error (LOOP BOUND UNKNOWN: exploration budget exhausted after 1 transfers)

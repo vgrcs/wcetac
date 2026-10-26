@@ -49,6 +49,7 @@ import Analyzer.Analysis
 import Analyzer.Frontier (defaultFlowBudget)
 import Analyzer.Semantics
 import Analyzer.ILP
+import Analyzer.TimingLP (calculationTimed)
 import Analyzer.Lattice
 import Analyzer.Label
 import Analyzer.PipelineModel
@@ -82,20 +83,18 @@ processWithLimit
 processWithLimit limit cert fname mode verbosity
   = do str <- readFile fname
 
-       (r, linear, rel, acc, original, edges) <- timeStamp verbosity "FIXPOINT SOLVER= " $
-                                                 analysisWithLimit limit str cert mode
-
-       let edges'  = pairsToEdges edges rel
-           acc_ = Map.mapWithKey (\ k n -> unsafePerformIO (convert k n)) acc
+       (r, linear, rel, acc, original, edges, timing) <- timeStamp verbosity "FIXPOINT SOLVER= " $
+                                                 analysisWithTimingLimit limit str cert mode
 
        wcets <- timeStamp verbosity "LP SOLVER= " $
-                calculation rel acc_ edges' mode Supplier Nothing
+                calculationTimed edges timing Supplier Nothing
 
        let (_,wcet, primal, dual) = head wcets
 
        putStrLn ("WCET= " ++ show (head $ map (\(_,w,_,_) -> w) wcets))
 
        let cert = Cert { invariants = acc, iterations = original,
+                         timingEvidence = timing,
                          edgeCount = edges, wcet = wcet, primal = primal, dual = dual }
 
        --okay <- tic "MODEL" $  return $
@@ -134,19 +133,17 @@ receiverWithLimit limit str cert@Cert { wcet = w, primal = p, dual = d } mode ve
     -- this recovery mode. No LP optimization is performed by the consumer.
     checkReplay = do
       putStrLn "REFERENCE REPLAY VALIDATION (recomputes abstract evidence)"
-      (_, _, rel, acc, original, edges) <- timeStamp verbosity "REFERENCE ANALYSIS= " $
-                                           analysisWithLimit limit str Nothing mode
-      let supplied = (invariants cert, iterations cert, edgeCount cert)
-          regenerated = (acc, original, edges)
+      (_, _, _, acc, original, edges, timing) <- timeStamp verbosity "REFERENCE ANALYSIS= " $
+                                           analysisWithTimingLimit limit str Nothing mode
+      let supplied = (invariants cert, iterations cert, edgeCount cert, timingEvidence cert)
+          regenerated = (acc, original, edges, timing)
       if not (sameEvidence supplied regenerated)
         then do
-          putStrLn "CERTIFICATE REJECTED: invariant or flow evidence differs from source analysis"
+          putStrLn "CERTIFICATE REJECTED: invariant, flow or timing evidence differs from source analysis"
           return False
         else do
-          let edges' = pairsToEdges edges rel
-          acc' <- Map.traverseWithKey convert acc
           results <- timeStamp verbosity "LP CERTIFICATE CHECK= " $
-                       calculation rel acc' edges' mode Consumer (Just (w, p, d))
+                       calculationTimed edges timing Consumer (Just (w, p, d))
           return (not (null results) && all (\(valid, _, _, _) -> valid) results)
     rejected :: SomeException -> IO Bool
     rejected err = do

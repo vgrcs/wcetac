@@ -15,7 +15,8 @@
 {-# LANGUAGE FlexibleContexts #-}
 {-# LANGUAGE TypeSynonymInstances #-}
 {-# LANGUAGE NamedFieldPuns #-}
-module Analyzer.Analysis ( analysis, analysisWithLimit, ReductionMode (..), transformACC, defaultCFG,
+module Analyzer.Analysis ( analysis, analysisWithLimit, analysisWithTimingLimit,
+                           ReductionMode (..), transformACC, defaultCFG,
                            Relations
 
 ) where
@@ -52,7 +53,7 @@ import Analyzer.IR
 import Analyzer.PipelineModel
 import Analyzer.MOP hiding (insideLoop)
 import Analyzer.GraphMLBackend
-import Analyzer.Frontier (explore, defaultFlowBudget)
+import Analyzer.Frontier (exploreWithTiming, defaultFlowBudget)
 
 
 data ReductionMode = NotReduced | Reduced deriving (Show, Eq)
@@ -102,7 +103,18 @@ analysisWithLimit
   :: (Show a, Cost a, Ord a, FiveStagePipeline a, Show (Node (CPU a)), Show (Core a))
   => Int -> String -> Maybe (Cert (CPU a)) -> ReductionMode
   -> IO (Relations a, Relations a, Relations a, Invs (CPU a), EdgeCount, EdgeCount)
-analysisWithLimit limit str cert mode
+analysisWithLimit limit str cert mode = do
+  (r, linear, rel, acc, original, counts, _) <- analysisWithTimingLimit limit str cert mode
+  return (r, linear, rel, acc, original, counts)
+
+-- | Explicit transfer costs travel with the very frontier that generated the
+-- dynamic execution counts. The legacy six-component API remains available
+-- for diagnostics, but certificate generation uses this evidence as well.
+analysisWithTimingLimit
+  :: (Show a, Cost a, Ord a, FiveStagePipeline a, Show (Node (CPU a)), Show (Core a))
+  => Int -> String -> Maybe (Cert (CPU a)) -> ReductionMode
+  -> IO (Relations a, Relations a, Relations a, Invs (CPU a), EdgeCount, EdgeCount, TimingEvidence)
+analysisWithTimingLimit limit str cert mode
   = do case cert of
          Nothing -> return ()
          Just _ -> ioError (userError "LOOP BOUND UNKNOWN: legacy one-pass consumption is unsupported; use reference replay")
@@ -168,23 +180,23 @@ type Relations a = [Rel (St (CPU a))]
 accAnalysis
   :: (Show a, Cost a, Ord a, FiveStagePipeline a, Show (Node (CPU a)), Show (Core a))
   => Int -> CPU a -> Maybe (Cert (CPU a)) -> Relations a -> ReductionMode
-  -> IO (Relations a, Relations a, Relations a, Invs (CPU a), EdgeCount, EdgeCount)
+  -> IO (Relations a, Relations a, Relations a, Invs (CPU a), EdgeCount, EdgeCount, TimingEvidence)
 accAnalysis limit cpu fix rel mode = do
   (_, _, _, cfg, initialSt, original, _) <- defaultCFG fix cpu rel
-  first <- explore limit cfg initialSt
+  (first, firstTiming) <- exploreWithTiming limit cfg initialSt
   case mode of
     NotReduced -> do
       -- Retain graph visualization, without evaluating the legacy iterator.
       ((_, logs), _) <- runStateT
         (runWriterT (runReaderT (generator Supplier return cfg) Nothing)) initial
       processGraphML logs
-      return (original, original, original, invs first, edges first, edges first)
+      return (original, original, original, invs first, edges first, edges first, firstTiming)
     Reduced -> do
       reduced <- evalStateT (transform cfg)
         (TransformState { count = edges first, traceT = False })
-      second <- explore limit reduced initialSt
+      (second, secondTiming) <- exploreWithTiming limit reduced initialSt
       let relations = sort (toList reduced)
-      return (original, relations, relations, invs second, edges first, edges second)
+      return (original, relations, relations, invs second, edges first, edges second, secondTiming)
 
 
 transformACC

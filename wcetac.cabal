@@ -20,9 +20,12 @@ extra-source-files: docs/manual.pdf docs/REPRODUCIBILITY.md docs/RECOVERY_RESULT
                     docs/LP_CERTIFICATE_ARGUMENT.md docs/LOOP_BOUND_AUDIT.md
                     docs/LOOP_COUNT_CONTRACT.md
                     docs/MEMORY_UPDATE_CONTRACT.md docs/ANALYZER_SOUNDNESS.md
+                    docs/PIPELINE_ALTERNATIVES_CONTRACT.md docs/PIPELINE_RELATED_WORK_REVIEW.md
+                    docs/TIMING_COMPOSITION_CONTRACT.md
                     scripts/benchmark.py benchmarks/published-table6.json
                     scripts/check_manuscript_witnesses.py
                     tests/MutateCertificate.hs cabal.project cabal.project.freeze
+                    tests/fixtures/timing/*.s
                     benchmarks/recovery-2026-10-25/**/*.json
                     benchmarks/recovery-2026-10-25/**/*.log
                     audit/2026-10-25/*.json
@@ -36,6 +39,21 @@ extra-source-files: docs/manual.pdf docs/REPRODUCIBILITY.md docs/RECOVERY_RESULT
                     audit/2026-10-26/soundness-repair/*.hs
                     audit/2026-10-26/soundness-repair/*.s
                     audit/2026-10-26/soundness-repair/*.py
+                    audit/2026-10-26/pipeline-alternatives/*.json
+                    audit/2026-10-26/pipeline-alternatives/*.log
+                    audit/2026-10-26/pipeline-related-work/*.json
+                    audit/2026-10-26/pipeline-related-work/*.md
+                    audit/2026-10-26/timing-composition/*.json
+                    audit/2026-10-26/timing-composition/*.log
+                    audit/2026-10-26/timing-composition/*.py
+                    audit/2026-10-26/timing-composition/*.md
+                    audit/2026-10-26/timing-composition/before/*.json
+                    audit/2026-10-26/timing-composition/before/*.log
+                    audit/2026-10-26/timing-composition/before/*.hs
+                    audit/2026-10-26/timing-composition/before/*.s
+                    audit/2026-10-26/timing-composition/before/*.bin
+                    audit/2026-10-26/timing-composition/before/*.patch
+                    audit/2026-10-26/timing-composition/before/source-snapshot/**/*.hs
                     benchmarks/proof-audit/loop-bound/*.s
                     benchmarks/proof-audit/loop-bound/*.hs
                     benchmarks/proof-audit/loop-bound/*.py
@@ -74,6 +92,7 @@ library
     Analyzer.Frontier
     Analyzer.GraphMLBackend
     Analyzer.ILP
+    Analyzer.TimingLP
     Analyzer.IR
     Analyzer.Interleavings
     Analyzer.Interpreter
@@ -148,7 +167,7 @@ test-suite regression
   type: exitcode-stdio-1.0
   hs-source-dirs: tests
   main-is: Main.hs
-  other-modules: LPCheckerTests LPMappingTests SemanticsTests WordSemanticsTests RegisterDomainTests TimingTests PipelineStateTests ControlFlowTests CertificateTests CLIIntegrationTests LoopBoundTests MemoryTests PipelineMemoryTests Paths_wcetac
+  other-modules: LPCheckerTests LPMappingTests TimingLPTests TimingCompositionTests TransferTimingTests SemanticsTests WordSemanticsTests RegisterDomainTests TimingTests PipelineStateTests PipelineAlternativesTests ControlFlowTests CertificateTests CLIIntegrationTests LoopBoundTests MemoryTests PipelineMemoryTests Paths_wcetac
   autogen-modules: Paths_wcetac
   build-depends: wcetac, filepath
   build-tool-depends: wcetac:wcetac

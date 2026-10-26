@@ -15,7 +15,8 @@
 module Analyzer.Certificate (
   Invs (..), ACC (..), NodeCount (..), EdgeCount (..), Node (..) , InLoop (..), Loop (..), Cert (..),
   Primal, Dual , InvsWrapper (..), Context (..), Stable (..),
-  NodeCountWrapper (..), EdgeCountWrapper (..), Times (..), Redirects, Prop (..), Point (..)
+  NodeCountWrapper (..), EdgeCountWrapper (..), Times (..), Redirects, Prop (..), Point (..),
+  TimingEvidence (..)
 ) where
 
 
@@ -83,6 +84,13 @@ data InvsWrapper a = InvsWrapper (Invs a)
 type NodeCount = Map Integer Loop
 type EdgeCount = Map (Integer, Integer) Loop
 
+-- | Charges belong to actual transfers, including their dynamic return
+-- destinations. Maxima summarize costs only; they are never resumable states.
+data TimingEvidence = TimingEvidence
+  { timingEntry :: Point
+  , transferCosts :: Map (Point, Point) Int
+  } deriving (Eq, Show)
+
 -- |
 data NodeCountWrapper = NodeCountWrapper NodeCount
 data EdgeCountWrapper = EdgeCountWrapper EdgeCount
@@ -102,6 +110,7 @@ type Dual = Map Int Double
 data Cert b = Cert { invariants :: Invs b,
                      edgeCount :: EdgeCount,
                      iterations :: EdgeCount,
+                     timingEvidence :: TimingEvidence,
                      wcet :: Double,
                      primal :: Primal,
                      dual :: Dual }

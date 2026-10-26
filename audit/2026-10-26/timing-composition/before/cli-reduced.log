@@ -1,0 +1,8 @@
+
+READING ASSEMBLER /tmp/wcetac-timing-flow-probe/shared-return-tail.s
+
+USING THE LR-SERVER ABSTRACTION
+WCET= 135.0
+REFERENCE REPLAY VALIDATION (recomputes abstract evidence)
+CERTIFICATE VALIDATION: OK (reference replay)
+
