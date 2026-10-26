@@ -110,14 +110,17 @@ processStep l r i
 
     (_,sec) <- destination lTab pc
     p' <- case i of
-               Mov (Reg IP) (Reg SP) -> return Proc { procId =  id, section = sec, procName = sec }
+               Mov (Reg destination) (Reg operand)
+                 | canonicalRegister destination == R12 && canonicalRegister operand == R13 ->
+                     return Proc { procId = id, section = sec, procName = sec }
                _ -> return Proc { procId =  id, section = sec, procName = name }
 
     let source = Identifier { labelId = at' + 1, procedure = p' , ilvpos = Nothing}
         sink = Identifier { labelId = at' + 2, procedure = p' , ilvpos = Nothing}
 
     case i of
-         Mov (Reg IP) (Reg SP) -> do
+         Mov (Reg destination) (Reg operand)
+           | canonicalRegister destination == R12 && canonicalRegister operand == R13 -> do
              modify (\ state@TraceState {} -> state {proc = succ p', call = False} )
              return [(NodeL sink, RootL source)]
          _ -> if afterCall

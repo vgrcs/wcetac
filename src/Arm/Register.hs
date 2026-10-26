@@ -317,16 +317,6 @@ instance Lattice Stubs where
 
 
 
--- | Resolve name synonyms between RegisterNames
-resolve FP =  R11
-resolve SL =  R10
-resolve IP =  R12
-resolve SP =  R13
-resolve LR =  R14
-resolve PC =  R15
-resolve r  =  r
-
-
 -- | Get the value of the RegisterName inside the Registers container
 getReg
   :: Registers
@@ -334,7 +324,7 @@ getReg
   -> Value
 
 getReg (Registers regs) regName
-    = regs ! (resolve regName)
+    = regs ! (canonicalRegister regName)
 
 
 -- | Get the value of the RegisterName inside the Stubs container
@@ -344,8 +334,8 @@ getRegStub
   -> Value
 
 getRegStub stub regName
-  = if  Map.member (resolve regName) stub
-        then  stub Map.! (resolve regName)
+  = if  Map.member (canonicalRegister regName) stub
+        then  stub Map.! (canonicalRegister regName)
         else  error $ "not found in stub's map " ++ show regName
 
 
@@ -357,7 +347,7 @@ setReg
   -> Registers
 
 setReg (Registers regs) regName regVal
-  = Registers $ regs // [(resolve regName, regVal)]
+  = Registers $ regs // [(canonicalRegister regName, regVal)]
 
 setReg' regs (name,value) = setReg regs name value
 
@@ -369,7 +359,7 @@ setRegStub
   -> Stubs
 
 setRegStub stub regName regVal
-  = Map.insert (resolve regName) regVal stub
+  = Map.insert (canonicalRegister regName) regVal stub
 
 
 -- | IO version of the CPSR flags
@@ -546,62 +536,19 @@ below Bottom
   = Bottom
 
 
--- | Get the state of the control bits associated with to each RegisterName
-cpsrGetByName R0 = getControlBit 27
-cpsrGetByName R1 = getControlBit 26
-cpsrGetByName R2 = getControlBit 25
-cpsrGetByName R3 = getControlBit 24
-cpsrGetByName R4 = getControlBit 23
-cpsrGetByName R5 = getControlBit 22
-cpsrGetByName R6 = getControlBit 21
-cpsrGetByName R7 = getControlBit 20
-cpsrGetByName R8 = getControlBit 19
-cpsrGetByName R9 = getControlBit 18
-cpsrGetByName R10 = getControlBit 17
-cpsrGetByName R11 = getControlBit 16
-cpsrGetByName R12 = getControlBit 15
-cpsrGetByName R13 = getControlBit 14
-cpsrGetByName R14 = getControlBit 13
-cpsrGetByName R15 = getControlBit 12
-cpsrGetByName CPSR = getControlBit 11
+-- | Each architectural register has one hazard bit, independent of its
+-- source spelling. CPSR follows R15 in the preserved register enumeration.
+registerControlBit :: RegisterName -> Int
+registerControlBit register = 27 - fromEnum (canonicalRegister register)
 
--- | Clear the state of the control bits associated with to each RegisterName
-cpsrClearByName R0 = clearControlBit 27
-cpsrClearByName R1 = clearControlBit 26
-cpsrClearByName R2 = clearControlBit 25
-cpsrClearByName R3 = clearControlBit 24
-cpsrClearByName R4 = clearControlBit 23
-cpsrClearByName R5 = clearControlBit 22
-cpsrClearByName R6 = clearControlBit 21
-cpsrClearByName R7 = clearControlBit 20
-cpsrClearByName R8 = clearControlBit 19
-cpsrClearByName R9 = clearControlBit 18
-cpsrClearByName R10 = clearControlBit 17
-cpsrClearByName R11 = clearControlBit 16
-cpsrClearByName R12 = clearControlBit 15
-cpsrClearByName R13 = clearControlBit 14
-cpsrClearByName R14 = clearControlBit 13
-cpsrClearByName R15 = clearControlBit 12
-cpsrClearByName CPSR = clearControlBit 11
+cpsrGetByName :: RegisterName -> Word32 -> Word32
+cpsrGetByName register = getControlBit (registerControlBit register)
 
--- | Set the state of the control bits associated with to each RegisterName
-cpsrSetByName R0 = setControlBit 27
-cpsrSetByName R1 = setControlBit 26
-cpsrSetByName R2 = setControlBit 25
-cpsrSetByName R3 = setControlBit 24
-cpsrSetByName R4 = setControlBit 23
-cpsrSetByName R5 = setControlBit 22
-cpsrSetByName R6 = setControlBit 21
-cpsrSetByName R7 = setControlBit 20
-cpsrSetByName R8 = setControlBit 19
-cpsrSetByName R9 = setControlBit 18
-cpsrSetByName R10 = setControlBit 17
-cpsrSetByName R11 = setControlBit 16
-cpsrSetByName R12 = setControlBit 15
-cpsrSetByName R13 = setControlBit 14
-cpsrSetByName R14 = setControlBit 13
-cpsrSetByName R15 = setControlBit 12
-cpsrSetByName CPSR = setControlBit 11
+cpsrClearByName :: RegisterName -> Word32 -> Word32
+cpsrClearByName register = clearControlBit (registerControlBit register)
+
+cpsrSetByName :: RegisterName -> Word32 -> Word32
+cpsrSetByName register = setControlBit (registerControlBit register)
 
 -- | Show the contents of the RegisterName flags inside the control word
 showRegisterFlags :: Word32 -> String

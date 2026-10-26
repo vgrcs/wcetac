@@ -9,10 +9,12 @@ implementation correspondence with the published design, not a new semantics.
 Model v6 retains these continuation rules and adds an explicit transfer-cost
 ledger and dynamic-flow LP. See the
 [timing composition contract](TIMING_COMPOSITION_CONTRACT.md). The v5 archive
-below records the earlier revision; active certificates now use model v9.
+below records the earlier revision; active certificates now use model v10.
 Models v8/v9 retain this lifting and give every instruction the same resource
 boundary, an address/serial occurrence identity and explicit control-transfer
 handling, as described in that contract.
+Model v10 preserves these rules and repairs register identity and per-occurrence
+PC operands; v9 certificates require regeneration.
 
 ## What is an alternative?
 

@@ -43,7 +43,7 @@ See docs/MEMORY_UPDATE_CONTRACT.md for the semantic argument and its limits.
 The next soundness iteration repairs word operations, numeric register joins,
 stale comparison projections, sequential register retirement and cache-hit
 recency propagation. It checks computed control-flow destinations and the
-blocking LR/TDM timing assumptions. Certificates now use model v9; earlier
+blocking LR/TDM timing assumptions. Certificates now use model v10; earlier
 model identifiers are rejected. docs/ANALYZER_SOUNDNESS.md states the conditional
 end-to-end theorem, local containment arguments and remaining proof obligations.
 The v6 timing ledger connects completed represented executions to the LP;
@@ -75,6 +75,14 @@ calls and returns as separate transfers. This repairs occurrence and control
 composition cases; it does not restore the published fixed-point algorithm or
 complete the source/CFG and hardware correspondence proofs. Regenerate older
 certificates because execution evidence, graph edges and bounds can change.
+
+Model v10 gives each register alias one canonical identity throughout register
+access, projections, hazards, encoding and register lists. Decode and its retries
+read PC from the instruction occurrence's address plus four, as specified by the
+thesis's fetch rule, while ordinary operands use the current register file.
+Computed control destinations retain their existing checks; PC comparisons are
+explicitly unsupported. The local argument is in docs/ANALYZER_SOUNDNESS.md.
+No state fields or binary tags change, but v9 certificates require regeneration.
 
 See docs/REPRODUCIBILITY.md for the repairs, scope, benchmark procedure and
 remaining research obligations, and docs/RECOVERY_RESULTS.md for the recorded

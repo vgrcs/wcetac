@@ -40,6 +40,7 @@ correspondence with this executable, including changes made during recovery.
 | Source calls, model v7 | Library/helper names retain ordinary call semantics and use supplied bodies. Missing or non-code branch targets produce Unknown; fixed-cost substitutions and the missing-symbol zero-offset fallback are removed. BX is explicitly unsupported. |
 | Resource synchronization, model v8 | Initialize global instruction memory and export/import registers, shared data and instruction memory after every instruction through a common boundary. Keep the retirement cache join; grouped execution no longer applies a different resource import from separate transfers. |
 | Occurrences and control boundaries, model v9 | Immutable fetch addresses and issue serials identify targets, completions and flush survivors; stage conflicts use issue order. Refresh the selected speculative guard from current comparison information without another EX charge. Preserve pending flags and contract only adjacent straight-line relations, with branches/calls/returns kept separate. |
+| Register identity and PC operands, model v10 | One canonical identity for all register aliases across equality, ordering, arrays, maps, encoding, hazards, projections and register lists. Fresh decode and retries read PC from the occurrence address plus four. PC comparisons report a specific Unknown; existing computed-destination checks remain. |
 | Build | Modern library/executable/test split and compatibility repairs for GHC 9.8.4; no hardcoded `/opt/local/lib`. |
 
 The public checker deliberately uses **reference replay**. The old traversal
@@ -162,7 +163,7 @@ counts, unfinished alternatives and source-map isolation are also checked.
 
 ## Whole-analyzer soundness iteration
 
-The active model is v9. It retains the v6 [timing composition argument](TIMING_COMPOSITION_CONTRACT.md), which
+The active model is v10. It retains the v6 [timing composition argument](TIMING_COMPOSITION_CONTRACT.md), which
 documents an internal underbound in the old mapping: a helper returning into
 a loop header could make the LP omit the caller's tail. The old certified LR
 bound was 135, below terminal simulator clocks 408 and 414 in the two graph
@@ -309,9 +310,44 @@ identities, complete frontend traces in both graph modes, same-address loops,
 speculative guard selection and reduction boundaries. The model-v9 full regression suite passes, including independent CLI generation
 and replay; `cabal check` reports no errors or warnings. The detailed [composition argument](TIMING_COMPOSITION_CONTRACT.md#instruction-occurrences-and-control-boundaries-model-v9)
 states its premises. No new fixed-point computation, general source-CFG proof
-or hardware correspondence theorem is claimed. Certificates now carry
+or hardware correspondence theorem is claimed. V9 certificates added
 `occurrences1:control-boundary1`; regenerate older packets because evidence,
 graph edges and bounds can change. Historical archives remain unchanged.
+
+## Register identity and PC operands, model v10
+
+The prior alias equality/ordering disagreed and `SL == SL` was false.
+`canonicalRegister` now maps aliases to physical registers for all semantic
+accesses, while preserving constructor enumeration values and binary tags.
+Range endpoints are normalized before enumeration; multiple-register ordering,
+duplicate rejection and writeback-overlap checks use the same identities.
+Projection forgetting and source procedure-entry recognition also respect aliases.
+
+A stage witness for `mov r0, pc` at address zero showed fetch saving four,
+decode replacing it with global PC zero, and execution writing zero. V10 derives
+this operand from the immutable occurrence address plus four at every decode
+attempt, while ordinary operands come from current registers. This follows the
+thesis's fetch definition (§6.8, p.133); it is not a new physical ARM convention.
+Missing identities and unsupported addresses produce Unknown. PC comparisons
+remain explicitly unsupported; computed successors retain existing checks.
+The witness establishes an operand mismatch, not an accepted WCET underbound.
+
+The [local argument](ANALYZER_SOUNDNESS.md#register-identity-and-pc-operands-model-v10)
+states alias invariance and the operand rule with their quantified premises.
+The [composition contract](TIMING_COMPOSITION_CONTRACT.md#register-identity-and-operand-import-model-v10)
+connects them to existing instruction and resource transformers. General ISA,
+flag, initialization, CFG and hardware correspondence remain open; bounded
+exploration and deferred LR work are unchanged.
+
+The v10 full regression suite passes. It covers register equality/order laws,
+alias map/array/encoding/hazard identity, projection invalidation, register lists,
+PC operands across warm/cold fetches and decode stalls, grouped/separate and
+repeated execution, source prologue aliases, and explicit unsupported boundaries.
+Certificate generation and replay pass; tests preserve all constructor wire tags
+and require v9 model incompatibility. `cabal check` and whitespace checks pass.
+The certificate model adds
+`register-alias1:pc-operands1` without new state fields or binary tags. Regenerate
+v9 and older certificates; historical archives remain unchanged.
 
 ## LP relaxation is intentional
 

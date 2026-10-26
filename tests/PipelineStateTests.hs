@@ -124,6 +124,7 @@ runPipelineStateTests = do
   check "data-only LDM is not a control transfer" (not (branchInstr (Ldmfd (Reg SP) (Mrg [R0,R1]))))
   check "LDM PC is a control transfer" (branchInstr (Ldmfd (Reg SP) (Mrg [R0,PC])))
   occurrenceChecks
+  pcOperandChecks
   cacheOwnershipChecks
   putStrLn "Pipeline exact-state preservation and sequential register retirement checks passed."
 
@@ -184,6 +185,81 @@ occurrenceChecks = do
   completedSecond <- step at second secondInstruction resumed >>= isDone second
   check "resumed occurrence commits its own instruction effect" $
     maybe False ((== RegVal (9,9)) . (`getReg` R1) . taskRegisters) completedSecond
+
+pcOperandChecks :: IO ()
+pcOperandChecks = do
+  let at = NodeL (Identifier 16 (Proc 1 "main" "main") Nothing)
+      instruction = Add (Reg R0) (Reg PC) (Reg R1)
+      oldStub = Map.fromList [(R0,RegVal (0,0)), (R1,RegVal (3,3)), (R15,StdVal 0)]
+      withSlot slot = state {coords = Coord (Vec.fromList [slot,idle,idle]),
+        regfile = setReg (setReg registerFile R1 (RegVal (7,7))) R15 (StdVal 0), nextIssue = 8}
+      fetched identity = AbsTaskState cost DI (Fetched
+        ((mkTask instruction) {taskOccurrence = identity, taskNextPc = 68}) oldStub)
+      selectedStub expected pipeline = case coords pipeline of
+        Coord slots -> case [stub | slot <- Vec.toList slots,
+                            Decoded pending stub <- [task slot],
+                            taskOccurrence pending == Just expected] of
+          [stub] -> pure stub
+          _ -> fail "PC operand fixture did not reach the selected decode"
+      semanticsUnknown label action = do
+        result <- try (action >> pure ()) :: IO (Either SomeException ())
+        check label $ case result of
+          Left err -> "SEMANTICS UNKNOWN" `isInfixOf` displayException err
+          Right () -> False
+  -- Issue serials distinguish loop iterations; they do not alter the PC
+  -- value supplied by an instruction at a fixed source address.
+  forM_ [0,7] $ \serial -> do
+    let identity = InstructionOccurrence 64 serial
+        input = withSlot (fetched (Just identity))
+    decoded <- step at identity instruction input
+    stub <- selectedStub identity decoded
+    check "first decode imports current ordinary registers and occurrence-local PC"
+      (getRegStub stub R1 == RegVal (7,7) && getRegStub stub PC == StdVal 68)
+    executed <- step at identity instruction decoded
+    retired <- step at identity instruction executed
+    check "PC arithmetic retires the occurrence-local result"
+      (fromValue (getReg (regfile retired) R0) == (75,75) &&
+       getReg (regfile retired) R15 == StdVal 68)
+
+    stalled <- step at identity instruction input {cpsr = cpsrSetByName R1 0}
+    let Coord waiting = coords stalled
+    check "PC operand fixture reaches a genuine data-hazard decode stall"
+      (or [taskOccurrence pending == Just identity |
+           AbsTaskState {stage = DI, task = Stalled Data pending _} <- Vec.toList waiting])
+    let released = stalled {cpsr = 0,
+          regfile = setReg (setReg (regfile stalled) R1 (RegVal (19,19))) R15 (StdVal 444)}
+    resumed <- step at identity instruction released
+    retryStub <- selectedStub identity resumed
+    check "decode retry refreshes ordinary operands while preserving the occurrence's PC"
+      (getRegStub retryStub R1 == RegVal (19,19) && getRegStub retryStub R15 == StdVal 68)
+    finished <- step at identity instruction resumed >>= step at identity instruction
+    check "resumed arithmetic uses refreshed data and the original PC operand"
+      (fromValue (getReg (regfile finished) R0) == (87,87) &&
+       getReg (regfile finished) PC == StdVal 68)
+
+  semanticsUnknown "decode without occurrence identity has explicit unknown semantics"
+    (step at occurrence instruction (withSlot (fetched Nothing)))
+  let overflowing = InstructionOccurrence (maxBound - 3) 0
+  semanticsUnknown "unrepresentable fetched PC has explicit unknown semantics"
+    (step at overflowing instruction (withSlot (fetched (Just overflowing))))
+  let unaligned = InstructionOccurrence 2 0
+  semanticsUnknown "unaligned occurrence has explicit unknown semantics"
+    (step at unaligned instruction (withSlot (fetched (Just unaligned))))
+
+  -- R15 is an input operand during decode and an explicit output of this
+  -- instruction. Its computed retirement value must not be replaced by the
+  -- occurrence-local source value.
+  let identity = InstructionOccurrence 64 0
+      jump = Mov (Reg PC) (Con 128)
+      jumpTask = (mkTask jump) {taskOccurrence = Just identity, taskNextPc = 68}
+      jumpInput = withSlot (AbsTaskState cost DI (Fetched jumpTask oldStub))
+  decodedJump <- step at identity jump jumpInput
+  executedJump <- step at identity jump decodedJump
+  retiredJump <- step at identity jump executedJump
+  completed <- isDone identity retiredJump
+  check "an explicit PC destination retains its computed retirement target"
+    (getReg (regfile retiredJump) R15 == StdVal 128 &&
+     maybe False ((== 128) . taskNextPc) completed)
 
 cacheOwnershipChecks :: IO ()
 cacheOwnershipChecks = do

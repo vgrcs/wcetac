@@ -1,10 +1,10 @@
 module SemanticsTests (runSemanticsTests) where
 
-import Control.Exception (SomeException, evaluate, try)
+import Control.Exception (SomeException, displayException, evaluate, try)
 import Control.Monad (forM_, unless)
 import Data.Bits (shiftL, (.|.), (.&.))
 import Data.Int (Int32)
-import Data.List (elemIndex, intersect, permutations, subsequences)
+import Data.List (elemIndex, intersect, isInfixOf, permutations, subsequences)
 import qualified Data.Map as Map
 import qualified Data.Sequence as Seq
 import Data.Word (Word32, Word64)
@@ -172,6 +172,21 @@ testUnsignedGuards = do
     actual <- compareRegs2 top (Reg R0) (Con constant) mode
     check ("unsigned full-range boundary projection failed: " ++ show (mode,constant))
       (case expected of Nothing -> impossible actual; Just bounds -> Map.lookup R0 actual == Just (RegVal (interval bounds)))
+
+testUnsupportedPcProjection :: IO ()
+testUnsupportedPcProjection = do
+  let stub = Map.fromList [(R0,RegVal (4,4)), (R15,StdVal 4), (CPSR,CtrVal bottom)]
+      operands = [(Reg pc,Con 4) | pc <- [PC,R15]] ++
+                 [(Reg pc,Reg R0) | pc <- [PC,R15]] ++
+                 [(Reg R0,Reg pc) | pc <- [PC,R15]] ++
+                 [(Reg left,Reg right) | left <- [PC,R15], right <- [PC,R15]]
+  forM_ operands $ \(left,right) -> forM_ [0..4] $ \mode -> do
+    result <- try (compareRegs2 stub left right mode >> pure ()) :: IO (Either SomeException ())
+    check ("PC projection needs an explicit unsupported-semantics result: " ++ show (left,right,mode)) $
+      case result of
+        Left err -> "SEMANTICS UNKNOWN: PC comparison projection is unsupported"
+                    `isInfixOf` displayException err
+        Right () -> False
 
 -- Run the real compare and predicated-move stage transfers. The expected
 -- destination comes from enumerating independent concrete comparison operands,
@@ -349,6 +364,7 @@ runSemanticsTests = do
   testBackwardMembership
   testSignedGuards
   testUnsignedGuards
+  testUnsupportedPcProjection
   testPredicatedMoves
   testCaches
   testEncoding

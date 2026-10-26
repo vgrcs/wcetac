@@ -14,6 +14,7 @@
 
 module Arm.RegisterName
   ( RegisterName(..)
+  , canonicalRegister
   , nthReg
   )
 where
@@ -50,47 +51,29 @@ data RegisterName
   | LR
   | PC
   | SL
-  deriving (Enum, Ix, Ord, Read) --Eq,
+  deriving (Enum, Ix, Read)
 
 instance Show RegisterName where
   show r = show' r
 
 
--- |
+-- | Source spellings for the same architectural register have one semantic
+-- identity. Constructor enumeration remains unchanged for binary evidence;
+-- array and range access must canonicalize before using that enumeration.
+canonicalRegister :: RegisterName -> RegisterName
+canonicalRegister SL = R10
+canonicalRegister FP = R11
+canonicalRegister IP = R12
+canonicalRegister SP = R13
+canonicalRegister LR = R14
+canonicalRegister PC = R15
+canonicalRegister r = r
+
 instance Eq RegisterName where
-  FP == R11 = True
-  IP == R12 = True
-  SP == R13 = True
-  LR == R14 = True
-  PC == R15 = True
-  FP == FP = True
-  IP == IP = True
-  SP == SP = True
-  LR == LR = True
-  PC == PC = True
-  R11 == FP = True
-  R12 == IP = True
-  R13 == SP = True
-  R14 == LR = True
-  R15 == PC = True
-  R0 == R0  = True
-  R1 == R1  = True
-  R2 == R2  = True
-  R3 == R3  = True
-  R4 == R4  = True
-  R5 == R5  = True
-  R6 == R6  = True
-  R7 == R7  = True
-  R8 == R8  = True
-  R9 == R9  = True
-  R10 == R10 = True
-  R11 == R11 = True
-  R12 == R12 = True
-  R13 == R13 = True
-  R14 == R14 = True
-  R15 == R15 = True
-  CPSR == CPSR = True
-  a == b   =  False
+  a == b = fromEnum (canonicalRegister a) == fromEnum (canonicalRegister b)
+
+instance Ord RegisterName where
+  compare a b = compare (fromEnum (canonicalRegister a)) (fromEnum (canonicalRegister b))
 
 ----------------------------------------------------------------------
 ----------------------------------------------------------------------

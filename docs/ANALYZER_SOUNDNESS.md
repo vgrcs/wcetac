@@ -6,7 +6,7 @@ accepted result bounds every permitted execution. This document states that
 target precisely and separates the links that still need proof. It complements
 the manuscript [proof-to-code map](PROOF_CODE_MAP.md); it does not replace the
 historical audit records or turn benchmark agreement into a theorem.
-It describes the active [model-v9 implementation](../src/Analyzer/Serializer.hs).
+It describes the active [model-v10 implementation](../src/Analyzer/Serializer.hs).
 Earlier memory/frontier archives identify their own models and remain historical
 evidence, not validation of later source changes.
 The [v4 validation manifest](../audit/2026-10-26/soundness-repair/manifest.json)
@@ -298,10 +298,88 @@ values unless the uninitialized case is explicitly discussed.
 The flag argument does not treat `B` and `C` routing bits as hardware flags;
 their preservation depends on the separate frontier protocol. Nor does it prove
 that every `Cmp`/branch case constructs and consumes the required may-relations.
-Canonical aliases, special registers, implicit flag updates, ISA operand
-restrictions and instruction decoding belong to that remaining correspondence
-work. The tests exercise these local lemmas and selected dispatch cases; the
+Model v10 addresses canonical aliases and the supported PC operand rule below.
+General special-register behavior, implicit flag updates, ISA operand
+restrictions and instruction decoding remain correspondence work.
+The tests exercise these local lemmas and selected dispatch cases; the
 general mathematical claims above come from the stated arguments.
+
+## Register identity and PC operands, model v10
+
+The earlier register equality was not reflexive for `SL`, and its ordering
+distinguished aliases that equality identified. Consequently array access,
+ordered maps, hazard bits and projection invalidation could disagree about
+which register an instruction reads or writes. `canonicalRegister` now maps
+`SL/FP/IP/SP/LR/PC` to `R10/R11/R12/R13/R14/R15` and fixes every other name.
+Equality and ordering compare these canonical identities. Array access,
+stub updates, encodings and hazard bits use the same function; saved projection
+maps use the resulting equality/order. Register ranges normalize their endpoints
+before enumeration, and multiple-register transfers normalize before ordering,
+duplicate detection and writeback-overlap checks. Constructor enumeration and
+binary tags are preserved. Source procedure-entry recognition also identifies
+equivalent register spellings.
+
+Let `k` denote canonicalization. For every register name `r`, `k(k(r)) = k(r)`;
+for all names `r,s`, `r == s` and `compare r s == EQ` hold exactly when
+`k(r) = k(s)`. Interpret a register environment over these canonical physical
+keys, with `gamma(R)` assigning all spellings of a key its one represented value
+set. For every such environment `R`, name `r` and abstract value `v`,
+
+```
+read(R, r) = read(R, k(r))
+write(R, r, v) = write(R, k(r), v)
+forgetProjection(R, r) = forgetProjection(R, k(r)).
+```
+
+These are representation invariances: canonicalization neither changes a
+physical register value nor adds an abstract join. With the same identity at
+every read, write, hazard and dispatch boundary, substituting an alias leaves
+the corresponding derived instruction transformer unchanged. In particular,
+forgetting a written register removes every saved constraint on that physical
+register, whatever spelling the comparison used. This argument is for states
+constructed through the canonical access boundaries; it does not justify
+silently collapsing contradictory duplicate entries in an arbitrary malformed
+state. General instruction-dispatch correspondence remains an obligation.
+
+The PC defect has a separate witness. For `mov r0, pc` at address zero with
+global `R15 = 0`, fetch saved `R15 = 4`, but decode replaced that buffer value
+with zero and execution wrote zero. This demonstrates an operand-transformer
+mismatch, not an accepted WCET underbound. The thesis's fetch definition
+(§6.8, p.133) stores `pc + 4` in the instruction buffer. Model v10 uses the
+immutable occurrence address to preserve exactly that convention:
+
+```
+operand(R, o, r) = singleton(address(o) + 4), if k(r) = R15
+                  read(R, k(r)),            otherwise.
+```
+
+For every supported occurrence `o` and register environment `R`, fresh decode
+and decode retry apply this same operand import. The address must be aligned
+and adding four must be representable; a missing occurrence or unsupported
+address yields `Unknown`. Later fetches, retired PCs and repeated executions
+at the same address cannot change this operand. Ordinary operands still come
+from current resources when a decode hazard clears. Thus the buffer supplies
+the inputs of the existing derived instruction transformer; its containment
+argument composes with this import and the existing per-instruction resource
+boundary. No separate simulation framework or different physical ARM PC
+convention is introduced.
+
+An operand PC remains distinct from the computed successor. Explicit PC writers,
+branches and returns retain retirement and actual-destination checks; this does
+not add arbitrary computed-jump support. Comparisons involving PC give a specific
+`SEMANTICS UNKNOWN`, because the existing projection transformer does not
+support them. General flag effects, initialization and complete ISA/CFG
+correspondence remain open. The frontier remains bounded exploration and LR
+work remains deferred.
+
+The v10 full regression suite passes, including exhaustive register identity
+laws, alias accesses and projection forgetting, PC operands across fetch/decode
+conditions and grouping, explicit unsupported cases, fresh certificate generation
+and replay. `cabal check` and whitespace checks pass. These checks preserve
+witnesses and exercise correspondence; the arguments above supply the general
+claims under their premises. Certificates carry
+`register-alias1:pc-operands1`; v9 packets require regeneration despite unchanged
+state fields and wire tags.
 
 ## Path preservation and counts
 
@@ -459,7 +537,7 @@ model for those diagnostic pseudo-instructions.
 | Link | Present argument or enforcement | What remains |
 | --- | --- | --- |
 | Input and initial states | Internal encoding checks, explicit initial return sentinel and unsupported-form rejection. | Complete parser/loader/decoder and initial-state correspondence. |
-| Word values and flags | General local containment arguments for modular arithmetic, bitwise operations, shifts, long multiplication, numeric joins, predication and constraint forgetting; finite regression checks of implementations. | Discharge their initialization, provenance, flag-coverage and dispatch premises; connect aliases and ISA semantics to the same concretization. |
+| Word values and flags | General local containment arguments for modular arithmetic, bitwise operations, shifts, long multiplication, numeric joins, predication and constraint forgetting; v10 canonical register identity and occurrence-local PC operand argument. | Discharge initialization, provenance, flag coverage and complete ISA/dispatch premises. PC comparisons remain unsupported. |
 | Word memory | Local strong/weak containment argument and committed-state contract. | Full transfer/pipeline ownership proof and declared initialization/calling conventions. |
 | Control flow | Source/destination checks, actual-PC consistency, occurrence-aware guard specialization and explicit control-transfer boundaries in reduction. | Complete correspondence of permitted branches, calls, returns and source CFG construction. |
 | Counts and completion | Prefix-simulation argument under sound transfers; no stability-based completion; explicit unknown on incomplete exploration. | Discharge its transfer/CFG premises and rule out hidden divergence. |
@@ -477,8 +555,9 @@ They support that work without replacing its quantified statements.
 ## Remaining work in dependency order
 
 1. **Specify and cover the accepted machine transitions.** Fix the initial-state
-   and ISA subset contracts, including PC operands, aliases, flag effects,
-   supplied function bodies and data initialization. Complete the
+   and ISA subset contracts, including remaining special-register and flag effects,
+   supplied function bodies and data initialization. Extend the v10 alias and
+   PC operand argument to complete accepted dispatch. Complete the
    instruction-dispatch and saved-projection argument using the local numeric
    lemmas, rather than reproving those arithmetic facts from tests. Connect the
    repaired address/serial bookkeeping to the intended instruction trace.

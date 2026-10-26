@@ -24,7 +24,6 @@ where
 import Data.Bits hiding (And)
 import Data.Int
 import Data.Word
-import Data.Array
 
 
 
@@ -877,14 +876,10 @@ regIndex
   :: RegisterName
   -> Word64
 
-regIndex FP = (fromIntegral . (index (R0, CPSR))) R11
-regIndex IP = (fromIntegral . (index (R0, CPSR))) R12
-regIndex SP = (fromIntegral . (index (R0, CPSR))) R13
-regIndex LR = (fromIntegral . (index (R0, CPSR))) R14
-regIndex PC = (fromIntegral . (index (R0, CPSR))) R15
 regIndex r
-  | fromEnum r <= fromEnum R15 = fromIntegral (fromEnum r)
+  | ordinal <= fromEnum R15 = fromIntegral ordinal
   | otherwise = error ("Encode: unsupported register " ++ show r)
+  where ordinal = fromEnum (canonicalRegister r)
 
 
 

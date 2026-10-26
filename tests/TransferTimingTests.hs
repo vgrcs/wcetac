@@ -1,7 +1,7 @@
 module TransferTimingTests (runTransferTimingTests) where
 
 import Control.Exception (bracket)
-import Control.Monad (forM_, unless)
+import Control.Monad (foldM, forM_, unless)
 import Data.IORef (readIORef, writeIORef)
 import qualified Data.Map as Map
 import qualified Data.Vec as Vec
@@ -20,7 +20,7 @@ import Arm.CPU
 import Arm.Instruction
 import Arm.Loader (loadProgram)
 import Arm.Memory (readMemInstrWord, readMemWord, writeMemWord)
-import Arm.Operand (Operand (Reg, Con, Ind))
+import Arm.Operand (Operand (Reg, Con, Ind, Bas, Mrg))
 import Arm.Pipeline
 import Arm.Program (instructions)
 import Arm.Register (fromValue, getReg, setReg, setControlI)
@@ -249,6 +249,53 @@ testInstructionMemoryBoundary = do
                     (pipelineSnapshots (executionHistory coherent)) &&
        executionCharge imported == executionCharge coherent)
 
+-- The model's PC source operand is the fetched address plus four. The
+-- architectural PC may belong to an older retired instruction, and grouping
+-- must not change which occurrence supplies a source operand.
+testPcOperandPartitions :: IO ()
+testPcOperandPartitions = forM_ [False,True] $ \tdm -> do
+  writeIORef lrServerOff tdm
+  forM_ [False,True] $ \warm -> do
+    arithmetic <- load ["mov r0, pc", "add r1, pc, #8", "sub r2, pc, #4",
+                         "mov r3, r1", "mov r4, #4", "mov r5, #5", "mov r6, #6"]
+                  >>= cacheInput warm
+    arithmeticEnd <- checkPartitions ("PC arithmetic " ++ show (tdm,warm)) arithmetic
+      [Mov (Reg R0) (Reg PC), Add (Reg R1) (Reg R15) (Con 8),
+       Sub (Reg R2) (Reg PC) (Con 4)] (Mov (Reg R3) (Reg R1))
+    let result = registers (core arithmeticEnd)
+    check "PC arithmetic uses each instruction's own source address"
+      (map (fromValue . getReg result) [R0,R1,R2,R3] == [(4,4),(16,16),(8,8),(16,16)])
+
+    stored <- load ["str r0, [pc]", "ldr r1, [pc, #-4]", "stmia r2, {pc}",
+                    "ldr r3, [r2]", "mov r4, #4", "mov r5, #5", "mov r6, #6"]
+              >>= cacheInput warm
+    let initialized = stored {multi = Map.adjust
+          (\current -> current {registers = setReg
+            (setReg (registers current) R0 (RegVal (29,29))) R2 (RegVal (64,64))})
+          (snd (active stored)) (multi stored)}
+    storedEnd <- checkPartitions ("PC memory operands " ++ show (tdm,warm)) initialized
+      [Str (Reg R0) (Ind PC), Ldr (Reg R1) (Bas R15 (-4)),
+       Stmia (Reg R2) (Mrg [PC])] (Ldr (Reg R3) (Ind R2))
+    (relativeCell, _) <- readMemWord (memory storedEnd) 4
+    (savedPc, _) <- readMemWord (memory storedEnd) 64
+    check "PC-relative store/load use the fetched PC as their address base"
+      (fromValue relativeCell == (29,29) &&
+       fromValue (getReg (registers (core storedEnd)) R1) == (29,29))
+    check "STM stores its occurrence's PC operand and retains the sequential continuation"
+      (fromValue savedPc == (12,12) &&
+       fromValue (getReg (registers (core storedEnd)) R3) == (12,12) &&
+       fromValue (getReg (registers (core storedEnd)) R15) == (16,16))
+  where
+    cacheInput False initial = pure initial
+    cacheInput True initial = do
+      before <- endpoint initial
+      cached <- foldM (\memory address -> do
+                         (_,_,updated) <- readMemInstrWord memory address
+                         pure updated) (mem before) [0,4..24]
+      pure initial {multi = Map.adjust
+        (\current -> current {instrMem = cached, pipeline = [before {mem = cached}]})
+        (snd (active initial)) (multi initial)}
+
 -- Importing the architectural resources is also used between instructions
 -- inside one graph edge. Infeasibility markers in pending tasks belong to
 -- that execution and must survive; graph-edge clearing has a separate role.
@@ -327,6 +374,7 @@ runTransferTimingTests = bracket (readIORef lrServerOff) (writeIORef lrServerOff
   completed <- timeout (20 * 1000000) $ do
     testOrdinaryInstructions
     testCompositionPartitions
+    testPcOperandPartitions
     testInstructionMemoryBoundary
     testResourceImportPreservesPendingState
     testSummaryCharge

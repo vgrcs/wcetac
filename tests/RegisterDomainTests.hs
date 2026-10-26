@@ -2,6 +2,7 @@ module RegisterDomainTests (runRegisterDomainTests) where
 
 import Control.Exception (SomeException, evaluate, try)
 import Control.Monad (forM_, unless)
+import qualified Data.Array as Array
 import Data.Int (Int32)
 import Data.List (isInfixOf)
 import qualified Data.Map as Map
@@ -9,11 +10,15 @@ import Data.Number.PartialOrd (cmp)
 import Data.Word (Word32)
 
 import Analyzer.Lattice (Lattice(..))
-import Analyzer.ARM5StagePipeline ()
+import Analyzer.ARM5StagePipeline (memoryInstr_)
 import Analyzer.PipelineModel (WCET, FiveStagePipeline(..))
 import Analyzer.ValueAbstraction (Value(..), Control(..), Interval)
 import Arm.Instruction
+import qualified Arm.Encoder as Encoder
+import Arm.Memory (SharedMemory(..), DataMem(..))
 import Arm.Operand
+import Arm.ParseLib (papply)
+import Arm.Parser (pMrg)
 import Arm.Pipeline (AbsTaskState(..), Cost(emptyCost), InstructionOccurrence(..), Task(..), TaskState(..))
 import Arm.Register
 import Arm.RegisterName
@@ -30,6 +35,63 @@ interval lo hi = (fromInteger lo, fromInteger hi)
 contains :: Value -> Integer -> Bool
 contains Bottom _ = False
 contains value x = let (lo,hi) = fromValue value in signed lo <= x && x <= signed hi
+
+aliasPairs :: [(RegisterName, RegisterName)]
+aliasPairs = [(SL,R10),(FP,R11),(IP,R12),(SP,R13),(LR,R14),(PC,R15)]
+
+testRegisterIdentity :: IO ()
+testRegisterIdentity = do
+  let names = [R0,R1,R2,R3,R4,R5,R6,R7,R8,R9,R10,R11,R12,R13,R14,R15,
+               CPSR,FP,IP,SP,LR,PC,SL]
+      identity = [0..16] ++ [11,12,13,14,15,10]
+  check "register constructor enumeration changed" (map fromEnum names == [0..22])
+  forM_ (zip names identity) $ \(r,n) -> do
+    check "canonical register has the wrong architectural identity"
+      (fromEnum (canonicalRegister r) == n)
+    check "register equality is not reflexive" (r == r)
+    check "register normalization is not idempotent"
+      (fromEnum (canonicalRegister (canonicalRegister r)) == n)
+  forM_ names $ \a -> forM_ names $ \b -> do
+    check "register equality is not symmetric" ((a == b) == (b == a))
+    check "register equality and ordering disagree" ((a == b) == (compare a b == EQ))
+    check "register ordering is not antisymmetric"
+      (compare a b == case compare b a of LT -> GT; EQ -> EQ; GT -> LT)
+    check "hazard identity differs from register identity"
+      (cpsrGetByName b (cpsrSetByName a 0) == if a == b then 1 else 0)
+    forM_ names $ \c -> do
+      check "register equality is not transitive" (not (a == b && b == c) || a == c)
+      check "register ordering is not transitive" (not (a <= b && b <= c) || a <= c)
+  let allNames = Map.fromList [(r,StdVal 9) | r <- names]
+  check "a register map contains separate alias identities" (Map.size allNames == 17)
+  forM_ aliasPairs $ \(alias,reg) -> do
+    forM_ [(alias,reg),(reg,alias)] $ \(writer,reader) -> do
+      let values = Map.singleton writer (StdVal 9)
+      check "register map lookup missed an alias" (Map.lookup reader values == Just (StdVal 9))
+      check "register map deletion missed an alias" (Map.null (Map.delete reader values))
+      check "register map insertion duplicated an alias"
+        (Map.size (Map.insert reader (StdVal 7) values) == 1)
+      check "register array access missed an alias"
+        (getReg (setReg bottom writer (StdVal 9)) reader == StdVal 9)
+      check "register stub access missed an alias"
+        (getRegStub (setRegStub Map.empty writer (StdVal 9)) reader == StdVal 9 &&
+         getRegStub values reader == StdVal 9)
+      check "register hazard clear missed an alias"
+        (cpsrClearByName reader (cpsrSetByName writer 0) == 0)
+      check "source-register encoding differs by alias"
+        (Encoder.encode (Mov (Reg R0) (Reg writer)) == Encoder.encode (Mov (Reg R0) (Reg reader)))
+      check "destination-register encoding differs by alias"
+        (Encoder.encode (Mov (Reg writer) (Con 7)) == Encoder.encode (Mov (Reg reader) (Con 7)))
+    let Registers array = setReg bottom alias (StdVal 9)
+    check "register arrays must retain canonical indices"
+      (Array.indices array == [R0 .. CPSR] && array Array.! reg == StdVal 9)
+  -- These expected ranges are architectural register numbers, independent of
+  -- the source constructors' preserved enumeration after CPSR.
+  forM_ [("{sl-fp}",[10,11]),("{r9-fp}",[9,10,11]),("{fp-ip}",[11,12]),
+         ("{sp-pc}",[13,14,15]),("{sl-r12}",[10,11,12]),("{sl,fp,ip,sp,lr,pc}",[10..15])] $
+    \(input,expected) -> case papply pMrg input of
+      [(Mrg actual,"")] -> check ("incorrect alias register range: " ++ input)
+        (map fromEnum actual == expected)
+      _ -> error ("register range did not parse: " ++ input)
 
 expectUnknown :: String -> IO a -> IO ()
 expectUnknown name action = do
@@ -154,6 +216,45 @@ execute instruction stub = do
     Executed _ output -> pure output
     _ -> error "register test instruction did not execute"
 
+testAliasComparisons :: IO ()
+testAliasComparisons =
+  forM_ aliasPairs $ \(alias,reg) ->
+    -- PC comparisons deliberately remain outside the projection transformer.
+    unless (reg == R15) $ forM_ [(alias,reg),(reg,alias),(alias,alias)] $ \(left,right) -> do
+      compared <- execute (Cmp (Reg left) (Reg right))
+        (Map.fromList [(alias,RegVal (interval (-2) 2)),(CPSR,CtrVal bottom)])
+      case getRegStub compared CPSR of
+        CtrVal status -> check "self-comparison through an alias admitted strict inequality"
+          (getControlEQ (control status) == 1 &&
+           all (\flag -> flag (control status) == 0) [getControlLT,getControlGT,getControlLO,getControlHI])
+        _ -> error "alias comparison lost control state"
+
+testAliasMultipleTransfers :: IO ()
+testAliasMultipleTransfers = do
+  let values = (R0,StdVal 100) : [(r,StdVal (fromIntegral (10 + n))) | (r,n) <- zip [R10 .. R15] [0..5]]
+      registers = foldl setReg' bottom values
+      before = Task Nop 4 0 registers bottom bottom (Just (InstructionOccurrence 0 0))
+      stub = Map.fromList values
+      memoryStep instruction = do
+        result <- memoryInstr_ (emptyCost :: WCET) before { taskInstr = instruction } stub
+        case task result of
+          Done completed -> pure completed
+          _ -> error "alias multiple-register operation did not retire"
+      reject description instruction = do
+        result <- try (memoryStep instruction >> pure ()) :: IO (Either SomeException ())
+        case result of
+          Left problem -> check (description ++ ": wrong diagnostic: " ++ show problem)
+            ("MEMORY UNKNOWN" `isInfixOf` show problem)
+          Right () -> error (description ++ ": accepted")
+  stored <- memoryStep (Stmia (Reg R0) (Mrg [PC,LR,SP,IP,FP,SL]))
+  let DataMem memory = datam (taskShared stored)
+  check "alias multiple-register list did not store in architectural order"
+    ([memory Array.! n | n <- [25..30]] == [StdVal n | n <- [10..15]])
+  forM_ aliasPairs $ \(alias,reg) -> do
+    reject "duplicate alias in register list" (Stmia (Reg R0) (Mrg [alias,reg]))
+    reject "aliased writeback base in register list" (Stmia (Aut (Reg alias)) (Mrg [reg]))
+    reject "canonical writeback base in aliased register list" (Stmia (Aut (Reg reg)) (Mrg [alias]))
+
 testPredicatedAlternative :: IO ()
 testPredicatedAlternative = do
   compared <- execute (Cmp (Reg R1) (Con 0))
@@ -175,44 +276,50 @@ testPredicatedAlternative = do
       (all (contains (getRegStub actual R0)) [3,7])
 
 testOverwrittenComparison :: IO ()
-testOverwrittenComparison = do
-  compared <- execute (Cmp (Reg R0) (Con 0))
-    (Map.fromList [(R0,RegVal (interval 1 2)), (CPSR,CtrVal bottom)])
-  let oldStatus = getRegStub compared CPSR
-      instruction = Mov (Reg R0) (Con 7)
-      originalFile = setReg (setReg (setReg bottom R0 (RegVal (interval 1 2)))
-                              CPSR oldStatus) R15 (StdVal 4)
-      taskInput = Task instruction 4 0 originalFile bottom bottom (Just (InstructionOccurrence 0 0))
-  -- Cover both cases: the old CPSR is resident in the register file, and a
-  -- pending instruction also carries the old status in its execution stubs.
-  forM_ [False,True] $ \includeStatus -> do
-    moved <- execute instruction (Map.fromList
-      ([(R0,RegVal (interval 1 2))] ++ [(CPSR,oldStatus) | includeStatus]))
-    completed <- memoryInstr (emptyCost :: WCET) False taskInput moved
-    case task completed of
-      Done done -> do
-        let registers = taskRegisters done
-        check "completed move retained its sequential PC" (taskNextPc done == 4)
-        check "completed move lost its assigned value" (contains (getReg registers R0) 7)
-        case (oldStatus, getReg registers CPSR) of
-          (CtrVal old, CtrVal current) -> do
-            check "writing a data register must preserve comparison flags"
-              (control current == control old)
-            check "writing a data register left a stale backward projection"
-              (all (Map.notMember R0)
-                [lower current,lowersame current,lessthan current,equal current,
-                 greaterthan current,higher current,highersame current,back current])
-          _ -> error "completed move lost control state"
-        branched <- execute (Bgt (Rel 8)) (Map.fromList
-          [(R0,getReg registers R0),(R15,StdVal 4),(CPSR,getReg registers CPSR)])
-        case getRegStub branched CPSR of
-          CtrVal current -> check "taken branch resurrected the overwritten comparison operand"
-            (Map.notMember R0 (back current) && contains (getRegStub branched R0) 7)
-          _ -> error "branch lost comparison state"
-      _ -> error "comparison overwrite test did not retire"
+testOverwrittenComparison =
+  forM_ ((R0,R0) : [(a,b) | (alias,reg) <- aliasPairs, reg /= R15,
+                           (a,b) <- [(alias,reg),(reg,alias)]]) $ \(comparedName,writtenName) -> do
+    let reg = canonicalRegister comparedName
+    compared <- execute (Cmp (Reg comparedName) (Con 0))
+      (Map.fromList [(reg,RegVal (interval 1 2)), (CPSR,CtrVal bottom)])
+    let oldStatus = getRegStub compared CPSR
+        instruction = Mov (Reg writtenName) (Con 7)
+        originalFile = setReg (setReg (setReg bottom reg (RegVal (interval 1 2)))
+                                CPSR oldStatus) R15 (StdVal 4)
+        taskInput = Task instruction 4 0 originalFile bottom bottom (Just (InstructionOccurrence 0 0))
+    -- Cover both cases: the old CPSR is resident in the register file, and a
+    -- pending instruction also carries the old status in its execution stubs.
+    forM_ [False,True] $ \includeStatus -> do
+      moved <- execute instruction (Map.fromList
+        ([(reg,RegVal (interval 1 2))] ++ [(CPSR,oldStatus) | includeStatus]))
+      completed <- memoryInstr (emptyCost :: WCET) False taskInput moved
+      case task completed of
+        Done done -> do
+          let registers = taskRegisters done
+          check "completed move retained its sequential PC" (taskNextPc done == 4)
+          check "completed move lost its assigned value" (contains (getReg registers reg) 7)
+          case (oldStatus, getReg registers CPSR) of
+            (CtrVal old, CtrVal current) -> do
+              check "writing a data register must preserve comparison flags"
+                (control current == control old)
+              check "writing a data register left a stale backward projection"
+                (all (Map.notMember reg)
+                  [lower current,lowersame current,lessthan current,equal current,
+                   greaterthan current,higher current,highersame current,back current])
+            _ -> error "completed move lost control state"
+          branched <- execute (Bgt (Rel 8)) (Map.fromList
+            [(reg,getReg registers reg),(R15,StdVal 4),(CPSR,getReg registers CPSR)])
+          case getRegStub branched CPSR of
+            CtrVal current -> check "taken branch resurrected the overwritten comparison operand"
+              (Map.notMember reg (back current) && contains (getRegStub branched reg) 7)
+            _ -> error "branch lost comparison state"
+        _ -> error "comparison overwrite test did not retire"
 
 runRegisterDomainTests :: IO ()
 runRegisterDomainTests = do
+  testRegisterIdentity
+  testAliasComparisons
+  testAliasMultipleTransfers
   testNumericSets
   testUninitialized
   testTypedArithmetic

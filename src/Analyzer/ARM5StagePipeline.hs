@@ -274,6 +274,14 @@ widening (i1, i2) 2 = (i1, i2) -- signed greater-than
 widening (i1, i2) 3 = (i1, i2) -- unsigned less-than, after segment projection
 widening (i1, i2) 4 = (i1, i2) -- unsigned greater-than, after segment projection
 
+-- Saved projections deliberately exclude the instruction-local PC. Until a
+-- projection rule for that operand is derived, do not remove it and then try
+-- to read a nonexistent register constraint.
+compareRegs2 _ (Reg reg1) op2 _
+  | canonicalRegister reg1 == R15 || readsPc op2 =
+      ioError (userError "SEMANTICS UNKNOWN: PC comparison projection is unsupported")
+  where readsPc (Reg reg) = canonicalRegister reg == R15
+        readsPc _ = False
 compareRegs2 _ (Reg reg1) (Reg reg2) op
   | reg1 == reg2 && op `elem` [0,2,3,4] = return Map.empty
 compareRegs2 stub (Reg reg1) op2 op
@@ -1250,15 +1258,6 @@ readAddrsFrom stub operand = do
       checkedAddresses [baseLo + offset + index * scale | index <- [lo..hi]]
 
 -- ARM register lists transfer in register-number order, regardless of syntax.
-canonicalRegister :: RegisterName -> RegisterName
-canonicalRegister FP = R11
-canonicalRegister IP = R12
-canonicalRegister SP = R13
-canonicalRegister LR = R14
-canonicalRegister PC = R15
-canonicalRegister SL = R10
-canonicalRegister reg = reg
-
 multipleOperands :: Stubs -> Operand -> [RegisterName] -> IO (RegisterName, Bool, Integer, [RegisterName])
 multipleOperands stub operand input = do
   (reg, writeback) <- case operand of

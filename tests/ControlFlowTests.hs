@@ -218,11 +218,44 @@ testReductionBoundaries = do
     check "reduction crossed a non-adjacent or control-flow boundary"
       (length (IR.toList preserved) == 2)
 
+-- Source spelling must not change procedure entry recognition, call/return
+-- contexts or register effects. Both procedures exercise the prologue matcher.
+testAliasPrograms :: IO ()
+testAliasPrograms = forM_ [NotReduced,Reduced] $ \mode -> do
+  let program [fp,ip,sp,lr,pc,sl] = unlines $
+        ["\t.text", "\t.align 2", "\t.global main"] ++
+        procedure "main" ["mov " ++ sl ++ ", #7", "bl helper", "add r0, r0, " ++ sl] ++
+        procedure "helper" ["mov r0, #3"]
+        where
+          procedure name body =
+            ["\t.type " ++ name ++ ", %function", name ++ ":",
+             "\tmov " ++ ip ++ ", " ++ sp,
+             "\tstmfd " ++ sp ++ "!, {" ++ fp ++ ", " ++ ip ++ ", " ++ lr ++ ", " ++ pc ++ "}",
+             "\tsub " ++ fp ++ ", " ++ ip ++ ", #4",
+             "\tsub " ++ sp ++ ", " ++ sp ++ ", #4"] ++ map ('\t':) body ++
+            ["\tsub " ++ sp ++ ", " ++ fp ++ ", #12",
+             "\tldmfd " ++ sp ++ ", {" ++ fp ++ ", " ++ sp ++ ", " ++ pc ++ "}",
+             "\t.size " ++ name ++ ", .-" ++ name]
+      program _ = error "alias fixture requires six register spellings"
+  (_,_,_,aliased,aliasCounts,aliasReduced) <- analyze mode
+    (program ["fp","ip","sp","lr","pc","sl"])
+  (_,_,_,canonical,canonicalCounts,canonicalReduced) <- analyze mode
+    (program ["r11","r12","r13","r14","r15","r10"])
+  check "register spelling changed complete execution evidence"
+    (sameEvidence aliased canonical)
+  check "register spelling changed source or reduced edge counts"
+    (aliasCounts == canonicalCounts && aliasReduced == canonicalReduced)
+  case Map.lookup (-1) canonical of
+    Just terminal -> check "canonical-register procedure calls lost their result"
+      (getReg (registers (core (value terminal))) R0 == RegVal (10,10))
+    Nothing -> fail "canonical-register program did not complete its root return"
+
 runControlFlowTests :: IO ()
 runControlFlowTests = bracket temporary removePathForcibly $ \directory ->
   withCurrentDirectory directory $ do
     testGuardSelection
     testReductionBoundaries
+    testAliasPrograms
     forM_ [NotReduced,Reduced] $ \mode -> do
       -- Data-only LDM must continue to the following instructions. The old
       -- frontend classified every LDMFD as a procedure return.

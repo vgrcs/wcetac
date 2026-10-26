@@ -150,7 +150,8 @@ writeToGraph Normal (Just r)
 
              case (expr r) of
 
-                  Exec (Mov (Reg IP) (Reg SP)) ->
+                  Exec (Mov (Reg destination) (Reg operand))
+                    | canonicalRegister destination == R12 && canonicalRegister operand == R13 ->
                         do
                         let a = InstrNode EnterProc desc ports
                         tell [a:[]]

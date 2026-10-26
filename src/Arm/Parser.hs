@@ -261,12 +261,12 @@ pMrg
     pMrg'
       = pRegRange
         +++ (do Reg r <- pReg
-                return [r])
+                return [canonicalRegister r])
     pRegRange
       = do Reg r1 <- pReg
            char '-'
            Reg r2 <- pReg
-           return (enumFromTo r1 r2)
+           return (enumFromTo (canonicalRegister r1) (canonicalRegister r2))
 
 -- post-indexed
 pPos :: Parser Operand

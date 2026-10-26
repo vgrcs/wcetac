@@ -612,27 +612,51 @@ prepareBranch occurrence state@PState {coords = Coord slots, regfile, stableP} =
       Ble _ -> True; Blt _ -> True; Blo _ -> True; Bls _ -> True
       Bhi _ -> True; Bhs _ -> True; Bcc _ -> True
       _ -> False
-    rebase t stub =
-      (t {taskRegisters = regfile},
-       Map.insert R15 (StdVal (occurrenceAddress occurrence + 4)) $
-         Map.insert CPSR (getReg regfile CPSR) stub)
+    rebase t stub = do
+      pc <- occurrencePc occurrence
+      return (t {taskRegisters = regfile},
+        setRegStub (setRegStub stub CPSR (getReg regfile CPSR)) R15 (StdVal pc))
     prepare slot
       | taskOccurrence t /= Just occurrence || not (conditional (taskInstr t)) = return slot
       | otherwise = case task slot of
-          Fetched t stub -> let (t',stub') = rebase t stub
-                           in return slot {task = Fetched t' stub'}
-          Decoded t stub -> let (t',stub') = rebase t stub
-                           in return slot {task = Decoded t' stub'}
-          Stalled reason t stub -> let (t',stub') = rebase t stub
-                                  in return slot {task = Stalled reason t' stub'}
+          Fetched t stub -> do
+            (t',stub') <- rebase t stub
+            return slot {task = Fetched t' stub'}
+          Decoded t stub -> do
+            (t',stub') <- rebase t stub
+            return slot {task = Decoded t' stub'}
+          Stalled reason t stub -> do
+            (t',stub') <- rebase t stub
+            return slot {task = Stalled reason t' stub'}
           Executed t stub -> do
-            let (t',stub') = rebase t stub
+            (t',stub') <- rebase t stub
             evaluated <- executeInstr (property slot) stableP t' stub'
             case task evaluated of
               Executed resolved result -> return slot {task = Executed resolved result}
               _ -> ioError (userError "PIPELINE UNKNOWN: guard did not produce an executed buffer")
           _ -> return slot
       where t = pipelineTask (task slot)
+
+-- The thesis's fetch buffer contains the instruction's address plus four.
+-- This operand belongs to the occurrence, not to the last retired instruction
+-- or to a target later computed by this task.
+occurrencePc :: InstructionOccurrence -> IO Word32
+occurrencePc occurrence = do
+  let address = occurrenceAddress occurrence
+  unless (address <= maxBound - 4 && address `mod` 4 == 0) $
+    ioError (userError "SEMANTICS UNKNOWN: PC operand is outside the supported word range")
+  return (address + 4)
+
+decodeOperands :: Task -> Registers -> Stubs -> IO Stubs
+decodeOperands task registers stub = do
+  occurrence <- maybe
+    (ioError (userError "SEMANTICS UNKNOWN: decoding task has no instruction occurrence"))
+    return (taskOccurrence task)
+  pc <- occurrencePc occurrence
+  let update current name
+        | canonicalRegister name == R15 = current
+        | otherwise = setRegStub current name (getReg registers name)
+  return (setRegStub (List.foldl update stub (names (taskInstr task))) R15 (StdVal pc))
 
 -- Resource import in the thesis's updateHS (section 6.8, p.139). The
 -- completed task is exported by Semantics.update after every instruction;
@@ -1004,10 +1028,6 @@ regular vec@PState { simtime = t, nextpc, cpsr, regfile, mem, shared} hazards DI
      let contextData task
             = task { taskRegisters = regfile, taskShared = shared }
 
-         stubsFromContext stub task
-            = let update s n = setRegStub s n (getReg regfile n)
-              in List.foldl update stub (names (taskInstr task))
-
          contextCpsr task
             = task  { taskCpsr = cpsr, taskShared = shared }
 
@@ -1015,13 +1035,15 @@ regular vec@PState { simtime = t, nextpc, cpsr, regfile, mem, shared} hazards DI
        do
        if not hazards
            then case  state of
-                      Fetched task s   -> let task' = (contextCpsr . contextData) task
-                                              stub' = stubsFromContext s task
-                                         in decodeInstr cycles task' stub'
+                      Fetched task s -> do
+                        let task' = (contextCpsr . contextData) task
+                        stub' <- decodeOperands task' regfile s
+                        decodeInstr cycles task' stub'
 
-                      Stalled _ task s -> let t' = (contextCpsr . contextData ) task
-                                              s' = stubsFromContext  s task
-                                         in decodeInstr cycles t' s'
+                      Stalled _ task s -> do
+                        let task' = (contextCpsr . contextData) task
+                        stub' <- decodeOperands task' regfile s
+                        decodeInstr cycles task' stub'
 
            else case  state of
                       Fetched task s  -> let task' = contextCpsr task

@@ -13,8 +13,10 @@ diagnostics, not as semantics for source-level library calls.
 Model v8 additionally restores a common resource boundary for grouped and
 separate instruction execution. Model v9 additionally distinguishes dynamic
 instruction occurrences and preserves explicit control-transfer boundaries.
+Model v10 additionally normalizes register identities and imports the PC operand
+from the selected instruction occurrence.
 The v6 archive below remains evidence for its recorded source snapshot, not a
-validation record for model v9.
+validation record for model v10.
 
 ## Resource synchronization, model v8
 
@@ -152,6 +154,35 @@ must be resolved before a finite bound can be justified. This avoids the prior
 graph-builder divergence without inventing an exit. General cycle reconstruction
 remains open. The model-v9 full regression suite passes, including independent
 CLI generation and replay.
+
+## Register identity and operand import, model v10
+
+The [local alias and PC argument](ANALYZER_SOUNDNESS.md#register-identity-and-pc-operands-model-v10)
+identifies the input environment of each instruction transformer. Every spelling
+of a physical register uses the same canonical array index, map key and hazard
+bit. Reading, writing and forgetting projections are invariant under replacing
+a name with its canonical form; canonicalization does not perform an abstract
+join or choose between values.
+
+The thesis's fetch rule (§6.8, p.133) places `address + 4` in the instruction's
+buffer. `decodeOperands` now preserves that rule using immutable occurrence
+identity, for both fresh decode and retries. Ordinary operands still read the
+current imported register file; `R15` reads the occurrence address plus four.
+Neither a later fetch nor the previous retirement can replace that operand.
+Missing identity, unaligned addresses and unrepresentable increments yield
+`Unknown`. `prepareBranch` uses the same checked address rule.
+
+Thus each eligible grouped or separate transfer applies the same operand import
+before the same instruction transformer, followed by the established resource
+export/import. Associativity of this common composition still justifies the
+permitted straight-line regrouping. The step supplies the operand environment
+required by the existing transformer containment argument; it does not establish
+the remaining dispatch, initialization or flag premises. PC comparisons remain
+unsupported by the projection transformer, while explicit PC destinations and
+returns retain their continuation checks. The active frontier, LR formulas and
+hardware correspondence obligations are unchanged. The v10 full regression suite
+passes, including PC operands across warm/cold fetches, decode retries, grouping
+and repeated occurrences, plus fresh certificate generation and replay.
 
 ## Two implementation failures
 
@@ -296,10 +327,11 @@ need their own trace-inclusion argument.
 serializes it alongside invariants and counts. Consumer replay regenerates all
 of those fields from source before reconstructing the same LP and checking
 the witness without optimization. Changes to the entry or cost map are detected.
-The current model is v9, adding `occurrences1` and `control-boundary1` to the
-retained `resource-sync1` and `source-calls1` markers. Earlier certificate
-packets require regeneration: occurrence evidence, guard handling and explicit
-control-transfer edges can change execution counts, charges and the final bound.
+The current model is v10, adding `register-alias1` and `pc-operands1` to the
+retained occurrence, control-boundary, resource-sync and source-call markers.
+V9 and earlier packets require regeneration: register identity and operand
+semantics can change execution evidence and bounds. No task/state fields or
+binary tags are added by v10.
 
 The old `ILP.convert`, `maxCountAt` and static-node calculation remain available
 for historical diagnostics and regression comparisons. Active certificate
