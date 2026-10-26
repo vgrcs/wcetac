@@ -37,6 +37,8 @@ correspondence with this executable, including changes made during recovery.
 | Timing and LP boundary, model v4 | Blocking LR/TDM request checks, exact clock conversions, checked cost sums, complete return redirects and explicit LP entry-layout validation. |
 | Plural continuations, model v5 | Pointwise transfer and exploration over complete live alternatives; explicit endpoint/history separation; independent resource and call contexts; one shared exploration budget and maximum completed-path counts. |
 | Timing composition, model v6 | Per-retirement charges cover simulator clock advances and retain task-cost observations. Dynamic transfer endpoints, including returns, directly index LP costs/counts; actual entry and explicit nonnegative flow constraints replace static PC/return-hook attribution. |
+| Source calls, model v7 | Library/helper names retain ordinary call semantics and use supplied bodies. Missing or non-code branch targets produce Unknown; fixed-cost substitutions and the missing-symbol zero-offset fallback are removed. BX is explicitly unsupported. |
+| Resource synchronization, model v8 | Initialize global instruction memory and export/import registers, shared data and instruction memory after every instruction through a common boundary. Keep the retirement cache join; grouped execution no longer applies a different resource import from separate transfers. |
 | Build | Modern library/executable/test split and compatibility repairs for GHC 9.8.4; no hardcoded `/opt/local/lib`. |
 
 The public checker deliberately uses **reference replay**. The old traversal
@@ -138,7 +140,7 @@ hand-derived `mainwhile` trace, which includes one call. `memory5` has five body
 traversals and six checks; `mainwhile` has three body traversals, four checks and
 one return from `loop` to `main`. Count regressions cover both graph modes.
 These finite results supersede neither the old archive nor the need for a
-general simulation proof.
+general correspondence argument against the thesis's derived semantics.
 
 ## Plural pipeline continuation iteration
 
@@ -160,11 +162,12 @@ counts, unfinished alternatives and source-map isolation are also checked.
 
 ## Whole-analyzer soundness iteration
 
-The active model is v6. Its [timing composition contract](TIMING_COMPOSITION_CONTRACT.md)
+The active model is v8. It retains the v6 [timing composition argument](TIMING_COMPOSITION_CONTRACT.md), which
 documents an internal underbound in the old mapping: a helper returning into
 a loop header could make the LP omit the caller's tail. The old certified LR
 bound was 135, below terminal simulator clocks 408 and 414 in the two graph
-modes. The repaired bounds for this fixture are 848 and 850 respectively.
+modes. The archived v6 repaired bounds for this fixture are 848 and 850
+respectively; these numbers are not current-model estimates.
 These are simulator/LP correspondence results, not measured hardware bounds
 or precision claims. Both LR/TDM arbiters and both graph modes are covered by
 the new regressions, along with helper-before-main layout and altered timing
@@ -202,7 +205,8 @@ The timing scope remains the declared blocking instruction-memory model with
 private data memory. Overlapping requests, invalid clocks and arithmetic
 overflow fail explicitly. Model v6 provides the composition argument from
 represented clock advances to feasible LP execution vectors. Complete concrete
-pipeline/cache simulation and library-duration timing remain open obligations.
+pipeline/cache correspondence with the thesis remains open. Model v7 source calls
+use supplied bodies rather than duration-only summaries.
 Reference replay shares those obligations with the supplier.
 
 The [model-v4 archive](../audit/2026-10-26/soundness-repair) records a
@@ -220,6 +224,61 @@ identifies the final source and executable hashes. Diagnostic cache, self-loop
 and entry-layout probes came from intermediate builds; their
 [provenance](../audit/2026-10-26/soundness-repair/probe-provenance.json) records
 that limitation separately from the final regression evidence.
+
+## Supplied function bodies, model v7
+
+The source parser no longer substitutes fixed-cost pseudo-instructions for
+library or compiler-helper names. A call to `__divsi3`, `printf`, or another
+name uses the supplied assembly body through the ordinary call/return machinery.
+That body must use supported instructions. An unresolved or non-code target
+reports `CONTROL FLOW UNKNOWN`, naming the target and instruction address, before
+analysis can produce a certificate. A `.global` declaration alone does not
+supply a body. `bx` is retained as a control-flow instruction and reports an
+unsupported branch exchange; it is no longer classified as an annotation.
+
+The prior substitution could leave `r0 = 8` after a call whose supplied body
+returns `4`, excluding a feasible equality branch in the caller. The regressions
+exercise that value/branch boundary, ordinary versus library-named helpers,
+unavailable targets, and separate-process generation/replay in both graph modes.
+The existing task-charge test now constructs its pseudo-instruction internally;
+it makes no claim about a real library call. Low-level pseudo-instruction
+constructors and serialization remain available for diagnostics.
+
+The bundled `prime.s`, `expint.s`, and `ud.s` reference runtime helpers without
+their bodies and therefore no longer receive bounds through those summaries.
+Commenting C output calls does not remove helpers generated from division,
+remainder or floating-point expressions. The `source-calls1` model marker
+requires regeneration of v6 and earlier certificates. Earlier validation
+archives describe their own source snapshots and remain unchanged.
+
+## Resource synchronization, model v8
+
+The thesis synchronizes top-level resources and pipeline buffers after every
+instruction (pp.77,128,139). Previously a grouped block imported the retiring
+task's joined cache while separate transfers skipped the exported global
+instruction memory. This was a grouping-dependent resource boundary; cache
+information loss alone did not establish an unsafe timing result.
+
+The loader now initializes `Core.instrMem`, and one `importResources` operation
+imports registers, shared data and instruction memory for both boundaries.
+Grouped execution exports every completed task through `update` before the
+next instruction. The retirement cache join remains. Resource import preserves
+coordinates, clocks, targets, demand, busy state and pending task flags;
+graph-edge infeasibility cleanup remains at its existing boundary.
+
+The [composition argument](TIMING_COMPOSITION_CONTRACT.md#resource-synchronization-model-v8)
+covers feasible straight-line grouping with unchanged edge-control handling.
+Full CFG reduction correspondence and instruction-occurrence identity remain
+separate questions. The full regression suite passes, including independent
+CLI generation/replay, and `cabal check` reports no errors or warnings.
+[`TransferTimingTests`](../tests/TransferTimingTests.hs) compares serialized
+states, histories and charges across straight-line grouping partitions with
+dependent reads/writes and resumed continuations, under both arbiters. It also
+checks resource ownership and pending-flag preservation. The original
+two-instruction complete-state check failed before the repair. The
+`resource-sync1` model marker requires regeneration of v7 and earlier
+certificates. Historical archives retain their original source and executable
+bindings.
 
 ## LP relaxation is intentional
 
@@ -303,9 +362,12 @@ by reference replay.
    [contract and proof outline](LOOP_COUNT_CONTRACT.md); complete the
    correspondence proof for its transformers, graph traversal and entry/return
    handling. Invariant closure alone does not establish this.
-3. Establish that pipeline-state pruning preserves every relevant future timing
-   behavior. Coarse cost-only equality and maximum-state selection remain in the
-   analyzer. Equal elapsed costs need not imply equal bus/cache/pipeline futures.
+3. Complete correspondence of pipeline transitions, resource synchronization
+   and graph reduction with the thesis. The active frontier preserves live
+   alternatives separately; it does not use maximum-cost selection. Any future
+   combination of alternatives must use a justified abstract join or another
+   derivation preserving state and timing coverage. Equal elapsed cost alone
+   does not supply that justification.
 4. Differentially validate supported instruction and timing semantics against a
    concrete reference. Unsupported encodings now fail closed; this may expose
    inputs that previously ran with silently changed semantics.

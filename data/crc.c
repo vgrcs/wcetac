@@ -96,7 +96,7 @@ icrc(unsigned short crc, unsigned long len,
 	else if (jrev < 0)
 		cword = rchr[HIBYTE(cword)] | rchr[LOBYTE(cword)] << 8;
 #ifdef DEBUG
-	printf("len = %d\n", len);
+	/* printf("len = %d\n", len); */
 #endif
 	for (j = 1; j <= len; j++) {
 		if (jrev < 0) {

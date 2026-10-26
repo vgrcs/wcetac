@@ -16,6 +16,8 @@ import System.Process (CreateProcess(..), proc, readCreateProcessWithExitCode)
 import System.Timeout (timeout)
 
 import Arm.CPU
+import Arm.Register (fromValue, getReg)
+import Arm.RegisterName (RegisterName(R0))
 import Analyzer.Certificate
 import Analyzer.Serializer
 import Paths_wcetac (getDataFileName)
@@ -103,6 +105,50 @@ runCLIIntegrationTests = bracket temporaryWorkspace removePathForcibly $ \direct
       unless (verifiedMemory == ExitSuccess &&
               "CERTIFICATE VALIDATION: OK (reference replay)" `isInfixOf` verificationOutput) $
         fail (name ++ " " ++ mode ++ " independent replay failed: " ++ verificationOutput ++ verificationError)
+
+  -- A formerly summarized name must execute its supplied body. This body is a
+  -- small call/return witness, not an implementation of the division helper.
+  -- Its r0=4 result distinguishes execution from the old no-effect summary,
+  -- which left the caller's r0=8 unchanged.
+  writeFile (directory </> "local-helper.s") localHelperFixture
+  forM_ [("original", ["--noreduce"]), ("reduced", [])] $ \(mode, flags) -> do
+    let certificate = directory </> ("local-helper-" ++ mode ++ ".bin")
+        options = ["--datadir",directory,"--tdm"] ++ flags
+    (generatedHelper, helperOutput, helperError) <- run directory
+      (options ++ ["--certificate", certificate, "local-helper"])
+    unless (generatedHelper == ExitSuccess) $
+      fail ("local helper " ++ mode ++ " generation failed: " ++ helperOutput ++ helperError)
+    helperEnvelope <- readCertificateFile certificate >>= either fail pure
+    case Map.lookup (-1) (invariants (certificatePayload helperEnvelope)) of
+      Just node -> case value node of
+        BottomCPU -> fail ("local helper " ++ mode ++ " has bottom exit evidence")
+        cpu -> case Map.lookup (snd (active cpu)) (multi cpu) of
+          Just core | fromValue (getReg (registers core) R0) == (4,4) -> pure ()
+          _ -> fail ("local helper " ++ mode ++ " did not retain the supplied body's r0=4 result")
+      Nothing -> fail ("local helper " ++ mode ++ " has no exit evidence")
+    (verifiedHelper, verificationOutput, verificationError) <- run directory
+      (options ++ ["--verify", certificate, "local-helper"])
+    unless (verifiedHelper == ExitSuccess &&
+            "CERTIFICATE VALIDATION: OK (reference replay)" `isInfixOf` verificationOutput) $
+      fail ("local helper " ++ mode ++ " independent replay failed: " ++ verificationOutput ++ verificationError)
+
+  -- Missing bodies must be inconclusive, whether the name previously selected
+  -- a library summary or was an ordinary unresolved control-flow symbol.
+  forM_ [("division", "bl", "__divsi3"), ("printf", "bl", "printf"),
+         ("ordinary-call", "bl", "unavailable_body"),
+         ("ordinary-branch", "b", "unavailable_target")] $ \(name, opcode, target) -> do
+    writeFile (directory </> (name ++ ".s")) (callFixture opcode target)
+    forM_ [("original", ["--noreduce"]), ("reduced", [])] $ \(mode, flags) -> do
+      let certificate = directory </> (name ++ "-" ++ mode ++ ".bin")
+          options = ["--datadir",directory,"--tdm"] ++ flags
+      (status, output, errors) <- run directory
+        (options ++ ["--certificate", certificate, name])
+      certificateExists <- doesFileExist certificate
+      unless (status /= ExitSuccess &&
+              "CONTROL FLOW UNKNOWN: unresolved branch/call target" `isInfixOf` (output ++ errors) &&
+              target `isInfixOf` (output ++ errors) &&
+              not ("WCET=" `isInfixOf` (output ++ errors)) && not certificateExists) $
+        fail ("unavailable " ++ name ++ " " ++ mode ++ " did not report Unknown without a certificate: " ++ output ++ errors)
   putStrLn "CLI certificate integration checks passed."
   where
     changeNode node = node {value = changeCPU (value node)}
@@ -130,6 +176,25 @@ loopFixture = unlines
   , ".Lcheck:", "\tcmp\tr0, #0", "\tbgt\t.Lbody"
   , "\tmov\tr0, #0", "\tsub\tsp, fp, #12", "\tldmfd\tsp, {fp, sp, pc}"
   , "\t.size\tmain, .-main"
+  ]
+
+callFixture :: String -> String -> String
+callFixture opcode target = unlines
+  [ "\t.text", "\t.align\t2", "\t.global\tmain", "\t.type\tmain, %function"
+  , "main:", "\tmov\tip, sp", "\tstmfd\tsp!, {fp, ip, lr, pc}"
+  , "\tsub\tfp, ip, #4", "\tsub\tsp, sp, #4", "\tmov\tr0, #8"
+  , "\tmov\tr1, #2", "\t" ++ opcode ++ "\t" ++ target
+  , "\tsub\tsp, fp, #12", "\tldmfd\tsp, {fp, sp, pc}"
+  , "\t.size\tmain, .-main"
+  ]
+
+localHelperFixture :: String
+localHelperFixture = callFixture "bl" "__divsi3" ++ unlines
+  [ "\t.align\t2", "\t.global\t__divsi3", "\t.type\t__divsi3, %function"
+  , "__divsi3:", "\tmov\tip, sp", "\tstmfd\tsp!, {fp, ip, lr, pc}"
+  , "\tsub\tfp, ip, #4", "\tsub\tsp, sp, #4", "\tmov\tr0, #4"
+  , "\tsub\tsp, fp, #12", "\tldmfd\tsp, {fp, sp, pc}"
+  , "\t.size\t__divsi3, .-__divsi3"
   ]
 
 memoryFixture :: String

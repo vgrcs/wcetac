@@ -173,12 +173,12 @@ runCertificateTests = do
       Right _ -> False
     let previousModel = BS.concat
           [ encode ("WCETAC-CERT" :: String), encode (1 :: Word16),
-            encode ("wcetac-reference-v5:frontier2:word-memory1:word-semantics1:registers1:pipeline2:blocking-time1:arm5:lru1024:l2=0:tdm2:slot1:lr=1,0.5" :: String),
+            encode ("wcetac-reference-v7:source-calls1:frontier2:word-memory1:word-semantics1:registers1:pipeline2:transfer-time1:dynamic-flow1:blocking-time1:arm5:lru1024:l2=0:tdm2:slot1:lr=1,0.5" :: String),
             encode (certificateSource sampleEnvelope), encode True, encode False,
             encode sampleCertificate ]
     BS.writeFile path (GZip.compress previousModel)
     previous <- readCertificateFile path
-    assertTest "v5 evidence requires regeneration for the transfer timing model" $
+    assertTest "v7 evidence requires regeneration for the resource synchronization model" $
       case previous of
         Left message -> "timing model" `isInfixOf` message
         Right _ -> False

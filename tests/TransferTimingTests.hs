@@ -11,15 +11,19 @@ import Analyzer.ARM5StagePipeline ()
 import Analyzer.Interpreter (PipelineExecution (..), PipelineHistory (..), simulateAlternatives)
 import Analyzer.Label
 import Analyzer.Lattice (Lattice (bottom))
-import Analyzer.PipelineModel (WCET, lrServerOff)
+import Analyzer.PipelineModel (WCET, importResources, lrServerOff)
 import Analyzer.Semantics
+import Analyzer.Serializer (sameEvidence)
+import Analyzer.ValueAbstraction (Control (..), Value (RegVal, CtrVal))
 import Arm.Assembler (asmString)
 import Arm.CPU
 import Arm.Instruction
 import Arm.Loader (loadProgram)
-import Arm.Memory (readMemInstrWord)
-import Arm.Operand (Operand (Reg, Con))
+import Arm.Memory (readMemInstrWord, readMemWord, writeMemWord)
+import Arm.Operand (Operand (Reg, Con, Ind))
 import Arm.Pipeline
+import Arm.Program (instructions)
+import Arm.Register (fromValue, getReg, setReg, setControlI)
 import Arm.RegisterName
 
 check :: String -> Bool -> IO ()
@@ -99,12 +103,12 @@ testOrdinaryInstructions = do
       (executionCharge grouped == executionCharge first + executionCharge second)
     firstEnd <- endpoint (executionLive first)
     groupedEnd <- endpoint (executionLive grouped)
-    secondEnd <- endpoint (executionLive second)
-    -- The intra-Cons snapshot import can lose cache information that survives
-    -- a separate transfer boundary. Full pipeline-state equality, and general
-    -- reduction timing equivalence, are not assumptions of the charge lemma.
-    check "both forms preserve this fixture's architectural register result"
-      (regfile groupedEnd == regfile secondEnd)
+    check "grouping preserves the complete live machine state"
+      (sameEvidence (executionLive grouped) (executionLive second))
+    check "grouping preserves each chronological completion snapshot"
+      (sameEvidence (pipelineSnapshots (executionHistory grouped))
+                    (pipelineSnapshots (executionHistory first) ++
+                     pipelineSnapshots (executionHistory second)))
     if tdm then pure () else do
       retired <- retiredCharge firstEnd
       -- Real default-loader cold entry. Two speculative misses advance the
@@ -119,15 +123,152 @@ testOrdinaryInstructions = do
         ", retired=" ++ show retired ++ ", charged=" ++ show (executionCharge first) ++
         "; two-instruction charge=" ++ show (executionCharge grouped) ++ ".")
 
+-- For these feasible straightline sequences, grouping is syntax for
+-- composition of the same instruction transformer. Check every partition,
+-- including a subsequent instruction that consumes the resulting resource
+-- state. These checks do not claim equivalence for arbitrary graph reduction.
+-- Exact evidence equality is stronger than the deliberately coarse Eq
+-- instances of CPU and Core.
+partitions :: [a] -> [[[a]]]
+partitions [] = [[]]
+partitions values = [take count values : rest |
+  count <- [1 .. length values], rest <- partitions (drop count values)]
+
+block :: [Instruction] -> Expr
+block [instruction] = Exec instruction
+block (instruction:rest) = Cons instruction (block rest)
+block [] = error "transfer timing fixture contains an empty block"
+
+runGroups :: Integer -> CPU WCET -> [[Instruction]]
+          -> IO (CPU WCET, [PState WCET], Int)
+runGroups _ initial [] = pure (initial, [], 0)
+runGroups point initial (group:rest) = do
+  let nextPoint = point + toInteger (length group)
+  result <- one (relation point nextPoint (block group)) initial
+  checkCoverage "partition block" initial result
+  (live, snapshots, charge) <- runGroups nextPoint (executionLive result) rest
+  pure (live, pipelineSnapshots (executionHistory result) ++ snapshots,
+        executionCharge result + charge)
+
+checkPartitions :: String -> CPU WCET -> [Instruction] -> Instruction -> IO (CPU WCET)
+checkPartitions label initial instructions continuation = do
+  let count = toInteger (length instructions)
+      nextTransfer = relation count (count + 1) (Exec continuation)
+  (reference, referenceSnapshots, referenceCharge) <- runGroups 0 initial (map (:[]) instructions)
+  referenceNext <- one nextTransfer reference
+  forM_ (partitions instructions) $ \groups -> do
+    let caseLabel = label ++ " partition " ++ show (map length groups)
+    (live, snapshots, charge) <- runGroups 0 initial groups
+    check (caseLabel ++ ": complete live state") (sameEvidence live reference)
+    check (caseLabel ++ ": chronological completion snapshots")
+      (sameEvidence snapshots referenceSnapshots)
+    check (caseLabel ++ ": total timing charge") (charge == referenceCharge)
+    following <- one nextTransfer live
+    check (caseLabel ++ ": subsequent complete live state")
+      (sameEvidence (executionLive following) (executionLive referenceNext))
+    check (caseLabel ++ ": subsequent completion snapshots")
+      (sameEvidence (pipelineSnapshots (executionHistory following))
+                    (pipelineSnapshots (executionHistory referenceNext)))
+    check (caseLabel ++ ": subsequent timing charge")
+      (executionCharge following == executionCharge referenceNext)
+  pure (executionLive referenceNext)
+
+testCompositionPartitions :: IO ()
+testCompositionPartitions = forM_ [False,True] $ \tdm -> do
+  writeIORef lrServerOff tdm
+  dependent <- load ["mov r0, #5", "add r1, r0, #3", "add r2, r1, #4",
+                     "mov r3, r2", "mov r4, #4", "mov r5, #5", "mov r6, #6"]
+  dependentEnd <- checkPartitions "register dependency" dependent
+    [Mov (Reg R0) (Con 5), Add (Reg R1) (Reg R0) (Con 3),
+     Add (Reg R2) (Reg R1) (Con 4)] (Mov (Reg R3) (Reg R2))
+  check "dependent continuation observes the preceding arithmetic"
+    (getReg (registers (core dependentEnd)) R3 == RegVal (12,12))
+  stored <- load ["mov r1, #32", "mov r0, #9", "str r0, [r1]", "ldr r2, [r1]",
+                  "add r3, r2, #1", "mov r4, #4", "mov r5, #5", "mov r6, #6"]
+  storedEnd <- checkPartitions "store/load dependency" stored
+    [Mov (Reg R1) (Con 32), Mov (Reg R0) (Con 9), Str (Reg R0) (Ind R1),
+     Ldr (Reg R2) (Ind R1)] (Add (Reg R3) (Reg R2) (Con 1))
+  (storedWord, _) <- readMemWord (memory storedEnd) 32
+  check ("the store remains visible to the load and continuation: " ++
+         show (storedWord, getReg (registers (core storedEnd)) R2,
+                          getReg (registers (core storedEnd)) R3))
+    (storedWord == RegVal (9,9) &&
+     fromValue (getReg (registers (core storedEnd)) R2) == (9,9) &&
+     getReg (registers (core storedEnd)) R3 == RegVal (10,10))
+
+testInstructionMemoryBoundary :: IO ()
+testInstructionMemoryBoundary = do
+  initial <- load ["mov r0, #1", "mov r2, #2", "mov r3, #3", "mov r4, #4"]
+  cold <- endpoint initial
+  check "loader initializes matching outer and pipeline instruction resources"
+    (sameEvidence (instrMem (core initial)) (mem cold))
+  (_,_,warmMemory) <- readMemInstrWord (mem cold) 0
+  let setOuter current = current {instrMem = warmMemory}
+      warmOuter = initial {multi = Map.adjust setOuter
+        (snd (active initial)) (multi initial)}
+      warmBoth = initial {multi = Map.adjust
+        (\current -> (setOuter current) {pipeline = [cold {mem = warmMemory}]})
+        (snd (active initial)) (multi initial)}
+      transfer = relation 0 1 (Exec (Mov (Reg R0) (Con 1)))
+  forM_ [False,True] $ \tdm -> do
+    writeIORef lrServerOff tdm
+    imported <- one transfer warmOuter
+    coherent <- one transfer warmBoth
+    check "instruction input imports the outer instruction cache resource"
+      (sameEvidence (executionLive imported) (executionLive coherent) &&
+       sameEvidence (pipelineSnapshots (executionHistory imported))
+                    (pipelineSnapshots (executionHistory coherent)) &&
+       executionCharge imported == executionCharge coherent)
+
+-- Importing the architectural resources is also used between instructions
+-- inside one graph edge. Infeasibility markers in pending tasks belong to
+-- that execution and must survive; graph-edge clearing has a separate role.
+testResourceImportPreservesPendingState :: IO ()
+testResourceImportPreservesPendingState = do
+  initial <- load ["mov r0, #1", "mov r2, #2", "mov r3, #3", "mov r4, #4"]
+  cold <- endpoint initial
+  (_,_,warmMemory) <- readMemInstrWord (mem cold) 0
+  newShared <- writeMemWord (memory initial) 32 (RegVal (19,19))
+  let markedControl = (bottom :: Control) {control = setControlI 0}
+      markedRegisters = setReg (regfile cold) CPSR (CtrVal markedControl)
+      markPending slot = case task slot of
+        Ready pending -> slot {stage = DI,
+          task = Fetched pending {taskRegisters = markedRegisters}
+                         (Map.singleton CPSR (CtrVal markedControl))}
+        _ -> error "resource import fixture expected an idle loader task"
+      Coord slots = coords cold
+      before = cold {simtime = 17, nextpc = 44, cpsr = setControlI 0,
+        coords = Coord (Vec.map markPending slots),
+        targets = [(Mov (Reg R0) (Con 1), 99)], final = False,
+        busytime = 3.5, busyPeriods = (2,7), stableP = False, parallelP = False}
+      outer = initial {memory = newShared, stable = True, parallel = True,
+        multi = Map.adjust
+          (\current -> current {registers = setReg (registers current) R7 (RegVal (41,41)),
+                                 instrMem = warmMemory, pipeline = [before]})
+          (snd (active initial)) (multi initial)}
+      after = importResources outer before
+      unchangedPart = after {regfile = regfile before, mem = mem before,
+        shared = shared before, stableP = stableP before, parallelP = parallelP before}
+  check "resource import reads the outer architectural resources and flags"
+    (sameEvidence (regfile after) (registers (core outer)) &&
+     sameEvidence (mem after) (instrMem (core outer)) &&
+     sameEvidence (shared after) (memory outer) && stableP after && parallelP after)
+  check "resource import preserves pending markers, task stubs, clocks and all other state"
+    (sameEvidence unchangedPart before)
+
 testSummaryCharge :: IO ()
 testSummaryCharge = do
   writeIORef lrServerOff False
-  -- This goes through the actual assembler mapping bl printf to Printf(10).
-  initial <- load ["bl printf", "mov r2, #2", "mov r3, #3", "mov r4, #4"]
+  -- A deliberately constructed internal pseudo-instruction exercises the
+  -- task-charge metric. Source-level calls no longer produce summaries; this
+  -- fixture makes no claim about a real library's effects or execution time.
+  parsed <- asmString (assembly ["mov r0, #0", "mov r2, #2", "mov r3, #3", "mov r4, #4"])
+  (_,program) <- either pure (fail . show) parsed
+  initial <- loadProgram program {instructions = Printf (Con 10) : drop 1 (instructions program)} bottom
   result <- one (relation 0 1 (Exec (Printf (Con 10)))) initial
   end <- endpoint (executionLive result)
   retired <- retiredCharge end
-  checkCoverage "parsed library summary" initial result
+  checkCoverage "internal pseudo-instruction" initial result
   check "clock-only charging would discard the larger summary charge"
     (simtime end == 11 && retired == 16 && executionCharge result == 16)
   -- This checks the two metrics separately. It does not assert that taking
@@ -142,7 +283,7 @@ testAlternativeCharges = do
   -- An alternative cache input, without claiming that the default loader
   -- reaches both initial cache configurations in this particular program.
   let warm = initial {multi = Map.adjust
-        (\current -> current {pipeline = [cold {mem = warmMemory}]})
+        (\current -> current {instrMem = warmMemory, pipeline = [cold {mem = warmMemory}]})
         (snd (active initial)) (multi initial)}
       transfer = relation 0 1 (Exec (Mov (Reg R0) (Con 1)))
   forward <- simulateAlternatives transfer [initial,warm]
@@ -156,8 +297,11 @@ runTransferTimingTests :: IO ()
 runTransferTimingTests = bracket (readIORef lrServerOff) (writeIORef lrServerOff) $ \_ -> do
   completed <- timeout (20 * 1000000) $ do
     testOrdinaryInstructions
+    testCompositionPartitions
+    testInstructionMemoryBoundary
+    testResourceImportPreservesPendingState
     testSummaryCharge
     testAlternativeCharges
   case completed of
     Nothing -> fail "transfer timing tests timed out"
-    Just () -> putStrLn "Transfer timing checks passed (clock coverage, retirement charges, grouping, summaries, alternatives)."
+    Just () -> putStrLn "Transfer timing checks passed (clock coverage, retirement charges, exact composition, resource import, internal pseudo-instructions, alternatives)."

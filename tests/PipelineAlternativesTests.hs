@@ -154,7 +154,8 @@ testTimingReversal = bounded "elapsed cost does not determine future cost" $
       _ -> fail "timing reversal fixture has no unique initial state"
     (_,_,warmMemory) <- readMemInstrWord (mem cold) 0
     let warm = cold {simtime = 1, mem = warmMemory}
-        warmCPU = initial {multi = Map.adjust (\current -> current {pipeline = [warm]})
+        warmCPU = initial {multi = Map.adjust
+          (\current -> current {instrMem = warmMemory, pipeline = [warm]})
           (snd (active initial)) (multi initial)}
         idleClock current = case coords current of
           Coord slots -> all (\slot ->

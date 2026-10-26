@@ -18,7 +18,7 @@
 {-# LANGUAGE CPP #-}
 module Analyzer.PipelineModel ( WCET (..), FiveStagePipeline (..),
   blocked, operators, step, isDone, merge, keep, alreadyInPipe, branchInstr, removeStubs,
-  fileToContext, cacheToContext, livePipelineState, lrServerOff
+  fileToContext, cacheToContext, livePipelineState, importResources, lrServerOff
 ) where
 
 
@@ -583,6 +583,18 @@ clearInfeasible s@PState { coords = Coord column }
      in s { coords = Coord (Data.Vec.map f column) }
 
 
+-- Resource import in the thesis's updateHS (section 6.8, p.139). The
+-- completed task is exported by Semantics.update after every instruction;
+-- both a new transfer and an internal Cons boundary import these same fields.
+-- Control-flow normalization is separate: in particular this operation must
+-- preserve pending tasks, including their infeasibility flags.
+importResources :: CPU a -> PState a -> PState a
+importResources CPU { memory, multi, active = (_, child), stable, parallel } state =
+  let Core { registers, instrMem } = multi Map.! child
+  in state { regfile = registers, shared = memory, mem = instrMem,
+             stableP = stable, parallelP = parallel }
+importResources BottomCPU _ = error "cannot import resources from bottom CPU"
+
 merge
   :: (Cost a, Eq a, Ord a, Show a) =>
   StateT (SimContext a) IO (PState a)
@@ -601,8 +613,7 @@ merge
      -- copies at this API boundary, never an arbitrary selected alternative.
      current <- liftIO (livePipelineState pipe)
      let cleared = clearInfeasible current
-     return cleared { regfile = registers, shared = memory,
-                      stableP = stable, parallelP = parallel }
+     return (importResources cpu cleared)
 
 livePipelineState :: Eq a => Pipeline a -> IO (PState a)
 livePipelineState [] =

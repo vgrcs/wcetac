@@ -62,8 +62,8 @@ main(void)
 /* ***UPPSALA WCET***:
    no printing please! */
 #ifndef UPPSALAWCET
-	printf("\n   *** MATRIX MULTIPLICATION BENCHMARK TEST ***\n\n");
-	printf("RESULTS OF THE TEST:\n");
+	/* printf("\n   *** MATRIX MULTIPLICATION BENCHMARK TEST ***\n\n"); */
+	/* printf("RESULTS OF THE TEST:\n"); */
 #endif
 	Test(ArrayA, ArrayB, ResultArray);
 	return 0;
@@ -110,8 +110,8 @@ Test(matrix A, matrix B, matrix Res)
 #ifndef UPPSALAWCET
 	StopTime = ttime();
 	TotalTime = (StopTime - StartTime) / 1000.0;
-	printf("    - Size of array is %d\n", UPPERLIMIT);
-	printf("    - Total multiplication time is %3.3f seconds\n\n", TotalTime);
+	/* printf("    - Size of array is %d\n", UPPERLIMIT); */
+	/* printf("    - Total multiplication time is %3.3f seconds\n\n", TotalTime); */
 #endif
 }
 

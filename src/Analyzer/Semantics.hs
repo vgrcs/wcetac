@@ -165,8 +165,7 @@ instance Initialize (St a) where
 
 data SimContext a = SimContext { simRel    :: Rel (St (CPU a)),
                                  simInstrs :: [Instruction],
-                                 simCPU    :: CPU a,
-                                 simTask   :: Maybe Task }
+                                 simCPU    :: CPU a }
 
 
 instance Show (St b) where

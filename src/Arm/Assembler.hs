@@ -198,6 +198,10 @@ replaceSymbols (Instruction i : rest) line addr lTab origin regBindings iAccum c
                Bge (Lab l) -> replaceBranch Bge lTab addr line l
                Ble (Lab l) -> replaceBranch Ble lTab addr line l
                Bls (Lab l) -> replaceBranch Bls lTab addr line l
+               -- BX changes control flow and potentially the instruction set.
+               -- It must not disappear as a source annotation in a supplied body.
+               Bx _ -> ioError (userError ("CONTROL FLOW UNKNOWN: unsupported branch exchange " ++
+                         show i ++ " at instruction address " ++ show addr))
                Ldr r (LabRel l offset) -> replaceBranch' r lTab addr line l offset
                Ldr r (Lab l) -> replaceBranch'' r lTab addr line l
                _           -> return i
@@ -253,12 +257,15 @@ replaceBranch branchInstruction lTab addr line label
   = let a = lookup label lTab
     in case a of
          Nothing
-           -> --error ("label " ++ label ++ " not bound, line " ++ show line)
-             return $
-             branchInstruction (Rel 0)
-         Just (addr', _)
+           -> ioError (userError ("CONTROL FLOW UNKNOWN: unresolved branch/call target " ++
+                show label ++ " at instruction address " ++ show addr ++
+                "; provide its code in the assembly input"))
+         Just (addr', Code)
            -> return $
              branchInstruction (Rel (fromIntegral addr' - fromIntegral addr))
+         Just _
+           -> ioError (userError ("CONTROL FLOW UNKNOWN: branch/call target " ++
+                show label ++ " at instruction address " ++ show addr ++ " is not a code symbol"))
 
 replaceBranch' reg lTab addr line label offset
   = let options = filter ( \ (symbol, _) -> symbol == label ) lTab

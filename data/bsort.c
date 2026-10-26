@@ -35,8 +35,8 @@ main()
    float TotalTime;
 
 #ifndef WCSIM
-   printf("\n *** BUBBLE SORT BENCHMARK TEST ***\n\n");
-   printf("RESULTS OF TEST:\n\n");
+   /* printf("\n *** BUBBLE SORT BENCHMARK TEST ***\n\n"); */
+   /* printf("RESULTS OF TEST:\n\n"); */
 #endif
    Initialize(Array);
    /*   StartTime = ttime (); */
@@ -44,8 +44,8 @@ main()
    /*   StopTime = ttime(); */
    /*   TotalTime = (StopTime - StartTime) / 1000.0; */
 #ifndef WCSIM
-   printf("     - Number of elements sorted is %d\n", NUMELEMS);
-   printf("     - Total time sorting is %3.3f seconds\n\n", TotalTime);
+   /* printf("     - Number of elements sorted is %d\n", NUMELEMS); */
+   /* printf("     - Total time sorting is %3.3f seconds\n\n", TotalTime); */
 #endif
 }
 
@@ -105,9 +105,11 @@ int Array[];
    }
 
 #ifndef WCSIM
+   /* Output omitted from the analyzed benchmark.
    if (Sorted || i == 1)
       fprintf(stderr, "array was successfully sorted in %d passes\n", i-1);
    else
       fprintf(stderr, "array was unsuccessfully sorted in %d passes\n", i-1);
+   */
 #endif
 }

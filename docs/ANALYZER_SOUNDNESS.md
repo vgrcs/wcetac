@@ -6,7 +6,7 @@ accepted result bounds every permitted execution. This document states that
 target precisely and separates the links that still need proof. It complements
 the manuscript [proof-to-code map](PROOF_CODE_MAP.md); it does not replace the
 historical audit records or turn benchmark agreement into a theorem.
-It describes the active [model-v6 implementation](../src/Analyzer/Serializer.hs).
+It describes the active [model-v8 implementation](../src/Analyzer/Serializer.hs).
 Earlier memory/frontier archives identify their own models and remain historical
 evidence, not validation of later source changes.
 The [v4 validation manifest](../audit/2026-10-26/soundness-repair/manifest.json)
@@ -16,6 +16,13 @@ the preceding source snapshot. The subsequent
 v5 lifting argument and the separate live/evidence ownership rules.
 The [v6 timing contract](TIMING_COMPOSITION_CONTRACT.md) adds the explicit
 charge ledger and dynamic-flow composition argument.
+
+The foundation remains the thesis's calculational abstract interpretation:
+derived transformers overapproximate `alpha . F . gamma`, and the fixed-point
+argument establishes reachability containment (T §3.7, p.38; §6.6.4.1, p.102).
+An independently constructed simulation relation is not a prerequisite for
+this argument. The implementation review checks correspondence with those
+derived operators and their composition.
 
 ## The claim to establish
 
@@ -83,10 +90,14 @@ covered by a calculation for one initial phase. To claim that larger initial
 set, analysis must include its phases or prove a separate phase-independent
 upper bound.
 
-The active pipeline still needs a concrete specification of stage occupancy,
-hazard ordering, cache effects and branch flushes. The article's instruction
-composition assumption (especially §4.1, p.519) is a premise to discharge for
-this implementation, not a consequence of using the `Cost` class.
+The thesis already specifies the pipeline model and its transformers in §6.8,
+pp.126–139: stages, resource associations, hazards, clock progression, flushing
+and instruction-completion lifting. The remaining obligation is to establish
+that the active implementation realizes those definitions, and to resolve
+specific details delegated to the prototype, such as `memoryInstr` on p.136.
+This is a correspondence audit against the existing semantics. The article's
+instruction-composition premise (§4.1, p.519) must likewise be connected to the
+active implementation.
 
 ## Blocking bus-delay argument and executable gates
 
@@ -131,6 +142,15 @@ pipeline schedule or hardware service guarantee.
 
 ## Instruction values, memory and control flow
 
+Model v7 preserves library/helper calls as ordinary source instructions and
+analyzes their supplied bodies within the supported ISA subset. The former
+name-based substitutions could replace a function returning `4` with an
+unchanged `r0 = 8`, invalidating subsequent branch refinement. Missing or non-code
+targets now produce `CONTROL FLOW UNKNOWN` instead of a zero-offset branch;
+`bx` is explicitly unsupported rather than classified as an annotation.
+No source-level library timing or value summary is assumed. Internal summary
+constructors remain diagnostic facilities, outside that source-call guarantee.
+
 For each supported instruction, the necessary local property is concrete
 successor containment under a declared concretization. Signed intervals here
 represent sets of 32-bit bit patterns; signed and unsigned comparisons and
@@ -157,7 +177,7 @@ on `Bottom`. Saved comparison projections represent constraints: a key missing
 from one alternative cannot be retained as a constraint on their union.
 The `CtrVal` relation flags are analyzer metadata, not a complete concrete ARM
 CPSR representation. Their branch/refinement interpretation therefore still
-needs its own simulation relation.
+needs correspondence with the thesis's condition and guard transformers.
 
 The [memory contract](MEMORY_UPDATE_CONTRACT.md) gives the initialized-word
 containment argument for strong singleton stores, weak alternative-target
@@ -297,8 +317,9 @@ Sequential `Cons` execution returns an explicit final endpoint and separately
 records every timing snapshot. Accumulated history is not fed back into the live
 machine. This is why the old `merge` operation's selection of a maximum-cost
 state must not be cited as an active pruning defect in this traversal. Any
-future merging of live alternatives would need a complete-state simulation or
-dominance theorem; equal elapsed costs alone do not supply one.
+future merging of live alternatives must follow a justified abstract join or
+another derivation preserving the required state and timing coverage; equal
+elapsed costs alone do not supply that justification.
 
 Model v5 exposes pointwise transfer and exploration over collections of complete
 live alternatives. Each includes its own resources and call context; history
@@ -340,6 +361,32 @@ are rejected. [`PipelineStateTests`](../tests/PipelineStateTests.hs) preserves
 the concrete-LRU witness. This fixes that propagation case; it is not a proof
 of the complete cache-transfer, speculation or pipeline-timing semantics.
 
+## Resource synchronization, model v8
+
+The thesis requires top-level resources and pipeline buffers to synchronize
+after every instruction (§6.3, p.77; §6.8, pp.128,139). Previously a grouped
+transfer imported the retiring task's joined cache before its next instruction,
+whereas a separate transfer resumed the endpoint cache without importing the
+exported instruction memory. That is an inconsistent realization of the
+specified boundary, not a demonstrated timing underbound. In particular, the
+retirement operation already joined current and buffered cache information;
+it did not simply restore an untouched older snapshot.
+
+Model v8 retains that join, initializes `Core.instrMem` in the loader, and uses
+one `importResources` operation for registers, shared data and instruction
+memory at both boundaries. Grouped execution exports each completed task
+through `update`, then imports those resources before continuing. This import
+preserves pipeline coordinates, clocks, targets, demand and busy-period state.
+Graph-edge infeasibility cleanup remains separate from resource import.
+
+The [composition argument](TIMING_COMPOSITION_CONTRACT.md#resource-synchronization-model-v8)
+identifies the common instruction transformer. Its regrouping result concerns
+feasible straight-line instructions with unchanged graph-edge control handling;
+it is not a claim that all original and reduced CFG executions coincide.
+The local cache join is part of the prescribed resource transformer. Replacing
+one hybrid state by another is not automatically an upper bound in the outer
+powerset lattice merely because a cache component was joined.
+
 ## Timing-to-LP composition, model v6
 
 The old node objective reconstructed charges through `ILP.convert`,
@@ -371,12 +418,13 @@ upper bound. No benchmarking premise is needed for these implications. The
 consumer regenerates and compares the ledger as part of reference replay.
 
 This closes composition for the represented simulator executions, conditional
-on the frontier and retirement correspondence arguments. The pipeline clock
-still needs a concrete timing simulation theorem, including startup, drain,
-speculation, hazards and external-function summaries. In particular, summary
-durations currently change task costs without equivalent clock delays. The
-new charge bounds clock time and task-cost sums separately; their maximum does
-not establish an unproved combined physical-time model.
+on the frontier and retirement correspondence arguments. The remaining timing
+work is correspondence with the thesis's derived pipeline transformers,
+including startup, drain, speculation and hazards. Internal summary durations
+change task costs without equivalent clock delays; model v7 no longer generates
+these summaries from source calls. The charge bounds clock time and task-cost
+sums separately; their maximum does not establish a combined physical-time
+model for those diagnostic pseudo-instructions.
 
 ## Status of the chain
 
@@ -388,7 +436,7 @@ not establish an unproved combined physical-time model.
 | Control flow | Source/destination checks, actual-PC consistency, unsupported-shape rejection. | Every permitted branch, call, return and reduction must preserve traces. |
 | Counts and completion | Prefix-simulation argument under sound transfers; no stability-based completion; explicit unknown on incomplete exploration. | Discharge its transfer/CFG premises and rule out hidden divergence. |
 | Bus timing | Blocking LR/TDM formulas and checked request/clock domain. | Hardware service premise and scheduler invariant; arbitrary release phases are not implicit. |
-| Pipeline/cache timing | Separate live paths, exact state identity, sequential retirement and fetch-transition cache propagation. Explicit retirement charges cover the represented clock. | Concrete stage, cache, hazard, flush and summary-duration simulation; hardware completion convention. |
+| Pipeline/cache timing | Separate live paths, exact state identity, sequential retirement, fetch-transition cache propagation and common per-instruction resource synchronization. Explicit retirement charges cover the represented clock. | Complete correspondence with the thesis's stage, cache, hazard and flush definitions; hardware completion convention. External summaries are outside the current source-call scope. |
 | LP construction | Actual dynamic endpoints, actual entry, checked cost/capacity maps and nonnegative flows. A telescoping/counting argument connects completed represented paths to the objective. | Discharge source/CFG and machine-timing premises; mechanize implementation correspondence. |
 | LP witness | [Exact duality argument](LP_CERTIFICATE_ARGUMENT.md) for the generated matrix; unsupported domains rejected. | Mechanized code correspondence and trustworthy upstream model. |
 | Consumer and transport | Complete source/model-bound evidence and independent-process reference replay. | Producer and replay share the analyzer; this is not the published independently justified one-pass checker. |
@@ -402,16 +450,17 @@ They support that work without replacing its quantified statements.
 
 1. **Specify and cover the accepted machine transitions.** Fix the initial-state
    and ISA subset contracts, including PC operands, aliases, flag effects,
-   library/pseudo-instruction effects and data initialization. Complete the
+   supplied function bodies and data initialization. Complete the
    instruction-dispatch and saved-projection argument using the local numeric
    lemmas, rather than reproving those arithmetic facts from tests. Instruction
    occurrences must be distinguished where equal syntax can overlap.
-2. **Establish pipeline simulation and time coverage.** Prove that scheduling,
-   retirement, cache accesses and flushes preserve all relevant concrete states
-   and elapsed time under the blocking/private-memory assumptions. Establish
-   the service premise and allowed initial TDM phases, including how library
-   duration annotations affect clocks and future request phases. The v6 ledger
-   already covers each represented simulator-clock advance.
+2. **Establish pipeline correspondence and time coverage.** Check scheduling,
+   retirement, cache accesses and flushes against the thesis's calculated
+   transformers under its blocking/private-memory assumptions. Connect their
+   time interpretation to the allowed initial TDM phases. The v6 ledger already
+   covers each represented simulator-clock advance. Any future external-call
+   summaries would need their own derived value and timing effects; model v7
+   instead analyzes supplied bodies.
 3. **Prove trace and count mapping.** Connect parsed source to the structured CFG,
    complementary branches, calls/returns and reduced blocks. Discharge the
    frontier induction's premises, entry/exit conventions and count aggregation.

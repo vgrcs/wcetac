@@ -167,7 +167,7 @@ test-suite regression
   type: exitcode-stdio-1.0
   hs-source-dirs: tests
   main-is: Main.hs
-  other-modules: LPCheckerTests LPMappingTests TimingLPTests TimingCompositionTests TransferTimingTests SemanticsTests WordSemanticsTests RegisterDomainTests TimingTests PipelineStateTests PipelineAlternativesTests ControlFlowTests CertificateTests CLIIntegrationTests LoopBoundTests MemoryTests PipelineMemoryTests Paths_wcetac
+  other-modules: LPCheckerTests LPMappingTests TimingLPTests TimingCompositionTests TransferTimingTests LibraryCallTests SemanticsTests WordSemanticsTests RegisterDomainTests TimingTests PipelineStateTests PipelineAlternativesTests ControlFlowTests CertificateTests CLIIntegrationTests LoopBoundTests MemoryTests PipelineMemoryTests Paths_wcetac
   autogen-modules: Paths_wcetac
   build-depends: wcetac, filepath
   build-tool-depends: wcetac:wcetac

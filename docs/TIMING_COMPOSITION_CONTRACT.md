@@ -1,10 +1,86 @@
-# Transfer charges and dynamic flow, model v6
+# Transfer charges, dynamic flow and resource synchronization
 
 Model v6 connects completed frontier executions to the LP through an explicit
 transfer-cost ledger. It preserves every live configuration as in v5; cost
 maxima are summaries used after exploration, never selectors of a continuation.
 This document gives the composition argument for the analyzer's own clock.
 Concrete hardware correspondence remains a separate premise.
+
+Model v7 retains this ledger and removes automatic library substitutions at the
+source boundary. Calls now use supplied bodies; unresolved targets give Unknown.
+The internal pseudo-instruction charge observations below remain valid as
+diagnostics, not as semantics for source-level library calls.
+Model v8 additionally restores a common resource boundary for grouped and
+separate instruction execution. The v6 archive below remains evidence for its
+recorded source snapshot, not a validation record for model v8.
+
+## Resource synchronization, model v8
+
+The thesis specifies a least upper bound between top-level resources and store
+buffers after every instruction (§6.3, p.77), places those joins inside the
+pipeline transformer (§6.8.1, p.128), and defines
+`dataFlow = updateCPU . FP# . updateHS` (§6.8.2, p.139).
+
+The earlier implementation treated two boundaries differently. `isDone`
+returned the retiring task with `taskMemory = join currentMemory taskMemory`.
+Inside a `Cons`, `squash` imported that joined memory before the next
+instruction. Across separate transfers, `update` exported it to
+`Core.instrMem`, but `merge` resumed `PState.mem` without importing that field.
+Additionally, the loader populated `PState.mem` without initializing
+`Core.instrMem`. The observed grouped/separate cache difference established
+inconsistent resource synchronization. It did not establish an unsafe bound:
+the joined cache is not an untouched older snapshot, and different estimates
+alone do not prove an underbound.
+
+Model v8 preserves the retirement cache join and implements the same resource
+export/import for every completed instruction:
+
+- The loader initializes both global and pipeline instruction memory.
+- `update` exports the completed task's registers, committed data memory and
+  joined instruction memory into its own CPU.
+- `importResources` imports those three resources and the CPU's analysis flags
+  into the endpoint before the next instruction. It preserves the endpoint's
+  pipeline coordinates, clock, targets, resource demand and busy-period state.
+- Both `merge` and grouped `collection` use this import. The former retains
+  its existing graph-edge infeasibility cleanup; resource import itself does
+  not clear pending task flags or alter calling contexts.
+
+Write `H(C)` for importing the resources of CPU `C` into its live endpoint,
+`P_i` for completing instruction `i`, and `U(C,(t,p))` for exporting its
+returned task and endpoint through `update`. The common instruction boundary is
+
+```text
+F_i(C) = U(C, P_i(H(C))).
+```
+
+For feasible straight-line instructions with the same occurrence targets and
+unchanged graph-edge control handling, grouped execution now applies these
+same `F_i` operations in order. Parenthesizing `F_n . ... . F_1` differently
+does not change the composition. Resource synchronization does not advance the
+clock; identical completion observations therefore give identical summed
+retirement charges. This is correspondence with the thesis's composition,
+conditional on the reused instruction/pipeline transformers. It is not a new
+independent foundation for their soundness.
+
+Two scope distinctions matter. First, the outer pipeline lattice is a powerset
+of hybrid states ordered by inclusion (thesis p.128). Replacing a singleton
+hybrid state with one having a joined cache is not automatically extensive in
+that outer order. The resource join belongs to the prescribed transformer;
+its name alone does not prove arbitrary replacements sound. Second, graph-edge
+normalization and speculative branch flags can affect full CFG execution.
+The common resource boundary does not establish general reduced/unreduced
+trace equality or settle the remaining instruction-occurrence limitations.
+
+The complete regression suite passes, including independent CLI generation
+and replay. [`TransferTimingTests`](../tests/TransferTimingTests.hs) compares
+complete serialized states, chronological histories and charges across all
+partitions of selected straight-line sequences, including dependent reads and
+writes and resumed continuations, under both arbiters. It also checks coherent
+loader/global cache ownership and preservation of pending infeasibility flags
+by the pure resource import. The original two-instruction fixture failed the
+complete-state comparison before this repair. These checks support the stated
+composition correspondence; they do not establish the remaining hardware or
+whole-CFG premises.
 
 ## Two implementation failures
 
@@ -148,7 +224,9 @@ need their own trace-inclusion argument.
 serializes it alongside invariants and counts. Consumer replay regenerates all
 of those fields from source before reconstructing the same LP and checking
 the witness without optimization. Changes to the entry or cost map are detected.
-Model v6 requires regeneration of earlier certificate packets.
+The current model is v8, with the `resource-sync1` marker in addition to
+`source-calls1`. Earlier certificate packets require regeneration because the
+resource boundary can change subsequent cache behavior and charges.
 
 The old `ILP.convert`, `maxCountAt` and static-node calculation remain available
 for historical diagnostics and regression comparisons. Active certificate
@@ -166,7 +244,8 @@ records to their source and executable snapshots.
 This argument closes the ledger-to-LP composition link for **completed
 represented executions**, conditional on the active frontier and retirement
 semantics. It does not prove that the source/CFG construction represents every
-concrete execution, that all abstract machine transformers simulate the target
-ISA, or that the pipeline clock upper-bounds real hardware time. It is a written
+concrete execution, that all implemented machine transformers realize the
+thesis's derived ISA semantics, or that the pipeline clock upper-bounds real
+hardware time. It is a written
 code-correspondence argument, not a mechanized proof. Regression witnesses
 check its implementation boundaries; benchmarking is not its foundation.

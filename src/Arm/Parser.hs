@@ -383,7 +383,7 @@ pBgt   = ops1 "bgt"   Bgt
 pBic   = ops3 "bic"   Bic
 pBcc   = ops1 "bcc"   Bcc
 pBl    = ops1 "bl"    Bl
-pBx    = ops1 "bx"    Ann1
+pBx    = ops1 "bx"    Bx
 pBlt   = ops1 "blt"   Blt
 pBne   = ops1 "bne"   Bne
 pBge   = ops1 "bge"   Bge
@@ -494,47 +494,15 @@ pStr   = (do i <- (ops2 "str"   Str)
 ----------------------------------------------------------------------
 -- Instruction meta-parsers.
 ----------------------------------------------------------------------
--- instruction with one operand
+-- Preserve the source instruction and target. Library names are ordinary
+-- symbols: their bodies must be supplied and analyzed through normal calls.
+-- A fixed-cost pseudo-instruction cannot stand in for their value effects.
 ops1 name instr
   = do
     string name
     spaces
     op1 <- pOperand
-    case op1 of
-         Lab "printf" -> return (Instruction (Printf (Con 10)))
-         Lab "pthread_exit" -> return (Instruction (PThreadExit (Con 10)))
-         Lab "pthread_create" -> return (Instruction (PThreadCreate (Con 10)))
-         Lab "exit" -> return (Instruction (Exit (Con 10)))
-         Lab "pthread_mutex_lock" -> return (Instruction (PthreadMutexLock (Con 10)))
-         Lab "pthread_cond_wait" -> return (Instruction (PthreadCondWait (Con 10)))
-         Lab "pthread_mutex_unlock" -> return (Instruction (PthreadMutexUnlock (Con 10)))
-         Lab "pthread_mutex_destroy" -> return (Instruction (PthreadMutexDestroy (Con 10)))
-         Lab "pthread_cond_signal" -> return (Instruction (PthreadCondSignal (Con 10)))
-         Lab "pthread_mutexattr_init" -> return (Instruction (PthreadMutexattrInit (Con 10)))
-         Lab "pthread_mutexattr_setpshared" -> return (Instruction (PthreadMutexattrSetpshared (Con 10)))
-         Lab "shm_open" -> return (Instruction (ShmOpen (Con 10)))
-         Lab "shm_unlink" -> return (Instruction (ShmUnlink (Con 10)))
-         Lab "ftruncate" -> return (Instruction (Ftruncate (Con 10)))
-         Lab "mmap" -> return (Instruction (Mmap (Con 10)))
-         Lab "munmap" -> return (Instruction (Munmap (Con 10)))
-         Lab "pthread_mutex_init" -> return (Instruction (PthreadMutexInit (Con 10)))
-         Lab "pthread_mutexattr_destroy" -> return (Instruction (PthreadMutexattrDestroy (Con 10)))
-         Lab "fork" -> return (Instruction (Fork (Con 10)))
-         Lab "waitpid" -> return (Instruction (Waitpid (Con 10)))
-         Lab "__divsi3" -> return (Instruction (Generic (Con 10)))
-         Lab "__floatsidf" -> return (Instruction (Generic (Con 10)))
-         Lab "__adddf3" -> return (Instruction (Generic (Con 10)))
-         Lab "__fixdfsi" -> return (Instruction (Generic (Con 10)))
-         Lab "__gedf2" -> return (Instruction (Generic (Con 10)))
-         Lab "__divdf3" -> return (Instruction (Generic (Con 10)))
-         Lab "__eqdf2" -> return (Instruction (Generic (Con 10)))
-         Lab "__muldf3" -> return (Instruction (Generic (Con 10)))
-         Lab "__subdf3" -> return (Instruction (Generic (Con 10)))
-         Lab "__gtdf2" -> return (Instruction (Generic (Con 10)))
-         Lab "__ledf2" -> return (Instruction (Generic (Con 10)))
-         Lab "__umodsi3" -> return (Instruction (Generic (Con 10)))
-         Lab "__nedf2" -> return (Instruction (Generic (Con 10)))
-         _ -> return (Instruction (instr op1))
+    return (Instruction (instr op1))
 
 -- instruction with two operands
 ops2 name instr

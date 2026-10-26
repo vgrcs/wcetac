@@ -86,26 +86,22 @@ transf side r
                                    evalStateT simulate
                                    SimContext { simRel = r,
                                                 simCPU = cpu {active = running s},
-                                                simTask = Nothing,
                                                 simInstrs = i:[] }
             sim (Threaded i) = \cpu -> return $ unsafePerformIO $
                                        evalStateT simulate
                                        SimContext { simRel = r,
                                                     simCPU = cpu {active = running s},
-                                                    simTask = Nothing,
                                                     simInstrs = i:[]}
             sim (Interleaved i) = \cpu -> return $ unsafePerformIO $
                                           evalStateT simulate
                                           SimContext { simRel = r,
                                                        simCPU = cpu {active = running s},
-                                                       simTask = Nothing,
                                                        simInstrs = i:[]}
             sim (Cons i l) = let instrs = toListExpr (Cons i l)
                              in \cpu -> return $ unsafePerformIO $
                                         evalStateT simulate
                                         SimContext { simRel = r,
                                                      simCPU = cpu {active = running s},
-                                                     simTask = Nothing,
                                                      simInstrs =  instrs }
             step = (sim . expr) r
             eval = lift r step side
@@ -136,7 +132,7 @@ data FrontierTransfer a = FrontierTransfer
 
 -- | Pointwise lifting over complete alternatives. A PState alone omits the
 -- outer resource state and call context; callers must supply those together.
--- Each evalStateT starts with a fresh task and the full instruction sequence.
+-- Each evalStateT starts with that input's resources and full instruction sequence.
 simulateAlternatives
   :: (Show a, Ord a, FiveStagePipeline a)
   => Rel (St (CPU a)) -> [CPU a] -> IO [PipelineExecution a]
@@ -145,7 +141,7 @@ simulateAlternatives r inputs = do
   forM inputs $ \cpu -> do
     requireActiveCore cpu
     evalStateT simulateLive
-      SimContext { simRel = r, simCPU = cpu, simTask = Nothing,
+      SimContext { simRel = r, simCPU = cpu,
                    simInstrs = toListExpr (expr r) }
 
 -- These public simulation boundaries must not rely on Frontier's caller-side
@@ -200,7 +196,7 @@ transfFrontier r s = do
   current <- updateCallingContext r cpu
   execution <- evalStateT simulateLive
     SimContext { simRel = r, simCPU = current { active = activeSt s, stable = False },
-                 simTask = Nothing, simInstrs = toListExpr (expr r) }
+                 simInstrs = toListExpr (expr r) }
   let result = executionLive execution
   actual <- returnCallingContext r result
   -- A syntactic return/call edge cannot stand in for a different computed
@@ -276,9 +272,9 @@ simulateLive
 simulateLive = do
   input <- merge
   instructions <- gets simInstrs
-  (task, endpoint, history) <- collection squash input
+  (_, endpoint, history) <- collection squash input
   charge <- liftIO (chargeCompletions input endpoint instructions history)
-  live <- update (task, [endpoint])
+  live <- gets simCPU
   return PipelineExecution { executionLive = live,
                              executionHistory = PipelineHistory history,
                              executionCharge = charge }
@@ -315,7 +311,8 @@ withHistory (PipelineHistory snapshots) cpu =
                   (snd (active cpu)) (multi cpu) }
 
 
-collection ::(Instruction -> (PState a) -> StateT (SimContext a) IO (Task, (PState a)))
+collection :: Show a
+              => (Instruction -> (PState a) -> StateT (SimContext a) IO (Task, (PState a)))
               -> PState a -> StateT (SimContext a) IO (Task, PState a, [PState a])
 
 collection f s
@@ -325,10 +322,16 @@ collection f s
       [] -> liftIO $ ioError (userError "PIPELINE UNKNOWN: empty instruction sequence")
       first:rest -> return (first,rest)
     (s', y) <- next i s >>= f i
+    -- updateCPU exports every completed instruction, not only the last one
+    -- in a Cons block. Retain its full pipeline endpoint and chronological
+    -- snapshot; importResources supplies updateHS for the next instruction.
+    cpu <- update (s', [y])
+    modify (\c -> c { simCPU = cpu })
     if is == []
        then return (s', y, [y])
        else do
-            (s'', endpoint, ys) <- withStateT (\c -> c { simTask = Just s', simInstrs = is} ) (collection f y)
+            (s'', endpoint, ys) <- withStateT (\c -> c { simInstrs = is })
+              (collection f (importResources cpu y))
             return (s'', endpoint, y : ys)
 
 next :: Instruction -> PState a -> StateT (SimContext a) IO (PState a)
@@ -401,13 +404,7 @@ squash
 squash instr pipe
   = do
     rel <- gets simRel
-    t <- gets simTask
-
-
-    let pipe' = case t of
-                     Nothing -> pipe
-                     Just t1 -> pipe { regfile = taskRegisters t1, mem = taskMemory t1 }
-        go state =
+    let go state =
            do
            state' <- liftIO $ step (sink rel) instr state
            done <- liftIO $ isDone instr state'
@@ -417,4 +414,4 @@ squash instr pipe
                     if  instr == taskInstr task
                         then liftIO $ return (task, keep state')
                         else error ("instruction mismatch " ++ show (taskInstr task))
-    go pipe'
+    go pipe

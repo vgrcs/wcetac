@@ -247,8 +247,10 @@ main()
 				 * Quantization coefficient (mquant) = 64 */
 
 #ifdef IO
+	/* Output omitted from the analyzed benchmark.
 	for (i = 0; i < 64; i += 2)
 		printf("block[%2d] -> %8d . block[%2d] -> %8d\n", i, block[i], i + 1, block[i + 1]);
+	*/
 #endif
 
 	return block[0];

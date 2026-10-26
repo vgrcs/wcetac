@@ -43,11 +43,27 @@ See docs/MEMORY_UPDATE_CONTRACT.md for the semantic argument and its limits.
 The next soundness iteration repairs word operations, numeric register joins,
 stale comparison projections, sequential register retirement and cache-hit
 recency propagation. It checks computed control-flow destinations and the
-blocking LR/TDM timing assumptions. Certificates now use model v4; earlier
+blocking LR/TDM timing assumptions. Certificates now use model v8; earlier
 model identifiers are rejected. docs/ANALYZER_SOUNDNESS.md states the conditional
 end-to-end theorem, local containment arguments and remaining proof obligations.
-In particular, complete pipeline simulation and timing-charge coverage in the
-generated LP remain to be established.
+The v6 timing ledger connects completed represented executions to the LP;
+correspondence with the thesis's derived machine semantics remains under review.
+
+Library and compiler-helper names are ordinary call targets. Supply their
+assembly bodies, using supported instructions, alongside the caller. Model v7
+removes automatic fixed-cost library substitutions; unresolved or non-code
+branch/call targets report CONTROL FLOW UNKNOWN before a certificate is written.
+The supplied prime, expint and ud assembly inputs need their runtime helper
+bodies before they can be analyzed. BX is explicitly unsupported rather than
+treated as an annotation. Internal pseudo-instructions remain diagnostic only.
+
+Model v8 uses the same resource export/import after each instruction, whether
+instructions are grouped or separate transfers. The loader initializes the
+global instruction memory, and both paths import registers, data memory and
+instruction memory through one operation. The existing retirement cache join
+is retained. This follows the thesis's resource synchronization at instruction
+boundaries; it does not establish every graph-reduction or hardware premise.
+See docs/TIMING_COMPOSITION_CONTRACT.md for the composition argument and scope.
 
 See docs/REPRODUCIBILITY.md for the repairs, scope, benchmark procedure and
 remaining research obligations, and docs/RECOVERY_RESULTS.md for the recorded

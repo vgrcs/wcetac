@@ -85,7 +85,7 @@ loadProgram program cpu
                                       busyPeriods = (0,0) }
 
               pipe'  =  [defaultState]
-              main' = main { registers = regs''', pipeline = pipe' }
+              main' = main { registers = regs''', pipeline = pipe', instrMem = mem' }
               cores = Map.insert 0 main' (multi cpu) -- the initial state one core
 
           return (cpu { multi = cores, memory = mem''})

@@ -6,6 +6,7 @@ import PipelineStateTests (runPipelineStateTests)
 import PipelineAlternativesTests (runPipelineAlternativesTests)
 import TimingTests (runTimingTests)
 import TransferTimingTests (runTransferTimingTests)
+import LibraryCallTests (runLibraryCallTests)
 import TimingLPTests (runTimingLPTests)
 import TimingCompositionTests (runTimingCompositionTests)
 import RegisterDomainTests (runRegisterDomainTests)
@@ -29,6 +30,7 @@ main = do
   runRegisterDomainTests
   runTimingTests
   runTransferTimingTests
+  runLibraryCallTests
   runPipelineStateTests
   runPipelineAlternativesTests
   runMemoryTests
