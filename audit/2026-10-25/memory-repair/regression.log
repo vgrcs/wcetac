@@ -1,0 +1,29 @@
+Build profile: -w ghc-9.8.4 -O1
+In order, the following will be built (use -v for more details):
+ - wcetac-1.0.0 (lib) (file audit/2026-10-25/memory-repair/old-model-v2-consumer.log changed)
+ - wcetac-1.0.0 (exe:wcetac) (dependency rebuilt)
+ - wcetac-1.0.0 (test:regression) (configuration changed)
+Preprocessing library for wcetac-1.0.0..
+Building library for wcetac-1.0.0..
+Preprocessing executable 'wcetac' for wcetac-1.0.0..
+Building executable 'wcetac' for wcetac-1.0.0..
+Configuring test suite 'regression' for wcetac-1.0.0..
+Preprocessing test suite 'regression' for wcetac-1.0.0..
+Building test suite 'regression' for wcetac-1.0.0..
+[3 of 9] Compiling LoopBoundTests   ( tests/LoopBoundTests.hs, /tmp/wcetac-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/LoopBoundTests.o ) [Arm.Loader changed]
+[4 of 9] Compiling MemoryTests      ( tests/MemoryTests.hs, /tmp/wcetac-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/MemoryTests.o ) [Source file changed]
+[9 of 9] Compiling Main             ( tests/Main.hs, /tmp/wcetac-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/Main.o ) [LoopBoundTests changed]
+[10 of 10] Linking /tmp/wcetac-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression [Objects changed]
+Running 1 test suites...
+Test suite regression: RUNNING...
+LP certificate checks passed (valid, tampered, malformed, and nonfinite witnesses).
+Semantic regression tests passed (arithmetic, guards, predicated moves, must-cache joins, encoding).
+Memory regressions passed.
+Pipeline memory commit and snapshot checks passed.
+Loop-bound regressions passed.
+CLI certificate integration checks passed.
+All regression tests passed.
+Test suite regression: PASS
+Test suite logged to:
+/tmp/wcetac-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/test/wcetac-1.0.0-regression.log
+1 of 1 test suites (1 of 1 test cases) passed.

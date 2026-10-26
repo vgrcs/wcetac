@@ -72,6 +72,7 @@ calculation
 
 calculation rel acc edges mode side solutions
  = do
+   validateFlowInputs rel edges
    let nodes = (foldl (\n r -> let (to, from) = ppoints r
                                    in n ++ ((fromInteger.ppoint) to):
                                           ((fromInteger.ppoint) from):[]) [] rel)
@@ -105,6 +106,40 @@ calculation rel acc edges mode side solutions
                      return (accum ++ [(valid, wcet, primal, dual)])
 
    foldM calcproc [] [nodes']
+
+-- These checks validate the finite representation, not the separate theorem
+-- that a concrete execution maps to these flow variables and capacities.
+validateFlowInputs :: Stateable a => [Rel a] -> NodeCount -> IO ()
+validateFlowInputs relations capacities = do
+  unless (not (null relations)) $ flowUnknown "empty relation graph"
+  let expected = [0 .. toInteger (length relations) - 1]
+  unless (Map.keys capacities == expected) $
+    flowUnknown "edge-capacity keys do not match the relation list"
+  unless (all ((>= 0) . fromEnum) (Map.elems capacities)) $
+    flowUnknown "negative edge capacity"
+  mapM_ checkedNode [ppoint label | relation <- relations,
+                                   label <- [source relation, sink relation]]
+  -- d0 = 1 and the zero-cost treatment of node 0 are justified only by this
+  -- entry shape. Sorting by source address alone does not establish it: a
+  -- helper placed before main can be d0 and can execute more than once.
+  let entry = source (head relations)
+      entryPoint = ppoint entry
+      entryProc = parent entry
+  unless (root entry && procName entryProc == "main" && section entryProc == "main"
+          && entryPoint == 0) $
+    flowUnknown "first relation must be the main entry at program point zero"
+  unless (length (filter ((== entryPoint) . ppoint . source) relations) == 1
+          && not (any ((== entryPoint) . ppoint . sink) relations)) $
+    flowUnknown "main entry must have one outgoing relation and no incoming relation"
+  unless (maybe False ((== 1) . fromEnum) (Map.lookup 0 capacities)) $
+    flowUnknown "main entry capacity must be exactly one"
+
+flowUnknown message = ioError (userError ("LP MAPPING UNKNOWN: " ++ message))
+
+checkedNode point
+  | point < toInteger (minBound :: Int) || point > toInteger (maxBound :: Int) =
+      flowUnknown "program point is outside the LP integer range"
+  | otherwise = return (fromInteger point :: Int)
 
 equations
   :: Stateable a => [Int]
@@ -199,21 +234,27 @@ maxAlgebra :: (Cost a, Show a) => [Word32] -> [Instruction] -> [Prop a] -> Bool 
 maxAlgebra pcs is costs dbg accum
   =  do
      let costs_ = filter select costs where select p = elem (pc p) pcs
-         rule a prop@Prop { syntax = i, prop = p }  = return $ (max a (relative p))
+         rule a Prop { prop = p } = do
+           value <- checkedCost "instruction cost" (relative p)
+           return (max a value)
 
-     foldM rule accum costs_
+     initial <- checkedCost "maximum-cost accumulator" accum
+     foldM rule initial costs_
 
 plusAlgebra :: (Cost a, Show a) => [Word32] -> [Instruction] -> [Prop a] -> Bool -> Int -> IO Int
 plusAlgebra pcs [] costs dbg accum
-  = return accum
+  = checkedCost "sum accumulator" accum
 
 plusAlgebra pcs is costs dbg accum
   =  do
      let pairs = map (\p@Prop { syntax, pc } -> (syntax , pc) ) costs
          local (i, pc') = filter select costs where select p = (pc p) == pc'
-         collect a p = max a ((relative . prop) p)
-         same is =  foldl collect 0 is
-         tuple (i, pc') = return $ (i, pc', same (local (i, pc'))):[]
+         collect a p = do
+           value <- checkedCost "instruction cost" ((relative . prop) p)
+           return (max a value)
+         tuple (i, pc') = do
+           maximumCost <- foldM collect 0 (local (i, pc'))
+           return [(i, pc', maximumCost)]
 
      let f c (i, pc') = do
                         t <- tuple (i, pc')
@@ -221,9 +262,24 @@ plusAlgebra pcs is costs dbg accum
 
      costs__ <- foldM f [] pairs
 
-     let rule a (i, _, p) = return $ a + p
+     let rule a (_, _, p) = addCost a p
 
-     foldM rule accum costs__
+     initial <- checkedCost "sum accumulator" accum
+     foldM rule initial costs__
+
+checkedCost :: String -> Int -> IO Int
+checkedCost label value
+  | value < 0 = ioError (userError ("TIMING UNKNOWN: " ++ label ++ " is negative"))
+  | otherwise = return value
+
+addCost :: Int -> Int -> IO Int
+addCost left right = do
+  _ <- checkedCost "sum operand" left
+  _ <- checkedCost "sum operand" right
+  let total = toInteger left + toInteger right
+  if total > toInteger (maxBound :: Int)
+    then ioError (userError "TIMING UNKNOWN: LP aggregate cost overflows Int")
+    else return (fromInteger total)
 
 
 data CollectTimes t a = CollectTimes { node :: Integer,
@@ -272,10 +328,10 @@ maxCountAt rel invariants exits rdts at
     let reader = CollectTimes { node = at, returns = rdts, times = invariants,
                                 incomings = incomingToNode, outgoings = outgoingFromNode,
                                 arrivings = incomingToHook }
-    let f k n acc = unsafePerformIO $ runReaderT (collect k n acc) reader
-    let count = Map.foldrWithKey f 0 invariants
-
-    return (fromInteger at, count)
+    count <- foldM (\acc (key, properties) -> runReaderT (collect key properties acc) reader)
+                   0 (Map.toList invariants)
+    index <- checkedNode at
+    return (index, count)
 
 
 
@@ -288,7 +344,7 @@ collect k _ accum
     (sumI, pcS) <- sums
 
     if k == toInteger at
-       then return $ unsafePerformIO $ do
+       then liftIO $ do
             let times = concat $ Map.elems invariants
                 select counters prop = elem (pc prop) counters
 
@@ -444,7 +500,7 @@ convert at n@Node {value = cpu,  redirect}
                      = (taskInstr st, taskNextPc st, True)
                  f _ = (Nop, 0, False)
 
-                 rdts_ = case rdts of { Nothing -> Nothing; Just (r:rs) -> Just (r:[]) ; r -> r }
+                 rdts_ = rdts
 
                  g v a [s1,s2,s3]
                      = let  v1 = Vec.getElem 0 v

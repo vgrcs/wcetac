@@ -27,7 +27,7 @@ module Arm.Register ( Interval, Std, Registers (..), Stubs (..), stackSize,
          getControlHI, setControlHI, clearControlHI,
          above, below, getReg, setReg, setReg',
          cpsrClearByName, showCPSRFlags,
-         fromValueToInt32 ) where
+         fromValueToInt32, joinRegisterValue ) where
 
 
 -----------------------------------------------------------------------------
@@ -60,25 +60,32 @@ import Arm.RegisterName
 type Std = Word32
 
 
+-- Numeric tags describe the same signed machine-word set.  Bottom is an
+-- infeasible guard projection in Value's lattice, but an uninitialized slot
+-- in a register file; neither interpretation permits extracting the number 0.
+numericInterval :: Value -> Maybe Interval
+numericInterval (RegVal i) = Just i
+numericInterval (BackVal i) = Just i
+numericInterval (PtrVal i) = Just i
+numericInterval (PcVal i) = Just i
+numericInterval (LrVal i) = Just i
+numericInterval (SpVal i) = Just i
+numericInterval (ConVal i) = Just i
+numericInterval (MemVal (i,_)) = Just i
+numericInterval (StdVal s) = Just (s,s)
+numericInterval (CharVal s) = Just (s,s)
+numericInterval _ = Nothing
+
+validInterval :: Interval -> Bool
+validInterval (lo,hi) = toInt32 lo <= toInt32 hi
+
 fromValue :: Value -> Interval
-fromValue (RegVal i) = i
-fromValue (BackVal i) = i
-fromValue (PtrVal i) = i
-fromValue (PcVal i) = i
-fromValue (LrVal i) = i
-fromValue (ConVal c) = c
-fromValue (MemVal m) = fst m
-fromValue (StdVal s) = (s,s)
-fromValue Bottom = (0,0)
-fromValue other = error $ "fromValue " ++ show other
+fromValue value = case numericInterval value of
+  Just bounds | validInterval bounds -> bounds
+  _ -> error $ "VALUE UNKNOWN: expected an initialized numeric word, got " ++ show value
 
 fromValueToInt32 :: Value -> (Integer, Integer)
-fromValueToInt32 (RegVal (a,b)) = (toInt32 a, toInt32 b)
-fromValueToInt32 (BackVal (a,b)) = (toInt32 a, toInt32 b)
-fromValueToInt32 (ConVal (a,b)) = (toInt32 a, toInt32 b)
-fromValueToInt32 (MemVal ((a,b),_)) = (toInt32 a, toInt32 b)
-fromValueToInt32 Bottom = (0, 0)
-fromValueToInt32 other = error $ "fromValueToInt32 " ++ show other
+fromValueToInt32 value = let (a,b) = fromValue value in (toInt32 a, toInt32 b)
 
 -- |
 stackSize :: Word32
@@ -86,45 +93,23 @@ stackSize = 1024
 
 
 instance Num Value where
-  Bottom + a = Bottom
-  a + Bottom = Bottom
-  RegVal a + RegVal b  = RegVal (a + b)
-  PtrVal a + PtrVal b  = PtrVal (a + b)
-  PcVal a + PcVal b    = PcVal (a + b)
-  BackVal a + RegVal b  = RegVal (a + b)
-  RegVal a + BackVal b  = RegVal (a + b)
-  RegVal a + ConVal b  = RegVal (a + b)
-  MemVal (a, x) + MemVal (b, y) = MemVal (a + b, nub (x ++ y))
-  RegVal a + MemVal (b,y) = RegVal (a + b)
-  MemVal (b,y) + RegVal a = RegVal (a + b)
-  a + b = error $ "plus: " ++ show (a,b)
+  a + b = numericBinary (+) a b
+  a - b = numericBinary (-) a b
+  a * b = numericBinary (*) a b
+  negate a = numericResult a (negate (fromValue a))
+  abs a = numericResult a (abs (fromValue a))
+  signum a = numericResult a (signum (fromValue a))
+  fromInteger a = RegVal (fromInteger a, fromInteger a)
 
-  Bottom - _ = Bottom
-  _ - Bottom = Bottom
-  RegVal a - RegVal b  = RegVal (a - b)
-  BackVal a - BackVal b  = BackVal (a - b)
-  PtrVal a - PtrVal b  = PtrVal (a - b)
-  PcVal a - PcVal b    = PcVal (a - b)
-  SpVal a - SpVal b    = SpVal (a - b)
-  StdVal a - StdVal b    = StdVal (a - b)
-  RegVal a - MemVal (b,y) = RegVal (a - b)
-  MemVal (a, x) - MemVal (b, y) = MemVal (a - b, nub (x ++ y))
-  a - b = error $ "minus: " ++ show (b)
+numericBinary operation a b = numericResult a (operation (fromValue a) (fromValue b))
 
-  Bottom * _ = Bottom
-  _ * Bottom = Bottom
-  RegVal a * RegVal b  = RegVal (a * b)
-  PtrVal a * PtrVal b  = PtrVal (a * b)
-  PcVal a * PcVal b    = PcVal (a * b)
-  SpVal a * SpVal b    = SpVal (a * b)
-  MemVal (a, x) * MemVal (b, y) = MemVal (a * b, nub (x ++ y))
-  MemVal (a, x) * RegVal (b) = RegVal (a * b)
-  RegVal (a) * MemVal (b, y) = RegVal (a * b)
-  a * b = error $ "mul: " ++ show (a,b)
-
-  abs _ = error $ "abs not implemented for Value"
-  signum _ = error $ "signum not implemented for Value"
-  fromInteger _ = error $ "fromInteger not implemented for Value"
+-- Arithmetic no longer denotes the word loaded from a particular address.
+-- Keep exact standard words (notably the architectural PC/SP), otherwise use
+-- an ordinary numeric interval without stale memory provenance.
+numericResult source bounds@(lo,hi)
+  | not (validInterval bounds) = error "VALUE UNKNOWN: invalid arithmetic interval"
+  | StdVal _ <- source, lo == hi = StdVal lo
+  | otherwise = RegVal bounds
 
 
 -- |
@@ -179,7 +164,7 @@ wordToString word
 
 
 instance PartialOrd Control where
-  cmp a b = Just EQ
+  cmp a b = if a == b then Just EQ else Nothing
 
 instance PartialOrd Value where
   cmp Bottom Bottom = Just EQ
@@ -187,27 +172,9 @@ instance PartialOrd Value where
   cmp _ Bottom  =  Just GT
   CtrVal v1 `cmp` CtrVal v2 = v1 `cmp` v2
 
-  RegVal v1 `cmp` RegVal v2 = v1 `cmp` v2
-  BackVal v1 `cmp` RegVal v2 = v1 `cmp` v2
-  RegVal v1 `cmp` BackVal v2 = v1 `cmp` v2
-  BackVal v1 `cmp` BackVal v2 = v1 `cmp` v2
-
-
-  PtrVal v1 `cmp` PtrVal v2 = v1 `cmp` v2
-  SpVal v1 `cmp` SpVal v2 = v1 `cmp` v2
-  LrVal v1 `cmp` LrVal v2 = v1 `cmp` v2
-  PcVal v1 `cmp` PcVal v2 = v1 `cmp` v2
-
-  ConVal v1 `cmp` ConVal v2 = v1 `cmp` v2
-  ConVal v1 `cmp` RegVal v2 = v1 `cmp` v2
-  RegVal v1 `cmp` ConVal v2 = v1 `cmp` v2
-
-  StdVal v1 `cmp` StdVal v2 = if False then error ("different stds " ++ show (v1,v2)) else v1 `cmp` v2
-  MemVal (v1,a1) `cmp` MemVal (v2,a2) = v1 `cmp` v2
-  MemVal (v1,a1) `cmp` RegVal v2 = v1 `cmp` v2
-  RegVal v1 `cmp` MemVal (v2,a2) = v1 `cmp` v2
-
-  cmp a b = Nothing
+  cmp a b = case (numericInterval a, numericInterval b) of
+    (Just x, Just y) -> cmp x y
+    _ -> Nothing
 
 
 instance Lattice Control where
@@ -220,14 +187,17 @@ instance Lattice Control where
                                      i = getControlI and
                                      or' = if i == 0 then clearControlI or else setControlI or
                                  in or',
-                       lower = join (lower a) (lower b),
-                       lowersame = join (lowersame a) (lowersame b),
-                       higher = join (higher a) (higher b),
-                       highersame = join (highersame a) (highersame b),
-                       lessthan = join (lessthan a) (lessthan b),
-                       equal = join (equal a) (equal b),
-                       greaterthan = join (greaterthan a) (greaterthan b),
-                       back = join (back a) (back b) }
+                       lower = common (lower a) (lower b),
+                       lowersame = common (lowersame a) (lowersame b),
+                       higher = common (higher a) (higher b),
+                       highersame = common (highersame a) (highersame b),
+                       lessthan = common (lessthan a) (lessthan b),
+                       equal = common (equal a) (equal b),
+                       greaterthan = common (greaterthan a) (greaterthan b),
+                       back = common (back a) (back b) }
+    -- An absent saved projection imposes no restriction on that register.
+    -- A union must not import a restriction from just one alternative.
+    where common = Map.intersectionWith join
 
   meet a b = Control { control = let or = (control a) .&. (control b)
                                      and = (control a) .&. (control b)
@@ -245,46 +215,56 @@ instance Lattice Control where
 
 
 instance Lattice Value where
-  bottom
-    = Bottom
-  join a b
-    = case (a, b) of
-           (CtrVal a, CtrVal b) -> CtrVal (join a b)
-           (Bottom, a) -> a
-           (a, Bottom) -> a
-           (StdVal a, StdVal b) -> if True then StdVal b else error "std values do not match"
+  bottom = Bottom
+  join Bottom a = a
+  join a Bottom = a
+  join (CtrVal a) (CtrVal b) = CtrVal (join a b)
+  join a b = numericUnion a b
 
-           (RegVal x, StdVal y) -> StdVal y
-           (StdVal y, RegVal x) -> StdVal y
+  meet Bottom _ = Bottom
+  meet _ Bottom = Bottom
+  meet (CtrVal a) (CtrVal b) = CtrVal (meet a b)
+  meet a b = let x = fromValue a; y = fromValue b
+             in if disjoint x y then Bottom else numericIntersection a b (meet x y)
 
-           (RegVal x, RegVal y) -> RegVal $ join x y
-           (BackVal x, BackVal y) -> BackVal $ join x y
-           (CharVal x, CharVal y) -> if x == y then CharVal y else error "char values do not match"
+numericUnion a b = let bounds = join (fromValue a) (fromValue b)
+                  in bounds `seq` case (a,b) of
+    _ | a == b -> a
+    (MemVal (_,xs), MemVal (_,ys)) -> MemVal (bounds, nub (xs ++ ys))
+    (ConVal _, ConVal _) -> ConVal bounds
+    (BackVal _, BackVal _) -> BackVal bounds
+    (PtrVal _, PtrVal _) -> PtrVal bounds
+    (PcVal _, PcVal _) -> PcVal bounds
+    (LrVal _, LrVal _) -> LrVal bounds
+    (SpVal _, SpVal _) -> SpVal bounds
+    _ -> RegVal bounds
 
-           (MemVal (x,a), MemVal (y,b)) -> MemVal (join x y, nub (a ++ b))
-           (RegVal x, MemVal (y,b)) -> RegVal (join x y)
-           (MemVal (x,a), RegVal y) -> RegVal (join x y)
+numericIntersection a b bounds = case (a,b) of
+  _ | a == b -> a
+  (MemVal (_,xs), MemVal (_,ys)) -> MemVal (bounds, nub (xs ++ ys))
+  (MemVal (_,xs), _) -> MemVal (bounds,xs)
+  (_, MemVal (_,ys)) -> MemVal (bounds,ys)
+  _ -> RegVal bounds
 
-           (RegVal x, ConVal y) -> ConVal $ join x y
-           (ConVal x, RegVal y) -> ConVal $ join x y
-           (ConVal x, ConVal y) -> ConVal $ join x y
+-- Register alternatives have a different Bottom contract from infeasible
+-- guard projections: an uninitialized value cannot disappear when another
+-- path initializes that register.  This operation is not a sequential write.
+joinRegisterValue :: Value -> Value -> Value
+joinRegisterValue Bottom Bottom = Bottom
+joinRegisterValue Bottom (CtrVal c) = CtrVal (unknownControl c)
+joinRegisterValue (CtrVal c) Bottom = CtrVal (unknownControl c)
+joinRegisterValue Bottom value = fromValue value `seq` fullWord
+joinRegisterValue value Bottom = fromValue value `seq` fullWord
+joinRegisterValue a b = join a b
 
-  meet a b
-    =  case (a, b) of
-            (Bottom, Bottom) -> Bottom
-            (Bottom, _) -> Bottom
-            (_, Bottom) -> Bottom
-            (RegVal x, RegVal y) -> if  disjoint x y then Bottom else RegVal (meet x y)
-            (BackVal x, RegVal y) -> if  disjoint x y then Bottom else RegVal (meet x y)
-            (RegVal x, BackVal y) -> if  disjoint x y then Bottom else RegVal (meet x y)
-            (ConVal x, BackVal y) -> if  disjoint x y then Bottom else RegVal (meet x y)
-            (ConVal x, RegVal y) -> if  disjoint x y then Bottom else RegVal (meet x y)
+fullWord = RegVal (fromInteger min_value, fromInteger max_value)
 
-            (MemVal (x,a), RegVal y) -> if  disjoint x y then Bottom else MemVal (meet x y, a)
-            (RegVal x, MemVal (y,a)) -> if  disjoint x y then Bottom else MemVal (meet x y, a)
-
-            (MemVal (x,a), MemVal (y,b)) -> if  disjoint x y then Bottom else MemVal (meet x y, a++b)
-            (StdVal a, StdVal b) -> StdVal b
+-- These are analyzer comparison possibilities, not an arbitrary concrete ARM
+-- status register.  B/C are external traversal routing metadata.  Unknown
+-- comparison information allows all relations and must not mark a live path I.
+unknownControl known = (bottom :: Control)
+  { control = foldl setBit routing [31,30,29,25,24] }
+  where routing = control known .&. (bit 28 .|. bit 27)
 
 
 
@@ -295,29 +275,24 @@ data Registers
 -- | Order relation over the Register domain
 instance Ord Registers where
   compare (Registers a) (Registers b)
-    =  let a' = assocs a
-           b' = assocs b
-           f (aa, va) (ab,vb)
-               = let x = case (va `le` vb) of
-                              Just y -> y
-                              Nothing -> error $ "compare registers " ++ show (aa,va,ab,vb)
-                 in aa == ab && x
-           --m = zipWith (\(aa,va) (ab,vb) -> aa == ab && fromJust (va `le` vb) ) a' b'
-           m = zipWith f a' b'
-       in if and m
-             then LT
-             else if a == b then EQ
-             else GT
+    | bounds a /= bounds b = error "VALUE UNKNOWN: different register-file bounds"
+    | a == b = EQ
+    | all (uncurry included) pairs = LT
+    | all (uncurry (flip included)) pairs = GT
+    | otherwise = error "VALUE UNKNOWN: incomparable register files"
+    where
+      pairs = zip (elems a) (elems b)
+      included Bottom Bottom = True
+      included Bottom _ = False
+      included _ Bottom = False
+      included x y = le x y == Just True
 
 
 -- | Generic lattice closure for the Registers container
 binaryRegisterOp (Registers a) (Registers b) f
-  = let  (la, lb) = (Array.assocs a, Array.assocs b)
-         l = zip la lb
-         update a b = case cmp a b of { Nothing -> a;  _ -> f a b }
-         m = \ ((ra, va), (rb, vb)) -> (assert (ra == rb) rb, update va vb)
-         m' = map m l
-    in (Registers (a Array.// m'))
+  | bounds a /= bounds b = error "VALUE UNKNOWN: different register-file bounds"
+  | otherwise = Registers $ array (bounds a)
+      [(register, f (a ! register) (b ! register)) | register <- indices a]
 
 
 -- | Wrapper Lattice instance for the container Registers
@@ -325,7 +300,7 @@ instance Lattice Registers where
    bottom
      =  Registers $ Array.listArray (R0, CPSR) (repeat Bottom)
    join a b
-     = binaryRegisterOp a b join
+     = binaryRegisterOp a b joinRegisterValue
 
 
 
@@ -344,6 +319,7 @@ instance Lattice Stubs where
 
 -- | Resolve name synonyms between RegisterNames
 resolve FP =  R11
+resolve SL =  R10
 resolve IP =  R12
 resolve SP =  R13
 resolve LR =  R14
@@ -383,8 +359,7 @@ setReg
 setReg (Registers regs) regName regVal
   = Registers $ regs // [(resolve regName, regVal)]
 
-setReg' (Registers regs) pair
-  = Registers (regs // [pair])
+setReg' regs (name,value) = setReg regs name value
 
 -- | Set the Register value into the position RegisterName inside the Stubs container
 setRegStub

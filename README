@@ -26,22 +26,34 @@ The subsequent loop-count repair separates current execution paths from the
 accumulated invariant. It unfolds feasible paths until they finish; invariant
 stability no longer supplies a finite traversal bound. --flow-budget limits
 attempted relation transfers per analysis pass (default 10000), not program
-iterations. Exhausting that budget
-reports an unknown bound and rejects certificate generation/verification.
-This deliberately loses coverage on some previously accepted inputs: mainwhile
-can retain an imprecise, feasible loop frontier instead of proving its exit.
-Increasing the budget does not resolve that abstraction limitation in general.
+iterations. Exhausting that budget reports an unknown bound and rejects
+certificate generation/verification. Increasing the budget cannot resolve
+every abstraction limitation.
 Reduced blocks with repeated identical instructions are currently unsupported;
 --noreduce may avoid that grouping.
 See docs/LOOP_COUNT_CONTRACT.md for the count contract and remaining assumptions.
-The frontier validation logs are in audit/2026-10-25/frontier-repair.
+
+The word-memory repair distinguishes definite stores from possible-target
+stores and keeps committed memory separate from old pipeline snapshots.
+The memory5 and mainwhile countdowns now complete in both graph modes.
+Accesses require supported aligned word addresses; byte/halfword accesses and
+unsupported address forms fail explicitly.
+See docs/MEMORY_UPDATE_CONTRACT.md for the semantic argument and its limits.
+
+The next soundness iteration repairs word operations, numeric register joins,
+stale comparison projections, sequential register retirement and cache-hit
+recency propagation. It checks computed control-flow destinations and the
+blocking LR/TDM timing assumptions. Certificates now use model v4; earlier
+model identifiers are rejected. docs/ANALYZER_SOUNDNESS.md states the conditional
+end-to-end theorem, local containment arguments and remaining proof obligations.
+In particular, complete pipeline simulation and timing-charge coverage in the
+generated LP remain to be established.
 
 See docs/REPRODUCIBILITY.md for the repairs, scope, benchmark procedure and
 remaining research obligations, and docs/RECOVERY_RESULTS.md for the recorded
 historical 48-configuration run and comparison with the publication. Those
 results precede the frontier repair and do not describe its acceptance rate.
-The original
-docs/manual.pdf is retained as historical documentation; its installation/checker
+The original docs/manual.pdf is retained as historical documentation; its installation/checker
 instructions are superseded.
 
 The subsequent proof audit is recorded in docs/MANUSCRIPT_REVIEW.md and

@@ -1,0 +1,890 @@
+[
+  {
+    "source": "benchmarks/proof-audit/loop-bound/direct5.s",
+    "source_sha256": "f15a1920d33e65e0ab77afef87a538a84e5167de0250452940f5ba3959f2a03c",
+    "expected_count_provenance": "fresh independent concrete_counts.py singleton interpreter execution",
+    "expected_counts": [
+      {
+        "edge": [
+          0,
+          1
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          1,
+          2
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          2,
+          3
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          3,
+          4
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          4,
+          5
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          5,
+          7
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          6,
+          7
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          7,
+          8
+        ],
+        "count": 6
+      },
+      {
+        "edge": [
+          8,
+          6
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          8,
+          9
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          9,
+          10
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          10,
+          11
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          11,
+          -1
+        ],
+        "count": 1
+      }
+    ],
+    "undercounts": []
+  },
+  {
+    "source": "benchmarks/proof-audit/loop-bound/indirect5.s",
+    "source_sha256": "696a469ab6d5ba38bf2ecea097d0dd5c1665ffd26785ddc236b229fc35082ee5",
+    "expected_count_provenance": "fresh independent concrete_counts.py singleton interpreter execution",
+    "expected_counts": [
+      {
+        "edge": [
+          0,
+          1
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          1,
+          2
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          2,
+          3
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          3,
+          4
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          4,
+          5
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          5,
+          6
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          6,
+          10
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          7,
+          8
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          8,
+          9
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          9,
+          10
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          10,
+          11
+        ],
+        "count": 6
+      },
+      {
+        "edge": [
+          11,
+          7
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          11,
+          12
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          12,
+          13
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          13,
+          14
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          14,
+          -1
+        ],
+        "count": 1
+      }
+    ],
+    "undercounts": []
+  },
+  {
+    "source": "benchmarks/proof-audit/loop-bound/branching5.s",
+    "source_sha256": "3b97b379e16ffea02cbf14f9241485e94274ed1ba6ac6610244dac859d3b71e3",
+    "expected_count_provenance": "fresh independent concrete_counts.py singleton interpreter execution",
+    "expected_counts": [
+      {
+        "edge": [
+          0,
+          1
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          1,
+          2
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          2,
+          3
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          3,
+          4
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          4,
+          5
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          5,
+          6
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          6,
+          7
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          7,
+          16
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          8,
+          9
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          9,
+          10
+        ],
+        "count": 2
+      },
+      {
+        "edge": [
+          9,
+          12
+        ],
+        "count": 3
+      },
+      {
+        "edge": [
+          10,
+          11
+        ],
+        "count": 2
+      },
+      {
+        "edge": [
+          11,
+          13
+        ],
+        "count": 2
+      },
+      {
+        "edge": [
+          12,
+          13
+        ],
+        "count": 3
+      },
+      {
+        "edge": [
+          13,
+          14
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          14,
+          15
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          15,
+          16
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          16,
+          17
+        ],
+        "count": 6
+      },
+      {
+        "edge": [
+          17,
+          8
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          17,
+          18
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          18,
+          19
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          19,
+          20
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          20,
+          -1
+        ],
+        "count": 1
+      }
+    ],
+    "undercounts": []
+  },
+  {
+    "source": "benchmarks/proof-audit/loop-bound/nested3x2.s",
+    "source_sha256": "845b62ed8a9bf7f4e56f98dee2d396e34e31a454a885cde324e85ec4c313e652",
+    "expected_count_provenance": "fresh independent concrete_counts.py singleton interpreter execution",
+    "expected_counts": [
+      {
+        "edge": [
+          0,
+          1
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          1,
+          2
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          2,
+          3
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          3,
+          4
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          4,
+          5
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          5,
+          6
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          6,
+          13
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          7,
+          8
+        ],
+        "count": 3
+      },
+      {
+        "edge": [
+          8,
+          10
+        ],
+        "count": 3
+      },
+      {
+        "edge": [
+          9,
+          10
+        ],
+        "count": 6
+      },
+      {
+        "edge": [
+          10,
+          11
+        ],
+        "count": 9
+      },
+      {
+        "edge": [
+          11,
+          9
+        ],
+        "count": 6
+      },
+      {
+        "edge": [
+          11,
+          12
+        ],
+        "count": 3
+      },
+      {
+        "edge": [
+          12,
+          13
+        ],
+        "count": 3
+      },
+      {
+        "edge": [
+          13,
+          14
+        ],
+        "count": 4
+      },
+      {
+        "edge": [
+          14,
+          7
+        ],
+        "count": 3
+      },
+      {
+        "edge": [
+          14,
+          15
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          15,
+          16
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          16,
+          17
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          17,
+          -1
+        ],
+        "count": 1
+      }
+    ],
+    "undercounts": []
+  },
+  {
+    "source": "benchmarks/proof-audit/loop-bound/memory5.s",
+    "source_sha256": "2a89dd8a89ae7131f62203dea4ac42574784e2caed425656a96642abfbd37aed",
+    "expected_count_provenance": "fresh independent concrete_counts.py singleton interpreter execution",
+    "expected_counts": [
+      {
+        "edge": [
+          0,
+          1
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          1,
+          2
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          2,
+          3
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          3,
+          4
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          4,
+          5
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          5,
+          6
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          6,
+          7
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          7,
+          8
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          8,
+          15
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          9,
+          10
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          10,
+          11
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          11,
+          12
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          12,
+          13
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          13,
+          14
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          14,
+          15
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          15,
+          16
+        ],
+        "count": 6
+      },
+      {
+        "edge": [
+          16,
+          9
+        ],
+        "count": 5
+      },
+      {
+        "edge": [
+          16,
+          17
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          17,
+          18
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          18,
+          19
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          19,
+          -1
+        ],
+        "count": 1
+      }
+    ],
+    "undercounts": []
+  },
+  {
+    "source": "data/mainwhile.s",
+    "source_sha256": "69094b6758e88b9f59d42932347a2b35c0ce9ac6768c2442bc2838e01ee97a8c",
+    "expected_count_provenance": "hand-derived trace of data/mainwhile.s: one call, three body traversals, four condition checks, one callee return and one top-level exit; unchanged source and expected vector carried from audit/2026-10-25/memory-repair/oracle-results.json",
+    "expected_counts": [
+      {
+        "edge": [
+          0,
+          1
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          1,
+          2
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          2,
+          3
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          3,
+          4
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          4,
+          5
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          5,
+          11
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          6,
+          7
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          7,
+          8
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          8,
+          9
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          9,
+          10
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          10,
+          -1
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          11,
+          12
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          12,
+          13
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          13,
+          14
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          14,
+          15
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          15,
+          16
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          16,
+          20
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          17,
+          18
+        ],
+        "count": 3
+      },
+      {
+        "edge": [
+          18,
+          19
+        ],
+        "count": 3
+      },
+      {
+        "edge": [
+          19,
+          20
+        ],
+        "count": 3
+      },
+      {
+        "edge": [
+          20,
+          21
+        ],
+        "count": 4
+      },
+      {
+        "edge": [
+          21,
+          22
+        ],
+        "count": 4
+      },
+      {
+        "edge": [
+          22,
+          17
+        ],
+        "count": 3
+      },
+      {
+        "edge": [
+          22,
+          23
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          23,
+          24
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          24,
+          25
+        ],
+        "count": 1
+      },
+      {
+        "edge": [
+          25,
+          6
+        ],
+        "count": 1
+      }
+    ],
+    "undercounts": []
+  }
+]

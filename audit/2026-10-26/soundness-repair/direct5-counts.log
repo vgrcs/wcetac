@@ -1,0 +1,62 @@
+relations
+mov   ip, sp {(n1,r0 {"main"}; 1)} 
+stmfd sp!, {fp,ip,lr,pc} {(n2,n1)} 
+sub   fp, ip, #4 {(n3,n2)} 
+sub   sp, sp, #8 {(n4,n3)} 
+mov   r0, #5 {(n5,n4)} 
+b     8 {(n7,n5)} 
+sub   r0, r0, #1 {(n7,n6)} 
+cmp   r0, #0 {(n8,n7)} 
+bgt   -8 {(n6,H8)} 
+bgt   -8 {(n9,n8)} 
+mov   r0, #0 {(n10,n9)} 
+sub   sp, fp, #12 {(n11,n10)} 
+ldmfd sp, {fp,sp,pc} {(exit  {(".Lcheck","main")},n11)} 
+counts
+((0,1),1 times)
+((1,2),1 times)
+((2,3),1 times)
+((3,4),1 times)
+((4,5),1 times)
+((5,7),1 times)
+((6,7),5 times)
+((7,8),6 times)
+((8,6),5 times)
+((8,9),1 times)
+((9,10),1 times)
+((10,11),1 times)
+((11,-1),1 times)
+nodes (label,loopStable,fixStable,dataStable,infeasible; registers; branch-back)
+(-1,False,False,[],False)
+[(r0,reg=[0,0]),(fp ,reg=[-2147483648,2147483647]),(ip,std=[1024]),(sp,std=[1024]),(lr,std=[0]),(pc,std=[0])]
+("branch-back",1,fromList [])
+(0,False,False,[],False)
+[(sp,std=[1024]),(lr,std=[0]),(pc,std=[0])]
+(1,False,False,[],False)
+[(ip,std=[1024]),(sp,std=[1024]),(lr,std=[0]),(pc,std=[4])]
+(2,False,False,[],False)
+[(ip,std=[1024]),(sp,std=[1008]),(lr,std=[0]),(pc,std=[8])]
+(3,False,False,[],False)
+[(fp ,std=[1020]),(ip,std=[1024]),(sp,std=[1008]),(lr,std=[0]),(pc,std=[12])]
+(4,False,False,[],False)
+[(fp ,std=[1020]),(ip,std=[1024]),(sp,std=[1000]),(lr,std=[0]),(pc,std=[16])]
+(5,False,False,[],False)
+[(r0,reg=[5,5]),(fp ,std=[1020]),(ip,std=[1024]),(sp,std=[1000]),(lr,std=[0]),(pc,std=[20])]
+(6,False,False,[],False)
+[(r0,reg=[1,5]),(fp ,std=[1020]),(ip,std=[1024]),(sp,std=[1000]),(lr,std=[0]),(pc,std=[24])]
+("branch-back",1,fromList [(r0,reg=[1,5])])
+(7,False,False,[],False)
+[(r0,reg=[0,5]),(fp ,std=[1020]),(ip,std=[1024]),(sp,std=[1000]),(lr,std=[0]),(pc,std=[28])]
+("branch-back",1,fromList [])
+(8,False,False,[],False)
+[(r0,reg=[0,5]),(fp ,std=[1020]),(ip,std=[1024]),(sp,std=[1000]),(lr,std=[0]),(pc,std=[32])]
+("branch-back",0,fromList [])
+(9,False,False,[],False)
+[(r0,reg=[0,0]),(fp ,std=[1020]),(ip,std=[1024]),(sp,std=[1000]),(lr,std=[0]),(pc,std=[36])]
+("branch-back",1,fromList [(r0,reg=[0,0])])
+(10,False,False,[],False)
+[(r0,reg=[0,0]),(fp ,std=[1020]),(ip,std=[1024]),(sp,std=[1000]),(lr,std=[0]),(pc,std=[40])]
+("branch-back",1,fromList [])
+(11,False,False,[],False)
+[(r0,reg=[0,0]),(fp ,std=[1020]),(ip,std=[1024]),(sp,std=[1008]),(lr,std=[0]),(pc,std=[44])]
+("branch-back",1,fromList [])

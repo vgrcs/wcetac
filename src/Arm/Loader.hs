@@ -61,7 +61,13 @@ loadProgram program cpu
         org    = origin program
         instrs = instructions program
         consts = constants program
-    in do let regs'  = loadRegisters regs (regInit program)
+    in do let loadedRegs = loadRegisters regs (regInit program)
+              -- The modeled top-level caller returns to the distinguished
+              -- zero target. Establish that convention at entry, rather than
+              -- treating any uninitialized PC restored from memory as zero.
+              regs' = case getReg loadedRegs R14 of
+                        Bottom -> setReg loadedRegs R14 (StdVal 0)
+                        _ -> loadedRegs
               regs'' = setReg regs' R15 (StdVal org)
               regs''' = setReg regs'' R13 (StdVal stackSize)
           -- | load the instruction in the local instruction memory

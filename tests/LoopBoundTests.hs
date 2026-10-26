@@ -36,7 +36,8 @@ import Arm.RegisterName (RegisterName(R2, CPSR))
 -- regression executable can run from an unrelated working directory.
 sources :: [(String, String)]
 sources = $(do
-  let names = ["direct5", "indirect5", "memory5", "branching5", "nested3x2", "constantloop"]
+  let names = ["direct5", "indirect5", "memory5", "branching5", "nested3x2", "constantloop", "mainwhile"]
+      path "mainwhile" = "data/mainwhile.s"
       path name = "benchmarks/proof-audit/loop-bound/" ++ name ++ ".s"
   mapM_ (TH.qAddDependentFile . path) names
   contents <- TH.runIO (mapM (readFile . path) names)
@@ -50,8 +51,10 @@ sourceText name = maybe (error ("missing embedded fixture " ++ name)) id (lookup
 
 type Counts = Map.Map (Integer, Integer) Integer
 
--- Hand-derived complete traces, independently cross-checked by the small
--- concrete_counts.py interpreter. No analyzer output supplies these numbers.
+-- Hand-derived complete traces. The standalone loop fixtures are also
+-- cross-checked by concrete_counts.py; mainwhile includes a single call and
+-- return, counted directly from its three-iteration source loop. No analyzer
+-- output supplies these numbers.
 expectedCounts :: [(String, Counts)]
 expectedCounts = map (\(name, counts) -> (name, Map.fromList counts))
   [ ("zero0", straight 0 4 1 ++ [((5,7),1), ((7,8),1), ((8,9),1)] ++
@@ -62,6 +65,12 @@ expectedCounts = map (\(name, counts) -> (name, Map.fromList counts))
   , ("indirect5", straight 0 5 1 ++ [((6,10),1)] ++
       straight 7 9 5 ++ [((10,11),6), ((11,7),5), ((11,12),1)] ++
       straight 12 13 1 ++ [((14,-1),1)])
+  , ("memory5", straight 0 7 1 ++ [((8,15),1)] ++
+      straight 9 14 5 ++ [((15,16),6), ((16,9),5), ((16,17),1)] ++
+      straight 17 18 1 ++ [((19,-1),1)])
+  , ("mainwhile", straight 0 4 1 ++ [((5,11),1)] ++ straight 6 9 1 ++
+      [((10,-1),1)] ++ straight 11 15 1 ++ [((16,20),1)] ++ straight 17 19 3 ++
+      straight 20 21 4 ++ [((22,17),3), ((22,23),1)] ++ straight 23 24 1 ++ [((25,6),1)])
   , ("branching5", straight 0 6 1 ++
       [((7,16),1), ((8,9),5), ((9,12),3), ((9,10),2), ((10,11),2),
        ((11,13),2), ((12,13),3)] ++ straight 13 15 5 ++
@@ -116,18 +125,28 @@ checkReduced description concrete relations reported = do
         let start = ppoint (source r)
             end = ppoint (sink r)
             count = toInteger (length (toListExpr (expr r)))
-        in [(i,i+1) | i <- [start .. start + count - 2]] ++ [(start + count - 1, end)]
-      represented = Set.fromList (concatMap expansion relations)
+            lastSource = start + count - 1
+            beforeReturn = [(i,i+1) | i <- [start .. lastSource - 1]]
+            finalEdges = if exit (sink r)
+              then [edge | edge@(from,_) <- Map.keys concrete, from == lastSource]
+              else [(lastSource,end)]
+        in (beforeReturn, finalEdges)
+      represented = Set.fromList (concatMap (\r -> let (a,b) = expansion r in a ++ b) relations)
   check (description ++ ": reduction omitted an executed instruction edge")
     (Map.keysSet concrete `Set.isSubsetOf` represented)
   forM_ relations $ \r -> do
-    let originals = expansion r
-        occurrences = map (\edge -> Map.findWithDefault 0 edge concrete) originals
-        expected = head occurrences
+    let (beforeReturn, finalEdges) = expansion r
+        originals = beforeReturn ++ finalEdges
+        occurrences = map (\edge -> Map.findWithDefault 0 edge concrete) beforeReturn
+        expected = sum [Map.findWithDefault 0 edge concrete | edge <- finalEdges]
         reducedEdge = (ppoint (source r), ppoint (sink r))
     check (description ++ ": block is not a valid straight-line contraction: " ++ show originals)
       (all (== expected) occurrences)
-    dominates description (Map.singleton reducedEdge expected) reported
+    if exit (sink r) then do
+      let actual = sum [amount n | ((from,_),n) <- Map.toList reported, from == fst reducedEdge]
+      check (description ++ ": reduced return contexts undercounted " ++ show reducedEdge)
+        (actual >= expected)
+    else dominates description (Map.singleton reducedEdge expected) reported
 
 testCompletedCounts :: IO ()
 testCompletedCounts = forM_ [NotReduced, Reduced] $ \mode ->
@@ -137,6 +156,13 @@ testCompletedCounts = forM_ [NotReduced, Reduced] $ \mode ->
     let description = name ++ " " ++ show mode
     check (description ++ ": empty original relation list") (not (null original))
     dominates (description ++ " original") concrete firstCounts
+    let preciseEdges = case name of
+          "memory5" -> [(9,10),(15,16),(16,17),(19,-1)]
+          "mainwhile" -> [(17,18),(20,21),(22,23),(25,6)]
+          _ -> []
+    forM_ preciseEdges $ \edge ->
+      check (description ++ ": memory repair lost the exact finite trace count at " ++ show edge)
+        (fmap amount (Map.lookup edge firstCounts) == Map.lookup edge concrete)
     checkReduced (description ++ " final") concrete final finalCounts
     -- Force the same static mapping that supplies the LP capacities.
     _ <- evaluate (sum (map amount (Map.elems (pairsToEdges finalCounts final))))
@@ -148,12 +174,6 @@ testUnfinished = forM_ [NotReduced, Reduced] $ \mode -> do
     (analysisWithLimit 30 (sourceText "constantloop") Nothing mode :: IO AnalysisResult)
   expectUnknown ("insufficient budget " ++ show mode) "budget exhausted"
     (analysisWithLimit 1 (sourceText "direct5") Nothing mode :: IO AnalysisResult)
-  -- Its independent concrete oracle still executes the body exactly five
-  -- times. Legacy weak memory updates retain old stored values, so this
-  -- abstract execution cannot yet establish that every path terminates.
-  -- Exhaustion is a diagnostic limitation, never a certified five-bound.
-  expectUnknown ("memory-dependent loop " ++ show mode) "budget exhausted"
-    (analysisWithLimit 2000 (sourceText "memory5") Nothing mode :: IO AnalysisResult)
 
 nodeLabel :: Integer -> Label
 nodeLabel point = NodeL (Identifier point (Proc 1 "main" "main") Nothing)
@@ -277,8 +297,28 @@ testFrontierGuards = bounded "frontier acceptance guards" $ do
       selfGraph = IR.Seq (sequenceOf [(i,i+1) | i <- [0..4]])
         (IR.Seq (IR.Rec (IR.Leaf (relation (5,5))) IR.EmptyGraph)
                 (sequenceOf [(5,6), (6,7), (7,8), (8,-1)]))
-  expectUnknown "live self-edge after terminal alternatives" "budget exhausted" $
-    explore 30 selfGraph selfState
+  -- The legacy pipeline can confuse overlapping occurrences of this same
+  -- branch. The actual-PC gate must reject its stale taken continuation
+  -- instead of treating it as the complementary exit.
+  selfResult <- try (explore 30 selfGraph selfState >> pure ())
+    :: IO (Either SomeException ())
+  check "unsupported self-edge must not publish an inconsistent continuation"
+    (case selfResult of
+       Left problem -> "CONTROL FLOW UNKNOWN" `isInfixOf` displayException problem
+       Right () -> False)
+
+  -- Preserve the separate coverage obligation: a terminating alternative
+  -- cannot discharge another live infinite path. Distinct body/comparison/
+  -- branch instructions avoid the unsupported same-occurrence case above.
+  let liveSource = unlines
+        ["\t.text", "\t.align 2", "\t.global main", "\t.type main, %function", "main:"
+        ,"\tmov ip, sp", "\tstmfd sp!, {fp, ip, lr, pc}", "\tsub fp, ip, #4", "\tsub sp, sp, #8"
+        ,"\tb .Lcheck", ".Lbody:", "\tmov r3, #1", ".Lcheck:"
+        ,"\tcmp r2, #0", "\tbgt .Lbody", "\tmov r0, #0"
+        ,"\tsub sp, fp, #12", "\tldmfd sp, {fp, sp, pc}", "\t.size main, .-main"]
+  (liveGraph, liveState) <- frontierInput liveSource uncertainInput
+  expectUnknown "live loop after terminal alternatives" "budget exhausted" $
+    explore 30 liveGraph liveState
 
 temporaryWorkspace :: IO FilePath
 temporaryWorkspace = do

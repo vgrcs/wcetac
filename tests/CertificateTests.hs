@@ -129,7 +129,7 @@ runCertificateTests = do
   let changeState f = sampleCPU {multi = Map.adjust (\c -> c {pipeline = map f (pipeline c)}) 0 (multi sampleCPU)}
       changedPc = changeState (\p -> p {nextpc = nextpc p + 4})
       changedTime = changeState (\p -> p {busytime = busytime p + 1})
-  assertTest "historical coarse equality misses the changed PC" (sampleCPU == changedPc)
+  assertTest "pipeline equality detects the changed PC at equal cost" (sampleCPU /= changedPc)
   assertTest "strict local checker rejects changed PC at equal cost" (not (cpuCoveredBy changedPc sampleCPU))
   assertTest "strict local checker rejects changed bus context" (not (cpuCoveredBy changedTime sampleCPU))
   let at = NodeL (Identifier 7 (Proc 2 "section" "procedure") Nothing)

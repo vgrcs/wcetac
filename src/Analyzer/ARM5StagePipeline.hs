@@ -36,6 +36,7 @@ import Analyzer.LRU
 import Analyzer.PipelineModel
 import Analyzer.Stack
 import Analyzer.ValueAbstraction
+import Analyzer.WordSemantics
 import Data.Number.PartialOrd
 -----------------------------------------------------------------------------
 -- Standard libraries.
@@ -48,6 +49,7 @@ import qualified Data.Map as Map
 import qualified Data.List as List
 import Data.Number.PartialOrd
 import System.IO.Unsafe
+import Control.Monad (foldM, unless, when)
 
 
 -- |  Abstract the collection of concrete values to a Register domain
@@ -358,43 +360,19 @@ instance (Cost a, Show a) => (FiveStagePipeline a) where
 
 
 -- | TODO: everything should be an interval?
-executeInstr_ cycles task@Task { taskInstr = And (Reg reg1) (Reg reg2) (Con con1) } stub
-  = do
-    let  r2 = getRegStub stub reg2
-         reg1' =  case r2 of
-                      RegVal (a, b) -> RegVal (a .&. con1, b .&. con1)
-                      MemVal ((a,b),_) ->  RegVal (a .&. con1, b .&. con1)
-         stub' = setRegStub stub reg1 reg1'
-    --putStrLn $ "and " ++ show r2 ++ " , " ++ show con1 ++ " = " ++ show reg1'
-    return $ AbsTaskState { property = executedALU cycles, stage = MEM,
-                            task =  Executed task stub' }
+executeInstr_ cycles task@Task { taskInstr = And (Reg destination) (Reg left) right } stub
+  = executeBitwise WordAnd cycles task stub destination left right
 
-executeInstr_ cycles task@Task { taskInstr = Orr (Reg reg1) (Reg reg2) (Reg reg3) } stub
-  = do
-    let  (a, b) = fromValue $ getRegStub stub reg2
-         (c, d) = fromValue $ getRegStub stub reg3
-         reg1' =  RegVal (a `xor` c, b .|. d)
-         stub' = setRegStub stub reg1 reg1'
-    return $ AbsTaskState { property = executedALU cycles, stage = MEM,
-                            task =  Executed task stub' }
+executeInstr_ cycles task@Task { taskInstr = Orr (Reg destination) (Reg left) right } stub
+  = executeBitwise WordOr cycles task stub destination left right
 
-executeInstr_ cycles task@Task { taskInstr = Eor (Reg reg1) (Reg reg2) (Reg reg3) } stub
-  = do
-    let  (a, b) = fromValue $ getRegStub stub reg2
-         (c, d) = fromValue $ getRegStub stub reg3
-         reg1' =  RegVal (a `xor` c, b `xor` d)
-         stub' = setRegStub stub reg1 reg1'
-    return $ AbsTaskState { property = executedALU cycles, stage = MEM,
-                            task =  Executed task stub' }
+executeInstr_ cycles task@Task { taskInstr = Eor (Reg destination) (Reg left) right } stub
+  = executeBitwise WordXor cycles task stub destination left right
 
 executeInstr_ cycles task@Task { taskInstr = Add (Reg reg1) (Reg reg2) (Con con1) } stub
   = do
     let  r2 = getRegStub stub reg2
-         reg1' =  case r2 of
-                      RegVal _ -> r2 + (RegVal (con1, con1))
-                      MemVal (v2,_) ->  RegVal (v2 + (con1, con1))
-                      Bottom -> Bottom
-                      other -> error $ "add r2" ++ show r2
+         reg1' = r2 + RegVal (con1, con1)
          stub' = setRegStub stub reg1 reg1'
     return $ AbsTaskState { property = executedALU cycles, stage = MEM,
                             task =  Executed task stub' }
@@ -417,35 +395,20 @@ executeInstr_ cycles task@Task {taskInstr = Mul (Reg reg1) (Reg reg2) (Reg reg3)
 
 executeInstr_ cycles task@Task {taskInstr = SMul (Reg rl) (Reg rh) (Reg reg3) (Reg reg4) } stub
   = do
+    when (canonicalRegister rl == canonicalRegister rh) $
+      ioError (userError "SEMANTICS UNKNOWN: long multiply destinations must be distinct")
     let  r3 = fromValue $ getRegStub stub reg3
          r4 = fromValue $ getRegStub stub reg4
-         (a', b') = (toInt32 (fst r3), toInt32 (snd r3))
-         (c', d') = (toInt32 (fst r4), toInt32 (snd r4))
-         (x, y) = ( fromIntegral (min (min (a' * c') (a' * d')) (min (b' * c') (b' * d'))) :: Word64,
-                    fromIntegral (max (max (a' * c') (a' * d')) (max (b' * c') (b' * d'))) :: Word64 )
-
-         splitWord word (hi, lo)
-             = let mask = (2 ^ (hi - lo + 1) - 1) `shiftL` lo
-                   in (word .&. mask) `shiftR` lo
-         x_lo = fromIntegral (splitWord x (31,0)) :: Word32
-         x_hi = fromIntegral (splitWord x (63,32)) :: Word32
-         y_lo = fromIntegral (splitWord y (31,0)) :: Word32
-         y_hi = fromIntegral (splitWord y (63,32)) :: Word32
-         lo = (x_lo, y_lo)
-         hi = (x_hi, y_hi)
+         (lo,hi) = multiplyLong r3 r4
          stub' = setRegStub stub rl (RegVal lo)
-         stub'' = setRegStub stub' rl (RegVal hi)
+         stub'' = setRegStub stub' rh (RegVal hi)
     return $ AbsTaskState { property = executedALU cycles, stage = MEM,
                             task = Executed task stub'' }
 
 executeInstr_ cycles  task@Task { taskInstr = Sub (Reg reg1) (Reg reg2) (Con con1) } stub
   = do
     let  r2 = getRegStub stub reg2
-         reg1' = case r2 of
-                      RegVal _ -> r2 - (RegVal (con1, con1))
-                      BackVal v2 -> (RegVal v2) - (RegVal (con1, con1))
-                      StdVal _ -> r2 - (StdVal con1)
-                      MemVal (v2, a) -> RegVal (v2 - (con1, con1))
+         reg1' = r2 - RegVal (con1, con1)
          stub' = setRegStub stub reg1 reg1'
     return $ AbsTaskState { property = executedALU cycles, stage = MEM,
                               task = Executed task stub' }
@@ -480,15 +443,10 @@ executeInstr_ cycles task@Task { taskInstr = Mov (Reg reg) (Con con) } stub
                             task = Executed task stub' }
 
 executeInstr_ cycles task@Task { taskInstr = Mov (Reg reg) (ArithRegShiftL r1 r2) } stub
-  = do
-    let  r = getRegStub stub reg
-         (a,b) = fromValueToInt32 $ getRegStub stub r1
-         (x,y) = fromValueToInt32 $ getRegStub stub r2
-         low = fromIntegral  (shiftL a (fromInteger x)) :: Word32
-         high = fromIntegral (shiftL b (fromInteger y)) :: Word32
-         stub' = setRegStub stub reg (RegVal (low, high))
-    return $ AbsTaskState { property = executedALU cycles, stage = MEM,
-                            task = Executed task stub' }
+  = executeRegisterShift WordLSL cycles task stub reg r1 r2
+
+executeInstr_ cycles task@Task { taskInstr = Mov (Reg reg) (ArithRegShiftR r1 r2) } stub
+  = executeRegisterShift WordASR cycles task stub reg r1 r2
 
 
 executeInstr_ cycles task@Task { taskInstr = Mov (Reg reg1) (Reg reg2) } stub
@@ -521,30 +479,16 @@ executeInstr_ cycles task@Task { taskInstr = Movge (Reg reg1) (Reg reg2) } stub
       [getControlGT, getControlEQ] [getControlLT]
 
 executeInstr_ cycles task@Task { taskInstr = Mov (Reg reg1) (ArithShiftL reg2 off) } stub
-  = do
-    let  (x,y) = fromValueToInt32 $ getRegStub stub reg2
-         shift arg = fromIntegral (shiftL arg (fromInteger off)) :: Word32
-         stub' = setRegStub stub reg1 $ RegVal (shift x, shift y)
-    return $ AbsTaskState { property = executedALU cycles, stage = MEM,
-                            task = Executed task stub' }
+  = executeImmediateShift WordLSL cycles task stub reg1 reg2 off
+
+executeInstr_ cycles task@Task { taskInstr = Mov (Reg reg1) (BinShiftL reg2 off) } stub
+  = executeImmediateShift WordLSL cycles task stub reg1 reg2 off
 
 executeInstr_ cycles task@Task { taskInstr = Mov (Reg reg1) (ArithShiftR reg2 off) } stub
-  = do
-    let  (x,y) = fromValueToInt32 $ getRegStub stub reg2
-         shift arg = fromIntegral (shiftR arg (fromInteger off)) :: Word32
-         stub' = setRegStub stub reg1 $ RegVal (shift x, shift y)
-    return $ AbsTaskState { property = executedALU cycles, stage = MEM,
-                            task = Executed task stub' }
+  = executeImmediateShift WordASR cycles task stub reg1 reg2 off
 
 executeInstr_ cycles task@Task { taskInstr = Mov (Reg reg1) (BinShiftR reg2 off) } stub
-  = do
-    let  (x,y) = fromValueToInt32 $ getRegStub stub reg2
-         (x', y') = (intToBinary32 x, intToBinary32 y)
-         (x'', y'') = ( binary32ToWord32 (x' `shift` (fromInteger off)),
-                        binary32ToWord32 (y' `shift` (fromInteger off)))
-         stub' = setRegStub stub reg1 $ RegVal (x'', y'')
-    return $ AbsTaskState { property = executedALU cycles, stage = MEM,
-                            task = Executed task stub' }
+  = executeImmediateShift WordLSR cycles task stub reg1 reg2 off
 
 executeInstr_ cycles task@Task { taskInstr = Mvn (Reg reg1) (Con c) } stub
   = do
@@ -1071,6 +1015,30 @@ executeInstr_ cycles  task@Task { taskInstr = Ldmfd op1 (Mrg regList) } stub
 executeInstr_ cycles  task@Task { taskInstr = i } stub
   = error $ "not implemented " ++ show i
 
+executeBitwise operation cycles task stub destination left right = do
+  operand <- case right of
+    Reg register -> pure (fromValue (getRegStub stub register))
+    Con value -> pure (value,value)
+    _ -> ioError (userError "SEMANTICS UNKNOWN: unsupported bitwise operand")
+  let result = bitwiseWord operation (fromValue (getRegStub stub left)) operand
+  pure (AbsTaskState { property = executedALU cycles, stage = MEM,
+                      task = Executed task (setRegStub stub destination (RegVal result)) })
+
+executeImmediateShift operation cycles task stub destination source amount = do
+  let supported = case operation of
+        WordLSL -> amount >= 0 && amount <= 31
+        _ -> amount >= 1 && amount <= 32
+  unless supported $ ioError (userError "SEMANTICS UNKNOWN: unsupported immediate shift")
+  let result = shiftWord operation (fromValue (getRegStub stub source)) amount
+  pure (AbsTaskState { property = executedALU cycles, stage = MEM,
+                      task = Executed task (setRegStub stub destination (RegVal result)) })
+
+executeRegisterShift operation cycles task stub destination source count = do
+  let result = registerShiftWord operation (fromValue (getRegStub stub source))
+                   (fromValue (getRegStub stub count))
+  pure (AbsTaskState { property = executedALU cycles, stage = MEM,
+                      task = Executed task (setRegStub stub destination (RegVal result)) })
+
 -- Comparison bits describe possible relations, not a single concrete CPSR.
 -- When both predicate outcomes are possible, retain both the old destination
 -- and the assigned value. Missing predicate information also admits both.
@@ -1083,65 +1051,99 @@ conditionalMove cycles task stub destination assigned yes no = do
       result = case possible of
         (True, False) -> assigned
         (False, True) -> old
-        _ -> join old assigned
+        _ -> joinRegisterValue old assigned
   return $ AbsTaskState { property = executedALU cycles, stage = MEM,
                           task = Executed task (setRegStub stub destination result) }
 
 
-memoryInstr_ cycles task@Task { taskInstr = Str (Reg reg1) op2, taskRegisters = file, taskShared = m } stub
+-- Comparison projections describe values at the comparison, not values
+-- subsequently assigned to those registers. Preserve the flags, but forget
+-- stale destination constraints before overlaying a completed instruction.
+memoryInstr_ cycles task stub = do
+  let written = writtenRegisters (taskInstr task)
+      destinations = List.filter (`notElem` [R15,CPSR]) written
+      clear (CtrVal status) =
+        let prune = Map.filterWithKey (\reg _ -> canonicalRegister reg `notElem` destinations)
+        in CtrVal status { lower = prune (lower status), lowersame = prune (lowersame status),
+                          lessthan = prune (lessthan status), equal = prune (equal status),
+                          greaterthan = prune (greaterthan status), higher = prune (higher status),
+                          highersame = prune (highersame status), back = prune (back status) }
+      clear value = value
+      Registers file = taskRegisters task
+      current = task { taskRegisters = Registers (fmap clear file) }
+  completed <- memoryInstrRaw cycles current (Map.map clear stub)
+  case completed of
+    AbsTaskState { task = Done result } -> do
+      -- A PC source operand (for example in STM's register list) must remain
+      -- available until the data transfer finishes. It is not the successor
+      -- PC. Ordinary instructions continue at their fetched next address;
+      -- explicit PC writers and branches use the computed destination.
+      target <- if branchInstr (taskInstr task) || R15 `elem` written
+        then let (lo,hi) = fromValue (getReg (taskRegisters result) R15)
+             in if lo == hi then pure lo
+                else ioError (userError "CONTROL FLOW UNKNOWN: nonsingleton computed program counter")
+        else pure (taskNextPc task)
+      let file' = setReg (taskRegisters result) R15 (StdVal target)
+      pure completed { task = Done result { taskRegisters = file', taskNextPc = target } }
+    _ -> ioError (userError "PIPELINE UNKNOWN: memory stage did not complete its instruction")
+
+writtenRegisters :: Instruction -> [RegisterName]
+writtenRegisters instruction =
+  List.nub (List.map canonicalRegister (writes instruction))
+  where
+    one (Reg r) = [r]
+    one _ = []
+    base (Aut (Reg r)) = [r]
+    base _ = []
+    writes (Add a _ _) = one a
+    writes (Sub a _ _) = one a
+    writes (Rsb a _ _) = one a
+    writes (Mul a _ _) = one a
+    writes (SMul a b _ _) = one a ++ one b
+    writes (And a _ _) = one a
+    writes (Orr a _ _) = one a
+    writes (Eor a _ _) = one a
+    writes (Mov a _) = one a
+    writes (Movne a _) = one a
+    writes (Moveq a _) = one a
+    writes (Movls a _) = one a
+    writes (Movhi a _) = one a
+    writes (Movge a _) = one a
+    writes (Mvn a _) = one a
+    writes (Ldr a _) = one a
+    writes (Ldrb a _) = one a
+    writes (Ldrh a _) = one a
+    writes (Ldrsh a _) = one a
+    writes (Stmfd a _) = base a
+    writes (Stmia a _) = base a
+    writes (Ldmfd a (Mrg regs)) = base a ++ regs
+    writes (Bl _) = [R14]
+    writes (Generic _) = [R13,R11]
+    writes _ = []
+
+
+memoryInstrRaw cycles task@Task { taskInstr = Str (Reg reg1) op2, taskRegisters = file, taskShared = m } stub
   = do
     let memval = case getRegStub stub reg1 of
                       MemVal val -> RegVal $ fst val
-                      RegVal val -> RegVal val
-                      StdVal val -> StdVal val
-                      Bottom -> Bottom
-                      other -> error $ "R " ++ show other
+                      value -> value
 
     (stub', addrs) <- readAddrsFrom stub op2
     file' <- removeFromBack file reg1 addrs
 
     mem' <- writeMemAddrArray addrs memval m
 
-    let file''' = List.foldl (setReg') file' (Map.toList stub')
+    let file''' = List.foldl (setReg') file' (Map.toList (Map.map (invalidateMemoryLink addrs) stub'))
         task' = task { taskRegisters = file''' , taskShared = mem' }
 
     return $ AbsTaskState { property = memoryExchange cycles, stage = WB, task = Done task'}
 
 
-memoryInstr_ cycles task@Task { taskInstr = Strb (Reg reg1) op2, taskRegisters = file, taskShared = m } stub
-  = do
-    let memval = case getRegStub stub reg1 of
-                      MemVal ((a, b), addrs) -> RegVal (0x000000FF .&. a, 0x000000FF .&. b)
-                      RegVal (a, b) -> RegVal (0x000000FF .&. a, 0x000000FF .&. b)
+memoryInstrRaw _ Task { taskInstr = Strb _ _ } _ = memoryUnknown "byte stores require byte-lane semantics"
+memoryInstrRaw _ Task { taskInstr = Strh _ _ } _ = memoryUnknown "halfword stores require byte-lane semantics"
+memoryInstrRaw _ Task { taskInstr = Strsh _ _ } _ = memoryUnknown "unsupported partial-width store"
 
-
-    (stub', addrs) <- readAddrsFrom stub op2
-    mem' <- writeMemAddrArray addrs memval m
-    file' <- removeFromBack file reg1 addrs
-
-    let file''' = List.foldl (setReg') file' (Map.toList stub')
-        task' = task { taskRegisters = file''' , taskShared = mem' }
-
-    return $ AbsTaskState { property = memoryExchange cycles, stage = WB, task = Done task'}
-
-memoryInstr_ cycles task@Task { taskInstr = Strh (Reg reg1) op2, taskRegisters = file, taskShared = m } stub
-  = do
-    let memval = case getRegStub stub reg1 of
-                      MemVal ((a, b), addrs) -> RegVal (0x0000FFFF .&. a, 0x0000FFFF .&. b)
-                      RegVal (a, b) -> RegVal (0x0000FFFF .&. a, 0x0000FFFF .&. b)
-
-    (stub', addrs) <- readAddrsFrom stub op2
-    mem' <- writeMemAddrArray addrs memval m
-    file' <- removeFromBack file reg1 addrs
-
-    let file''' = List.foldl (setReg') file' (Map.toList stub')
-        task' = task { taskRegisters = file''' , taskShared = mem' }
-
-    return $ AbsTaskState { property = memoryExchange cycles, stage = WB, task = Done task'}
-
-
-
-memoryInstr_ cycles task@Task { taskInstr =  Ldr (Reg reg1) op2, taskRegisters = file, taskShared = m } stub
+memoryInstrRaw cycles task@Task { taskInstr =  Ldr (Reg reg1) op2, taskRegisters = file, taskShared = m } stub
  = do
    (stub', mem', fromMem, memAddrs) <- readValueFrom m stub op2
 
@@ -1153,184 +1155,22 @@ memoryInstr_ cycles task@Task { taskInstr =  Ldr (Reg reg1) op2, taskRegisters =
    return $ AbsTaskState { property = memoryExchange cycles, stage = WB, task = Done task'}
 
 
-memoryInstr_ cycles task@Task { taskInstr =  Ldrb (Reg reg1) op2, taskRegisters = file, taskShared = m } stub
- = do
-   (stub', mem', fromMem, memAddrs) <- readValueFrom m stub op2
+memoryInstrRaw _ Task { taskInstr = Ldrb _ _ } _ = memoryUnknown "byte loads require byte-lane semantics"
+memoryInstrRaw _ Task { taskInstr = Ldrh _ _ } _ = memoryUnknown "halfword loads require byte-lane semantics"
+memoryInstrRaw _ Task { taskInstr = Ldrsh _ _ } _ = memoryUnknown "signed halfword loads require byte-lane semantics"
+memoryInstrRaw _ Task { taskInstr = Ldrls _ _ } _ = memoryUnknown "conditional load requires conditional memory semantics"
+memoryInstrRaw _ Task { taskInstr = Ldmia _ _ } _ = memoryUnknown "this load-multiple form is unsupported by the execution frontend"
 
-   let fromMem' = case fromMem of
-                       Bottom -> RegVal (0,0)
-                       val -> let (a, b) = fromValue val
-                             in RegVal (0x000000FF .&. a, 0x000000FF .&. b)
+memoryInstrRaw cycles task@Task { taskInstr = Stmfd base (Mrg regs) } stub =
+  storeMultiple True cycles task stub base regs
 
-   stub' <- addToBack file stub reg1 fromMem' memAddrs
+memoryInstrRaw cycles task@Task { taskInstr = Stmia base (Mrg regs) } stub =
+  storeMultiple False cycles task stub base regs
 
-   let file' = List.foldl (setReg') file (Map.toList stub')
-       task' = task { taskRegisters = file' , taskShared = mem' }
+memoryInstrRaw cycles task@Task { taskInstr = Ldmfd base (Mrg regs) } stub =
+  loadMultiple cycles task stub base regs
 
-   return $ AbsTaskState { property = memoryExchange cycles, stage = WB, task = Done task'}
-
-
-memoryInstr_ cycles task@Task { taskInstr =  Ldrh (Reg reg1) op2, taskRegisters = file, taskShared = m } stub
- = do
-   (stub', mem', fromMem, memAddrs) <- readValueFrom m stub op2
-
-   let (a, b)  = fromValue fromMem
-       fromMem' = RegVal (0x0000FFFF .&. a, 0x0000FFFF .&. b)
-
-   stub' <- addToBack file stub reg1 fromMem' memAddrs
-
-   let file' = List.foldl (setReg') file (Map.toList stub')
-       task' = task { taskRegisters = file' , taskShared = mem' }
-
-   return $ AbsTaskState { property = memoryExchange cycles, stage = WB, task = Done task'}
-
-memoryInstr_ cycles task@Task { taskInstr =  Ldrsh (Reg reg1) op2, taskRegisters = file, taskShared = m } stub
- = do
-   (stub', mem', fromMem, memAddrs) <- readValueFrom m stub op2
-
-   let (a, b) = fromValue fromMem
-       (a', b') = (0x0000FFFF .&. a, 0x0000FFFF .&. b)
-       a'' = if toInt32 a >= 0  then 0x00007FFF .&. a' else a'
-       b'' = if toInt32 b >= 0  then 0x00007FFF .&. b' else b'
-       fromMem' = RegVal (a'', b'')
-
-   stub' <- addToBack file stub reg1 fromMem' memAddrs
-
-   let file' = List.foldl (setReg') file (Map.toList stub')
-       task' = task { taskRegisters = file' , taskShared = mem' }
-
-   return $ AbsTaskState { property = memoryExchange cycles, stage = WB, task = Done task'}
-
-memoryInstr_ cycles task@Task { taskInstr = Stmfd op1 (Mrg regList), taskRegisters = file, taskShared = m } stub
-  = do
-    let (reg, writeBack) = case op1 of { Aut (Reg r) -> (r, True); Reg r -> (r, False) }
-        StdVal addr = getRegStub stub reg
-
-    let storeRegs addr [] stack
-           = return (addr, stack)
-        storeRegs addr (r : rs) stack
-           = do let addr' = addr - 4
-                    val  = getRegStub stub r
-                let st' = push stack (addr', val)
-                storeRegs addr' rs st'
-
-    (addr', st')  <- storeRegs addr (List.reverse regList) (stack m)
-
-    let stack' = stackToMap st'
-
-    stub' <- if writeBack
-               then return (setRegStub stub reg (StdVal addr'))
-               else return stub
-
-    let transferStack mem ([])
-            = return mem
-        transferStack mem (s:ss)
-            = do let (addr, val) = s
-                 mem' <- writeMemWord mem addr val
-                 transferStack mem' ss
-
-    m' <- transferStack m (Map.toList stack')
-
-    let file'' = List.foldl (setReg') file (Map.toList stub')
-        m'' = m' { stack = (listToStack . Map.toList) stack' }
-        task' = task { taskRegisters = file'', taskShared = m'' }
-
-    return $ AbsTaskState { property = memoryExchange cycles, stage = WB, task = Done task'}
-
-memoryInstr_ cycles task@Task { taskInstr = Stmia op1 (Mrg regList), taskRegisters = file, taskShared = m } stub
-  = do
-    let (reg, writeBack) = case op1 of { Aut (Reg r) -> (r, True); Reg r -> (r, False) }
-        addr = case getRegStub stub reg of
-                    StdVal sp -> sp
-                    MemVal ((sp1,sp2),_) -> if sp1 == sp2 then sp1 else error "multiple at inside stmia"
-
-    let storeRegs addr [] stack
-           = return (addr, stack)
-        storeRegs addr (r : rs) stack
-           = do let val  = getRegStub stub r
-                    addr' = addr + 4
-                let st' = push stack (addr', val)
-                storeRegs addr' rs st'
-
-    (addr', st')  <- storeRegs addr (List.reverse regList) (stack m)
-
-    let stack' = stackToMap st'
-
-    stub' <- if writeBack
-               then return (setRegStub stub reg (StdVal addr'))
-               else return stub
-
-    let transferStack mem ([])
-            = return mem
-        transferStack mem (s:ss)
-            = do let (addr, val) = s
-                 mem' <- writeMemWord mem addr val
-                 transferStack mem' ss
-
-    m' <- transferStack m (Map.toList stack')
-
-    let file'' = List.foldl (setReg') file (Map.toList stub')
-        m'' = m' { stack = (listToStack . Map.toList) stack' }
-        task' = task { taskRegisters = file'', taskShared = m'' }
-
-    return $ AbsTaskState { property = memoryExchange cycles, stage = WB, task = Done task'}
-
-memoryInstr_ cycles task@Task { taskInstr = Ldmfd op1 (Mrg regList), taskRegisters = file, taskShared = m } stub
-  = do
-    let (reg, writeBack) = case op1 of { Aut (Reg r) -> (r, True); Reg r -> (r, False) }
-        StdVal addr = getRegStub stub reg
-        st = stack m
-
-    let inside  = List.map (\pair -> fst pair) (stackToList (stack m))
-
-    let loadRegs s addr [] stack
-            = return (addr, stack, s)
-        loadRegs s addr (r : rs) stack
-            = do let (top_addr,_) = top stack
-                 ((addr',val), rest) <-
-                   if top_addr == addr
-                      then return (pop stack)
-                      else if elem addr inside
-                              then do
-                                   let f = (\(a,v) -> if a < addr then True else False)
-                                       (left, stack') = partitionStack f stack
-                                       (top, stack'') = pop stack'
-                                   return (top, appendStack left stack'')
-                              else do
-                                   (v, _) <- readMemWord m addr
-                                   return ((addr,v), stack)
-
-                 let s' = setRegStub s r val
-                 loadRegs s' (addr + 4) rs rest
-
-
-    (addr', st', stub')  <- loadRegs stub (addr) regList (stack m)
-
-    let stack' = stackToMap st'
-
-    let transferStack mem ([])
-            = return mem
-        transferStack mem (s:ss)
-            = do let (addr, val) = s
-                     val' =  if elem addr inside then val else bottom
-                 mem' <-  writeMemWord mem addr val'
-                 transferStack mem' ss
-
-    let file' = if writeBack
-                   then error ("ldmfd index update")
-                   else List.foldl (setReg') file (Map.toList stub')
-
-    m' <- transferStack m (Map.toList stack')
-
-    let m'' = m' { stack = (listToStack . Map.toList) stack' }
-        pc' = case getReg file' R15 of
-                   StdVal pc -> pc
-                   Bottom -> 0
-        task' = task { taskRegisters = file' , taskShared = m'', taskNextPc = pc' }
-
-    return $ AbsTaskState { property = memoryExchange cycles, stage = WB, task = Done task'}
-
-memoryInstr_ cycles t@Task { taskRegisters = file, taskMemory = m } stub
+memoryInstrRaw cycles t@Task { taskRegisters = file, taskMemory = m } stub
  = do
    let file' = List.foldl (setReg') file (Map.toList stub)
        StdVal target = getReg file' R15
@@ -1338,45 +1178,141 @@ memoryInstr_ cycles t@Task { taskRegisters = file, taskMemory = m } stub
    return $ AbsTaskState { property = writeBack cycles, stage = WB, task = Done task' }
 
 
-readAddrsFrom
-  :: Stubs
-  -> Operand
-  -> IO (Stubs, [Word32])
+-- Unknown memory semantics must not silently discard a possible execution.
+memoryUnknown :: String -> IO a
+memoryUnknown message = ioError (userError ("MEMORY UNKNOWN: " ++ message))
 
-readAddrsFrom stub op2
-  = case op2 of
-         Con addr -> do
-             return (stub, addr:[])
-         Ind reg2 -> do
-             let (l, u) = fromValue $ getRegStub stub reg2
-                 addrs = resolveAddresses [max 0 l, min stackSize u] 0
-             return (stub, addrs)
-         Bas reg2 offset -> do
-             let addrs
-                   = case getRegStub stub reg2 of
-                          PtrVal (l,u) -> resolveAddresses [max 0 l, min stackSize u] offset
-                          SpVal (l,u) -> resolveAddresses [max 0 l, min stackSize u] offset
-                          StdVal addr -> (addr + (fromInteger offset)):[]
-                          Bottom -> []
-                          RegVal (l,u) -> resolveAddresses [max 0 l, min stackSize u] offset
-                          other -> error $ "read addresses " ++ show other
-             return (stub, addrs)
-         BasShift baseReg (ArithShiftL shiftReg bits) -> do
-             let (a, b) = fromValueToInt32 $ getRegStub stub shiftReg
-                 addrs = fromValue $ getRegStub stub baseReg
-                 low =  (shiftL a (fromInteger bits))
-                 high = (shiftL b (fromInteger bits))
-                 offsets = [low, low + 4 .. high]
-                 collect offset = resolveAddresses [max 0 (fst addrs), min stackSize (snd addrs)] offset
-                 addrs' = List.nub $ List.concat $ List.map collect offsets
-             return (stub, addrs')
-         BasShift baseReg (Reg shiftReg) -> do
-             let (low, high) = fromValueToInt32 $ getRegStub stub shiftReg
-                 addrs = fromValue $ getRegStub stub baseReg
-             let offsets = [low, low + 4 .. high]
-                 collect offset = resolveAddresses [max 0 (fst addrs), min stackSize (snd addrs)] offset
-                 addrs' = List.nub $ List.concat $ List.map collect offsets
-             return (stub, addrs')
+-- The array stores aligned words. An interval denotes every integer between
+-- its signed endpoints; an endpoint pair alone supplies no alignment fact.
+wordInterval :: Value -> IO (Integer, Integer)
+wordInterval value = case value of
+  StdVal n -> pure (toInt32 n, toInt32 n)
+  CharVal n -> pure (toInt32 n, toInt32 n)
+  RegVal i -> interval i
+  ConVal i -> interval i
+  BackVal i -> interval i
+  PtrVal i -> interval i
+  PcVal i -> interval i
+  LrVal i -> interval i
+  SpVal i -> interval i
+  MemVal (i, _) -> interval i
+  Bottom -> memoryUnknown "uninitialized value used by a memory operation"
+  _ -> memoryUnknown "unsupported nonnumeric memory value"
+  where
+    interval (a,b)
+      | toInt32 a <= toInt32 b = pure (toInt32 a, toInt32 b)
+      | otherwise = memoryUnknown "invalid signed value interval"
+
+singletonWord :: Value -> IO Integer
+singletonWord value = do
+  (lo,hi) <- wordInterval value
+  unless (lo == hi) $ memoryUnknown "multiple-register transfer requires a singleton base"
+  pure lo
+
+-- Validate arithmetic before converting to Word32, so a wrap or invalid
+-- address cannot be clipped into a smaller set of possible stores.
+checkedAddresses :: [Integer] -> IO [Word32]
+checkedAddresses addresses = do
+  when (List.null addresses) $ memoryUnknown "empty address set"
+  unless (List.all (\a -> a >= 0 && a <= 4 * toInteger stackSize && a `mod` 4 == 0) addresses) $
+    memoryUnknown "word access may be unaligned or outside modeled memory"
+  pure (List.nub (List.map fromInteger addresses))
+
+readAddrsFrom :: Stubs -> Operand -> IO (Stubs, [Word32])
+readAddrsFrom stub operand = do
+  addresses <- case operand of
+    Con addr -> checkedAddresses [toInteger addr]
+    Ind reg -> resolve reg 0 (0,0) 1
+    Bas reg offset -> resolve reg offset (0,0) 1
+    BasShift base (Reg index) -> do
+      indices <- wordInterval (getRegStub stub index)
+      resolve base 0 indices 1
+    BasShift base (ArithShiftL index bits) -> do
+      unless (bits >= 0 && bits <= 31) $ memoryUnknown "unsupported address shift"
+      indices@(lo,hi) <- wordInterval (getRegStub stub index)
+      let scale = 2 ^ bits
+      unless (lo * scale >= -(2^31) && hi * scale < 2^31) $
+        memoryUnknown "address index shift may wrap"
+      resolve base 0 indices scale
+    _ -> memoryUnknown "unsupported address operand"
+  pure (stub, addresses)
+  where
+    resolve reg offset (lo,hi) scale = do
+      (baseLo,baseHi) <- wordInterval (getRegStub stub reg)
+      -- A non-singleton contiguous base range includes unaligned addresses.
+      unless (baseLo == baseHi) $ memoryUnknown "base interval does not establish word alignment"
+      let first = baseLo + offset + lo * scale
+          final = baseLo + offset + hi * scale
+      unless (first >= 0 && final <= 4 * toInteger stackSize && lo <= hi) $
+        memoryUnknown "address range escapes modeled memory"
+      unless (lo == hi || scale `mod` 4 == 0) $
+        memoryUnknown "index interval does not establish word alignment"
+      checkedAddresses [baseLo + offset + index * scale | index <- [lo..hi]]
+
+-- ARM register lists transfer in register-number order, regardless of syntax.
+canonicalRegister :: RegisterName -> RegisterName
+canonicalRegister FP = R11
+canonicalRegister IP = R12
+canonicalRegister SP = R13
+canonicalRegister LR = R14
+canonicalRegister PC = R15
+canonicalRegister SL = R10
+canonicalRegister reg = reg
+
+multipleOperands :: Stubs -> Operand -> [RegisterName] -> IO (RegisterName, Bool, Integer, [RegisterName])
+multipleOperands stub operand input = do
+  (reg, writeback) <- case operand of
+    Reg r -> pure (canonicalRegister r, False)
+    Aut (Reg r) -> pure (canonicalRegister r, True)
+    _ -> memoryUnknown "unsupported multiple-register base operand"
+  let regs = List.sortOn fromEnum (List.map canonicalRegister input)
+  unless (not (List.null regs) && not (List.elem CPSR regs) && reg /= CPSR &&
+          List.length regs == List.length (List.nub regs)) $
+    memoryUnknown "invalid multiple-register list"
+  when (writeback && List.elem reg regs) $
+    memoryUnknown "base register in writeback transfer list"
+  address <- singletonWord (getRegStub stub reg)
+  pure (reg, writeback, address, regs)
+
+storeMultiple descending cycles task stub base input = do
+  (reg, writeback, address, regs) <- multipleOperands stub base input
+  let width = 4 * toInteger (List.length regs)
+      start = if descending then address - width else address
+      final = if descending then address - width else address + width
+  addresses <- checkedAddresses [start + 4 * i | i <- [0 .. toInteger (List.length regs) - 1]]
+  memory' <- foldM (\memory (at,r) -> writeMemWord memory at (getRegStub stub r))
+                   (taskShared task) (List.zip addresses regs)
+  file <- removeFromBack (taskRegisters task) reg addresses
+  let updated = if writeback then setRegStub stub reg (StdVal (fromInteger final)) else stub
+      stub' = Map.map (invalidateMemoryLink addresses) updated
+      file' = List.foldl setReg' file (Map.toList stub')
+      -- The legacy stack mirror is not an authority for saved values.
+      result = task { taskRegisters = file', taskShared = memory' { stack = emptyStack } }
+  pure (AbsTaskState { property = memoryExchange cycles, stage = WB, task = Done result })
+
+loadMultiple cycles task stub base input = do
+  (reg, writeback, address, regs) <- multipleOperands stub base input
+  addresses <- checkedAddresses [address + 4 * i | i <- [0 .. toInteger (List.length regs) - 1]]
+  loaded <- foldM (\values (at,r) -> do
+                    (value,_) <- readMemWord (taskShared task) at
+                    -- Saved entry registers can be uninitialized. Restoring
+                    -- one must preserve every possible word, not pass Bottom
+                    -- to arithmetic that might interpret it as zero. An
+                    -- unknown control target cannot be followed by this model.
+                    restored <- case value of
+                      Bottom | r == R15 -> memoryUnknown "uninitialized load-multiple control target"
+                             | otherwise -> pure (RegVal (fromInteger (-(2^31)), fromInteger (2^31 - 1)))
+                      _ -> wordInterval value >> pure value
+                    pure (setRegStub values r restored)) stub (List.zip addresses regs)
+  let final = address + 4 * toInteger (List.length regs)
+      updated = if writeback then setRegStub loaded reg (StdVal (fromInteger final)) else loaded
+      file = List.foldl setReg' (taskRegisters task) (Map.toList updated)
+  target <- case getReg file R15 of
+    StdVal pc -> pure pc
+    value -> fromInteger <$> singletonWord value
+  let result = task { taskRegisters = file, taskShared = (taskShared task) { stack = emptyStack },
+                      taskNextPc = target }
+  pure (AbsTaskState { property = memoryExchange cycles, stage = WB, task = Done result })
 
 
 readValueFrom
@@ -1393,104 +1329,41 @@ readValueFrom m stub op2
 
 
 
-removeFromBack
-  :: Registers
-  -> RegisterName
-  -> [Word32]
-  -> IO Registers
+-- A store changes memory, not the numeric value of registers loaded earlier.
+-- Invalidate their memory links in every saved comparison projection too.
+invalidateMemoryLink :: [Word32] -> Value -> Value
+invalidateMemoryLink addresses (MemVal (value, origins))
+  | not (List.null (List.intersect addresses origins)) = RegVal value
+invalidateMemoryLink addresses (CtrVal status) =
+  let clear = Map.map (invalidateMemoryLink addresses)
+  in CtrVal status { lower = clear (lower status), lowersame = clear (lowersame status),
+                    lessthan = clear (lessthan status), equal = clear (equal status),
+                    greaterthan = clear (greaterthan status), higher = clear (higher status),
+                    highersame = clear (highersame status), back = clear (back status) }
+invalidateMemoryLink _ value = value
 
-removeFromBack file reg1 addrs
-   = case getReg file CPSR of
-          CtrVal status ->  do
-             let remove (MemVal (v, b))
-                   = let b' = List.foldl (\accum a -> List.delete a accum) b addrs
-                     in MemVal (v,b')
-                 remove r = r
-                 backs' = Map.adjust (\b -> remove b) reg1 (back status)
+removeFromBack :: Registers -> RegisterName -> [Word32] -> IO Registers
+removeFromBack (Registers values) _ addresses =
+  pure (Registers (fmap (invalidateMemoryLink addresses) values))
 
-             return $  setReg file CPSR (CtrVal (status {back = backs'} ))
-          _ -> return file
+-- A fresh load always describes the current cell, even if an earlier load
+-- from the same address survives in a comparison's backward projection.
+addToBack :: Registers -> Stubs -> RegisterName -> Value -> [Word32] -> IO Stubs
+addToBack _ stub reg value addresses = do
+  (lo,hi) <- wordInterval value
+  pure (setRegStub stub reg (MemVal ((fromInteger lo, fromInteger hi), addresses)))
 
-addToBack
-  :: Registers
-  ->  Stubs
-  ->  RegisterName
-  ->  Value
-  ->  [Word32]
-  ->  IO Stubs
+writeMemAddrArray :: [Address] -> Value -> SharedMemory -> IO SharedMemory
+writeMemAddrArray addresses value memory = writeMemWords memory addresses value
 
-addToBack file stub reg1 fromMem memAddrs
-   = do
-     let backs = case getReg file CPSR of { CtrVal status -> back status;  _ -> Map.empty }
-         postBack
-            =  if fromMem == Bottom
-                  then Bottom
-                  else let read = fromValue fromMem
-                       in if  Map.member reg1 backs
-                              then case getRegStub stub reg1 of
-                                        Bottom -> MemVal (read, memAddrs)
-                                        StdVal _ -> MemVal (read, memAddrs)
-                                        RegVal _ -> MemVal (read, memAddrs)
-                                        MemVal (preVal, preAddrs) ->
-                                           if preAddrs == memAddrs
-                                              then MemVal (preVal, preAddrs)
-                                              else MemVal (read, memAddrs)
-                              else MemVal (read, memAddrs)
+readMemAddrArray :: [Address] -> [Address] -> Value -> SharedMemory -> IO (Value, SharedMemory)
+readMemAddrArray addresses _ _ memory = do
+  when (List.null addresses) $ memoryUnknown "empty load address set"
+  intervals <- mapM (\address -> readMemWord memory address >>= wordInterval . fst) addresses
+  let lo = List.minimum (List.map fst intervals)
+      hi = List.maximum (List.map snd intervals)
+  pure (RegVal (fromInteger lo, fromInteger hi), memory)
 
-     return $ setRegStub stub reg1 postBack
-
-writeMemAddrArray
-  :: [Address]
-  -> Value
-  -> SharedMemory
-  -> IO SharedMemory
-
-writeMemAddrArray [] _ mem
-   = return mem
-writeMemAddrArray (addr:as) val mem
-   = do
-     mem' <- writeMemWord mem addr val
-     writeMemAddrArray as val mem'
-
-
-readMemAddrArray
-  :: [Address]
-  -> [Address]
-  -> Value
-  -> SharedMemory
-  -> IO (Value, SharedMemory)
-
-readMemAddrArray [] _ i m
-  = return (i, m)
-
-readMemAddrArray (addr:as) backs i m
-  = do
-    (w, m') <- readMemWord m addr
-    let update a b = case cmp a b of
-                          Nothing -> a
-                          _ -> join a b
-        fromMem = update i w
-    readMemAddrArray as backs fromMem m'
-
--- | Obtain the lookup addresses using an offset
-resolveAddresses
-  :: [Word32]
-  ->  Integer
-  ->  [Word32]
-
-resolveAddresses addrs offset
-  = let f addr =  let  addr' = addr + (fromInteger offset)
-                  in if toInt32 addr' < 0
-                        then 0
-                        else addr'
-    in  case List.map f addrs of
-             [] -> []
-             [a] -> [a]
-             [l,u] -> if l == u
-                        then [ u ]
-                        else let start = 4 * (l `div` 4)
-                                 stop = 4 * (u `div` 4)
-                             in [start, start + 4 .. stop]
 
 data Condition = LessThan | Equal | GreaterThan | LowerThan | HigherThan
 

@@ -48,10 +48,11 @@ instance (Eq a, Ord (PState a), Show (PState a)) => Lattice (Pipeline a) where
 
 instance (Eq a, Ord a, Cost a) => PartialOrd (Pipeline a) where
   cmp a b
-    = if isInfixOf a b || isSuffixOf a b  || isPrefixOf a b
-         then Just LT
-         else if a == b then Just EQ
-              else Just GT
+    = case (all (`elem` b) a, all (`elem` a) b) of
+        (True, True) -> Just EQ
+        (True, False) -> Just LT
+        (False, True) -> Just GT
+        (False, False) -> Nothing
 
 
 -- | The "concrete" pipeline state has the next program counter to fetch, the internal state of
@@ -74,8 +75,16 @@ data PState a = PState { simtime :: Int,
 type Targets = [(Instruction, Word32)]
 
 -- |
-instance (Eq a,  Cost a, Ord a) =>  Eq (PState a) where
-  a == b = coords a == coords b
+-- State identity must preserve every live alternative. Equal completion costs
+-- say nothing about registers, cache contents, pending tasks or future timing.
+instance Eq a => Eq (PState a) where
+  a == b = simtime a == simtime b && nextpc a == nextpc b &&
+           cpsr a == cpsr b && regfile a == regfile b &&
+           mem a == mem b && shared a == shared b &&
+           coords a == coords b && targets a == targets b &&
+           final a == final b && stableP a == stableP b &&
+           parallelP a == parallelP b && busytime a == busytime b &&
+           busyPeriods a == busyPeriods b
 
 
 
@@ -87,23 +96,18 @@ data AbsTaskState a = AbsTaskState { property :: a,
 
 
 
-instance (Eq a, Cost a) => Eq (AbsTaskState a) where
-  a == b = let  p1 = (relative . property) a == (relative . property)  b
-                p2 = (busdelay . property) a == (busdelay . property)  b
-                s = stage a == stage b
-                t = task a == task b
-          in s && t && p1
+instance Eq a => Eq (AbsTaskState a) where
+  a == b = property a == property b && stage a == stage b && task a == task b
 
 
 -- | For a pipeline with 3 lines, there is coordinates vector with 3 task abstract states.
 data Coord a = Coord (Vec.Vec3 (AbsTaskState a))
 
 
--- | The coordinates may be the same even if they are in different lines inside the pipeline.
-instance (Eq a, Ord a, Cost a) => Eq (Coord a) where
+-- Slot positions participate in scheduling, so equality preserves their order.
+instance Eq a => Eq (Coord a) where
   Coord a == Coord b
-    =  -- length ((Vec.toList a) `intersect` (Vec.toList b)) == Vec.length a
-       (maxcycles (Coord a)) == (maxcycles (Coord b))
+    = Vec.toList a == Vec.toList b
 
 
 instance (Ord a, Eq a, Show (AbsTaskState a), Cost a) => Ord (Coord a) where
@@ -179,6 +183,9 @@ data TaskState = Ready Task
                 | Done Task
                 deriving (Eq)
 
+-- Legacy chronological sorting key for evidence presentation only. Its EQ is
+-- not state identity or a simulation order: never use it to prune live states.
+-- In particular, equal keys can have different pending tasks and resources.
 instance (Eq a, Ord a, Cost a, Show a) => Ord (PState a) where
   compare a b
     = compare (simtime a, maxcycles (coords a)) (simtime b, maxcycles (coords b))

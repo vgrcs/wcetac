@@ -12,7 +12,10 @@ The subsequent repair replaces stability-based flow counting with active
 frontier unfolding; see the [count contract](LOOP_COUNT_CONTRACT.md) and
 [reproduction notes](REPRODUCIBILITY.md#finite-flow-counts-and-coverage).
 Its separate [validation archive](../audit/2026-10-25/frontier-repair) records
-the repaired run, including the remaining memory-dependent unknown cases.
+that frontier-only run, including its memory-dependent unknown cases. The later
+[word-memory repair](MEMORY_UPDATE_CONTRACT.md) and its
+[validation archive](../audit/2026-10-25/memory-repair) separately record completion
+of `memory5` and `mainwhile` under the newer memory model.
 Do not regenerate the baseline logs in place or interpret the counts below as
 measurements of the repaired implementation.
 

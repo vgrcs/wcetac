@@ -14,7 +14,7 @@
 -----------------------------------------------------------------------------
 {-# LANGUAGE TypeSynonymInstances, FlexibleInstances #-}
 module Analyzer.ValueAbstraction ( Value (..), Interval, Control (..), toInt32, min_value, max_value,
-                                   disjoint, generate, showInterval, Stubs (..)
+                                   disjoint, generate, showInterval, machineRange, Stubs (..)
 
 ) where
 
@@ -76,10 +76,7 @@ data Control = Control { control :: Word32,
                          higher :: Stubs,
                          highersame :: Stubs,
                          back :: Stubs }
-               -- deriving (Eq)
-
-instance Eq Control where
-  a == b = control a == control b
+               deriving (Eq)
 
 -- Intervals use signed ordering, but arithmetic is the machine's modulo-2^32
 -- arithmetic.  Wrapping a mathematical range across the signed discontinuity
@@ -120,9 +117,11 @@ instance PartialOrd Interval where
   cmp (a,b) (c,d)
     = let (a', b') =  (toInt32 a, toInt32 b)
           (c', d') =  (toInt32 c, toInt32 d)
-      in if  a' > c' && b' < d' then Just LT
-             else if a' == c' && b' == d' then Just EQ
-             else Just GT
+      in if a' > b' || c' > d' then Nothing
+         else if a' == c' && b' == d' then Just EQ
+         else if a' >= c' && b' <= d' then Just LT
+         else if a' <= c' && b' >= d' then Just GT
+         else Nothing
 
 
 

@@ -21,7 +21,8 @@
 
 module Arm.Memory ( Memory (..), SharedMemory (..), Main (..),
                     Classification (..), Stacked (..) , DataMem (..),
-                    readMemInstrWord, writeMemWord, readMemWord, stackSize, writeMemInstrWord )
+                    readMemInstrWord, writeMemWord, writeMemWords, readMemWord,
+                    stackSize, writeMemInstrWord )
 where
 
 -----------------------------------------------------------------------------
@@ -37,6 +38,7 @@ import Data.Foldable
 import qualified Data.Map as Map
 import qualified Data.Vec as Vec
 import Control.Exception
+import Control.Monad (foldM, unless)
 import Data.Number.PartialOrd
 
 -----------------------------------------------------------------------------
@@ -122,12 +124,12 @@ instance Lattice DataMem where
   bottom
     = DataMem $ Array.listArray (0, stackSize)  (repeat Bottom)
   join (DataMem a) (DataMem b)
-    = let ba = Array.bounds a
-          bb = Array.bounds b
-          m' = List.zipWith join (Array.elems a) (Array.elems b)
-          m'' = zip (Array.indices a) m'
-          indexes = assert (ba == bb) ba
-      in ( DataMem (Array.array indexes m''))
+    | Array.bounds a /= Array.bounds b
+        = error "MEMORY UNKNOWN: cannot join data memories with different bounds"
+    | otherwise
+        = DataMem (Array.array (Array.bounds a)
+            [(addr, checkedMemoryJoin (a Array.! addr) (b Array.! addr))
+              | addr <- Array.indices a])
 
 instance Ord DataMem where
   compare (DataMem a) (DataMem b)
@@ -198,20 +200,78 @@ setMemWord
   -> SharedMemory
   -> IO SharedMemory
 
-setMemWord addr val mem@SharedMemory{ datam }
-   =  if addr > stackSize
-         then return mem
-         else do
-              let DataMem arr = datam
-              let  prev = (Array.!) arr addr
-              val' <- case val of
-                           StdVal val -> return $ StdVal val
-                           _ ->  do
-                                 case cmp prev val of
-                                      Nothing -> return prev
-                                      _ -> return $ join  prev val
-              let  datam' = DataMem ((Array.//) arr [(addr, val')])
-              return (mem {datam = datam'})
+setMemWord addr val mem@SharedMemory{ datam = DataMem arr }
+   = return mem {datam = DataMem (arr Array.// [(addr, val)])}
+
+memoryUnknown :: String -> IO a
+memoryUnknown reason = ioError (userError ("MEMORY UNKNOWN: " ++ reason))
+
+-- Public addresses are bytes; the array is indexed by words. Validate the
+-- actual array bounds rather than treating stackSize as a byte-address cap.
+checkedWordAddress :: SharedMemory -> Address -> IO WordAddress
+checkedWordAddress mem byteAddr = do
+  unless (byteAddr `mod` 4 == 0) $
+    memoryUnknown ("unaligned word address " ++ show byteAddr)
+  let DataMem arr = datam mem
+      addr = wordAddress byteAddr
+  unless (Array.inRange (Array.bounds arr) addr) $
+    memoryUnknown ("word address outside data memory: " ++ show byteAddr)
+  return addr
+
+-- Memory holds values, not links to an earlier load. Keep exact structural
+-- words (StdVal, CharVal) for loader/stack clients, but remove MemVal provenance.
+-- Bottom remains an uninitialized marker: a definite write can erase an old
+-- initialized value with that marker, as in saved entry registers.
+storedValue :: Value -> IO Value
+storedValue = either memoryUnknown return . storedValueEither
+
+storedValueEither :: Value -> Either String Value
+storedValueEither value = case value of
+  Bottom -> Right Bottom
+  StdVal _ -> Right value
+  CharVal _ -> Right value
+  RegVal bounds -> intervalValue bounds value
+  BackVal bounds -> intervalValue bounds value
+  MemVal (bounds, _) -> intervalValue bounds (RegVal bounds)
+  PtrVal bounds -> intervalValue bounds value
+  PcVal bounds -> intervalValue bounds value
+  LrVal bounds -> intervalValue bounds value
+  SpVal bounds -> intervalValue bounds value
+  ConVal bounds -> intervalValue bounds value
+  _ -> Left "unsupported value stored in word memory"
+  where
+    intervalValue (lo, hi) result
+      | toInt32 lo <= toInt32 hi = Right result
+      | otherwise = Left "invalid signed interval stored in word memory"
+
+numericBounds :: Value -> Interval
+numericBounds (StdVal value) = (value, value)
+numericBounds (CharVal value) = (value, value)
+numericBounds (SpVal bounds) = bounds
+numericBounds value = fromValue value
+
+-- A may-target store leaves this cell untouched in another concrete state.
+-- Do not use Value.join: its StdVal cases discard one numeric alternative.
+-- An untouched Bottom cell may contain any uninitialized word, so retaining
+-- only the newly written value would falsely establish initialization.
+weakStoredValue :: Value -> Value -> IO Value
+weakStoredValue old new = either memoryUnknown evaluate (memoryJoinEither old new)
+
+checkedMemoryJoin :: Value -> Value -> Value
+checkedMemoryJoin old new =
+  either (error . ("MEMORY UNKNOWN: " ++)) id (memoryJoinEither old new)
+
+memoryJoinEither :: Value -> Value -> Either String Value
+memoryJoinEither old new = do
+  old' <- storedValueEither old
+  new' <- storedValueEither new
+  let fullWord = RegVal (fromInteger min_value, fromInteger max_value)
+  Right $ case (old', new') of
+    (Bottom, Bottom) -> Bottom
+    (Bottom, _) -> fullWord
+    (_, Bottom) -> fullWord
+    _ | old' == new' -> old'
+      | otherwise -> RegVal (join (numericBounds old') (numericBounds new'))
 
 
 -- | Write the instruction inside the domain OpCode into the Memory at the WordAddress
@@ -326,7 +386,9 @@ readMemWord
   ->  IO (Value, SharedMemory)
 
 readMemWord mem byteAddr
-   =  return $ getMemWord mem (wordAddress byteAddr)
+   = do
+     addr <- checkedWordAddress mem byteAddr
+     return (getMemWord mem addr)
 
 -- | From outside read the instruction from Memory
 --   Unpack the address
@@ -360,7 +422,32 @@ writeMemWord
   -> IO SharedMemory
 
 writeMemWord mem byteAddr val
-  = setMemWord (wordAddress byteAddr) val mem
+  = do
+    addr <- checkedWordAddress mem byteAddr
+    value <- storedValue val
+    setMemWord addr value mem
+
+-- | One store through a finite set of possible addresses. These addresses
+-- are alternatives, not a sequence of stores. Every candidate is checked
+-- before the result is constructed; unsupported possibilities cannot vanish.
+writeMemWords
+  :: SharedMemory
+  -> [Address]
+  -> Value
+  -> IO SharedMemory
+writeMemWords mem candidates val = do
+  unless (not (List.null candidates)) $
+    memoryUnknown "word store has no resolved target address"
+  addresses <- mapM (checkedWordAddress mem) (List.nub candidates)
+  value <- storedValue val
+  case addresses of
+    [addr] -> setMemWord addr value mem
+    _ -> foldM (weakWrite value) mem addresses
+  where
+    weakWrite value current addr = do
+      let DataMem arr = datam current
+      combined <- weakStoredValue (arr Array.! addr) value
+      setMemWord addr combined current
 
 
 

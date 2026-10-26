@@ -125,6 +125,20 @@ transfFrontier r s = do
     SimContext { simRel = r, simCPU = current { active = activeSt s, stable = False },
                  simTask = Nothing, simInstrs = toListExpr (expr r) }
   actual <- returnCallingContext r result
+  -- A syntactic return/call edge cannot stand in for a different computed
+  -- program counter. Accept only a singleton control target matching this
+  -- continuation; otherwise the frontier would omit possible executions.
+  let core = multi result ! snd (active result)
+      file = registers core
+      expected = if exit (sink actual) && ppoint (sink actual) == -1
+                   then 0 else 4 * ppoint (sink actual)
+  unless (infeasiblePath file) $ do
+    let (lo,hi) = fromValue (getReg file R15)
+    unless (expected >= 0 && expected <= toInteger (maxBound :: Word32) &&
+            lo == hi && toInteger lo == expected) $
+      ioError (userError ("CONTROL FLOW UNKNOWN: computed program counter " ++ show (lo,hi) ++
+        " does not match " ++ show (sink actual) ++ " after " ++ show (expr r) ++
+        " from " ++ show (source r)))
   stored <- store (invs s) actual result
   return (actual, stored)
 
@@ -194,13 +208,16 @@ findTarget i targetPc state@PState { targets = t }
      in List.nub $ t' ++ (i, targetPc ):[]
 
 
-targetPc_ r (Ldmfd _ _) []
+targetPc_ r (Ldmfd _ (Mrg regs)) []
+  | any (`elem` [PC,R15]) regs
   = return 0
 
-targetPc_ r (Ldmfd _ _) (c:[])
+targetPc_ r (Ldmfd _ (Mrg regs)) (c:[])
+  | any (`elem` [PC,R15]) regs
   = return $ fromIntegral $ 4 * (ppoint c)
 
-targetPc_ r (Ldmfd _ _) (c:cs)
+targetPc_ r (Ldmfd _ (Mrg regs)) (c:cs)
+  | any (`elem` [PC,R15]) regs
   =  do
      let pc =  let hook = takeWhile (== c) cs
                in case hook of

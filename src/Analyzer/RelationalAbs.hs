@@ -159,7 +159,8 @@ processInstrunction _ l r (Bl (Op.Rel offset):is)
     return [rel]
 
 
-processInstrunction end _ r (Ldmfd a b : is)
+processInstrunction end _ r (Ldmfd a (Mrg regs) : is)
+  | any (`elem` [PC,R15]) regs
   = do
     let (after, at) = ppoints r
     (_, state', rel) <- processLdmfd at after end

@@ -1,3 +1,4 @@
+{-# LANGUAGE TemplateHaskell #-}
 module CLIIntegrationTests (runCLIIntegrationTests) where
 
 import Control.Exception (bracket)
@@ -6,6 +7,7 @@ import qualified Data.ByteString as StrictBS
 import qualified Data.ByteString.Lazy as BS
 import qualified Data.Map as Map
 import Data.List (isInfixOf)
+import qualified Language.Haskell.TH.Syntax as TH
 import System.Directory (copyFile, createDirectory, doesFileExist, getTemporaryDirectory, removeFile, removePathForcibly)
 import System.Exit (ExitCode(..))
 import System.FilePath ((</>))
@@ -79,13 +81,24 @@ runCLIIntegrationTests = bracket temporaryWorkspace removePathForcibly $ \direct
           "CERTIFICATE VALIDATION: FAILED" `isInfixOf` replayOutput) $
     fail ("replay accepted an unfinished analysis: " ++ replayOutput ++ replayError)
 
-  -- mainwhile is concretely bounded, but the existing pipeline memory joins
-  -- retain earlier values. Exhausting its frontier budget must remain unknown.
+  -- These loops must now terminate through real stores/reloads, with a full
+  -- certificate accepted independently in both graph modes.
   mainwhileSource <- getDataFileName "mainwhile.s"
   copyFile mainwhileSource (directory </> "mainwhile.s")
-  let mainwhileCertificate = directory </> "mainwhile.bin"
-  unknown directory "mainwhile frontier precision" mainwhileCertificate
-    (base ++ ["--flow-budget", "50", "--certificate", mainwhileCertificate, "mainwhile"])
+  writeFile (directory </> "memory5.s") memoryFixture
+  forM_ ["memory5", "mainwhile"] $ \name ->
+    forM_ [("original", ["--noreduce"]), ("reduced", [])] $ \(mode, flags) -> do
+      let certificate = directory </> (name ++ "-" ++ mode ++ ".bin")
+          options = ["--datadir",directory,"--flow-budget","2000"] ++ flags
+      (generatedMemory, memoryOutput, memoryError) <- run directory
+        (options ++ ["--certificate", certificate, name])
+      unless (generatedMemory == ExitSuccess) $
+        fail (name ++ " " ++ mode ++ " certificate generation failed: " ++ memoryOutput ++ memoryError)
+      (verifiedMemory, verificationOutput, verificationError) <- run directory
+        (options ++ ["--verify", certificate, name])
+      unless (verifiedMemory == ExitSuccess &&
+              "CERTIFICATE VALIDATION: OK (reference replay)" `isInfixOf` verificationOutput) $
+        fail (name ++ " " ++ mode ++ " independent replay failed: " ++ verificationOutput ++ verificationError)
   putStrLn "CLI certificate integration checks passed."
   where
     changeNode node = node {value = changeCPU (value node)}
@@ -114,6 +127,13 @@ loopFixture = unlines
   , "\tmov\tr0, #0", "\tsub\tsp, fp, #12", "\tldmfd\tsp, {fp, sp, pc}"
   , "\t.size\tmain, .-main"
   ]
+
+memoryFixture :: String
+memoryFixture = $(do
+  let path = "benchmarks/proof-audit/loop-bound/memory5.s"
+  TH.qAddDependentFile path
+  contents <- TH.runIO (readFile path)
+  TH.lift contents)
 
 run :: FilePath -> [String] -> IO (ExitCode, String, String)
 run directory arguments = do

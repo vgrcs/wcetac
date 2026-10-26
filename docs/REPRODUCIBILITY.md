@@ -29,6 +29,12 @@ correspondence with this executable, including changes made during recovery.
 | Verification | Independent `--verify FILE` command and nonzero exit status on rejection. Reconstructs abstract evidence from source, compares complete state, then checks the witness against regenerated costs and bounds. |
 | Flow counts, subsequent repair | Separate active execution frontiers from accumulated invariants; retain active alternatives, count feasible transitions and require completion. Stabilization does not close a loop. An explicit work budget produces an unknown/failure instead of publishing partial finite counts. |
 | Conditional moves, subsequent repair | Include the CPSR dependency in hazard scheduling. When abstract comparison flags permit both predicate outcomes, join the old destination with the assigned value instead of overwriting it unconditionally. |
+| Word memory, model v3 | Strong replacement for one definite target; weak numeric union for multiple possible targets; checked memory joins and address coverage. Subword and unsupported accesses fail explicitly. |
+| Committed memory, model v3 | Memory operations start from current committed data; only the completing writer advances that data. Older task snapshots cannot restore overwritten values. Multiple-register operations use current cells instead of replaying a stack mirror. |
+| Word operations, model v4 | Known-bit containment for AND/OR/XOR, signed and logical shift semantics, low-byte register shift counts, and distinct low/high destinations for signed long multiplication. |
+| Register state, model v4 | Numeric tags share interval hull/intersection; unknown register alternatives cannot become zero. Retirement replaces sequential state, and writes invalidate stale comparison projections. |
+| Pipeline and control flow, model v4 | Full state identity, rejection of distinct live-state merging, cache recency committed at each actual fetch, and computed continuation checks. Data-only LDM continues normally; PC source operands remain separate from successor addresses. |
+| Timing and LP boundary, model v4 | Blocking LR/TDM request checks, exact clock conversions, checked cost sums, complete return redirects and explicit LP entry-layout validation. |
 | Build | Modern library/executable/test split and compatibility repairs for GHC 9.8.4; no hardcoded `/opt/local/lib`. |
 
 The public checker deliberately uses **reference replay**. The old traversal
@@ -66,16 +72,13 @@ equality and first-match position, so those blocks need a separate execution
 model indexed by instruction position. `--noreduce` can avoid that grouping,
 but does not remove the other completion and precision limits.
 
-This changes acceptance behavior materially. The earlier recovery accepted
-`mainwhile`; the frontier traversal instead preserves a feasible continuation
-when its pipeline memory state loses precision across iterations. It must
-report an unknown bound rather than infer completion from unchanged abstract
-values. The `memory5` diagnostic also returns unknown at a budget of `2000`
-in both reduction modes, although its independent concrete execution has five
-body traversals. Its register-valued stores use weak updates, and pipeline
-joins can retain this uncertainty. A justified strong/weak-update design is
-separate work, not part of the count repair. Historical successful WCETs do
-not establish completion of the new frontier.
+The frontier-only model at commit `7c59b9c` changed acceptance materially.
+Unlike the earlier recovery, it returned unknown for `mainwhile` instead of
+inferring completion from unchanged abstract values. It also returned unknown
+for the concrete five-iteration `memory5` at budget `2000` in both graph modes.
+Weak stores and joins with old pipeline memory kept a continuation feasible.
+These observations motivated the separate word-memory repair below; they
+remain historical results for that preceding model.
 
 The [frontier validation archive](../audit/2026-10-25/frontier-repair) contains
 the passing full regression log, concrete-oracle comparisons and CLI logs.
@@ -83,14 +86,105 @@ Sixteen configurations generated certificates and passed independent replay:
 four supported fixtures, two arbiters and two graph modes. Six LR configurations
 returned explicit unknown with no certificate: `memory5` and `mainwhile` at
 budget `2000`, and `constantloop` at budget `30`, each in both graph modes.
-The CLI regression also checks `mainwhile` with the original graph at budget
-`50`; this is distinct from the archived `2000`-transfer run.
+That model's CLI regression also checked `mainwhile` with the original graph
+at budget `50`; this was distinct from its archived `2000`-transfer run.
 
 The [count contract](LOOP_COUNT_CONTRACT.md) states the required relationship
 to concrete edge traversals and the conditional simulation argument. It retains
 the existing unfolding method, without adding a ranking-function engine.
 Successful fixture checks do not establish soundness of every instruction,
 memory operation, pipeline-state transformation or graph reduction.
+
+## Word-memory repair
+
+Model v3 adds `word-memory1` to the certificate identifier. Old model packets
+are rejected. One definite aligned word target is overwritten; multiple
+possible targets retain old and newly written values at each candidate.
+Cellwise memory joins use a checked numeric union. Memory-stage operations
+start from current committed data, and non-writing tasks cannot restore old
+snapshots at writeback. Multiple-register stores update only their addressed
+cells; loads consult current cells, and scalar stores invalidate overlapping
+load provenance without changing previously loaded register values.
+
+The [memory contract](MEMORY_UPDATE_CONTRACT.md) gives the containment argument,
+counterexamples to indiscriminate assignment and pipeline ownership conditions.
+`Bottom` remains an uninitialized marker, so the ordinary empty-set lattice
+bottom laws cannot simply be assumed for `DataMem`. Supported forms require
+aligned bounded word accesses and justified address coverage. Byte/halfword
+operations, ambiguous retirement and unsupported forms return explicit unknown.
+Multiple-register data restores turn uninitialized markers into the full word
+range, and an uninitialized control target is rejected. The loader explicitly
+sets an otherwise-unset initial `LR` to the root-return sentinel zero; a supplied
+initial `LR` is preserved. This declared initial-state convention remains a
+separate assumption from the initialized-word containment argument.
+
+The [memory-repair archive](../audit/2026-10-25/memory-repair) records this model
+separately, with a [source/executable manifest](../audit/2026-10-25/memory-repair/manifest.json),
+[passing full regression log](../audit/2026-10-25/memory-repair/regression.log) and
+[CLI results](../audit/2026-10-25/memory-repair/cli-results.json).
+Twenty-four configurations generate certificates and pass independent replay:
+`direct5`, `indirect5`, `branching5`, `nested3x2`, `memory5` and `mainwhile`, each
+under LR/TDM and original/reduced graphs, at budget `2000`. The constant loop
+still returns explicit unknown with no certificate at budget `30` in both
+graph modes. A real model-v2 certificate is also rejected by the new consumer.
+
+The [six original-graph count maps](../audit/2026-10-25/memory-repair/count-comparisons.json)
+exactly match their expected positive counts. Their
+[provenance](../audit/2026-10-25/memory-repair/oracle-results.json) distinguishes
+the five standalone fixtures evaluated by `concrete_counts.py` from the
+hand-derived `mainwhile` trace, which includes one call. `memory5` has five body
+traversals and six checks; `mainwhile` has three body traversals, four checks and
+one return from `loop` to `main`. Count regressions cover both graph modes.
+These finite results supersede neither the old archive nor the need for a
+general simulation proof.
+
+## Whole-analyzer soundness iteration
+
+Model v4 combines the earlier frontier and word-memory repairs with the local
+transformer and pipeline repairs listed above. Older certificates are rejected
+because their replay semantics differ. The [soundness contract](ANALYZER_SOUNDNESS.md)
+states the target theorem, gives local mathematical containment arguments and
+identifies the outstanding premises. Its proof chain does not depend on a
+benchmark acceptance rate.
+
+Two new counterexamples matter beyond numeric precision. A cache hit failed to
+update committed LRU recency, so a later access could be classified as a must-hit
+after its line should have been evicted. The cache now follows actual fetch
+transitions. Separately, the LP fixed its first sorted edge count to one even
+when that edge belonged to a helper called twice. The accepted layout now
+requires a single entry at `main`, program point zero, with no incoming edge
+and entry capacity one. Arbitrary procedure layouts require a revised
+entry/cost mapping before they can be accepted.
+
+Self-targeting branches expose an instruction-occurrence limitation: multiple
+in-flight copies can retain different comparison metadata while sharing the
+same instruction identity. A reproduced stale continuation is rejected by the
+actual-PC check. The regression suite separately checks that a terminating
+alternative does not discharge a different, still-live infinite loop. This
+rejection is a supported-language boundary, not an occurrence-preservation proof.
+
+The timing scope remains the declared blocking instruction-memory model with
+private data memory. Overlapping requests, invalid clocks and arithmetic
+overflow fail explicitly. Complete pipeline/cache simulation, coverage of
+elapsed cycles by retained timing charges, and their attribution to feasible
+LP execution vectors remain open obligations. Reference replay shares those
+obligations with the supplier.
+
+The [model-v4 archive](../audit/2026-10-26/soundness-repair) records a
+[passing full regression](../audit/2026-10-26/soundness-repair/regression.log),
+[24 successful supplier/replay configurations](../audit/2026-10-26/soundness-repair/cli-results.json),
+two explicit budget failures without certificates and rejection of an actual
+model-v3 certificate. The same six fixtures, two arbiters, two graph modes and
+budgets used for model v3 were retained. All
+[six original count maps](../audit/2026-10-26/soundness-repair/count-comparisons.json)
+match the expected traces; the count provenance distinguishes the five concrete
+oracle runs from the carried, hand-derived `mainwhile` trace. Timing estimates
+changed and are recorded separately; smaller estimates alone do not establish
+better accuracy. The [manifest](../audit/2026-10-26/soundness-repair/manifest.json)
+identifies the final source and executable hashes. Diagnostic cache, self-loop
+and entry-layout probes came from intermediate builds; their
+[provenance](../audit/2026-10-26/soundness-repair/probe-provenance.json) records
+that limitation separately from the final regression evidence.
 
 ## LP relaxation is intentional
 

@@ -248,7 +248,8 @@ independent replay, rejection with an insufficient budget, and absence of a new
 certificate on unknown results. A test timeout is treated as a test failure,
 not as the expected unknown diagnostic.
 
-The [full Cabal regression suite passed](../audit/2026-10-25/frontier-repair/regression.log).
+**Frontier-only validation, commit `7c59b9c`.** The
+[full Cabal regression suite passed](../audit/2026-10-25/frontier-repair/regression.log).
 The [archived CLI run](../audit/2026-10-25/frontier-repair/cli-results.json)
 records successful generation and independent replay for `direct5`, `indirect5`,
 `branching5` and `nested3x2` under both LR and TDM arbitration and both reduction
@@ -260,27 +261,44 @@ return-count summation. This does not imply equality of timing estimates:
 under LR, the branching fixture gives 418 with the original graph and 424 when reduced.
 Those figures are model outputs, not measurements of physical execution time.
 
-`memory5` remains unknown at a budget of `2000` in both modes, despite its
-concrete five body traversals. Conditional moves now wait for the CPSR hazard
-and preserve both old and assigned destinations when the abstract predicate
-admits both outcomes. With this correction, weak memory updates retain enough
-uncertainty to keep the loop feasible. Earlier prototype agreement for this
-fixture relied on the superseded predicate behavior and is not evidence for
-the final implementation. Selecting sound strong versus weak memory updates
-requires a separate design and proof; it is not folded into this repair.
+In that model, `memory5` remained unknown at a budget of `2000` in both modes,
+despite its concrete five body traversals. Corrected conditional moves waited
+for CPSR and preserved both possible predicate outcomes, exposing uncertainty
+from weak memory updates. Earlier prototype agreement depended on superseded
+predicate behavior and was not evidence for that implementation. The later
+[word-memory repair](MEMORY_UPDATE_CONTRACT.md) supplies a separate update and
+commit argument instead of changing the loop completion rule.
 
 The archived CLI run also records unknown with no certificate for `mainwhile`
 at a budget of `2000` in both modes. Its smaller CLI regression uses the
-original graph and a budget of `50`. The frontier retains a feasible
-continuation when pipeline memory joins lose precision. Reporting unknown is
-an intentional loss of coverage compared with the earlier recovery. Alongside
-`memory5`, the constant loop fails explicitly at a budget of `30` in both modes,
+original graph and a budget of `50`. That frontier retained a feasible
+continuation because pipeline memory joins lost precision. Reporting unknown
+was an intentional loss of coverage compared with the earlier recovery. Alongside
+`memory5`, the constant loop failed explicitly at a budget of `30` in both modes,
 giving six archived unknown/no-certificate configurations, all under LR.
 More budget is not a general precision repair, and an unknown result does not
 establish concrete nontermination. The
 [independent oracle results](../audit/2026-10-25/frontier-repair/oracle-results.json)
 separately record a repeating concrete state for the constant-loop fixture.
 Integrated logs remain separate from the immutable historical audit artifacts.
+
+**Word-memory model v3.** With the later memory repair, analysis and count tests
+complete `memory5` with five body traversals and six condition checks, and
+`mainwhile` with three body traversals, four checks and one return from `loop`
+to `main`, in both graph modes. Completion still requires exhausting all feasible
+frontiers; the old stability predicates have not been restored. The separate
+[CLI archive](../audit/2026-10-25/memory-repair/cli-results.json) records 24
+successful supplier/replay configurations: the preceding four positive
+fixtures plus `memory5` and `mainwhile`, under both arbiters and graph modes.
+Both constant-loop configurations still return explicit unknown without a
+certificate. The [count comparison](../audit/2026-10-25/memory-repair/count-comparisons.json)
+shows exact original-graph positive maps. Its
+[expected counts](../audit/2026-10-25/memory-repair/oracle-results.json) come from
+the independent singleton interpreter for five standalone fixtures and a
+separately hand-derived one-call trace for `mainwhile`; the Python interpreter
+does not support calls. Source identification and the complete regression run
+are recorded in the [manifest](../audit/2026-10-25/memory-repair/manifest.json)
+and [passing full regression log](../audit/2026-10-25/memory-repair/regression.log).
 
 The self-edge regression uses real parsed branch relations assembled into an
 explicit structured CFG. It shows that a completed alternative does not close

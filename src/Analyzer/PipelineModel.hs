@@ -18,7 +18,7 @@
 {-# LANGUAGE CPP #-}
 module Analyzer.PipelineModel ( WCET (..), FiveStagePipeline (..),
   blocked, operators, step, isDone, merge, keep, alreadyInPipe, branchInstr, removeStubs,
-  lrServerOff
+  fileToContext, cacheToContext, livePipelineState, lrServerOff
 ) where
 
 
@@ -57,6 +57,8 @@ import Data.Number.PartialOrd
 import System.IO.Unsafe
 import Data.IORef
 import Control.Monad.State hiding (lift,join)
+import Control.Monad (unless)
+import Control.Exception (evaluate)
 
 
 -- | The transition functions for each pipeline stage
@@ -99,22 +101,68 @@ latency = 1
 
 lr = False
 
+-- The supported timing model has integral clocks, a blocking request stream
+-- and one of the two configured TDM slots. Keep Double only for the existing
+-- certificate representation; conversion must not silently round a clock.
+timingUnknown :: String -> a
+timingUnknown message = error ("TIMING UNKNOWN: " ++ message)
+
+checkedTimingAdd :: String -> Int -> Int -> Int
+checkedTimingAdd label left right
+  | left < 0 || right < 0 = timingUnknown (label ++ ": negative cycle count")
+  | total > toInteger (maxBound :: Int) = timingUnknown (label ++ ": cycle count overflow")
+  | otherwise = fromInteger total
+  where total = toInteger left + toInteger right
+
+checkedTimingClock :: String -> Double -> Int
+checkedTimingClock label value
+  | isNaN value || isInfinite value = timingUnknown (label ++ ": nonfinite clock")
+  | value < 0 = timingUnknown (label ++ ": negative clock")
+  | toRational value > toRational (maxBound :: Int) = timingUnknown (label ++ ": clock outside Int range")
+  | fraction /= 0 = timingUnknown (label ++ ": fractional clock")
+  | otherwise = fromInteger whole
+  where (whole, fraction) = properFraction value :: (Integer, Double)
+
+timingClockDouble :: String -> Int -> Double
+timingClockDouble label value
+  | value < 0 = timingUnknown (label ++ ": negative clock")
+  | truncate result /= toInteger value = timingUnknown (label ++ ": clock is not exactly representable")
+  | otherwise = result
+  where result = fromIntegral value
+
+checkedTimingCpu :: Int -> Int
+checkedTimingCpu core
+  | core >= 1 && core <= tdma `div` slots = core
+  | otherwise = timingUnknown "processor has no configured TDM slot"
+
+timingContext :: String -> Int -> Double -> (Double, Double)
+timingContext label clock previous =
+  let now = timingClockDouble (label ++ " arrival") clock
+      prior = checkedTimingClock (label ++ " finish") previous
+  in now `seq` prior `seq` (now, previous)
+
 -- | The timing model is currently independent from the instruction.
 --   When upon a miss, export that to the caller using the adjoined boolean.
 instance Cost WCET where
   emptyCost = WCET { taskcycles = 0, cpu = 0, arrival = Nothing, finish = Nothing, delay = 0, busy = False }
 
   start c t
-    = WCET { taskcycles = 0, cpu = c, arrival = Nothing, finish = Just 0, delay = 0, busy = False}
+    = let core = checkedTimingCpu c
+          clock = timingClockDouble "initial clock" t
+      in core `seq` clock `seq`
+         WCET { taskcycles = 0, cpu = core, arrival = Nothing, finish = Just 0, delay = 0, busy = False}
 
   reset t b w
-    = w { arrival = Just (fromIntegral t), taskcycles = 0 , finish = Just b }
+    = case timingContext "reset" t b of
+        (now, prior) -> w { arrival = Just now, taskcycles = 0, finish = Just prior }
 
   flushed t w
-    = w { arrival = Just (fromIntegral t), taskcycles = 0, delay = 0 }
+    = let now = timingClockDouble "flush clock" t
+      in now `seq` w { arrival = Just now, taskcycles = 0, delay = 0 }
 
   update t b w
-    = w { arrival = Just (fromIntegral t), finish = Just b }
+    = case timingContext "update" t b of
+        (now, prior) -> w { arrival = Just now, finish = Just prior }
 
   infeasible w
     =  w -- { taskcycles = 0 }
@@ -122,60 +170,57 @@ instance Cost WCET where
   fetchFailed w
     = w { taskcycles = 0 }
 
-  sharedAccess w@WCET { taskcycles = cycles, arrival = Just ta, cpu = c, finish = Just f, delay = d}
+  sharedAccess w@WCET { taskcycles = cycles, arrival = Just arrivalTime, cpu = c, finish = Just previousFinish }
     = do
+      ta <- evaluate (checkedTimingClock "request arrival" arrivalTime)
+      f <- evaluate (checkedTimingClock "previous request finish" previousFinish)
+      core <- evaluate (checkedTimingCpu c)
+      unless (f <= ta) $
+        ioError (userError "TIMING UNKNOWN: overlapping requests violate the blocking timing model")
       usingTDM <- readIORef lrServerOff
-      (d, b, tf) <-
-              if not usingTDM --lr
-                 then do
-                      let ts =  max (ta + latency) f
-                          busy = f >= ta + latency
-                          tf = ts + (1/rate)
-                          delay = if busy then 1/rate else 1/rate + latency --tf - ta
-                      return (delay, busy, tf)
+      let phase = ta `mod` tdma
+          slotStart = slots * (core - 1)
+          slotEnd = slotStart + slots - 1
+          wait = if slotStart <= phase && phase <= slotEnd
+                   then 0 else (slotStart - phase) `mod` tdma
+          -- f <= ta implies max(ta + latency, f) = ta + latency.
+          -- With latency=1, rate=1/2 and unit requests, the LR delay is 3.
+          d = if usingTDM then wait + 1
+                else checkedTimingClock "configured LR delay" (latency + 1 / rate)
+      total <- evaluate (checkedTimingAdd "request cost" cycles d)
+      finishClock <- evaluate (checkedTimingAdd "request finish" ta d)
+      exactFinish <- evaluate (timingClockDouble "request finish" finishClock)
+      return w { taskcycles = total, finish = Just exactFinish, delay = d, busy = False }
 
-                 else do
-                      let ts =  (round ta) `mod` tdma
-                          start = slots * (c-1)
-                          end = start + slots - 1
-                          tf =  if  start <= ts && ts <= end
-                                    then 0
-                                    else if ts < start
-                                            then start - ts
-                                            else tdma - ts + start
-                      return (fromIntegral (tf+1), False, 0)
-
-      return w { taskcycles = cycles + round d,
-                 finish = if b then Just (d + tf) else Just (ta + d),
-                 delay = round d, busy = b }
+  sharedAccess _ = ioError (userError "TIMING UNKNOWN: request lacks arrival or previous finish")
 
   prevSharedAccess w
     = finish w
 
   fetchedInstr w@WCET { taskcycles = cycles,
   arrival = t }
-    = w { taskcycles = succ cycles } -- , finish = Nothing}
+    = w { taskcycles = checkedTimingAdd "fetch" cycles 1 }
 
   structHazard w@WCET { taskcycles = cycles }
-    = w { taskcycles = succ cycles  }
+    = w { taskcycles = checkedTimingAdd "structural hazard" cycles 1 }
 
   decodedOps w@WCET { taskcycles = cycles }
-    = w { taskcycles = succ cycles  }
+    = w { taskcycles = checkedTimingAdd "decode" cycles 1 }
 
   dataHazard w@WCET { taskcycles = cycles}
-    = w { taskcycles = succ cycles }
+    = w { taskcycles = checkedTimingAdd "data hazard" cycles 1 }
 
   executedALU w@WCET { taskcycles = cycles }
-    = w { taskcycles = succ cycles  }
+    = w { taskcycles = checkedTimingAdd "execute" cycles 1 }
 
   memoryExchange w@WCET { taskcycles = cycles }
-    = w { taskcycles = succ cycles  }
+    = w { taskcycles = checkedTimingAdd "memory" cycles 1 }
 
   writeBack w@WCET { taskcycles = cycles }
-    = w { taskcycles = succ cycles  }
+    = w { taskcycles = checkedTimingAdd "writeback" cycles 1 }
 
   constantBound bound w@WCET { taskcycles = cycles }
-    =  w { taskcycles = cycles + bound }
+    = w { taskcycles = checkedTimingAdd "constant duration" cycles bound }
 
   relative c = taskcycles c
   --absolute c = arrival c
@@ -445,33 +490,27 @@ isDone
       -> (PState a)
       -> IO (Maybe Task)
 
-isDone instr s@PState { mem, shared, coords = Coord state }
-  = let  s1 = getElem 0 state
-         s2 = getElem 1 state
-         s3 = getElem 2 state
-         check at@AbsTaskState { stage = WB, task } = if processing task == instr then True else False
-         check _ = False
-         multiple = List.length (List.filter (\b -> b == True) (Data.Vec.toList (during WB state))) >1
-    in if  check s1  && not (check s2) && not (check s3) && not multiple
-           then let at@AbsTaskState { property = cycles, stage = WB, task = Done s} = s1
-                    shared' = join  shared (taskShared s)
-                    mem' = join  mem (taskMemory s)
-                    s' = s { taskMemory = mem', taskShared = shared'}
-                in return $ Just s'
-           else if  check s2 && not (check s1) && not (check s3) && not multiple
-                     then let at@AbsTaskState { property = cycles, stage = WB, task = Done s} = s2
-                              shared' = join  shared (taskShared s)
-                              mem' = join  mem (taskMemory s)
-                              s' = s { taskMemory = mem', taskShared = shared'}
-                          in return $ Just s'
-                     else if  check s3 &&  not (check s1) &&  not (check s2) && not multiple
-                              then do
-                                   let at@AbsTaskState {property = cycles, stage = WB, task = Done s } = s3
-                                       shared' = join  shared (taskShared s)
-                                       mem' = join  mem (taskMemory s)
-                                       s' = s { taskMemory = mem', taskShared = shared'}
-                                   return $ Just s'
-                              else return $ Nothing
+isDone instr s@PState { mem, shared, coords }
+  = do
+    completed <- completedWriteback coords
+    case completed of
+      Just task | taskInstr task == instr ->
+        -- fileToContext has already committed this cycle's data-memory effect.
+        -- A task's older snapshot must not be joined back into that post-state.
+        return $ Just task { taskMemory = join mem (taskMemory task),
+                             taskShared = shared }
+      _ -> return Nothing
+
+-- The pipeline has one architectural writeback at a time. There is no
+-- justified ordering for two simultaneous completions, so refuse to select one
+-- by vector position or to merge their sequential effects.
+completedWriteback :: Coord a -> IO (Maybe Task)
+completedWriteback (Coord states) =
+  case [task state | state <- Data.Vec.toList states, stage state == WB] of
+    [] -> return Nothing
+    [Done task] -> return (Just task)
+    [_] -> ioError (userError "MEMORY UNKNOWN: writeback stage contains an unfinished task")
+    _ -> ioError (userError "MEMORY UNKNOWN: simultaneous writebacks have no defined commit order")
 
 
 step
@@ -484,9 +523,11 @@ step label i state@PState { targets = t }
   =  do
      d <- next state
      e <- apply state d
-     g <- flush i (timeToContext e)
-     f <- cacheToContext g
-     a <- cpsrToContext f
+     -- A fetch changes the cache even if its task is then flushed by a branch.
+     -- Identify new accesses from the transition, not a task's elapsed cost.
+     f <- cacheToContext state (timeToContext e)
+     g <- flush i f
+     a <- cpsrToContext g
      b <- pcToContext i a
      c <- fileToContext b
      return c
@@ -548,30 +589,27 @@ merge
 
 merge
    = do
-     (i:is) <- gets simInstrs
      cpu@CPU{ memory, multi, active = (parent, child), stable, parallel } <- gets simCPU
      let core@Core {registers, pipeline = pipe, instrMem}
             = if   Map.member child multi
                    then multi Map.! child
                    else error $ "child not found <Merge> " ++ show child ++ "\n"
 
-     let  localpipe = filter (alreadyInPipe (i:is)) pipe
-          branchs = filter branchInPipe pipe
+     -- A maximum elapsed cost is not a simulation of the other states: their
+     -- registers, pending instructions and caches can lead to different work.
+     -- Frontier supplies exactly one live state; permit only exact duplicate
+     -- copies at this API boundary, never an arbitrary selected alternative.
+     current <- liftIO (livePipelineState pipe)
+     let cleared = clearInfeasible current
+     return cleared { regfile = registers, shared = memory,
+                      stableP = stable, parallelP = parallel }
 
-          updated = List.map merge (List.sort (List.nub (localpipe ++ branchs)))
-
-          merge s@PState{ mem = m}
-            =  let s' = clearInfeasible s
-               in  s' { regfile = registers, shared = memory,
-                        stableP = stable, parallelP = parallel }
-     case pipe of
-          p:[] -> return $ (merge p)
-          _ -> if  List.null updated
-                   then  return $ (merge (List.last pipe))
-                   else  --if alternative
-                         --   then  return (keep, states)
-                         --   else
-                         return $ (List.maximum updated)
+livePipelineState :: Eq a => Pipeline a -> IO (PState a)
+livePipelineState [] =
+  ioError (userError "PIPELINE UNKNOWN: no live pipeline state")
+livePipelineState (current:others)
+  | List.all (== current) others = return current
+  | otherwise = ioError (userError "PIPELINE UNKNOWN: distinct live pipeline alternatives require separate execution")
 
 
 
@@ -652,7 +690,7 @@ branchInstr (Bhi _) = True
 branchInstr (Bhs _) = True
 branchInstr (B _) = True
 branchInstr (Bl _) = True
-branchInstr (Ldmfd _ _) = True
+branchInstr (Ldmfd _ (Mrg regs)) = any (`elem` regs) [PC,R15]
 branchInstr _ = False
 
 
@@ -661,30 +699,35 @@ timeToContext
  -> (PState a)
 
 timeToContext s@PState { simtime = t, coords = Coord state, busytime, busyPeriods = b }
- = let  f acc at@AbsTaskState { property = p }
-              = (prevSharedAccess p):acc
+ = let  tick = checkedTimingAdd "pipeline clock" t 1
+        exactTick = timingClockDouble "pipeline clock" tick
+        finishOf p = case prevSharedAccess p of
+          Just value -> checkedTimingClock "pipeline request finish" value
+          Nothing -> timingUnknown "pipeline task lacks a request-finish clock"
+        f acc at@AbsTaskState { property = p }
+              = finishOf p : acc
 
         z acc at@AbsTaskState { property = p, stage = FI, task = Stalled Structural _ _}
-              = (round (fromJust (prevSharedAccess p))):acc
-        z acc at =(succ t):acc
+              = finishOf p : acc
+        z acc at = tick : acc
 
 
         g (acc, t) at@AbsTaskState { stage = FI, task = Stalled Structural _ _, property = p }
-                      = if isBusy p then (succ acc, succ t) else (acc, succ t)
+                      = let requests = checkedTimingAdd "request statistics" t 1
+                        in if isBusy p
+                             then (checkedTimingAdd "busy-request statistics" acc 1, requests)
+                             else (acc, requests)
         g acc at = acc
-
-        h acc at@AbsTaskState { stage = FI, task = Stalled Structural _ _, property = p }
-              = (round . fromJust . prevSharedAccess) p
-        h acc at = succ acc
 
         arrival' = List.maximum $ Data.Vec.foldl z [] state
 
-        busy = case List.maximum $ Data.Vec.foldl f [] state of
-                    Just b -> b
+        busy = timingClockDouble "pipeline latest finish"
+                 (List.maximum (Data.Vec.foldl f [] state))
 
         periods = Data.Vec.foldl g b state
 
-   in s { busytime = busy, busyPeriods =  periods, simtime = arrival'}
+   in exactTick `seq` arrival' `seq` busy `seq`
+        s { busytime = busy, busyPeriods = periods, simtime = arrival'}
 
 
 
@@ -693,39 +736,59 @@ fileToContext
  :: (PState a)
  -> IO (PState a)
 
-fileToContext s@PState {regfile, shared, coords = Coord state }
+fileToContext s@PState {regfile, shared, coords}
  = do
-   let  f (r, s) at@AbsTaskState { stage = WB, task = Done task }
-          = let file' = join r (taskRegisters task)
-                sm' = join s (taskShared task)
-            in (file', sm')
-        f (r, s) _  = (r, s)
-        (file', sm') = Data.Vec.foldl f (regfile, shared) state
-   return s { regfile = file', shared = sm' }
+   completed <- completedWriteback coords
+   case completed of
+     Nothing -> return s
+     Just task ->
+       -- MEM starts from the current committed memory. A writer's result is
+       -- its sequential post-state, not another control-flow alternative.
+       -- Other instructions cannot restore an old fetch/decode snapshot.
+       let shared' = if writesSharedMemory (taskInstr task)
+                       then taskShared task else shared
+       -- Registers have the same chronological ownership: MEM rebases the
+       -- task on the current file and then applies its executed operand stubs.
+       -- Joining the old file here would reintroduce overwritten values/PCs.
+       in return s { regfile = taskRegisters task, shared = shared' }
+
+writesSharedMemory :: Instruction -> Bool
+writesSharedMemory (Str _ _) = True
+writesSharedMemory (Strb _ _) = True
+writesSharedMemory (Strh _ _) = True
+writesSharedMemory (Strsh _ _) = True
+writesSharedMemory (Stmfd _ _) = True
+writesSharedMemory (Stmia _ _) = True
+-- Load-multiple may change the legacy stack bookkeeping as well as registers.
+writesSharedMemory (Ldmfd _ _) = True
+writesSharedMemory (Ldmia _ _) = True
+writesSharedMemory _ = False
 
 
 
 cacheToContext
- :: (Cost a) => (PState a)
+ :: PState a
+ -> PState a
  -> IO (PState a)
 
-cacheToContext  s@PState { mem, coords = Coord state }
- = do
-   let f (m,t) at@AbsTaskState { property = p, stage = FI, task = Fetched task _  }
-          = let t' = relative p
-            in if  t' > t
-                   then (taskMemory task, t')
-                   else (m, t')
-
-       f (m, t) at@AbsTaskState { property = p, stage = FI, task = Stalled Structural task _  }
-          = let t' = relative p
-            in if  t' > t
-                   then (taskMemory task, t')
-                   else (m, t')
-       f (m, t) _ = (m, t)
-
-       (mem', t') = Data.Vec.foldl f (mem, 0) state
-   return s { mem = mem' }
+cacheToContext before after =
+  case List.concatMap newAccess (List.zip (slots before) (slots after)) of
+    [] -> return after { mem = mem before }
+    [memory] -> return after { mem = memory }
+    _ -> ioError (userError "PIPELINE UNKNOWN: simultaneous instruction fetches have no defined cache order")
+  where
+    slots state = let Coord states = coords state in Data.Vec.toList states
+    startsFetch AbsTaskState { stage = FI, task = Ready _ } = True
+    startsFetch AbsTaskState { stage = WB, task = Done _ } = True
+    startsFetch _ = False
+    newAccess (old, new)
+      | startsFetch old = case new of
+          AbsTaskState { stage = DI, task = Fetched fetched _ } -> [taskMemory fetched]
+          AbsTaskState { stage = FI, task = Stalled Structural fetched _ } -> [taskMemory fetched]
+          _ -> []
+      -- A previous miss progressing from FI/Stalled to DI/Fetched has already
+      -- committed its access. Replaying that snapshot could undo a newer one.
+      | otherwise = []
 
 
 
@@ -934,7 +997,7 @@ regular vec@PState { simtime = t, nextpc, cpsr, regfile, mem, shared} hazards DI
               in List.foldl update stub (names (taskInstr task))
 
          contextCpsr task
-            = task  { taskCpsr = cpsr }
+            = task  { taskCpsr = cpsr, taskShared = shared }
 
      \ cycles state ->
        do
@@ -966,10 +1029,12 @@ regular vec@PState { simtime = t, stableP } hazards EX
                                            stage = EX, task = Stalled Structural task s }
 
 
-regular vec@PState { simtime = t, nextpc, cpsr, regfile, mem, stableP } _ MEM
+regular vec@PState { simtime = t, nextpc, cpsr, regfile, mem, shared, stableP } _ MEM
    = \ cycles (Executed task s) ->
         do
-        let task' = task { taskRegisters = regfile}
+        -- Data memory is read at MEM, after earlier cycles have committed.
+        -- Fetch/decode snapshots can predate an intervening store.
+        let task' = task { taskRegisters = regfile, taskShared = shared }
         wb <- memoryInstr cycles stableP task' s
         return wb
 

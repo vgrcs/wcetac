@@ -1,0 +1,5 @@
+
+READING ASSEMBLER /tmp/wcetac-memory-cli-evidence-08pv6soo/inputs/constantloop.s
+
+USING THE LR-SERVER ABSTRACTION
+wcetac: user error (LOOP BOUND UNKNOWN: exploration budget exhausted after 30 transfers)
