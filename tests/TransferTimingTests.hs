@@ -296,6 +296,64 @@ testPcOperandPartitions = forM_ [False,True] $ \tdm -> do
         (\current -> current {instrMem = cached, pipeline = [before {mem = cached}]})
         (snd (active initial)) (multi initial)}
 
+testNewAluPartitions :: IO ()
+testNewAluPartitions = forM_ [False,True] $ \tdm -> do
+  writeIORef lrServerOff tdm
+  forM_ [False,True] $ \warm -> do
+    inverted <- load ["mvn r0, pc", "mvn r0, r0", "mvn r0, r0",
+                      "bic sl, r0, #3", "mov r2, r10",
+                      "mov r4, #4", "mov r5, #5", "mov r6, #6"]
+    initial <- if warm then do
+      before <- endpoint inverted
+      cached <- foldM (\memory address -> do
+        (_,_,updated) <- readMemInstrWord memory address
+        pure updated) (mem before) [0,4..28]
+      pure inverted {multi = Map.adjust
+        (\current -> current {instrMem = cached,pipeline = [before {mem = cached}]})
+        (snd (active inverted)) (multi inverted)}
+      else pure inverted
+    let invertAgain = Mvn (Reg R0) (Reg R0)
+    final <- checkPartitions ("MVN/BIC PC, aliases and repeated occurrences " ++ show (tdm,warm)) initial
+      [Mvn (Reg R0) (Reg PC),invertAgain,invertAgain,Bic (Reg SL) (Reg R0) (Con 3)]
+      (Mov (Reg R2) (Reg R10))
+    check "repeated MVN and BIC lost the instruction-local PC or subsequent dependency"
+      (getReg (registers (core final)) R2 == RegVal (fromInteger (-8),fromInteger (-8)))
+
+  pcMask <- load ["bic r0, pc, #3", "mvn r1, #0", "bic r2, r1, pc",
+                  "mov r3, r2", "mov r4, #4", "mov r5, #5", "mov r6, #6"]
+  pcMaskEnd <- checkPartitions "BIC with PC in each source position" pcMask
+    [Bic (Reg R0) (Reg PC) (Con 3),Mvn (Reg R1) (Con 0),
+     Bic (Reg R2) (Reg R1) (Reg R15)] (Mov (Reg R3) (Reg R2))
+  check "BIC used a retired PC rather than its occurrence's source PC"
+    (getReg (registers (core pcMaskEnd)) R0 == RegVal (4,4) &&
+     getReg (registers (core pcMaskEnd)) R3 == RegVal (fromInteger (-13),fromInteger (-13)))
+
+  predicated <- load ["cmp r0, #0", "movlt sl, pc", "movge r1, pc",
+                       "add r2, r10, r1", "mov r4, #4", "mov r5, #5", "mov r6, #6"]
+  let initialized = predicated {multi = Map.adjust
+        (\current -> current {registers = setReg
+          (setReg (registers current) R0 (RegVal (fromInteger (-1),fromInteger (-1))))
+          R1 (RegVal (11,11))}) (snd (active predicated)) (multi predicated)}
+  predicatedEnd <- checkPartitions "conditional PC operands following CMP" initialized
+    [Cmp (Reg R0) (Con 0),Movlt (Reg SL) (Reg PC),Movge (Reg R1) (Reg R15)]
+    (Add (Reg R2) (Reg R10) (Reg R1))
+  check ("conditional moves must preserve both local PC reads and skipped values: " ++
+         show [(register,getReg (registers (core predicatedEnd)) register)
+              | register <- [R0,R1,R10,R2,CPSR]])
+    (map (fromValue . getReg (registers (core predicatedEnd))) [R1,R10,R2] ==
+       [(11,11),(8,8),(19,19)])
+
+  uncertain <- load ["cmp r0, #0", "movlt r1, #7", "mov r2, r1",
+                     "mov r4, #4", "mov r5, #5", "mov r6, #6"]
+  let alternatives = uncertain {multi = Map.adjust
+        (\current -> current {registers = setReg
+          (setReg (registers current) R0 (RegVal (fromInteger (-1),1)))
+          R1 (RegVal (3,3))}) (snd (active uncertain)) (multi uncertain)}
+  uncertainEnd <- checkPartitions "uncertain conditional assignment following CMP" alternatives
+    [Cmp (Reg R0) (Con 0),Movlt (Reg R1) (Con 7)] (Mov (Reg R2) (Reg R1))
+  check "subsequent read lost the skipped or executed conditional assignment"
+    (getReg (registers (core uncertainEnd)) R2 == RegVal (3,7))
+
 -- Importing the architectural resources is also used between instructions
 -- inside one graph edge. Infeasibility markers in pending tasks belong to
 -- that execution and must survive; graph-edge clearing has a separate role.
@@ -375,6 +433,7 @@ runTransferTimingTests = bracket (readIORef lrServerOff) (writeIORef lrServerOff
     testOrdinaryInstructions
     testCompositionPartitions
     testPcOperandPartitions
+    testNewAluPartitions
     testInstructionMemoryBoundary
     testResourceImportPreservesPendingState
     testSummaryCharge

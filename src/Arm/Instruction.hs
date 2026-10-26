@@ -191,132 +191,197 @@ instance Show Instruction where
   show (Ann3 _ _ _)  = "annotation"
 
 
--- | Get the names of the operands involved
-names
-  :: Instruction
-  -> [RegisterName]
+-- | One operand contract for ALU dependency tracking and execution.  The
+-- dependencies include destinations because the pipeline reserves all registers
+-- in the instruction's stub, and predicated writes must retain the old value.
+-- CPSR occurs only as implicit control state, never as a numeric operand.
+data AluOperands = AluOperands
+  { aluDependencies :: [RegisterName]
+  , aluDestinations :: [RegisterName]
+  } deriving (Eq, Show)
 
-names (Add (Reg reg1) (Reg reg2) (Con c)) = nub [reg1, reg2]
-names (And (Reg reg1) (Reg reg2) (Con c)) = nub [reg1, reg2]
-names (Orr (Reg reg1) (Reg reg2) (Reg reg3)) = nub [reg1, reg2, reg3]
-names (Eor (Reg reg1) (Reg reg2) (Reg reg3)) = nub [reg1, reg2, reg3]
-names (Add (Reg reg1) (Reg reg2) (Reg reg3)) = nub [reg1, reg2, reg3]
-names (Mul (Reg reg1) (Reg reg2) (Reg reg3)) = nub [reg1, reg2, reg3]
-names (SMul (Reg reg1) (Reg reg2) (Reg reg3) (Reg reg4)) = nub [reg1, reg2, reg3, reg4]
-names (Sub (Reg reg1) (Reg reg2) (Reg reg3)) = nub [reg1, reg2, reg3]
-names (Rsb (Reg reg1) (Reg reg2) (Reg reg3)) = nub [reg1, reg2, reg3]
-names (Rsb (Reg reg1) (Reg reg2) (Con c)) = nub [reg1, reg2]
-names (Sub (Reg reg1) (Reg reg2) (Con c)) = nub [reg1, reg2]
-names (Mov (Reg reg1) (Con con)) = [reg1]
-names (Movne (Reg reg1) (Con con)) = [reg1, CPSR]
-names (Movls (Reg reg1) (Con con)) = [reg1, CPSR]
-names (Moveq (Reg reg1) (Con con)) = [reg1, CPSR]
-names (Movge (Reg reg1) (Reg reg2)) = [reg1, reg2, CPSR]
-names (Movhi (Reg reg1) (Con con)) = [reg1, CPSR]
-names (Mov (Reg reg1) (Reg reg2)) = [reg1, reg2]
-names (Mov (Reg reg1) (ArithShiftL reg2 _)) = [reg1, reg2]
-names (Mov (Reg reg1) (ArithShiftR reg2 _)) = [reg1, reg2]
-names (Mov (Reg reg1) (ArithRegShiftL reg2 reg3)) = [reg1, reg2, reg3]
-names (Mov (Reg reg1) (ArithRegShiftR reg2 reg3)) = [reg1, reg2, reg3]
-names (Mov (Reg reg1) (BinShiftL reg2 _)) = [reg1, reg2]
-names (Mov (Reg reg1) (BinShiftR reg2 _)) = [reg1, reg2]
-names (Mvn (Reg reg1) (Con con)) = [reg1]
-names (Mvn (Reg reg1) (Reg reg2)) = [reg1, reg2]
-names (Beq _) = [CPSR]
-names (Bne _) = [CPSR]
-names (Bge _) = [CPSR]
-names (Ble _) = [CPSR]
-names (Bgt _) = [CPSR]
-names (Blt _) = [CPSR]
-names (Blo _) = [CPSR]
-names (Bls _) = [CPSR]
-names (Bhi _) = [CPSR]
-names (Bhs _) = [CPSR]
-names (Bx (Reg reg1)) = [reg1]
-names (B _) = []
-names (Bl _) = []
-names (Cmp (Reg reg1) (Con c)) = [reg1, CPSR]
-names (Cmp (Reg reg1) (Reg reg2)) = nub [reg1, reg2, CPSR]
-names (Str (Reg reg1) (Ind reg2))  = nub [reg1, reg2]
-names (Str (Reg reg1) (Bas reg2 _))  = nub [reg1, reg2]
-names (Strh (Reg reg1) (Bas reg2 _))  = nub [reg1, reg2]
-names (Strh (Reg reg1) (Ind reg2))  = nub [reg1, reg2]
-names (Str (Reg reg1) (BasShift baseReg (ArithShiftL shiftReg bits)))  = nub [reg1, baseReg, shiftReg]
-names (Strb (Reg reg1) (BasShift baseReg (Reg shiftReg)))  = nub [reg1, baseReg, shiftReg]
-names (Strb (Reg reg1) (Bas baseReg _))  = nub [reg1, baseReg]
-names (Strb (Reg reg1) (Ind reg2))  = nub [reg1, reg2]
-names (Swi _)  = []
-names (Nop)  = []
-names (Printf _)  = []
-names (PThreadCreate _)  = []
-names (PThreadExit _)  = []
-names (Exit _)  = []
-names (Ldr (Reg reg1) (Con _)) = [reg1]
-names (Ldr (Reg reg1) (Ind reg2)) = nub [reg1, reg2]
-names (Ldr (Reg reg1) (Bas reg2 _)) = nub [reg1, reg2]
-names (Ldr (Reg reg1) (Aut (Bas reg2 _))) = nub [reg1, reg2]
-names (Ldr (Reg reg1) (BasShift r1 (ArithShiftL r2 _))) = nub [reg1, r1, r2]
-names (Ldr (Reg reg1) (BasShift r1 (ArithShiftR r2 _))) = nub [reg1, r1, r2]
-names (Ldr (Reg reg1) (BasShift r1 (BinShiftL r2 _))) = nub [reg1, r1, r2]
-names (Ldr (Reg reg1) (BasShift r1 (BinShiftR r2 _))) = nub [reg1, r1, r2]
-names (Ldr (Reg reg1) (BasShift r1 (Reg r2))) = nub [reg1, r1, r2]
+-- | Nothing identifies a non-ALU instruction; a recognized but unsupported ALU
+-- form carries an explanation.  Encoding roundtrips are a separate obligation:
+-- the historical representation can express forms absent from these semantics.
+aluOperands :: Instruction -> Maybe (Either String AluOperands)
+aluOperands instruction = case instruction of
+  Add a b c -> Just (binary a b c)
+  Sub a b c -> Just (binary a b c)
+  Rsb a b c -> Just (binary a b c)
+  And a b c -> Just (binary a b c)
+  Orr a b c -> Just (binary a b c)
+  Eor a b c -> Just (binary a b c)
+  Bic a b c -> Just (binary a b c)
+  Mul a b c -> Just $ do
+    destination <- numericRegister a
+    left <- numericRegister b
+    right <- numericRegister c
+    pure (operands [destination, left, right] [destination])
+  SMul a b c d -> Just $ do
+    low <- numericRegister a
+    high <- numericRegister b
+    left <- numericRegister c
+    right <- numericRegister d
+    if low == high
+      then Left "long multiply requires distinct destination registers"
+      else pure (operands [low, high, left, right] [low, high])
+  Mov a b -> Just $ do
+    destination <- numericRegister a
+    source <- moveSource b
+    pure (operands (destination : source) [destination])
+  Mvn a b -> Just (unary False a b)
+  Movlt a b -> Just (unary True a b)
+  Movne a b -> Just (unary True a b)
+  Moveq a b -> Just (unary True a b)
+  Movls a b -> Just (unary True a b)
+  Movhi a b -> Just (unary True a b)
+  Movge a b -> Just (unary True a b)
+  Movcs _ _ -> Just (Left "MOVCS predicate is unsupported")
+  Movcc _ _ -> Just (Left "MOVCC predicate is unsupported")
+  Cmp a b -> Just $ do
+    left <- numericRegister a
+    right <- registerOrConstant b
+    if R15 `elem` (left : right)
+      then Left "PC comparison projection is unsupported"
+      else pure (operands (left : right ++ [CPSR]) [CPSR])
+  _ -> Nothing
+  where
+    canonical = nub . map canonicalRegister
+    operands dependencies destinations =
+      AluOperands (canonical dependencies) (canonical destinations)
 
-names (Ldrb (Reg reg1) (Con _)) = [reg1]
-names (Ldrb (Reg reg1) (Ind reg2)) = nub [reg1, reg2]
-names (Ldrb (Reg reg1) (Bas reg2 _)) = nub [reg1, reg2]
-names (Ldrb (Reg reg1) (Aut (Bas reg2 _))) = nub [reg1, reg2]
-names (Ldrb (Reg reg1) (BasShift r1 (ArithShiftL r2 _))) = nub [reg1, r1, r2]
-names (Ldrb (Reg reg1) (BasShift r1 (ArithShiftR r2 _))) = nub [reg1, r1, r2]
-names (Ldrb (Reg reg1) (BasShift r1 (BinShiftL r2 _))) = nub [reg1, r1, r2]
-names (Ldrb (Reg reg1) (BasShift r1 (BinShiftR r2 _))) = nub [reg1, r1, r2]
-names (Ldrb (Reg reg1) (BasShift r1 (Reg r2))) = nub [reg1, r1, r2]
+    numericRegister (Reg register)
+      | canonicalRegister register /= CPSR = Right (canonicalRegister register)
+      | otherwise = Left "CPSR cannot be a numeric ALU operand or destination"
+    numericRegister _ = Left "ALU register operand is required"
 
-names (Ldrh (Reg reg1) (Con _)) = [reg1]
-names (Ldrh (Reg reg1) (Ind reg2)) = nub [reg1, reg2]
-names (Ldrh (Reg reg1) (Bas reg2 _)) = nub [reg1, reg2]
-names (Ldrh (Reg reg1) (Aut (Bas reg2 _))) = nub [reg1, reg2]
-names (Ldrh (Reg reg1) (BasShift r1 (ArithShiftL r2 _))) = nub [reg1, r1, r2]
-names (Ldrh (Reg reg1) (BasShift r1 (ArithShiftR r2 _))) = nub [reg1, r1, r2]
-names (Ldrh (Reg reg1) (BasShift r1 (BinShiftL r2 _))) = nub [reg1, r1, r2]
-names (Ldrh (Reg reg1) (BasShift r1 (BinShiftR r2 _))) = nub [reg1, r1, r2]
-names (Ldrh (Reg reg1) (BasShift r1 (Reg r2))) = nub [reg1, r1, r2]
+    registerOrConstant (Con _) = Right []
+    registerOrConstant operand@(Reg _) = (:[]) <$> numericRegister operand
+    registerOrConstant _ = Left "ALU source must be a register or constant"
 
-names (Ldrsh (Reg reg1) (Bas reg2 _)) =  nub  ([reg1, reg2])
-names (Stmfd op1 (Mrg regList)) =  let r = case op1 of
-                                                Aut (Reg r) -> r
-                                                Reg r -> r
-                                   in r : regList
-names (Stmia op1 (Mrg regList)) =  let r = case op1 of
-                                                Aut (Reg r) -> r
-                                                Reg r -> r
-                                   in r : regList
-names (Ldmfd op1 (Mrg regList)) =  let r = case op1 of
-                                                Aut (Reg r) -> r
-                                                Reg r -> r
-                                   in r : regList
+    binary a b c = do
+      destination <- numericRegister a
+      left <- numericRegister b
+      right <- registerOrConstant c
+      pure (operands (destination : left : right) [destination])
 
-names (PthreadMutexLock  _) = []
-names (PthreadCondWait  _) = []
-names (PthreadMutexUnlock  _) = []
-names (PthreadMutexDestroy  _) = []
-names (PthreadCondSignal  _) = []
-names (PthreadMutexattrInit  _) = []
-names (PthreadMutexattrSetpshared  _) = []
-names (ShmOpen  _) = []
-names (ShmUnlink  _) = []
-names (Ftruncate  _) = []
-names (Mmap  _) = []
-names (Munmap  _) = []
-names (PthreadMutexInit  _) = []
-names (PthreadMutexattrDestroy   _) = []
-names (Fork  _) = []
-names (Waitpid  _) = []
-names (Generic  _) = [R13,R11]
+    unary conditional a b = do
+      destination <- numericRegister a
+      source <- registerOrConstant b
+      let control = if conditional then [CPSR] else []
+      pure (operands (destination : source ++ control) [destination])
+
+    moveSource (ArithShiftL register amount) = immediateShift register amount 0 31
+    moveSource (BinShiftL register amount) = immediateShift register amount 0 31
+    moveSource (ArithShiftR register amount) = immediateShift register amount 1 32
+    moveSource (BinShiftR register amount) = immediateShift register amount 1 32
+    moveSource (ArithRegShiftL value amount) = registerShift value amount
+    moveSource (ArithRegShiftR value amount) = registerShift value amount
+    moveSource operand = registerOrConstant operand
+
+    immediateShift register amount lo hi
+      | amount < lo || amount > hi = Left "MOV immediate shift amount is unsupported"
+      | otherwise = (:[]) <$> numericRegister (Reg register)
+    registerShift value amount = do
+      valueRegister <- numericRegister (Reg value)
+      amountRegister <- numericRegister (Reg amount)
+      pure [valueRegister, amountRegister]
+
+-- | Registers reserved/read by an instruction.  ALU users share the same
+-- admitted operand forms as execution instead of separate incomplete patterns.
+names :: Instruction -> [RegisterName]
+names instruction = case aluOperands instruction of
+  Just (Right operands) -> aluDependencies operands
+  Just (Left reason) -> error ("SEMANTICS UNKNOWN: " ++ reason ++ ": " ++ show instruction)
+  Nothing -> nub (map canonicalRegister (legacyNames instruction))
+
+legacyNames :: Instruction -> [RegisterName]
+legacyNames (Beq _) = [CPSR]
+legacyNames (Bne _) = [CPSR]
+legacyNames (Bge _) = [CPSR]
+legacyNames (Ble _) = [CPSR]
+legacyNames (Bgt _) = [CPSR]
+legacyNames (Blt _) = [CPSR]
+legacyNames (Blo _) = [CPSR]
+legacyNames (Bls _) = [CPSR]
+legacyNames (Bhi _) = [CPSR]
+legacyNames (Bhs _) = [CPSR]
+legacyNames (Bx (Reg reg1)) = [reg1]
+legacyNames (B _) = []
+legacyNames (Bl _) = []
+legacyNames (Str (Reg reg1) (Ind reg2))  = nub [reg1, reg2]
+legacyNames (Str (Reg reg1) (Bas reg2 _))  = nub [reg1, reg2]
+legacyNames (Strh (Reg reg1) (Bas reg2 _))  = nub [reg1, reg2]
+legacyNames (Strh (Reg reg1) (Ind reg2))  = nub [reg1, reg2]
+legacyNames (Str (Reg reg1) (BasShift baseReg (ArithShiftL shiftReg bits)))  = nub [reg1, baseReg, shiftReg]
+legacyNames (Strb (Reg reg1) (BasShift baseReg (Reg shiftReg)))  = nub [reg1, baseReg, shiftReg]
+legacyNames (Strb (Reg reg1) (Bas baseReg _))  = nub [reg1, baseReg]
+legacyNames (Strb (Reg reg1) (Ind reg2))  = nub [reg1, reg2]
+legacyNames (Swi _)  = []
+legacyNames (Nop)  = []
+legacyNames (Printf _)  = []
+legacyNames (PThreadCreate _)  = []
+legacyNames (PThreadExit _)  = []
+legacyNames (Exit _)  = []
+legacyNames (Ldr (Reg reg1) (Con _)) = [reg1]
+legacyNames (Ldr (Reg reg1) (Ind reg2)) = nub [reg1, reg2]
+legacyNames (Ldr (Reg reg1) (Bas reg2 _)) = nub [reg1, reg2]
+legacyNames (Ldr (Reg reg1) (Aut (Bas reg2 _))) = nub [reg1, reg2]
+legacyNames (Ldr (Reg reg1) (BasShift r1 (ArithShiftL r2 _))) = nub [reg1, r1, r2]
+legacyNames (Ldr (Reg reg1) (BasShift r1 (ArithShiftR r2 _))) = nub [reg1, r1, r2]
+legacyNames (Ldr (Reg reg1) (BasShift r1 (BinShiftL r2 _))) = nub [reg1, r1, r2]
+legacyNames (Ldr (Reg reg1) (BasShift r1 (BinShiftR r2 _))) = nub [reg1, r1, r2]
+legacyNames (Ldr (Reg reg1) (BasShift r1 (Reg r2))) = nub [reg1, r1, r2]
+
+legacyNames (Ldrb (Reg reg1) (Con _)) = [reg1]
+legacyNames (Ldrb (Reg reg1) (Ind reg2)) = nub [reg1, reg2]
+legacyNames (Ldrb (Reg reg1) (Bas reg2 _)) = nub [reg1, reg2]
+legacyNames (Ldrb (Reg reg1) (Aut (Bas reg2 _))) = nub [reg1, reg2]
+legacyNames (Ldrb (Reg reg1) (BasShift r1 (ArithShiftL r2 _))) = nub [reg1, r1, r2]
+legacyNames (Ldrb (Reg reg1) (BasShift r1 (ArithShiftR r2 _))) = nub [reg1, r1, r2]
+legacyNames (Ldrb (Reg reg1) (BasShift r1 (BinShiftL r2 _))) = nub [reg1, r1, r2]
+legacyNames (Ldrb (Reg reg1) (BasShift r1 (BinShiftR r2 _))) = nub [reg1, r1, r2]
+legacyNames (Ldrb (Reg reg1) (BasShift r1 (Reg r2))) = nub [reg1, r1, r2]
+
+legacyNames (Ldrh (Reg reg1) (Con _)) = [reg1]
+legacyNames (Ldrh (Reg reg1) (Ind reg2)) = nub [reg1, reg2]
+legacyNames (Ldrh (Reg reg1) (Bas reg2 _)) = nub [reg1, reg2]
+legacyNames (Ldrh (Reg reg1) (Aut (Bas reg2 _))) = nub [reg1, reg2]
+legacyNames (Ldrh (Reg reg1) (BasShift r1 (ArithShiftL r2 _))) = nub [reg1, r1, r2]
+legacyNames (Ldrh (Reg reg1) (BasShift r1 (ArithShiftR r2 _))) = nub [reg1, r1, r2]
+legacyNames (Ldrh (Reg reg1) (BasShift r1 (BinShiftL r2 _))) = nub [reg1, r1, r2]
+legacyNames (Ldrh (Reg reg1) (BasShift r1 (BinShiftR r2 _))) = nub [reg1, r1, r2]
+legacyNames (Ldrh (Reg reg1) (BasShift r1 (Reg r2))) = nub [reg1, r1, r2]
+
+legacyNames (Ldrsh (Reg reg1) (Bas reg2 _)) =  nub  ([reg1, reg2])
+legacyNames (Stmfd (Aut (Reg r)) (Mrg regList)) = r : regList
+legacyNames (Stmfd (Reg r) (Mrg regList)) = r : regList
+legacyNames (Stmia (Aut (Reg r)) (Mrg regList)) = r : regList
+legacyNames (Stmia (Reg r) (Mrg regList)) = r : regList
+legacyNames (Ldmfd (Aut (Reg r)) (Mrg regList)) = r : regList
+legacyNames (Ldmfd (Reg r) (Mrg regList)) = r : regList
+
+legacyNames (PthreadMutexLock  _) = []
+legacyNames (PthreadCondWait  _) = []
+legacyNames (PthreadMutexUnlock  _) = []
+legacyNames (PthreadMutexDestroy  _) = []
+legacyNames (PthreadCondSignal  _) = []
+legacyNames (PthreadMutexattrInit  _) = []
+legacyNames (PthreadMutexattrSetpshared  _) = []
+legacyNames (ShmOpen  _) = []
+legacyNames (ShmUnlink  _) = []
+legacyNames (Ftruncate  _) = []
+legacyNames (Mmap  _) = []
+legacyNames (Munmap  _) = []
+legacyNames (PthreadMutexInit  _) = []
+legacyNames (PthreadMutexattrDestroy   _) = []
+legacyNames (Fork  _) = []
+legacyNames (Waitpid  _) = []
+legacyNames (Generic  _) = [R13,R11]
 
 
 
-names other = error $ "names " ++ (show other)
-
+legacyNames other = error $ "SEMANTICS UNKNOWN: unsupported dependency operands for " ++ show other
 
 
 accessMemory ::

@@ -1,5 +1,6 @@
 module Main where
 
+import AluOperandTests (runAluOperandTests)
 import MemoryTests (runMemoryTests)
 import WordSemanticsTests (runWordSemanticsTests)
 import PipelineStateTests (runPipelineStateTests)
@@ -25,6 +26,7 @@ main = do
   runLPMappingTests
   runTimingLPTests
   runTimingCompositionTests
+  runAluOperandTests
   runSemanticsTests
   runWordSemanticsTests
   runRegisterDomainTests

@@ -250,12 +250,42 @@ testAliasPrograms = forM_ [NotReduced,Reduced] $ \mode -> do
       (getReg (registers (core (value terminal))) R0 == RegVal (10,10))
     Nothing -> fail "canonical-register program did not complete its root return"
 
+-- Exercise every supported predicated-move operand form through assembly,
+-- encoding, CFG construction, the actual pipeline and normal procedure return.
+-- Each selected predicate assigns 7; the following add consumes that write.
+testAluPrograms :: IO ()
+testAluPrograms = forM_ [NotReduced,Reduced] $ \mode -> do
+  let predicates = [("moveq",2),("movne",1),("movlt",3),
+                    ("movge",1),("movls",3),("movhi",1)]
+      assignments = concat
+        [["mov sl, #1", "cmp r4, #" ++ show compared,
+          name ++ " r10, " ++ operand, "add r6, r6, sl"]
+        | (name,compared) <- predicates, operand <- ["#7","r5"]]
+      body = ["mov r4, #2","mov r5, #7","mov r6, #0"] ++ assignments ++
+        ["mvn r0, #0", "bic r0, r0, #3", "mvn r1, r0",
+         "bic r2, r1, r1", "add r0, r6, r1", "add r0, r0, r2"]
+  (_,_,_,nodes,counts,_) <- analyze mode (source body)
+  case Map.lookup (-1) nodes of
+    Just terminal -> do
+      let regs = registers (core (value terminal))
+      check "source ALU program lost a conditional write or the following dependency"
+        (getReg regs R6 == RegVal (84,84) && getReg regs R0 == RegVal (87,87))
+      check "source MVN/BIC register and immediate forms computed a wrong result"
+        (getReg regs R1 == RegVal (3,3) && getReg regs R2 == RegVal (0,0))
+    Nothing -> fail "source ALU program failed to complete"
+  let returnPoint = toInteger (length body) + 5
+      expected = Map.fromList ([((i,i+1),TopL 1) | i <- [0..returnPoint-1]] ++
+                               [((returnPoint,-1),TopL 1)])
+  check "ALU source program omitted or duplicated a source transfer"
+    (Map.filter (/= TopL 0) counts == expected)
+
 runControlFlowTests :: IO ()
 runControlFlowTests = bracket temporary removePathForcibly $ \directory ->
   withCurrentDirectory directory $ do
     testGuardSelection
     testReductionBoundaries
     testAliasPrograms
+    testAluPrograms
     forM_ [NotReduced,Reduced] $ \mode -> do
       -- Data-only LDM must continue to the following instructions. The old
       -- frontend classified every LDMFD as a procedure return.

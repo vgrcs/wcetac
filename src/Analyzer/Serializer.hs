@@ -35,7 +35,7 @@ import Analyzer.PipelineModel
 -- This identifies the implemented timing/abstraction model, not a signature.
 -- Source and mode are checked against the consumer's independent inputs.
 certificateModelId :: String
-certificateModelId = "wcetac-reference-v10:register-alias1:pc-operands1:occurrences1:control-boundary1:resource-sync1:source-calls1:frontier2:word-memory1:word-semantics1:registers1:pipeline2:transfer-time1:dynamic-flow1:blocking-time1:arm5:lru1024:l2=0:tdm2:slot1:lr=1,0.5"
+certificateModelId = "wcetac-reference-v11:alu-forms1:register-alias1:pc-operands1:occurrences1:control-boundary1:resource-sync1:source-calls1:frontier2:word-memory1:word-semantics1:registers1:pipeline2:transfer-time1:dynamic-flow1:blocking-time1:arm5:lru1024:l2=0:tdm2:slot1:lr=1,0.5"
 
 data CertificateFile = CertificateFile
   { certificateSource :: String

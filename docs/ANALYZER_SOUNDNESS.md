@@ -6,7 +6,7 @@ accepted result bounds every permitted execution. This document states that
 target precisely and separates the links that still need proof. It complements
 the manuscript [proof-to-code map](PROOF_CODE_MAP.md); it does not replace the
 historical audit records or turn benchmark agreement into a theorem.
-It describes the active [model-v10 implementation](../src/Analyzer/Serializer.hs).
+It describes the active [model-v11 implementation](../src/Analyzer/Serializer.hs).
 Earlier memory/frontier archives identify their own models and remain historical
 evidence, not validation of later source changes.
 The [v4 validation manifest](../audit/2026-10-26/soundness-repair/manifest.json)
@@ -381,6 +381,92 @@ claims under their premises. Certificates carry
 `register-alias1:pc-operands1`; v9 packets require regeneration despite unchanged
 state fields and wire tags.
 
+## ALU operand coverage, model v11
+
+The previous dispatch admitted register-form `MVN` through encoding and
+dependency tracking but had no execution case. `BIC` and `MOVLT` also lacked
+parts of the dependency/execution/write-set path. These are demonstrated
+coverage gaps; they do not by themselves establish an accepted unsafe WCET
+bound. Model v11 supplies the missing transfers and shares `aluOperands` from
+`Arm.Instruction` between register dependencies, stage validation and
+written-register identification.
+
+The following table describes this ALU contract, not the entire accepted ISA.
+`R` denotes a canonical numeric register; `K` denotes a word constant. Source
+encoding must separately preserve each form in the internal `Word64` format.
+
+| Family | Admitted operand forms | Abstract result or condition |
+| --- | --- | --- |
+| `ADD`, `SUB`, `RSB` | `R, R, R/K` | Existing modular interval arithmetic. |
+| `AND`, `ORR`, `EOR`, `BIC` | `R, R, R/K` | Known-bit operations; `BIC` uses AND after complement. |
+| `MUL` | `R, R, R` | Existing modular product. |
+| `SMULL` | `Rlo, Rhi, R, R`, with distinct canonical destinations | Existing low/high word product. |
+| `MOV` | `R, R/K`; existing immediate LSL/LSR/ASR and register LSL/ASR forms | Existing copy/shift transformers. Immediate LSL uses `0..31`; LSR/ASR use `1..32`. |
+| `MVN` | `R, R/K` | Signed interval complement. |
+| `MOVEQ`, `MOVNE`, `MOVLT`, `MOVGE`, `MOVLS`, `MOVHI` | `R, R/K` | Existing may-relation metadata and conditional value union. |
+| `CMP` | `R, R/K`, excluding PC | Existing signed/unsigned relation and projection transformers. |
+
+`CPSR` is implicit comparison/control metadata, never a numeric operand or
+destination in this table. Other shifted ALU forms and `MOVCS`/`MOVCC` remain
+unsupported. PC reads retain the occurrence-local rule; admitting a numeric PC
+destination does not add a CFG edge or arbitrary indirect-control support.
+The existing singleton successor and source-destination checks still apply.
+
+For every valid signed interval `I = [l,u]`, word complement has signed meaning
+`signed(~x) = -1 - signed(x)`. This is an order-reversing bijection of
+`[-2^31, 2^31-1]`. Consequently
+
+```
+gamma(complementWord(I)) = {~x | x in gamma(I)}
+complementWord([l,u]) = [~u,~l].
+```
+
+The complemented endpoints are word representations compared in signed order.
+The equality holds also at the sign boundary and for the full word interval;
+there is no assumption that ordinary bitwise operators are endpoint-monotone.
+For all valid intervals `A,B`, define
+`clearBitsWord(A,B) = bitwiseWord WordAnd A (complementWord B)`. Exact complement
+containment and the existing known-bit AND argument imply
+
+```
+{x AND (~y) | x in gamma(A), y in gamma(B)}
+  subset gamma(clearBitsWord(A,B)).
+```
+
+This remains valid when the operands refer to the same register: forgetting
+that correlation can enlarge the result, but cannot omit it. Source operands
+are read from the input stub before the destination is overwritten.
+
+For predicated copies, assume the existing comparison metadata includes every
+possible predicate outcome. `EQ/NE` select equality/inequality, `LT/GE` select
+signed less-than/greater-or-equal, and `LS/HI` select unsigned
+less-or-equal/greater-than. The register-source and constant-source forms use
+the same `conditionalMove`: a definite write takes the source value, a definite
+skip retains the old destination, and uncertainty joins them. Thus every
+concrete selected result is represented, including an uninitialized skipped
+destination. Dependencies include CPSR and the old destination; destinations
+include every possible written register. Removing those destinations from
+saved projections after execution weakens obsolete constraints, as in the
+earlier forgetting argument, even when a predicated write was skipped.
+
+These value arguments compose with canonical alias access, occurrence-local
+operand import, and the common per-instruction resource transformer. They do
+not establish the comparison metadata premise, complete ISA restrictions,
+initialization, CFG mapping or hardware timing. Bounded collecting exploration
+and the deferred LR work are unchanged. The new instructions use the existing
+ALU cost path; no additional timing formula is introduced.
+
+The full v11 regression suite passes: it checks operand contracts and explicit
+unsupported forms, concrete complement/BIC results and predicate outcomes,
+aliased destination forgetting, PC operands and repeated instructions across
+grouping/fetch conditions, source execution in both graph modes, and independent
+certificate generation/replay with v10 incompatibility. `cabal check` and
+whitespace checks pass. Certificates add `alu-forms1` and require regeneration
+of v10 evidence; no state fields or binary tags change. These regressions test
+implementation correspondence and preserve witnesses; the quantified claims
+above follow from the arguments. Accepted-branch completeness remains open:
+the current tests do not exhaust `BNE`, `BLT`, `BLE` and `BLS` complementary paths.
+
 ## Path preservation and counts
 
 The [count contract](LOOP_COUNT_CONTRACT.md) gives the conditional induction:
@@ -537,7 +623,7 @@ model for those diagnostic pseudo-instructions.
 | Link | Present argument or enforcement | What remains |
 | --- | --- | --- |
 | Input and initial states | Internal encoding checks, explicit initial return sentinel and unsupported-form rejection. | Complete parser/loader/decoder and initial-state correspondence. |
-| Word values and flags | General local containment arguments for modular arithmetic, bitwise operations, shifts, long multiplication, numeric joins, predication and constraint forgetting; v10 canonical register identity and occurrence-local PC operand argument. | Discharge initialization, provenance, flag coverage and complete ISA/dispatch premises. PC comparisons remain unsupported. |
+| Word values and flags | General local containment arguments for modular arithmetic, bitwise operations, shifts, long multiplication, numeric joins, predication and constraint forgetting; canonical register identity and occurrence-local PC operands; v11 shared ALU forms, exact complement and composed BIC containment. | Discharge initialization, provenance, flag coverage and remaining ISA/dispatch premises. PC comparisons remain unsupported. |
 | Word memory | Local strong/weak containment argument and committed-state contract. | Full transfer/pipeline ownership proof and declared initialization/calling conventions. |
 | Control flow | Source/destination checks, actual-PC consistency, occurrence-aware guard specialization and explicit control-transfer boundaries in reduction. | Complete correspondence of permitted branches, calls, returns and source CFG construction. |
 | Counts and completion | Prefix-simulation argument under sound transfers; no stability-based completion; explicit unknown on incomplete exploration. | Discharge its transfer/CFG premises and rule out hidden divergence. |
@@ -556,8 +642,9 @@ They support that work without replacing its quantified statements.
 
 1. **Specify and cover the accepted machine transitions.** Fix the initial-state
    and ISA subset contracts, including remaining special-register and flag effects,
-   supplied function bodies and data initialization. Extend the v10 alias and
-   PC operand argument to complete accepted dispatch. Complete the
+   supplied function bodies and data initialization. Extend the alias, PC
+   operand and v11 ALU arguments to the remaining accepted dispatch, including
+   all supported branch predicates and their complementary paths. Complete the
    instruction-dispatch and saved-projection argument using the local numeric
    lemmas, rather than reproving those arithmetic facts from tests. Connect the
    repaired address/serial bookkeeping to the intended instruction trace.

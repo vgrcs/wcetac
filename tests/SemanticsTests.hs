@@ -14,13 +14,13 @@ import Analyzer.ARM5StagePipeline (backwardAnalysis2, compareRegs2)
 import Analyzer.Lattice (Lattice(..))
 import Analyzer.LRU
 import Analyzer.PipelineModel (WCET, FiveStagePipeline(..))
-import Analyzer.ValueAbstraction (Interval, Value(..))
+import Analyzer.ValueAbstraction (Control(..), Interval, Value(..))
 import Arm.Decoder (decode)
 import Arm.Encoder (encode)
 import Arm.Instruction
 import Arm.Operand
 import Arm.Pipeline (AbsTaskState(..), Cost(emptyCost), InstructionOccurrence(..), Reason(..), Stage(..), Task(..), TaskState(..))
-import Arm.Register (cpsrSetByName, getRegStub)
+import Arm.Register (cpsrSetByName, getRegStub, getReg, setReg)
 import Arm.RegisterName
 
 check :: String -> Bool -> IO ()
@@ -190,18 +190,19 @@ testUnsupportedPcProjection = do
 
 -- Run the real compare and predicated-move stage transfers. The expected
 -- destination comes from enumerating independent concrete comparison operands,
--- old destination values, and (for movge) source-register values. Flags encode
+-- old destination values, and source-register values. Flags encode
 -- possible relations, so a predicate can permit both writing and preserving r0.
 testPredicatedMoves :: IO ()
 testPredicatedMoves = do
   let ranges = [(lo,hi) | lo <- [-2..2], hi <- [lo..2]]
       unsigned value = toInteger (fromInteger value :: Word32)
       cases :: [(Instruction, Integer -> Integer -> Bool, [Integer])]
-      cases = [(Moveq (Reg R0) (Con 7), (==), [7])
-              ,(Movne (Reg R0) (Con 7), (/=), [7])
-              ,(Movls (Reg R0) (Con 7), \x y -> unsigned x <= unsigned y, [7])
-              ,(Movhi (Reg R0) (Con 7), \x y -> unsigned x > unsigned y, [7])
-              ,(Movge (Reg R0) (Reg R2), (>=), [7,8])]
+      cases = [(constructor (Reg R0) operand,predicate,newValues)
+              | (constructor,predicate) <-
+                  [(Moveq,(==)),(Movne,(/=)),(Movlt,(<)),(Movge,(>=)),
+                   (Movls,\x y -> unsigned x <= unsigned y),
+                   (Movhi,\x y -> unsigned x > unsigned y)]
+              , (operand,newValues) <- [(Con 7,[7]),(Reg R2,[7,8])]]
       mkTask instruction = Task
         { taskInstr = instruction, taskNextPc = 0, taskCpsr = 0
         , taskRegisters = bottom, taskMemory = bottom, taskShared = bottom
@@ -234,6 +235,16 @@ testPredicatedMoves = do
       check ("predicated move differs from concrete outcomes: " ++ show (instruction,left,right))
         (getRegStub actual R0 == expected)
 
+  -- No comparison history also permits executing or skipping. Check both an
+  -- absent control value and an explicitly empty Control value.
+  forM_ [Bottom,CtrVal bottom] $ \status ->
+    forM_ cases $ \(instruction,_,newValues) -> do
+      let stub = Map.insert CPSR status (baseStub (0,0) (0,0))
+          outcomes = [-7,-6] ++ newValues
+      actual <- execute instruction stub
+      check ("missing flags dropped a conditional-move outcome: " ++ show instruction)
+        (getRegStub actual R0 == RegVal (interval (minimum outcomes,maximum outcomes)))
+
   -- A compare in flight owns CPSR. Decode must wait rather than consume stale
   -- condition flags; after release, the move can execute with the new compare.
   compared <- compareStub (1,1) (0,0)
@@ -249,6 +260,49 @@ testPredicatedMoves = do
     let outcomes = [if predicate 1 0 then new else old | old <- [-7,-6], new <- newValues]
     check ("resumed conditional move used the wrong comparison: " ++ show instruction)
       (getRegStub actual R0 == RegVal (interval (minimum outcomes, maximum outcomes)))
+
+-- Newly supported writers must invalidate saved comparison operands at the
+-- common memory stage, including alias spellings and skipped predication.
+testNewWriterProjectionInvalidation :: IO ()
+testNewWriterProjectionInvalidation = forM_ [-2,2] $ \comparedValue -> do
+  let cycles = emptyCost :: WCET
+      mkTask instruction file = Task instruction 4 0 file bottom bottom
+                                 (Just (InstructionOccurrence 0 0))
+      execute instruction stub = do
+        result <- executeInstr cycles False (mkTask instruction bottom) stub
+        case task result of
+          Executed _ updated -> pure updated
+          _ -> fail "projection fixture did not execute"
+      old = (comparedValue,comparedValue)
+      selected = if comparedValue < 0 then (7,7) else old
+      inverted = -comparedValue-1
+      cases = [(Bic (Reg SL) (Reg R10) (Con 1),old),
+               (Movlt (Reg SL) (Con 7),selected),
+               (Movlt (Reg SL) (Reg R2),selected),
+               (Mvn (Reg SL) (Reg R10),(inverted,inverted))]
+  compared <- execute (Cmp (Reg R10) (Con 0))
+    (Map.fromList [(R10,RegVal (interval old)), (CPSR,CtrVal bottom)])
+  let oldStatus = getRegStub compared CPSR
+      originalFile = setReg (setReg (setReg bottom R10 (RegVal (interval old)))
+                       CPSR oldStatus) R15 (StdVal 4)
+  forM_ cases $ \(instruction,expected) -> forM_ [False,True] $ \carryStatus -> do
+    output <- execute instruction (Map.fromList
+      ([(R10,RegVal (interval old)),(R2,RegVal (7,7)),(CPSR,oldStatus)]))
+    let forwarded = if carryStatus then output else Map.delete CPSR output
+    finished <- memoryInstr cycles False (mkTask instruction originalFile) forwarded
+    case task finished of
+      Done completed -> do
+        check ("new writer lost its result: " ++ show instruction)
+          (getReg (taskRegisters completed) R10 == RegVal (interval expected))
+        case (oldStatus,getReg (taskRegisters completed) CPSR) of
+          (CtrVal previous,CtrVal current) -> do
+            check "new writer changed comparison flags" (control previous == control current)
+            check ("new writer retained a stale aliased projection: " ++ show instruction)
+              (all (Map.notMember R10)
+                [lower current,lowersame current,lessthan current,equal current,
+                 greaterthan current,higher current,highersame current,back current])
+          _ -> fail "new writer lost CPSR"
+      _ -> fail "new writer failed to complete"
 
 concreteCache :: Int -> [Address] -> Cache
 concreteCache capacity addresses = Seq.fromList
@@ -366,6 +420,7 @@ runSemanticsTests = do
   testUnsignedGuards
   testUnsupportedPcProjection
   testPredicatedMoves
+  testNewWriterProjectionInvalidation
   testCaches
   testEncoding
   putStrLn "Semantic regression tests passed (arithmetic, guards, predicated moves, must-cache joins, encoding)."

@@ -58,6 +58,26 @@ testBitwise = do
   check "OR singleton result is exact"
     (bitwiseWord WordOr (3,3) (3,3) == (3,3))
 
+testComplementAndClear :: IO ()
+testComplementAndClear = do
+  let ranges = smallRanges ++ boundaryRanges
+  forM_ ranges $ \(lo,hi) -> do
+    let result = complementWord (interval lo hi)
+        outcomes = map (complement . fromInteger) [lo..hi] :: [Word32]
+    check "word complement must contain each concrete bitwise complement"
+      (all (contains result) outcomes)
+    check "signed complement has the exact reversed interval hull"
+      (result == interval (minimum (map signed outcomes)) (maximum (map signed outcomes)))
+  check "complement maps the complete signed range to itself"
+    (complementWord (interval (-2147483648) 2147483647) == interval (-2147483648) 2147483647)
+  forM_ ranges $ \(a,b) -> forM_ ranges $ \(c,d) -> do
+    let result = clearBitsWord (interval a b) (interval c d)
+    forM_ [a..b] $ \x -> forM_ [c..d] $ \y ->
+      check ("BIC excludes a concrete word: " ++ show ((a,b),(c,d),x,y,result))
+        (contains result (fromInteger x .&. complement (fromInteger y)))
+  check "BIC has an exact singleton result"
+    (clearBitsWord (15,15) (3,3) == (12,12))
+
 concreteShift :: ShiftOperation -> Word32 -> Integer -> Word32
 concreteShift WordLSL word n
   | n >= 32 = 0
@@ -127,11 +147,34 @@ testInstructionWiring = do
     :: IO (Either SomeException (Map.Map RegisterName Value))
   check "unsupported immediate must fail explicitly"
     (case invalid of Left err -> "SEMANTICS UNKNOWN" `isInfixOf` displayException err; _ -> False)
+  forM_ (smallRanges ++ boundaryRanges) $ \(lo,hi) -> do
+    inverted <- execute (Mvn (Reg SL) (Reg R1)) [(R1,RegVal (interval lo hi))]
+    check "register MVN must retain every concrete complement through an aliased destination"
+      (all (contains (case getRegStub inverted R10 of RegVal output -> output; _ -> error "MVN value"))
+           [complement (fromInteger x) | x <- [lo..hi]])
+    -- The same register denotes one concrete word. Independent interval
+    -- operands may lose this correlation, but must still contain x & ~x = 0.
+    cleared <- execute (Bic (Reg R0) (Reg FP) (Reg R11)) [(R11,RegVal (interval lo hi))]
+    check "BIC of two aliases of the same source must retain concrete zero"
+      (case getRegStub cleared R0 of RegVal output -> contains output 0; _ -> False)
+  forM_ [0,1,255,4095] $ \constant -> do
+    inverted <- execute (Mvn (Reg R0) (Con constant)) []
+    check "immediate MVN uses the word complement"
+      (getRegStub inverted R0 == RegVal (complement constant,complement constant))
+    forM_ [Con constant,Reg R2] $ \operand -> do
+      cleared <- execute (Bic (Reg R0) (Reg R1) operand)
+        [(R1,RegVal (interval (-2) 2)),(R2,RegVal (constant,constant))]
+      check "BIC register/immediate instruction wiring excludes a result"
+        (case getRegStub cleared R0 of
+           RegVal output -> all (contains output)
+             [fromInteger x .&. complement constant | x <- [-2..2]]
+           _ -> False)
 
 runWordSemanticsTests :: IO ()
 runWordSemanticsTests = do
   testBitwise
+  testComplementAndClear
   testShifts
   testLongMultiply
   testInstructionWiring
-  putStrLn "Word semantics containment checks passed (bitwise, shifts, signed long multiply)."
+  putStrLn "Word semantics containment checks passed (bitwise, complement, BIC, shifts, signed long multiply)."

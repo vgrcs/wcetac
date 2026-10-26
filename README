@@ -43,7 +43,7 @@ See docs/MEMORY_UPDATE_CONTRACT.md for the semantic argument and its limits.
 The next soundness iteration repairs word operations, numeric register joins,
 stale comparison projections, sequential register retirement and cache-hit
 recency propagation. It checks computed control-flow destinations and the
-blocking LR/TDM timing assumptions. Certificates now use model v10; earlier
+blocking LR/TDM timing assumptions. Certificates now use model v11; earlier
 model identifiers are rejected. docs/ANALYZER_SOUNDNESS.md states the conditional
 end-to-end theorem, local containment arguments and remaining proof obligations.
 The v6 timing ledger connects completed represented executions to the LP;
@@ -83,6 +83,16 @@ thesis's fetch rule, while ordinary operands use the current register file.
 Computed control destinations retain their existing checks; PC comparisons are
 explicitly unsupported. The local argument is in docs/ANALYZER_SOUNDNESS.md.
 No state fields or binary tags change, but v9 certificates require regeneration.
+
+Model v11 shares one ALU operand contract between dependency tracking, execution
+and written-register identification. Register and immediate MVN, BIC, and the
+supported EQ/NE/LT/GE/LS/HI conditional moves now reach their word and guard
+transformers. Complement reverses signed interval endpoints; BIC composes that
+operation with the existing known-bit AND abstraction. Conditional writes retain
+both outcomes when the predicate is uncertain and invalidate obsolete destination
+projections. Unsupported ALU forms give SEMANTICS UNKNOWN. The accepted forms and
+containment argument are in docs/ANALYZER_SOUNDNESS.md. Regenerate v10 certificates;
+complete ISA/flag correspondence and fixed-point restoration remain open.
 
 See docs/REPRODUCIBILITY.md for the repairs, scope, benchmark procedure and
 remaining research obligations, and docs/RECOVERY_RESULTS.md for the recorded

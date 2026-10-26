@@ -15,8 +15,11 @@ separate instruction execution. Model v9 additionally distinguishes dynamic
 instruction occurrences and preserves explicit control-transfer boundaries.
 Model v10 additionally normalizes register identities and imports the PC operand
 from the selected instruction occurrence.
+Model v11 shares the admitted ALU forms across dependencies and writes, and
+connects complement, bit clear and supported conditional copies to the existing
+word/guard transformers.
 The v6 archive below remains evidence for its recorded source snapshot, not a
-validation record for model v10.
+validation record for model v11.
 
 ## Resource synchronization, model v8
 
@@ -321,17 +324,47 @@ circulations. These may increase `B`; they cannot invalidate inclusion of an
 already represented complete trace. More precise context constraints would
 need their own trace-inclusion argument.
 
+## ALU transformer composition, model v11
+
+The [ALU family table and local argument](ANALYZER_SOUNDNESS.md#alu-operand-coverage-model-v11)
+identify the additional supported forms and their containment premises. For an
+admitted instruction, `aluOperands` gives canonical dependencies and potential
+destinations. Decode imports those dependencies using the v10 operand rule;
+execution applies the appropriate word or guard transformer; retirement removes
+obsolete constraints on the destinations before the usual resource update.
+Predicated moves include CPSR and the old destination among the dependencies,
+because either the assigned value or the previous value can be the result.
+
+For any represented initialized input, exact signed complement followed by the
+known-bit AND abstraction contains every concrete BIC result. Conditional copies
+contain every concrete result when the comparison metadata covers all predicate
+outcomes. Forgetting constraints on every potential destination weakens the
+state, so it cannot remove a result even when that execution skips the write.
+Canonical register access and the common per-instruction import/export then
+compose these local results with the same resource transformer as earlier
+models. Grouping a straight-line sequence changes only the parenthesization of
+those transfers, subject to the existing explicit control boundaries.
+
+The newly connected forms use the existing ALU cost path and retirement-charge
+ledger. This extends value/dispatch coverage; it introduces no new timing rule
+or hardware completion claim. Complete flags, ISA restrictions, initialization
+and CFG correspondence remain premises. The bounded frontier and deferred LR
+work are unchanged. The full v11 regression suite passes, including grouping
+partitions, both graph modes, independent certificate generation/replay and
+v10 incompatibility. Branch-complement completeness remains a correspondence
+obligation beyond these ALU checks.
+
 ## Transport, replay and scope
 
 `TimingEvidence` contains the entry and dynamic-pair cost map. The certificate
 serializes it alongside invariants and counts. Consumer replay regenerates all
 of those fields from source before reconstructing the same LP and checking
 the witness without optimization. Changes to the entry or cost map are detected.
-The current model is v10, adding `register-alias1` and `pc-operands1` to the
-retained occurrence, control-boundary, resource-sync and source-call markers.
-V9 and earlier packets require regeneration: register identity and operand
-semantics can change execution evidence and bounds. No task/state fields or
-binary tags are added by v10.
+The current model is v11, adding `alu-forms1` to the retained register-alias,
+PC-operand, occurrence, control-boundary, resource-sync and source-call markers.
+V10 and earlier packets require regeneration: the admitted ALU forms and their
+dispatch can change execution evidence and bounds. No task/state fields or
+binary tags are added by v11.
 
 The old `ILP.convert`, `maxCountAt` and static-node calculation remain available
 for historical diagnostics and regression comparisons. Active certificate

@@ -152,6 +152,9 @@ supportedRelation r = do
   unless (sequential (expr r)) $
     ioError (userError "PIPELINE UNKNOWN: threaded/interleaved transfer requires separate semantics")
   let instructions = toListExpr (expr r)
+  forM_ instructions $ \instruction -> case aluOperands instruction of
+    Just (Left reason) -> ioError (userError ("SEMANTICS UNKNOWN: " ++ reason))
+    _ -> return ()
   when (length instructions > 1 && any branchInstr instructions) $
     ioError (userError "CONTROL FLOW UNKNOWN: a control transfer requires its own instruction boundary")
   where

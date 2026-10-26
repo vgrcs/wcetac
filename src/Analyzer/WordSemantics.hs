@@ -2,7 +2,7 @@
 -- bitwise operations first overapproximate the possible bits, then take a
 -- signed hull. No endpoint monotonicity of AND/OR/XOR is assumed.
 module Analyzer.WordSemantics
-  ( BitOperation(..), ShiftOperation(..), bitwiseWord, shiftWord,
+  ( BitOperation(..), ShiftOperation(..), bitwiseWord, complementWord, clearBitsWord, shiftWord,
     registerShiftWord, multiplyLong ) where
 
 import Data.Bits
@@ -49,6 +49,18 @@ bitwiseWord operation left right =
       lo = if testBit may 31 then setBit must 31 else must
       hi = if testBit must 31 then may else clearBit may 31
   in (lo,hi)
+
+-- On signed two's-complement words, complement is exactly x |-> -1-x.
+-- It reverses interval order without wrapping or losing precision.
+complementWord :: Interval -> Interval
+complementWord input =
+  let (lo,hi) = signedBounds input
+  in (fromInteger (-1-hi),fromInteger (-1-lo))
+
+-- Compose the exact complement with the existing containing AND transformer;
+-- bitwise AND itself is not monotone in numeric interval endpoints.
+clearBitsWord :: Interval -> Interval -> Interval
+clearBitsWord left right = bitwiseWord WordAnd left (complementWord right)
 
 hull :: [Interval] -> Interval
 hull [] = error "SEMANTICS UNKNOWN: empty word result"

@@ -346,6 +346,10 @@ instance (Cost a, Show a) => (FiveStagePipeline a) where
              else return $ AbsTaskState { property = dataHazard cycles, stage = DI,
                                           task = Stalled Data task stub }
 
+  executeInstr _ _ Task { taskInstr = instruction } _
+    | Just (Left reason) <- aluOperands instruction =
+        ioError (userError ("SEMANTICS UNKNOWN: " ++ reason))
+
   executeInstr cycles stable task@Task { taskRegisters = file} stub
     = case getReg file CPSR of
            CtrVal status@Control { control = cpsr } ->
@@ -368,8 +372,15 @@ instance (Cost a, Show a) => (FiveStagePipeline a) where
 
 
 -- | TODO: everything should be an interval?
+executeInstr_ _ Task {taskInstr = instruction} _
+  | Just (Left reason) <- aluOperands instruction =
+      ioError (userError ("SEMANTICS UNKNOWN: " ++ reason))
+
 executeInstr_ cycles task@Task { taskInstr = And (Reg destination) (Reg left) right } stub
   = executeBitwise WordAnd cycles task stub destination left right
+
+executeInstr_ cycles task@Task { taskInstr = Bic (Reg destination) (Reg left) right } stub
+  = executeBinaryWord clearBitsWord cycles task stub destination left right
 
 executeInstr_ cycles task@Task { taskInstr = Orr (Reg destination) (Reg left) right } stub
   = executeBitwise WordOr cycles task stub destination left right
@@ -466,25 +477,29 @@ executeInstr_ cycles task@Task { taskInstr = Mov (Reg reg1) (Reg reg2) } stub
     return $ AbsTaskState { property = executedALU cycles, stage = MEM,
                             task = Executed task stub' }
 
-executeInstr_ cycles task@Task { taskInstr = Movne (Reg reg1) (Con con) } stub
-  = conditionalMove cycles task stub reg1 (RegVal (con, con))
+executeInstr_ cycles task@Task { taskInstr = Movne (Reg reg1) operand } stub
+  = executeConditionalMove cycles task stub reg1 operand
       [getControlLT, getControlGT] [getControlEQ]
 
-executeInstr_ cycles task@Task { taskInstr = Moveq (Reg reg1) (Con con) } stub
-  = conditionalMove cycles task stub reg1 (RegVal (con, con))
+executeInstr_ cycles task@Task { taskInstr = Moveq (Reg reg1) operand } stub
+  = executeConditionalMove cycles task stub reg1 operand
       [getControlEQ] [getControlLT, getControlGT]
 
-executeInstr_ cycles task@Task { taskInstr = Movls (Reg reg1) (Con con) } stub
-  = conditionalMove cycles task stub reg1 (RegVal (con, con))
+executeInstr_ cycles task@Task { taskInstr = Movls (Reg reg1) operand } stub
+  = executeConditionalMove cycles task stub reg1 operand
       [getControlLO, getControlEQ] [getControlHI]
 
-executeInstr_ cycles task@Task { taskInstr = Movhi (Reg reg1) (Con con) } stub
-  = conditionalMove cycles task stub reg1 (RegVal (con, con))
+executeInstr_ cycles task@Task { taskInstr = Movhi (Reg reg1) operand } stub
+  = executeConditionalMove cycles task stub reg1 operand
       [getControlHI] [getControlLO, getControlEQ]
 
-executeInstr_ cycles task@Task { taskInstr = Movge (Reg reg1) (Reg reg2) } stub
-  = conditionalMove cycles task stub reg1 (getRegStub stub reg2)
+executeInstr_ cycles task@Task { taskInstr = Movge (Reg reg1) operand } stub
+  = executeConditionalMove cycles task stub reg1 operand
       [getControlGT, getControlEQ] [getControlLT]
+
+executeInstr_ cycles task@Task { taskInstr = Movlt (Reg reg1) operand } stub
+  = executeConditionalMove cycles task stub reg1 operand
+      [getControlLT] [getControlGT, getControlEQ]
 
 executeInstr_ cycles task@Task { taskInstr = Mov (Reg reg1) (ArithShiftL reg2 off) } stub
   = executeImmediateShift WordLSL cycles task stub reg1 reg2 off
@@ -498,11 +513,10 @@ executeInstr_ cycles task@Task { taskInstr = Mov (Reg reg1) (ArithShiftR reg2 of
 executeInstr_ cycles task@Task { taskInstr = Mov (Reg reg1) (BinShiftR reg2 off) } stub
   = executeImmediateShift WordLSR cycles task stub reg1 reg2 off
 
-executeInstr_ cycles task@Task { taskInstr = Mvn (Reg reg1) (Con c) } stub
+executeInstr_ cycles task@Task { taskInstr = Mvn (Reg reg1) operand } stub
   = do
-    let c'' = toInt32 $ complement c
-    let c' = complement c
-    let stub' = setRegStub stub reg1 (RegVal (c', c'))
+    value <- dataOperand stub operand
+    let stub' = setRegStub stub reg1 (RegVal (complementWord (fromValue value)))
     return $ AbsTaskState { property = executedALU cycles, stage = MEM,
                             task = Executed task stub' }
 
@@ -1021,16 +1035,28 @@ executeInstr_ cycles  task@Task { taskInstr = Ldmfd op1 (Mrg regList) } stub
                              task = Executed task stub }
 
 executeInstr_ cycles  task@Task { taskInstr = i } stub
-  = error $ "not implemented " ++ show i
+  = ioError (userError ("SEMANTICS UNKNOWN: unsupported instruction " ++ show i))
 
-executeBitwise operation cycles task stub destination left right = do
-  operand <- case right of
-    Reg register -> pure (fromValue (getRegStub stub register))
-    Con value -> pure (value,value)
-    _ -> ioError (userError "SEMANTICS UNKNOWN: unsupported bitwise operand")
-  let result = bitwiseWord operation (fromValue (getRegStub stub left)) operand
+-- Reading an ALU source forgets a saved load address, but retains its value.
+dataOperand :: Stubs -> Operand -> IO Value
+dataOperand stub operand = case operand of
+  Reg register -> pure $ case getRegStub stub register of
+    MemVal (value,_) -> RegVal value
+    value -> value
+  Con value -> pure (RegVal (value,value))
+  _ -> ioError (userError "SEMANTICS UNKNOWN: expected a register or immediate ALU source")
+
+executeBitwise operation = executeBinaryWord (bitwiseWord operation)
+
+executeBinaryWord operation cycles task stub destination left right = do
+  operand <- dataOperand stub right
+  let result = operation (fromValue (getRegStub stub left)) (fromValue operand)
   pure (AbsTaskState { property = executedALU cycles, stage = MEM,
                       task = Executed task (setRegStub stub destination (RegVal result)) })
+
+executeConditionalMove cycles task stub destination operand yes no = do
+  assigned <- dataOperand stub operand
+  conditionalMove cycles task stub destination assigned yes no
 
 executeImmediateShift operation cycles task stub destination source amount = do
   let supported = case operation of
@@ -1096,28 +1122,15 @@ memoryInstr_ cycles task stub = do
     _ -> ioError (userError "PIPELINE UNKNOWN: memory stage did not complete its instruction")
 
 writtenRegisters :: Instruction -> [RegisterName]
-writtenRegisters instruction =
-  List.nub (List.map canonicalRegister (writes instruction))
+writtenRegisters instruction = case aluOperands instruction of
+  Just (Right operands) -> aluDestinations operands
+  Just (Left reason) -> error ("SEMANTICS UNKNOWN: " ++ reason)
+  Nothing -> List.nub (List.map canonicalRegister (writes instruction))
   where
     one (Reg r) = [r]
     one _ = []
     base (Aut (Reg r)) = [r]
     base _ = []
-    writes (Add a _ _) = one a
-    writes (Sub a _ _) = one a
-    writes (Rsb a _ _) = one a
-    writes (Mul a _ _) = one a
-    writes (SMul a b _ _) = one a ++ one b
-    writes (And a _ _) = one a
-    writes (Orr a _ _) = one a
-    writes (Eor a _ _) = one a
-    writes (Mov a _) = one a
-    writes (Movne a _) = one a
-    writes (Moveq a _) = one a
-    writes (Movls a _) = one a
-    writes (Movhi a _) = one a
-    writes (Movge a _) = one a
-    writes (Mvn a _) = one a
     writes (Ldr a _) = one a
     writes (Ldrb a _) = one a
     writes (Ldrh a _) = one a

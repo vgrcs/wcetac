@@ -182,12 +182,12 @@ runCertificateTests = do
       Right _ -> False
     let previousModel = BS.concat
           [ encode ("WCETAC-CERT" :: String), encode (1 :: Word16),
-            encode ("wcetac-reference-v9:occurrences1:control-boundary1:resource-sync1:source-calls1:frontier2:word-memory1:word-semantics1:registers1:pipeline2:transfer-time1:dynamic-flow1:blocking-time1:arm5:lru1024:l2=0:tdm2:slot1:lr=1,0.5" :: String),
+            encode ("wcetac-reference-v10:register-alias1:pc-operands1:occurrences1:control-boundary1:resource-sync1:source-calls1:frontier2:word-memory1:word-semantics1:registers1:pipeline2:transfer-time1:dynamic-flow1:blocking-time1:arm5:lru1024:l2=0:tdm2:slot1:lr=1,0.5" :: String),
             encode (certificateSource sampleEnvelope), encode True, encode False,
             encode sampleCertificate ]
     BS.writeFile path (GZip.compress previousModel)
     previous <- readCertificateFile path
-    assertTest "v9 evidence requires regeneration for the register identity and PC operand model" $
+    assertTest "v10 evidence requires regeneration for the shared ALU operand and transformer model" $
       case previous of
         Left message -> "timing model" `isInfixOf` message
         Right _ -> False

@@ -41,6 +41,7 @@ correspondence with this executable, including changes made during recovery.
 | Resource synchronization, model v8 | Initialize global instruction memory and export/import registers, shared data and instruction memory after every instruction through a common boundary. Keep the retirement cache join; grouped execution no longer applies a different resource import from separate transfers. |
 | Occurrences and control boundaries, model v9 | Immutable fetch addresses and issue serials identify targets, completions and flush survivors; stage conflicts use issue order. Refresh the selected speculative guard from current comparison information without another EX charge. Preserve pending flags and contract only adjacent straight-line relations, with branches/calls/returns kept separate. |
 | Register identity and PC operands, model v10 | One canonical identity for all register aliases across equality, ordering, arrays, maps, encoding, hazards, projections and register lists. Fresh decode and retries read PC from the occurrence address plus four. PC comparisons report a specific Unknown; existing computed-destination checks remain. |
+| ALU operand coverage, model v11 | One contract supplies ALU dependencies, operand validation and destination registers. MVN/BIC and supported EQ/NE/LT/GE/LS/HI conditional moves cover register and immediate sources. Complement reverses signed endpoints; BIC composes known-bit AND with complement. Predicated uncertainty joins assigned/old values and invalidates obsolete projections. |
 | Build | Modern library/executable/test split and compatibility repairs for GHC 9.8.4; no hardcoded `/opt/local/lib`. |
 
 The public checker deliberately uses **reference replay**. The old traversal
@@ -163,7 +164,7 @@ counts, unfinished alternatives and source-map isolation are also checked.
 
 ## Whole-analyzer soundness iteration
 
-The active model is v10. It retains the v6 [timing composition argument](TIMING_COMPOSITION_CONTRACT.md), which
+The active model is v11. It retains the v6 [timing composition argument](TIMING_COMPOSITION_CONTRACT.md), which
 documents an internal underbound in the old mapping: a helper returning into
 a loop header could make the LP omit the caller's tail. The old certified LR
 bound was 135, below terminal simulator clocks 408 and 414 in the two graph
@@ -348,6 +349,42 @@ and require v9 model incompatibility. `cabal check` and whitespace checks pass.
 The certificate model adds
 `register-alias1:pc-operands1` without new state fields or binary tags. Regenerate
 v9 and older certificates; historical archives remain unchanged.
+
+## ALU operand coverage, model v11
+
+Register `MVN` previously passed encoding and dependency handling but lacked an
+execution case. `BIC` and `MOVLT` also lacked parts of the active instruction
+path. These were coverage gaps, without a demonstrated accepted unsafe bound.
+The shared `aluOperands` contract now supplies canonical dependencies and
+destinations for the supported ALU subset, and validation uses that same
+contract. It includes the old destination and CPSR for predicated moves, so
+their hazards and post-write projection invalidation agree with execution.
+
+`MVN` and `BIC` accept register and immediate sources. The existing EQ/NE/GE/LS/HI
+conditional moves now accept both forms, and LT uses the same guarded union.
+For uncertain predicates, both the assigned value and old destination survive.
+Unsupported ALU forms produce `SEMANTICS UNKNOWN`; shifted operands remain
+limited to the existing MOV subset, PC comparisons remain unsupported, and
+there is no expansion of indirect control flow or architectural flag semantics.
+
+The [accepted-form table and local argument](ANALYZER_SOUNDNESS.md#alu-operand-coverage-model-v11)
+give the subset and quantified complement/BIC/predication properties. The
+[composition contract](TIMING_COMPOSITION_CONTRACT.md#alu-transformer-composition-model-v11)
+connects those results to register import, destination forgetting and resource
+synchronization. Complete comparison-metadata, initialization, ISA, CFG and
+hardware correspondence remain open. Fixed-point restoration and LR work stay
+deferred.
+
+The full v11 regression suite passes, including canonical dependency/write-set
+contracts, unsupported forms, complement/BIC containment, concrete predicate
+outcomes, stale-projection removal, PC sources and repeated instructions across
+groupings and fetch conditions, both graph modes, and independent certificate
+generation/replay. V10 evidence is incompatible as required; `cabal check` and
+whitespace checks pass. These tests do not exhaust all accepted branch and
+complementary-path cases; they do not close the comparison/CFG premises.
+The model adds `alu-forms1` with no new task/state fields or wire tags; v10 and
+older certificates must be regenerated. Historical archives retain their
+original source/model context.
 
 ## LP relaxation is intentional
 
