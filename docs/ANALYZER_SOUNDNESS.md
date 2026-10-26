@@ -6,7 +6,7 @@ accepted result bounds every permitted execution. This document states that
 target precisely and separates the links that still need proof. It complements
 the manuscript [proof-to-code map](PROOF_CODE_MAP.md); it does not replace the
 historical audit records or turn benchmark agreement into a theorem.
-It describes the active [model-v11 implementation](../src/Analyzer/Serializer.hs).
+It describes the active [model-v12 implementation](../src/Analyzer/Serializer.hs).
 Earlier memory/frontier archives identify their own models and remain historical
 evidence, not validation of later source changes.
 The [v4 validation manifest](../audit/2026-10-26/soundness-repair/manifest.json)
@@ -176,8 +176,10 @@ word range; an instruction cannot obtain zero merely by calling `fromValue`
 on `Bottom`. Saved comparison projections represent constraints: a key missing
 from one alternative cannot be retained as a constraint on their union.
 The `CtrVal` relation flags are analyzer metadata, not a complete concrete ARM
-CPSR representation. Their branch/refinement interpretation therefore still
-needs correspondence with the thesis's condition and guard transformers.
+CPSR representation. The [guard projection contract](GUARD_PROJECTION_CONTRACT.md)
+establishes the local initialized `CMP` calculation and sparse branch-union
+argument. General initial flags, other flag-setting instructions and the
+complete `Control` lattice remain outside that result.
 
 The [memory contract](MEMORY_UPDATE_CONTRACT.md) gives the initialized-word
 containment argument for strong singleton stores, weak alternative-target
@@ -296,8 +298,10 @@ values unless the uninitialized case is explicitly discussed.
    dispatch/ownership premise.
 
 The flag argument does not treat `B` and `C` routing bits as hardware flags;
-their preservation depends on the separate frontier protocol. Nor does it prove
-that every `Cmp`/branch case constructs and consumes the required may-relations.
+their preservation depends on the separate frontier protocol. The model-v12
+[comparison audit](GUARD_PROJECTION_CONTRACT.md) checks the initialized operand
+invariant and the selection of saved elementary relations. It does not prove
+every source/CFG composition or all flag-setting instruction semantics.
 Model v10 addresses canonical aliases and the supported PC operand rule below.
 General special-register behavior, implicit flag updates, ISA operand
 restrictions and instruction decoding remain correspondence work.
@@ -464,8 +468,56 @@ certificate generation/replay with v10 incompatibility. `cabal check` and
 whitespace checks pass. Certificates add `alu-forms1` and require regeneration
 of v10 evidence; no state fields or binary tags change. These regressions test
 implementation correspondence and preserve witnesses; the quantified claims
-above follow from the arguments. Accepted-branch completeness remains open:
-the current tests do not exhaust `BNE`, `BLT`, `BLE` and `BLS` complementary paths.
+above follow from the arguments. That v11 validation did not exhaust `BNE`,
+`BLT`, `BLE` and `BLS` complementary paths; the following audit addresses those
+local guard cases without claiming complete source/CFG correspondence.
+
+## Backward comparison and sparse guards, model v12
+
+The [guard projection contract](GUARD_PROJECTION_CONTRACT.md) follows the thesis's
+calculated backward interpretation through `pairs`, `compareRegs2`, feasibility
+bits and branch selection. For initialized supported operands, the signed and
+unsigned projections contain every feasible pair. A fresh comparison admits
+at least one signed and one unsigned relation. An empty saved map after writes
+or a control join means no remaining restriction when the relation bit is set;
+it does not establish infeasibility. The earlier hand-built `CtrVal bottom`
+example did not contradict this invariant or the calculational method.
+
+Compound branches previously used map-key union for disjunction. That can import
+a restriction absent from another feasible component. The contract exhibits
+two valid comparison results whose `Control.join`, followed by `BGE`, yielded
+a saved `back` map excluding a feasible operand value.
+`joinFeasibleProjections` selects components with enabled relation bits and
+combines them using `Map.intersectionWith join`. Each retained interval contains
+both restrictions; absent keys impose no restriction. This proves containment
+of the concrete union under the sparse-constraint interpretation. The ordinary
+stub operations and existing guard-feasibility definitions are unchanged.
+
+The finding concerns saved projection correspondence. The active collector
+does not resume joined invariant histories, and the branch stores `back`
+without assigning it to architectural registers. Thus this witness does not
+demonstrate a discarded active execution or accepted unsafe WCET bound.
+The less precise architectural state can instead make exploration fail to
+finish. Complete `Control` domain/order/lattice laws remain open before the
+published fixed-point algorithm can be restored.
+
+A branch reached without comparison metadata now reports
+`SEMANTICS UNKNOWN: conditional branch requires comparison flags`, including
+speculative execution before the transfer-boundary check. This replaces a
+partial pattern exception and introduces no new initial-flag semantics.
+Complete initialization, ISA/CFG composition and pipeline correspondence remain
+obligations. The [manuscript review, M9](MANUSCRIPT_REVIEW.md#m9-correct-two-steps-in-the-guard-presentation)
+corrects the intersection-abstraction justification and the pair-projection
+wording on thesis p.111 while preserving its sound approximation direction.
+
+The full model-v12 regression suite passes, including real-CMP guard/projection
+checks, source branches in both graph modes, certificate generation/replay and
+v11 incompatibility. `cabal check` and whitespace checks pass. Certificates add
+`guard-projections1`; v11 evidence requires regeneration despite unchanged
+state fields and binary tags. The
+[contract](GUARD_PROJECTION_CONTRACT.md#validation-and-evidence-version) records
+the test scope; these checks support implementation correspondence and do not
+replace the containment argument.
 
 ## Path preservation and counts
 
@@ -623,7 +675,7 @@ model for those diagnostic pseudo-instructions.
 | Link | Present argument or enforcement | What remains |
 | --- | --- | --- |
 | Input and initial states | Internal encoding checks, explicit initial return sentinel and unsupported-form rejection. | Complete parser/loader/decoder and initial-state correspondence. |
-| Word values and flags | General local containment arguments for modular arithmetic, bitwise operations, shifts, long multiplication, numeric joins, predication and constraint forgetting; canonical register identity and occurrence-local PC operands; v11 shared ALU forms, exact complement and composed BIC containment. | Discharge initialization, provenance, flag coverage and remaining ISA/dispatch premises. PC comparisons remain unsupported. |
+| Word values and flags | Local containment arguments for word operations, numeric joins, predication and constraint forgetting; canonical aliases, occurrence-local PC, v11 ALU forms and v12 initialized comparison/sparse-guard union. | Discharge initialization, provenance, other flag-setting instructions, complete `Control` lattice laws and remaining ISA/dispatch premises. PC comparisons remain unsupported. |
 | Word memory | Local strong/weak containment argument and committed-state contract. | Full transfer/pipeline ownership proof and declared initialization/calling conventions. |
 | Control flow | Source/destination checks, actual-PC consistency, occurrence-aware guard specialization and explicit control-transfer boundaries in reduction. | Complete correspondence of permitted branches, calls, returns and source CFG construction. |
 | Counts and completion | Prefix-simulation argument under sound transfers; no stability-based completion; explicit unknown on incomplete exploration. | Discharge its transfer/CFG premises and rule out hidden divergence. |
@@ -643,10 +695,10 @@ They support that work without replacing its quantified statements.
 1. **Specify and cover the accepted machine transitions.** Fix the initial-state
    and ISA subset contracts, including remaining special-register and flag effects,
    supplied function bodies and data initialization. Extend the alias, PC
-   operand and v11 ALU arguments to the remaining accepted dispatch, including
-   all supported branch predicates and their complementary paths. Complete the
-   instruction-dispatch and saved-projection argument using the local numeric
-   lemmas, rather than reproving those arithmetic facts from tests. Connect the
+   operand, v11 ALU and v12 comparison arguments to the remaining accepted
+   dispatch and complete source/CFG compositions. Complete the `Control` domain
+   laws and flag-setting coverage using the local numeric and projection lemmas,
+   rather than reproving those facts from tests. Connect the
    repaired address/serial bookkeeping to the intended instruction trace.
 2. **Establish pipeline correspondence and time coverage.** Check scheduling,
    retirement, cache accesses and flushes against the thesis's calculated

@@ -521,7 +521,7 @@ executeInstr_ cycles task@Task { taskInstr = Mvn (Reg reg1) operand } stub
                             task = Executed task stub' }
 
 executeInstr_ cycles  task@Task { taskInstr = Beq (Rel offset) } stub
-  = let CtrVal status@Control { control = cpsr } = getRegStub stub CPSR
+  = let status@Control { control = cpsr } = branchComparison stub
     in  if getControlC cpsr == 0
         then  do
               let  StdVal pc = getRegStub stub R15
@@ -541,13 +541,8 @@ executeInstr_ cycles  task@Task { taskInstr = Beq (Rel offset) } stub
                                      stub'  = setRegStub stub CPSR (CtrVal set )
                                  return $ setRegStub stub' R15 pc''
                             else do
-                                 let val1 = lessthan status
-                                     val2 = greaterthan status
-                                     val' = if lt == 1 && gt == 0
-                                                 then val1
-                                                 else if lt == 0 && gt == 1
-                                                         then val2
-                                                         else join val1 val2
+                                 let val' = joinFeasibleProjections status
+                                          [(getControlLT,lessthan),(getControlGT,greaterthan)]
                                      clear = status { control = setControlI (clearControlB (control status)),
                                                       back = val' }
                                      stub' = setRegStub stub CPSR (CtrVal clear)
@@ -564,7 +559,7 @@ executeInstr_ cycles  task@Task { taskInstr = Beq (Rel offset) } stub
               return $ absTask { task = Executed t' s' }
 
 executeInstr_ cycles  task@Task { taskInstr = Bne (Rel offset) } stub
-  = let CtrVal status@Control { control = cpsr } = getRegStub stub CPSR
+  = let status@Control { control = cpsr } = branchComparison stub
     in  if getControlC cpsr == 0
         then  do
               let  StdVal pc = getRegStub stub R15
@@ -578,13 +573,8 @@ executeInstr_ cycles  task@Task { taskInstr = Bne (Rel offset) } stub
 
               stub' <- if   eq == 0 || lt == 1 || gt == 1
                            then do
-                                let val1 = lessthan status
-                                    val2 = greaterthan status
-                                    val' =  if lt == 1 && gt == 0
-                                                 then val1
-                                                 else if lt == 0 && gt == 1
-                                                      then val2
-                                                      else join val1 val2
+                                let val' = joinFeasibleProjections status
+                                          [(getControlLT,lessthan),(getControlGT,greaterthan)]
                                     set  = status { control = setControlB (control status),
                                                     back = val' }
                                     stub'  = setRegStub stub CPSR (CtrVal set)
@@ -610,7 +600,7 @@ executeInstr_ cycles  task@Task { taskInstr = Bne (Rel offset) } stub
 
 
 executeInstr_ cycles  task@Task { taskInstr = Bgt (Rel offset) }  stub
-  = let  CtrVal status@Control { control = cpsr } = getRegStub stub CPSR
+  = let  status@Control { control = cpsr } = branchComparison stub
     in if getControlC cpsr == 0
        then  do
              let StdVal pc = getRegStub stub R15
@@ -631,9 +621,8 @@ executeInstr_ cycles  task@Task { taskInstr = Bgt (Rel offset) }  stub
                                    stub' = setRegStub stub CPSR (CtrVal set)
                                return $ setRegStub stub' R15  pc''
                           else do
-                               let val1 = equal status
-                                   val2 = lessthan status
-                                   val' = join  val1 val2
+                               let val' = joinFeasibleProjections status
+                                          [(getControlEQ,equal),(getControlLT,lessthan)]
                                    clear = status { control = setControlI (clearControlB (control status)),
                                                     back = val' }
                                    stub' = setRegStub stub CPSR (CtrVal clear)
@@ -652,7 +641,7 @@ executeInstr_ cycles  task@Task { taskInstr = Bgt (Rel offset) }  stub
              return $ absTask { task = Executed t' s' }
 
 executeInstr_ cycles  task@Task { taskInstr = Blt (Rel offset) }  stub
-  = let  CtrVal status@Control { control = cpsr } = getRegStub stub CPSR
+  = let  status@Control { control = cpsr } = branchComparison stub
     in if getControlC cpsr == 0
        then  do
              let StdVal pc = getRegStub stub R15
@@ -673,9 +662,8 @@ executeInstr_ cycles  task@Task { taskInstr = Blt (Rel offset) }  stub
                                    stub' = setRegStub stub CPSR (CtrVal set)
                                return $ setRegStub stub' R15  pc''
                           else do
-                               let val1 = equal status
-                                   val2 = greaterthan status
-                                   val' = join  val1 val2
+                               let val' = joinFeasibleProjections status
+                                          [(getControlEQ,equal),(getControlGT,greaterthan)]
                                    clear = status { control = setControlI (clearControlB (control status)),
                                                     back = val' }
                                    stub' = setRegStub stub CPSR (CtrVal clear)
@@ -693,7 +681,7 @@ executeInstr_ cycles  task@Task { taskInstr = Blt (Rel offset) }  stub
              return $ absTask { task = Executed t' s' }
 
 executeInstr_ cycles  task@Task { taskInstr = Bge (Rel offset) } stub
-  = let CtrVal status@Control { control = cpsr } = getRegStub stub CPSR
+  = let status@Control { control = cpsr } = branchComparison stub
     in  if getControlC cpsr == 0
         then  do
               let  StdVal pc = getRegStub stub R15
@@ -708,10 +696,10 @@ executeInstr_ cycles  task@Task { taskInstr = Bge (Rel offset) } stub
 
               stub' <- if  eq == 1 || gt == 1
                            then do
-                                let val1 = equal status
-                                    val2 = greaterthan status
+                                let val' = joinFeasibleProjections status
+                                          [(getControlEQ,equal),(getControlGT,greaterthan)]
                                     set = status { control = setControlB (control status),
-                                                   back = (join val1 val2) }
+                                                   back = val' }
                                     stub'' = setRegStub stub CPSR (CtrVal set)
                                 return $ setRegStub stub'' R15  pc''
                            else do
@@ -733,7 +721,7 @@ executeInstr_ cycles  task@Task { taskInstr = Bge (Rel offset) } stub
 
 
 executeInstr_ cycles  task@Task { taskInstr = Ble (Rel offset) } stub
-  = let CtrVal status@Control { control = cpsr } = getRegStub stub CPSR
+  = let status@Control { control = cpsr } = branchComparison stub
     in  if getControlC cpsr == 0
         then  do
               let  StdVal pc = getRegStub stub R15
@@ -748,9 +736,8 @@ executeInstr_ cycles  task@Task { taskInstr = Ble (Rel offset) } stub
 
               stub' <- if  lt == 1 || eq == 1
                            then do
-                                let val1 = lessthan status
-                                    val2 = equal status
-                                    val' = join val1 val2
+                                let val' = joinFeasibleProjections status
+                                          [(getControlLT,lessthan),(getControlEQ,equal)]
                                     set  = status { control = setControlB (control status),
                                                     back = val' }
                                     stub' = setRegStub stub CPSR (CtrVal set)
@@ -775,7 +762,7 @@ executeInstr_ cycles  task@Task { taskInstr = Ble (Rel offset) } stub
 
 
 executeInstr_ cycles  task@Task { taskInstr = Bls (Rel offset) } stub
-  = let CtrVal status@Control { control = cpsr } = getRegStub stub CPSR
+  = let status@Control { control = cpsr } = branchComparison stub
     in  if getControlC cpsr == 0
         then  do
               let  StdVal pc = getRegStub stub R15
@@ -790,9 +777,8 @@ executeInstr_ cycles  task@Task { taskInstr = Bls (Rel offset) } stub
 
               stub' <- if  lo == 1 || eq == 1
                            then do
-                                let val1 = lower status
-                                    val2 = equal status
-                                    val' = join val1 val2
+                                let val' = joinFeasibleProjections status
+                                          [(getControlLO,lower),(getControlEQ,equal)]
                                     set  = status { control = setControlB (control status),
                                                     back = val' }
                                     stub' = setRegStub stub CPSR (CtrVal set)
@@ -815,7 +801,7 @@ executeInstr_ cycles  task@Task { taskInstr = Bls (Rel offset) } stub
              return $ absTask { task = Executed t' s' }
 
 executeInstr_ cycles  task@Task { taskInstr = Bhi (Rel offset) } stub
-  = let CtrVal status@Control { control = cpsr } = getRegStub stub CPSR
+  = let status@Control { control = cpsr } = branchComparison stub
     in  if getControlC cpsr == 0
         then  do
               let  StdVal pc = getRegStub stub R15
@@ -836,9 +822,8 @@ executeInstr_ cycles  task@Task { taskInstr = Bhi (Rel offset) } stub
                                     stub' = setRegStub stub CPSR (CtrVal set)
                                 return $ setRegStub stub' R15  pc''
                            else do
-                                let val1 = lower status
-                                    val2 = equal status
-                                    val' = join val1 val2
+                                let val' = joinFeasibleProjections status
+                                          [(getControlLO,lower),(getControlEQ,equal)]
                                     clear = status { control = setControlI (clearControlB (control status)),
                                                      back = val' }
                                     stub' = setRegStub stub CPSR (CtrVal clear)
@@ -1072,6 +1057,24 @@ executeRegisterShift operation cycles task stub destination source count = do
                    (fromValue (getRegStub stub count))
   pure (AbsTaskState { property = executedALU cycles, stage = MEM,
                       task = Executed task (setRegStub stub destination (RegVal result)) })
+
+-- Speculative execution may reach a conditional branch before the frontier
+-- checks for a preceding comparison. Keep that unsupported case explicit.
+branchComparison :: Stubs -> Control
+branchComparison stub = case getRegStub stub CPSR of
+  CtrVal status -> status
+  _ -> error "SEMANTICS UNKNOWN: conditional branch requires comparison flags"
+
+-- A saved projection is a sparse set of register constraints. A missing key
+-- in a feasible alternative is unrestricted, so disjunction retains only
+-- common keys. Feasibility comes from the relation bits: forgetting a written
+-- register can leave an enabled relation with an empty projection map.
+joinFeasibleProjections :: Control -> [(Word32 -> Word32, Control -> Stubs)] -> Stubs
+joinFeasibleProjections status alternatives =
+  case [projection status | (possible,projection) <- alternatives,
+                             possible (control status) == 1] of
+    [] -> Map.empty
+    first:rest -> List.foldl (Map.intersectionWith join) first rest
 
 -- Comparison bits describe possible relations, not a single concrete CPSR.
 -- When both predicate outcomes are possible, retain both the old destination

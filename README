@@ -43,7 +43,7 @@ See docs/MEMORY_UPDATE_CONTRACT.md for the semantic argument and its limits.
 The next soundness iteration repairs word operations, numeric register joins,
 stale comparison projections, sequential register retirement and cache-hit
 recency propagation. It checks computed control-flow destinations and the
-blocking LR/TDM timing assumptions. Certificates now use model v11; earlier
+blocking LR/TDM timing assumptions. Certificates now use model v12; earlier
 model identifiers are rejected. docs/ANALYZER_SOUNDNESS.md states the conditional
 end-to-end theorem, local containment arguments and remaining proof obligations.
 The v6 timing ledger connects completed represented executions to the LP;
@@ -93,6 +93,16 @@ both outcomes when the predicate is uncertain and invalidate obsolete destinatio
 projections. Unsupported ALU forms give SEMANTICS UNKNOWN. The accepted forms and
 containment argument are in docs/ANALYZER_SOUNDNESS.md. Regenerate v10 certificates;
 complete ISA/flag correspondence and fixed-point restoration remain open.
+
+Model v12 follows the thesis's backward comparison calculation through branch
+selection. Compound guards now join only feasible saved projections, retaining
+constraints common to every feasible alternative. This corrects a sparse-map
+correspondence defect after control joins; it is not a demonstrated unsafe
+bound from the active collector, which does not resume joined histories.
+Branches without comparison metadata give an explicit SEMANTICS UNKNOWN.
+See docs/GUARD_PROJECTION_CONTRACT.md for the invariant, derivation, witness and
+validation status. Regenerate v11 certificates. Complete Control lattice laws,
+initialization and source/CFG correspondence remain open; LR work is deferred.
 
 See docs/REPRODUCIBILITY.md for the repairs, scope, benchmark procedure and
 remaining research obligations, and docs/RECOVERY_RESULTS.md for the recorded

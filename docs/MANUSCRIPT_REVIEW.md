@@ -1,4 +1,4 @@
-Manuscript correction register — 25 October 2026
+Manuscript correction register — 25–26 October 2026
 ==============================================
 
 This review examines the mathematical statements and printed definitions in the
@@ -26,6 +26,7 @@ source documents, and these notes are not an author-approved erratum.
 | M6 | Loop-count extraction from value stabilization | Manuscript correspondence theorem open; executable undercounts reproduced | Establish correspondence to concrete traversal counts, not only invariant closure. |
 | M7 | Recursive checker reduction discards body transitions | Open preservation obligation | Show how every cost and bound used by the LP remains validated. |
 | M8 | LR abstraction mixes numerical and set orders | Confirmed formalization ambiguity; no unsafe LR example established | Specify consistent domains, context and transformer correspondence. |
+| M9 | Guard calculation misjustifies an intersection step and overstates pairwise projection | Confirmed on rendered thesis p.111; elementary interval example | Replace the generic equality justification with a sound inequality and state feasible-pair containment. The backward interpretation method remains valid. |
 
 The companion [proof-to-code map](PROOF_CODE_MAP.md) identifies executable
 functions, including recovery changes. The [LP argument](LP_CERTIFICATE_ARGUMENT.md)
@@ -230,11 +231,58 @@ recurrence on request/history states. This is a proposal to be reconciled with
 the intended semantics, not a claim that a replacement proof has been completed.
 The executable correspondence is tracked separately in the proof-to-code map.
 
+## M9: correct two steps in the guard presentation
+
+Location: thesis §6.6.4.3, p.111; surrounding operand and comparison calculation
+in §§6.6.4.2–3, pp.105–113. Both points were checked against the rendered page.
+
+The displayed calculation moves abstraction through an intersection and labels
+the equality with the assertion that the abstraction is a complete join
+morphism. A left adjoint preserves joins; that fact does not establish
+preservation of meets. For arbitrary concrete sets `A,B`, monotonicity instead
+gives the sound direction
+
+```text
+alpha(A intersect B) <= alpha(A) meet alpha(B).
+```
+
+For interval-hull abstraction, `A={0,2}` and `B={1}` give bottom on the left
+and `[1,1]` on the right, so equality does not hold in general. The particular
+sets in a specialized register calculation might admit equality under an
+additional argument; the printed join-morphism justification does not supply
+one. Replacing that equality with the displayed inequality retains the required
+overapproximation direction of the calculation. It does not refute the backward
+abstract interpretation construction or require a different soundness method.
+
+The same page describes the projected intervals for less-than as though every
+value in the first interval were less than every value in the second. Independent
+component projections do not retain that correlation. For `[0,2] < [0,2]`, the
+projections are `[0,1]` and `[1,2]`; their product contains `(1,1)` as well as every
+feasible pair. The correct statement is
+
+```text
+{(x,y) in A times B | x < y} subset gamma2(projectLessThan(A,B)).
+```
+
+This is precisely the containment needed by the abstraction of pairs in
+equations (6.21)–(6.23). Suggested correction: use the inequality for the
+abstraction/intersection step unless a stronger specialized result is proved,
+and replace the universal pairwise wording with feasible-pair containment.
+No conclusion about the correctness of published WCET values follows from
+either presentation issue alone.
+
+The separate [guard contract](GUARD_PROJECTION_CONTRACT.md) checks the current
+initialized comparison calculation and repairs sparse saved-projection unions.
+That code correspondence issue should not be conflated with these manuscript
+corrections. The finite witness script above covers M1–M5; it does not claim to
+check M9 or the complete branch calculation.
+
 ## Review boundary and next decisions
 
 M1–M5 have explicit witnesses to the stated problems. They do not show that all
 published benchmark values are wrong. M6–M7 need the specialized construction to
 be analyzed rather than replaced with an ordinary interval algorithm in an
 argument. M8 needs a consistent formal statement under the stated timing model.
+M9 needs two local corrections that retain the sound calculational argument.
 Recovery changes must be justified against these same obligations; matching a
 published value is not a substitute for correspondence with a derivation.

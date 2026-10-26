@@ -18,7 +18,7 @@
 {-# LANGUAGE CPP #-}
 module Analyzer.PipelineModel ( WCET (..), FiveStagePipeline (..),
   blocked, operators, step, isDone, merge, keep, alreadyInPipe, branchInstr, removeStubs,
-  fileToContext, cacheToContext, livePipelineState, importResources, prepareBranch,
+  fileToContext, cacheToContext, livePipelineState, importResources, prepareBranch, decodeOperands,
   pipelineTask, selectOccurrence, lrServerOff
 ) where
 

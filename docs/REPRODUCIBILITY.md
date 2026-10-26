@@ -42,6 +42,7 @@ correspondence with this executable, including changes made during recovery.
 | Occurrences and control boundaries, model v9 | Immutable fetch addresses and issue serials identify targets, completions and flush survivors; stage conflicts use issue order. Refresh the selected speculative guard from current comparison information without another EX charge. Preserve pending flags and contract only adjacent straight-line relations, with branches/calls/returns kept separate. |
 | Register identity and PC operands, model v10 | One canonical identity for all register aliases across equality, ordering, arrays, maps, encoding, hazards, projections and register lists. Fresh decode and retries read PC from the occurrence address plus four. PC comparisons report a specific Unknown; existing computed-destination checks remain. |
 | ALU operand coverage, model v11 | One contract supplies ALU dependencies, operand validation and destination registers. MVN/BIC and supported EQ/NE/LT/GE/LS/HI conditional moves cover register and immediate sources. Complement reverses signed endpoints; BIC composes known-bit AND with complement. Predicated uncertainty joins assigned/old values and invalidates obsolete projections. |
+| Backward guard projections, model v12 | Audit initialized CMP operands against the thesis calculation. Compound guards join only feasible saved restrictions using common keys and numeric hull; feasible empty maps remain unrestricted. Missing comparison metadata gives explicit Unknown at branch execution. This fixes a saved-projection correspondence witness, without resuming joined histories or adding initial-flag semantics. |
 | Build | Modern library/executable/test split and compatibility repairs for GHC 9.8.4; no hardcoded `/opt/local/lib`. |
 
 The public checker deliberately uses **reference replay**. The old traversal
@@ -164,7 +165,7 @@ counts, unfinished alternatives and source-map isolation are also checked.
 
 ## Whole-analyzer soundness iteration
 
-The active model is v11. It retains the v6 [timing composition argument](TIMING_COMPOSITION_CONTRACT.md), which
+The active model is v12. It retains the v6 [timing composition argument](TIMING_COMPOSITION_CONTRACT.md), which
 documents an internal underbound in the old mapping: a helper returning into
 a loop header could make the LP omit the caller's tail. The old certified LR
 bound was 135, below terminal simulator clocks 408 and 414 in the two graph
@@ -385,6 +386,54 @@ complementary-path cases; they do not close the comparison/CFG premises.
 The model adds `alu-forms1` with no new task/state fields or wire tags; v10 and
 older certificates must be regenerated. Historical archives retain their
 original source/model context.
+
+## Backward comparison and branch selection, model v12
+
+The [guard projection contract](GUARD_PROJECTION_CONTRACT.md) follows thesis
+§§6.6.4.2–3 from initialized comparison operands to saved backward restrictions
+and branch selection. For the supported operand forms, the signed/unsigned
+pair projections and register/constant backward filters preserve every feasible
+operand pair. A manually constructed empty comparison control was not a
+counterexample to that calculation.
+
+The audit found a narrower correspondence defect. A feasible saved relation
+can have no restriction on a register after a write or control join. Compound
+branches previously used map-key union and could import a restriction absent
+from another feasible component. `joinFeasibleProjections` now selects enabled
+relation components and combines them by common keys and numeric hull. The
+contract derives this union and records a counterexample made from valid
+comparisons, a control join and `BGE`. Write invalidation is checked separately.
+
+The active collector keeps live alternatives separate, does not resume joined
+invariant history, and does not assign `back` to architectural registers. The
+witness therefore establishes saved-projection correspondence failure, not an
+accepted unsafe WCET bound. The initial comparison calculation and existing
+branch-feasibility definitions remain in place. A branch without comparison
+metadata now gives `SEMANTICS UNKNOWN: conditional branch requires comparison flags`,
+including if reached speculatively before the ordinary transfer check. This
+replaces a partial exception; it does not introduce arbitrary initial flags.
+
+The full model-v12 regression suite passes. Targeted checks exercise 127
+initialized comparisons through production operand import and instruction
+stages, their elementary projections and complementary guard selections,
+aliased writes and sparse unions of real comparison results. Source tests cover
+56 diamonds across seven predicates and both graph modes, plus the missing-CMP
+Unknown diagnostic. Fresh certificate generation/replay, v11 incompatibility,
+`cabal check` and whitespace checks pass. The before/after BGE witness confirms
+that both feasible joined values survive the repaired saved projection. These
+are correspondence checks, not a proof by testing. The evidence marker is
+`guard-projections1`, prepended to the retained v11 markers; no state fields or
+binary tags change. Regenerate v11 and older certificates. Historical archives
+remain unchanged.
+
+These checks do not exhaust structured CFG compositions: multiple successive
+source diamonds can still produce an explicit source/destination-mismatch
+`Unknown`. General initialization, other flag-setting instructions, complete
+`Control` lattice laws, source/CFG correspondence and fixed-point restoration
+remain open. LR work is deferred. The separate
+[manuscript item M9](MANUSCRIPT_REVIEW.md#m9-correct-two-steps-in-the-guard-presentation)
+corrects the p.111 intersection justification and pair-projection wording while
+retaining the sound calculational direction.
 
 ## LP relaxation is intentional
 

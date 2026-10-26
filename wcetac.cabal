@@ -21,7 +21,7 @@ extra-source-files: docs/manual.pdf docs/REPRODUCIBILITY.md docs/RECOVERY_RESULT
                     docs/LOOP_COUNT_CONTRACT.md
                     docs/MEMORY_UPDATE_CONTRACT.md docs/ANALYZER_SOUNDNESS.md
                     docs/PIPELINE_ALTERNATIVES_CONTRACT.md docs/PIPELINE_RELATED_WORK_REVIEW.md
-                    docs/TIMING_COMPOSITION_CONTRACT.md
+                    docs/TIMING_COMPOSITION_CONTRACT.md docs/GUARD_PROJECTION_CONTRACT.md
                     scripts/benchmark.py benchmarks/published-table6.json
                     scripts/check_manuscript_witnesses.py
                     tests/MutateCertificate.hs cabal.project cabal.project.freeze
@@ -167,7 +167,7 @@ test-suite regression
   type: exitcode-stdio-1.0
   hs-source-dirs: tests
   main-is: Main.hs
-  other-modules: AluOperandTests LPCheckerTests LPMappingTests TimingLPTests TimingCompositionTests TransferTimingTests LibraryCallTests SemanticsTests WordSemanticsTests RegisterDomainTests TimingTests PipelineStateTests PipelineAlternativesTests ControlFlowTests CertificateTests CLIIntegrationTests LoopBoundTests MemoryTests PipelineMemoryTests Paths_wcetac
+  other-modules: GuardProjectionTests AluOperandTests LPCheckerTests LPMappingTests TimingLPTests TimingCompositionTests TransferTimingTests LibraryCallTests SemanticsTests WordSemanticsTests RegisterDomainTests TimingTests PipelineStateTests PipelineAlternativesTests ControlFlowTests CertificateTests CLIIntegrationTests LoopBoundTests MemoryTests PipelineMemoryTests Paths_wcetac
   autogen-modules: Paths_wcetac
   build-depends: wcetac, filepath
   build-tool-depends: wcetac:wcetac

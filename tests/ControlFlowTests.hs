@@ -22,7 +22,7 @@ import Analyzer.Lattice (Lattice (bottom))
 import Analyzer.PipelineModel (WCET, FiveStagePipeline (executeInstr), lrServerOff, prepareBranch)
 import Analyzer.Semantics (Expr (..), Rel (..), St (..))
 import Analyzer.Serializer (sameEvidence)
-import Analyzer.ValueAbstraction (Control (back), Value (..))
+import Analyzer.ValueAbstraction (Control (back), Value (..), toInt32)
 import Arm.Assembler (asmString)
 import Arm.CPU
 import Arm.Instruction
@@ -279,6 +279,94 @@ testAluPrograms = forM_ [NotReduced,Reduced] $ \mode -> do
   check "ALU source program omitted or duplicated a source transfer"
     (Map.filter (/= TopL 0) counts == expected)
 
+-- A valid CMP with [-1,2] against 1 admits both successors of every branch supported by
+-- the source frontend. The unsigned BLS case distinguishes -1 from signed LT.
+-- These fixtures start from ordinary register values and produce the control
+-- value by executing CMP; no synthetic comparison masks stand in for it.
+branchPredicates :: [(String, Operand.Operand -> Instruction, Integer -> Bool)]
+branchPredicates =
+  [("beq", Beq, (== 1)), ("bne", Bne, (/= 1)),
+   ("bgt", Bgt, (> 1)), ("blt", Blt, (< 1)),
+   ("bge", Bge, (>= 1)), ("ble", Ble, (<= 1)),
+   ("bls", Bls, (\value -> value >= 0 && value <= 1))]
+
+testComplementaryGuards :: IO ()
+testComplementaryGuards = forM_ branchPredicates $ \(name,constructor,predicate) ->
+  forM_ [False,True] $ \overwrite -> do
+    let lastPrefix = if overwrite then Mov (Reg R0) (Con 77)
+                                 else Mov (Reg R2) (Con 2)
+        prefix = [Cmp (Reg R0) (Con 1), Mov (Reg R1) (Con 1), lastPrefix]
+        branch = constructor (Operand.Rel 8)
+    parsed <- asmString (unlines
+      ["\t.text", "\t.align 2", "\t.global main", "\t.type main, %function", "main:"
+      ,"\tcmp r0, #1", "\tmov r1, #1"
+      ,if overwrite then "\tmov r0, #77" else "\tmov r2, #2"
+      ,"\t" ++ name ++ " .Ltake", "\tmov r3, #3", ".Ltake:"
+      ,"\tmov r4, #4", "\tmov r5, #5", "\tmov r6, #6"
+      ,"\t.size main, .-main"])
+    (_,program) <- either pure (fail . show) parsed
+    loaded <- loadProgram program bottom :: IO (CPU WCET)
+    let initial = loaded {multi = Map.adjust
+          (\current -> current {registers = setReg (registers current) R0 (RegVal (fromInteger (-1),2))})
+          (snd (active loaded)) (multi loaded)}
+    incoming <- runGroups initial (map (:[]) prefix)
+    forM_ [False,True] $ \complementary -> do
+      selected <- if complementary then setCompl incoming else pure incoming
+      result <- one (relation 3 (if complementary then 4 else 5) (Exec branch)) selected
+      let regs = registers (core (executionLive result))
+          projection = case getReg regs CPSR of
+            CtrVal status -> Map.lookup R0 (back status)
+            _ -> Nothing
+          selectedValues = filter (\n -> predicate n /= complementary) [-1,0,1,2]
+      check (name ++ " discarded a feasible CMP-produced complementary path")
+        (not (infeasiblePath regs))
+      check (name ++ " selected the wrong complementary continuation")
+        (fromValue (getReg regs R15) ==
+           if complementary then (16,16) else (20,20))
+      if overwrite
+        then check (name ++ " restored a stale comparison projection after a write")
+          (getReg regs R0 == RegVal (77,77) && projection == Nothing)
+        else check (name ++ " projection excluded a concrete value satisfying its guard")
+          (case projection of
+             Just projected -> let (lo,hi) = fromValue projected
+                               in all (\n -> toInt32 lo <= n && n <= toInt32 hi) selectedValues
+             Nothing -> True)
+
+-- A source diamond records 1 (fall-through) or 2 (taken). Writing SL after
+-- comparing R10 must invalidate only that saved register restriction; the
+-- comparison flags still describe the earlier operands. Negative input makes
+-- BLS exercise unsigned order independently of BLT's signed order.
+testBranchPrograms :: IO ()
+testBranchPrograms = forM_ [NotReduced,Reduced] $ \mode ->
+  forM_ branchPredicates $ \(name,_,predicate) -> do
+    forM_ [-1,0,1,2] $ \input -> do
+      let body =
+            [if input == -1 then "mvn r10, #0" else "mov r10, #" ++ show input,
+             "cmp r10, #1", "mov sl, #77", name ++ " .Ltake",
+             "mov r0, #1", "b .Ljoin", ".Ltake:", "mov r0, #2",
+             ".Ljoin:", "add r8, r0, sl"]
+          expected = if predicate input then 2 else 1
+      (_,_,_,nodes,_,_) <- analyze mode (source body)
+      case Map.lookup (-1) nodes of
+        Just terminal -> do
+          let regs = registers (core (value terminal))
+          check (name ++ " source CFG selected an incorrect comparison outcome for " ++ show input)
+            (getReg regs R0 == RegVal (expected,expected))
+          check (name ++ " source branch narrowed a register written after CMP")
+            (getReg regs R8 == RegVal (77+expected,77+expected) &&
+             getReg regs R10 == RegVal (77,77))
+        Nothing -> fail (name ++ " source branch program failed to complete")
+
+    -- The ordinary initialized source machine has no preceding comparison here.
+    -- A missing comparison must not become an accepted pair of infeasible edges.
+    unknown <- try (analyze mode (source
+      [name ++ " .Ltake", "mov r0, #1", ".Ltake:", "mov r1, #2"]))
+      :: IO (Either SomeException Result)
+    check (name ++ " without CMP did not produce explicit Unknown")
+      (case unknown of
+         Left err -> "SEMANTICS UNKNOWN: conditional branch requires comparison flags" `isInfixOf` displayException err
+         Right _ -> False)
+
 runControlFlowTests :: IO ()
 runControlFlowTests = bracket temporary removePathForcibly $ \directory ->
   withCurrentDirectory directory $ do
@@ -286,6 +374,8 @@ runControlFlowTests = bracket temporary removePathForcibly $ \directory ->
     testReductionBoundaries
     testAliasPrograms
     testAluPrograms
+    testComplementaryGuards
+    testBranchPrograms
     forM_ [NotReduced,Reduced] $ \mode -> do
       -- Data-only LDM must continue to the following instructions. The old
       -- frontend classified every LDMFD as a procedure return.
@@ -309,7 +399,7 @@ runControlFlowTests = bracket temporary removePathForcibly $ \directory ->
       check "redirect test has no completion evidence" (not (null properties))
       check "timing extraction discarded a possible return context"
         (all ((== Just contexts) . connections) properties)
-    putStrLn "Control-flow checks passed (selected guards, reduction boundaries, data LDM, actual return target, complete redirects)."
+    putStrLn "Control-flow checks passed (CMP-produced complementary guards, source predicates, selected guards, reduction boundaries, data LDM, actual return target, complete redirects)."
   where
     temporary = do
       base <- getTemporaryDirectory

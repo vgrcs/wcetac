@@ -9,7 +9,7 @@ implementation correspondence with the published design, not a new semantics.
 Model v6 retains these continuation rules and adds an explicit transfer-cost
 ledger and dynamic-flow LP. See the
 [timing composition contract](TIMING_COMPOSITION_CONTRACT.md). The v5 archive
-below records the earlier revision; active certificates now use model v11.
+below records the earlier revision; active certificates now use model v12.
 Models v8/v9 retain this lifting and give every instruction the same resource
 boundary, an address/serial occurrence identity and explicit control-transfer
 handling, as described in that contract.
@@ -17,6 +17,9 @@ Model v10 preserves these rules and repairs register identity and per-occurrence
 PC operands; v9 certificates require regeneration.
 Model v11 shares ALU dependency and destination contracts and extends word/guard
 dispatch, preserving this continuation design; v10 certificates require regeneration.
+Model v12 repairs feasible sparse guard unions, preserving separate live paths
+and the rule that joined histories are not resumed. See the
+[guard contract](GUARD_PROJECTION_CONTRACT.md); v11 certificates require regeneration.
 
 ## What is an alternative?
 

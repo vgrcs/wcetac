@@ -18,8 +18,12 @@ from the selected instruction occurrence.
 Model v11 shares the admitted ALU forms across dependencies and writes, and
 connects complement, bit clear and supported conditional copies to the existing
 word/guard transformers.
+Model v12 corrects the union of feasible sparse branch projections and gives
+missing comparison metadata an explicit Unknown diagnostic. It preserves the
+live-path ownership and timing composition here; see the
+[guard contract](GUARD_PROJECTION_CONTRACT.md) for the derivation and scope.
 The v6 archive below remains evidence for its recorded source snapshot, not a
-validation record for model v11.
+validation record for model v12.
 
 ## Resource synchronization, model v8
 
@@ -360,11 +364,12 @@ obligation beyond these ALU checks.
 serializes it alongside invariants and counts. Consumer replay regenerates all
 of those fields from source before reconstructing the same LP and checking
 the witness without optimization. Changes to the entry or cost map are detected.
-The current model is v11, adding `alu-forms1` to the retained register-alias,
-PC-operand, occurrence, control-boundary, resource-sync and source-call markers.
-V10 and earlier packets require regeneration: the admitted ALU forms and their
-dispatch can change execution evidence and bounds. No task/state fields or
-binary tags are added by v11.
+The current model is v12, adding `guard-projections1` to the retained ALU,
+register-alias, PC-operand, occurrence, control-boundary, resource-sync and
+source-call markers. V11 and earlier packets require regeneration because
+saved comparison evidence can change. No task/state fields or binary tags are
+added by v12. Its validation status is recorded in the
+[guard contract](GUARD_PROJECTION_CONTRACT.md#validation-and-evidence-version).
 
 The old `ILP.convert`, `maxCountAt` and static-node calculation remain available
 for historical diagnostics and regression comparisons. Active certificate
