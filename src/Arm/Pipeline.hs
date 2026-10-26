@@ -70,9 +70,17 @@ data PState a = PState { simtime :: Int,
                          stableP :: Bool,
                          parallelP :: Bool,
                          busytime :: Double,
-                         busyPeriods :: (Int, Int)  }
+                         busyPeriods :: (Int, Int),
+                         nextIssue :: Integer }
 
-type Targets = [(Instruction, Word32)]
+-- Fetch addresses identify program instructions; serials distinguish their
+-- overlapping dynamic occurrences, including repeated loop iterations.
+data InstructionOccurrence = InstructionOccurrence
+  { occurrenceAddress :: Word32,
+    occurrenceSerial :: Integer }
+  deriving (Eq, Ord, Show)
+
+type Targets = [(InstructionOccurrence, Word32)]
 
 -- |
 -- State identity must preserve every live alternative. Equal completion costs
@@ -84,7 +92,7 @@ instance Eq a => Eq (PState a) where
            coords a == coords b && targets a == targets b &&
            final a == final b && stableP a == stableP b &&
            parallelP a == parallelP b && busytime a == busytime b &&
-           busyPeriods a == busyPeriods b
+           busyPeriods a == busyPeriods b && nextIssue a == nextIssue b
 
 
 
@@ -167,7 +175,8 @@ data Task = Task { taskInstr :: Instruction,
                    taskCpsr :: Word32,
                    taskRegisters :: Registers,
                    taskMemory :: Memory,
-                   taskShared :: SharedMemory }
+                   taskShared :: SharedMemory,
+                   taskOccurrence :: Maybe InstructionOccurrence }
             deriving (Eq)
 
 

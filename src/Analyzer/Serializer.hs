@@ -35,7 +35,7 @@ import Analyzer.PipelineModel
 -- This identifies the implemented timing/abstraction model, not a signature.
 -- Source and mode are checked against the consumer's independent inputs.
 certificateModelId :: String
-certificateModelId = "wcetac-reference-v8:resource-sync1:source-calls1:frontier2:word-memory1:word-semantics1:registers1:pipeline2:transfer-time1:dynamic-flow1:blocking-time1:arm5:lru1024:l2=0:tdm2:slot1:lr=1,0.5"
+certificateModelId = "wcetac-reference-v9:occurrences1:control-boundary1:resource-sync1:source-calls1:frontier2:word-memory1:word-semantics1:registers1:pipeline2:transfer-time1:dynamic-flow1:blocking-time1:arm5:lru1024:l2=0:tdm2:slot1:lr=1,0.5"
 
 data CertificateFile = CertificateFile
   { certificateSource :: String
@@ -294,7 +294,8 @@ instance Binary a => Binary (PState a) where
     put (parallelP x)
     put (busytime x)
     put (busyPeriods x)
-  get = PState <$> get <*> get <*> get <*> get <*> get <*> get <*> get <*> get <*> get <*> get <*> get <*> get <*> get
+    put (nextIssue x)
+  get = PState <$> get <*> get <*> get <*> get <*> get <*> get <*> get <*> get <*> get <*> get <*> get <*> get <*> get <*> get
 
 instance Binary OpCode where
   put (OpCode a0) = do { putWord8 0; put a0 }
@@ -569,6 +570,12 @@ instance Binary Operand where
       16 -> BinShiftR <$> get <*> get
       _ -> fail "invalid Operand tag"
 
+instance Binary InstructionOccurrence where
+  put x = do
+    put (occurrenceAddress x)
+    put (occurrenceSerial x)
+  get = InstructionOccurrence <$> get <*> get
+
 instance Binary Task where
   put x = do
     put (taskInstr x)
@@ -577,7 +584,8 @@ instance Binary Task where
     put (taskRegisters x)
     put (taskMemory x)
     put (taskShared x)
-  get = Task <$> get <*> get <*> get <*> get <*> get <*> get
+    put (taskOccurrence x)
+  get = Task <$> get <*> get <*> get <*> get <*> get <*> get <*> get
 
 instance Binary WCET where
   put x = do

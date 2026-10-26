@@ -35,6 +35,8 @@ import Analyzer.Label
 import Analyzer.Certificate
 import Analyzer.Operators
 import Arm.Instruction
+import Arm.Operand (Operand (Mrg))
+import Arm.RegisterName (RegisterName (PC, R15))
 
 data CFG a = Seq (CFG a) (CFG a)
            | Rec (CFG a) (CFG a)
@@ -401,6 +403,9 @@ branchInstr (Bhi _) = True
 branchInstr (Bhs _) = True
 branchInstr (B _) = True
 branchInstr (Bl _) = True
+branchInstr (Bx _) = True
+branchInstr (Bcc _) = True
+branchInstr (Ldmfd _ (Mrg regs)) = any (`elem` regs) [PC, R15]
 branchInstr _ = False
 
 
@@ -425,8 +430,15 @@ transform (Seq (Leaf rb) graph)
                                let Rel (sinkA, ia, sourceA) = ra
                                    Rel (sinkB, ib, sourceB) = rb
                                    id = ppoint . getLabel
-                                   branchRa = case ia of { (Exec a) -> branchInstr a ; _ -> False }
-                                   branchRb = case ib of { (Exec b) -> branchInstr b ; _ -> False }
+                                   branchRa = any branchInstr (toListExpr ia)
+                                   branchRb = any branchInstr (toListExpr ib)
+                                   -- A reduction contracts adjacent straight-line
+                                   -- transformers. Equal execution counts alone
+                                   -- do not establish either adjacency or a
+                                   -- consecutive sequence of instruction addresses.
+                                   adjacent = ipoint (sink rb) == ipoint (source ra)
+                                     && ppoint (source rb) + toInteger (length (toListExpr ib))
+                                          == ppoint (source ra)
 
                                    sameA = let c = Map.elems $
                                                    Map.filterWithKey (\(k1,k2) _ -> (id sourceA) == k1) loops
@@ -441,9 +453,9 @@ transform (Seq (Leaf rb) graph)
 
 
 
-                               if sameA == sameB
+                               if adjacent && sameA == sameB
                                   && not ( (hook (source ra)) || (bl (sink ra)) || branchRa ||
-                                           (bl (sink rb)) || branchRb )
+                                           (bl (sink rb)) || branchRb || (exit (sink rb)) )
                                   then do
                                        let i = appendExpr ib ia
                                            r = Rel (sinkA, i , sourceB)

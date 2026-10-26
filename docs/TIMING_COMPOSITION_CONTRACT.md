@@ -11,8 +11,10 @@ source boundary. Calls now use supplied bodies; unresolved targets give Unknown.
 The internal pseudo-instruction charge observations below remain valid as
 diagnostics, not as semantics for source-level library calls.
 Model v8 additionally restores a common resource boundary for grouped and
-separate instruction execution. The v6 archive below remains evidence for its
-recorded source snapshot, not a validation record for model v8.
+separate instruction execution. Model v9 additionally distinguishes dynamic
+instruction occurrences and preserves explicit control-transfer boundaries.
+The v6 archive below remains evidence for its recorded source snapshot, not a
+validation record for model v9.
 
 ## Resource synchronization, model v8
 
@@ -41,9 +43,10 @@ export/import for every completed instruction:
 - `importResources` imports those three resources and the CPU's analysis flags
   into the endpoint before the next instruction. It preserves the endpoint's
   pipeline coordinates, clock, targets, resource demand and busy-period state.
-- Both `merge` and grouped `collection` use this import. The former retains
-  its existing graph-edge infeasibility cleanup; resource import itself does
-  not clear pending task flags or alter calling contexts.
+- Both `merge` and grouped `collection` use this import. Model v8 kept a
+  separate graph-edge infeasibility cleanup; model v9 removes that blanket
+  cleanup. Resource import does not clear pending task flags or alter calling
+  contexts.
 
 Write `H(C)` for importing the resources of CPU `C` into its live endpoint,
 `P_i` for completing instruction `i`, and `U(C,(t,p))` for exporting its
@@ -68,10 +71,11 @@ hybrid state with one having a joined cache is not automatically extensive in
 that outer order. The resource join belongs to the prescribed transformer;
 its name alone does not prove arbitrary replacements sound. Second, graph-edge
 normalization and speculative branch flags can affect full CFG execution.
-The common resource boundary does not establish general reduced/unreduced
-trace equality or settle the remaining instruction-occurrence limitations.
+The common resource boundary alone does not establish general reduced/unreduced
+trace equality. Model v9 addresses the specific occurrence and control-boundary
+issues below, while full source/CFG correspondence remains a separate premise.
 
-The complete regression suite passes, including independent CLI generation
+The model-v8 complete regression suite passed, including independent CLI generation
 and replay. [`TransferTimingTests`](../tests/TransferTimingTests.hs) compares
 complete serialized states, chronological histories and charges across all
 partitions of selected straight-line sequences, including dependent reads and
@@ -81,6 +85,73 @@ by the pure resource import. The original two-instruction fixture failed the
 complete-state comparison before this repair. These checks support the stated
 composition correspondence; they do not establish the remaining hardware or
 whole-CFG premises.
+
+## Instruction occurrences and control boundaries, model v9
+
+An instruction's syntax is not its execution identity. Model v9 assigns each
+issued task `InstructionOccurrence { occurrenceAddress, occurrenceSerial }`.
+The address is its original fetch address, never its computed successor; the
+unbounded integer serial comes from `PState.nextIssue`, advanced once for each
+new fetch. Ready slots have no occurrence. An existing miss progressing to
+decode does not allocate another identity. A branch may change `taskNextPc`
+without changing either occurrence field.
+
+`Interpreter.collection` computes source addresses from the relation's source
+and the instruction's position, rather than the first equal instruction.
+`selectOccurrence` selects the oldest pending occurrence at that address,
+checks the opcode, and excludes already retired writebacks. If a new fetch is
+needed, the actual fetch address must agree. Targets, completion matching,
+retirement-charge attribution and flush preservation use the full identity.
+Conflicting stage requests use issue serial order; addresses and branch
+destinations cannot order overlapping loop iterations. Checks prevent a
+requested instruction from overtaking an older pending occurrence.
+
+Graph-edge entry no longer clears infeasibility from every pending task.
+`prepareBranch` refreshes only the selected conditional occurrence from the
+imported CPSR and its immutable source address plus four. If it already passed
+EX speculatively, its buffered guard result is reevaluated through the existing
+instruction transformer. That reevaluation preserves its stage, original cost
+and pipeline clock; it is an abstract guard specialization, not another
+execution-stage cycle. Other pending task metadata is preserved. Thus a
+complementary path cannot reuse the preceding path's speculative guard result.
+
+`IR.transform` now contracts only relations adjacent both in graph labels and
+in physical instruction positions. It checks every instruction in an expression
+for control transfers and keeps branches, calls and `Ldmfd` returns loading PC
+as separate transfers. The public simulation boundary also requires control
+transfers to stand alone. Consequently a retained straight-line block applies
+the same per-instruction transformer sequence without moving guard selection
+or call/return handling inside that block. For each eligible `Seq` contraction,
+the export/import sequence is identical and allocation of occurrences is
+unchanged by regrouping. The retained control boundaries keep guard selection
+in the same place. The local composition result is associativity of those
+common transformers, conditional on their individual correspondence with the
+thesis; it is not an independent simulation proof.
+
+The domain-theoretic argument remains the thesis's powerset lifting and
+transformer composition (§6.8, pp.128,138–139). Occurrence fields are auxiliary
+execution bookkeeping, not program values or a replacement for the domain
+order. Their identity is preserved in state equality and certificate evidence.
+The instruction transformers, including prescribed resource joins, compose in
+source order; alternatives still combine by the collecting join. Neither issue
+order nor elapsed cost selects one alternative as representative of others.
+This does not introduce or establish a new fixed-point algorithm: the active
+frontier remains bounded exploration, and complete correspondence of the
+underlying stage/guard transformers and source CFG still requires proof.
+
+The regressions cover identical additions at different addresses across every
+grouping, exact endpoints/histories/charges, distinct serials, finite loops in
+both graph modes, guard specialization and explicit control boundaries. A
+self-targeting conditional branch now becomes an empty-body loop through the
+production frontend. Definite exit, definite looping and uncertain inputs are
+tested in both graph modes. A live infinite alternative prevents a finite
+result until the budget produces `LOOP BOUND UNKNOWN`; the old stale-continuation
+case produced `CONTROL FLOW UNKNOWN`. An unconditional self-target branch
+instead reports `LOOP BOUND UNKNOWN` before graph construction: its reachability
+must be resolved before a finite bound can be justified. This avoids the prior
+graph-builder divergence without inventing an exit. General cycle reconstruction
+remains open. The model-v9 full regression suite passes, including independent
+CLI generation and replay.
 
 ## Two implementation failures
 
@@ -130,8 +201,9 @@ one matching writeback per snapshot, nonnegative task costs, nonnegative and
 monotone clocks, endpoint-clock agreement, and representability of the sum in
 `Int`. It computes sums through `Integer` to prevent silent overflow. The
 snapshot order comes directly from sequential `collection`, independently of
-sorting or joining invariant histories. Equal-syntax instructions within a
-block remain outside the supported occurrence matcher.
+sorting or joining invariant histories. Model v9 matches each writeback to its
+exact address/serial occurrence as well as its instruction syntax, so equal
+instructions in one block contribute separate retirement charges.
 
 Consequently, by addition and telescoping,
 
@@ -224,9 +296,10 @@ need their own trace-inclusion argument.
 serializes it alongside invariants and counts. Consumer replay regenerates all
 of those fields from source before reconstructing the same LP and checking
 the witness without optimization. Changes to the entry or cost map are detected.
-The current model is v8, with the `resource-sync1` marker in addition to
-`source-calls1`. Earlier certificate packets require regeneration because the
-resource boundary can change subsequent cache behavior and charges.
+The current model is v9, adding `occurrences1` and `control-boundary1` to the
+retained `resource-sync1` and `source-calls1` markers. Earlier certificate
+packets require regeneration: occurrence evidence, guard handling and explicit
+control-transfer edges can change execution counts, charges and the final bound.
 
 The old `ILP.convert`, `maxCountAt` and static-node calculation remain available
 for historical diagnostics and regression comparisons. Active certificate

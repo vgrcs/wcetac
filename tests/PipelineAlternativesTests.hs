@@ -236,8 +236,7 @@ testTransferBoundaries = bounded "plural transfer boundaries" $ do
       initialState = (bare 0) {invs = Map.singleton 0 sourceNode}
       ordinary = relation 1 (Exec instruction)
       unsupported = [("threaded",Threaded instruction),
-                     ("interleaved",Interleaved instruction),
-                     ("repeated instruction",Cons instruction (Exec instruction))]
+                     ("interleaved",Interleaved instruction)]
   expectUnknown "missing source" "PIPELINE UNKNOWN" $
     transfFrontiers ordinary [bare 0]
   forM_ unsupported $ \(label,expression) -> do
@@ -246,6 +245,21 @@ testTransferBoundaries = bounded "plural transfer boundaries" $ do
       simulateAlternatives transfer [initialCPU]
     expectUnknown (label ++ " in frontier transfer") "PIPELINE UNKNOWN" $
       transfFrontiers transfer [initialState]
+
+  repeatedCPU <- load (assembly
+    ["mov r0, #0", "add r0, r0, #1", "add r0, r0, #1", "mov r1, r0",
+     "mov r4, #4", "mov r5, #5"])
+  let increment = Add (Reg R0) (Reg R0) (Con 1)
+      repeated = relation 3
+        (Cons (Mov (Reg R0) (Con 0)) (Cons increment (Exec increment)))
+      repeatedState = (bare 0) {invs = Map.singleton 0
+        (Node repeatedCPU False [] False No [] Nothing False)}
+  raw <- simulateAlternatives repeated [repeatedCPU]
+  transferred <- transfFrontiers repeated [repeatedState]
+  check "raw simulation executes both identical source instructions"
+    (map (valueOf R0 . executionLive) raw == [(2,2)])
+  check "frontier transfer executes both identical source instructions"
+    (map (valueOf R0 . value . frontierLive) transferred == [(2,2)])
 
 -- Build production front-end input, without using the exploration algorithm
 -- as an oracle for the hand-counted traces below.

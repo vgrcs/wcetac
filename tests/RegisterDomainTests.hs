@@ -14,7 +14,7 @@ import Analyzer.PipelineModel (WCET, FiveStagePipeline(..))
 import Analyzer.ValueAbstraction (Value(..), Control(..), Interval)
 import Arm.Instruction
 import Arm.Operand
-import Arm.Pipeline (AbsTaskState(..), Cost(emptyCost), Task(..), TaskState(..))
+import Arm.Pipeline (AbsTaskState(..), Cost(emptyCost), InstructionOccurrence(..), Task(..), TaskState(..))
 import Arm.Register
 import Arm.RegisterName
 
@@ -147,7 +147,8 @@ testControlAlternatives = do
 execute :: Instruction -> Stubs -> IO Stubs
 execute instruction stub = do
   let taskInput = Task { taskInstr = instruction, taskNextPc = 0, taskCpsr = 0
-                       , taskRegisters = bottom, taskMemory = bottom, taskShared = bottom }
+                       , taskRegisters = bottom, taskMemory = bottom, taskShared = bottom
+                       , taskOccurrence = Just (InstructionOccurrence 0 0) }
   result <- executeInstr (emptyCost :: WCET) False taskInput stub
   case task result of
     Executed _ output -> pure output
@@ -181,7 +182,7 @@ testOverwrittenComparison = do
       instruction = Mov (Reg R0) (Con 7)
       originalFile = setReg (setReg (setReg bottom R0 (RegVal (interval 1 2)))
                               CPSR oldStatus) R15 (StdVal 4)
-      taskInput = Task instruction 4 0 originalFile bottom bottom
+      taskInput = Task instruction 4 0 originalFile bottom bottom (Just (InstructionOccurrence 0 0))
   -- Cover both cases: the old CPSR is resident in the register file, and a
   -- pending instruction also carries the old status in its execution stubs.
   forM_ [False,True] $ \includeStatus -> do

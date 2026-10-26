@@ -221,14 +221,28 @@ The budget does not preempt computation inside a single legacy pipeline
 transfer. External process timeouts and heap caps remain separate controls;
 their exhaustion is not the explicit unknown diagnostic from `explore`.
 
-The supported scope also excludes complementary splitting without a `CtrVal`
-CPSR and blocks containing duplicate equal instructions. `Frontier.complement`
-checks the former; `advance` checks the latter before simulation. The legacy
-`Interpreter.targetPc_` uses the first equal instruction's position, and the
-pipeline also identifies tasks by instruction equality. Repeated occurrences
-within a `Cons` block therefore require a separate position-indexed execution
-repair. Returning unknown is intentional; the default reduced mode can reject
-an input that completes with `--noreduce`.
+The supported scope excludes complementary splitting without a `CtrVal` CPSR;
+`Frontier.complement` checks this precondition. Model v9 removes the former
+duplicate-instruction restriction. `Interpreter.collection` uses source position,
+and issued pipeline tasks carry immutable fetch addresses and issue serials.
+Completion and target matching distinguish identical instructions at different
+positions and overlapping iterations at the same position. Control transfers
+have their own boundary; reduction contracts only adjacent straight-line
+relations and leaves branches, calls and PC-restoring returns separate.
+
+The production frontend now represents a conditional self-target branch by an
+empty-body loop. Definite exit, definite looping and uncertain inputs are
+checked in both graph modes; any live infinite continuation prevents a finite
+bound until budget exhaustion. The previous `CONTROL FLOW UNKNOWN` came from a
+stale complementary guard result, not an accepted finite bound. An unconditional
+self-target branch reports `LOOP BOUND UNKNOWN` before graph construction,
+requiring a reachability argument rather than inventing an exit. General cycle
+reconstruction remains open.
+These repairs preserve the counting argument above but do not restore the
+published fixed-point computation. That requires the thesis's domain orders,
+joins, transformers and valid stabilization conditions; occurrence serials are
+execution bookkeeping, not a new order for reachability or a traversal bound.
+The model-v9 full regression suite passes, including independent CLI generation and replay.
 
 ## Acceptance evidence and remaining proof work
 
@@ -300,13 +314,11 @@ does not support calls. Source identification and the complete regression run
 are recorded in the [manifest](../audit/2026-10-25/memory-repair/manifest.json)
 and [passing full regression log](../audit/2026-10-25/memory-repair/regression.log).
 
-The self-edge regression uses real parsed branch relations assembled into an
-explicit structured CFG. It shows that a completed alternative does not close
-the frontier while a self-edge remains live. The legacy `MOP` frontend does
-not yet reconstruct that self-targeting branch correctly; full frontend
-self-loop support is therefore not established. Unfinished-continuation and
-source-consistency checks reject that unsupported traversal instead of
-publishing finite counts.
+The earlier self-edge regression used parsed branch relations assembled into
+an explicit structured CFG because the legacy `MOP` frontend did not reconstruct
+that conditional self-targeting branch. Model v9 supersedes that limitation:
+the production frontend constructs its empty-body loop and the current tests
+exercise that path. Historical archives above retain their original snapshots.
 
 These finite checks establish behavior on their fixtures. General correctness
 still requires sound instruction and memory semantics, complete branch/return

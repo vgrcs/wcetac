@@ -36,17 +36,20 @@ registerFile :: Registers
 registerFile = setReg (setReg (setReg bottom R0 (RegVal (8,8))) R1 (StdVal 36)) R15 (StdVal 4)
 
 mkTask :: Instruction -> SharedMemory -> Task
-mkTask instruction memory = Task instruction 4 0 registerFile bottom memory
+mkTask instruction memory = Task instruction 4 0 registerFile bottom memory (Just occurrence)
+
+occurrence :: InstructionOccurrence
+occurrence = InstructionOccurrence 0 0
 
 ready :: SharedMemory -> AbsTaskState WCET
-ready memory = AbsTaskState cost FI (Ready (mkTask Nop memory))
+ready memory = AbsTaskState cost FI (Ready ((mkTask Nop memory) { taskOccurrence = Nothing }))
 
 state :: SharedMemory -> [AbsTaskState WCET] -> PState WCET
 state memory tasks = PState
   { simtime = 0, nextpc = 0, cpsr = 0, regfile = registerFile,
     mem = bottom, shared = memory, coords = Coord (Vec.fromList tasks),
     targets = [], final = False, stableP = False, parallelP = False,
-    busytime = 0, busyPeriods = (0,0) }
+    busytime = 0, busyPeriods = (0,0), nextIssue = 1 }
 
 valueAt :: SharedMemory -> Word32 -> IO Value
 valueAt memory address = fst <$> readMemWord memory address
@@ -65,7 +68,7 @@ runPipelineMemoryTests = do
     let tasks = take slot twoReady ++ [done] ++ drop slot twoReady
     committed <- fileToContext (state old tasks)
     check "writeback retains the exact store post-state" (shared committed == current)
-    result <- isDone store committed
+    result <- isDone occurrence committed
     check "completed task exports committed memory without the old value" $
       maybe False ((== current) . taskShared) result
 
@@ -75,24 +78,24 @@ runPipelineMemoryTests = do
     let stale = AbsTaskState cost WB (Done (mkTask instruction old))
     committed <- fileToContext (state current (stale:twoReady))
     check "a non-writer cannot restore an older task snapshot" (shared committed == current)
-    result <- isDone instruction committed
+    result <- isDone occurrence committed
     check "a non-writer reports committed memory" $
       maybe False ((== current) . taskShared) result
 
   let simultaneous = state old [done, done, ready old]
   unknown "multiple writebacks are rejected at commit" (fileToContext simultaneous)
-  unknown "multiple writebacks are rejected at completion" (isDone store simultaneous)
+  unknown "multiple writebacks are rejected at completion" (isDone occurrence simultaneous)
 
   let at = NodeL (Identifier 1 (Proc 1 "main" "main") Nothing)
       previousStore = AbsTaskState cost WB (Done (mkTask store old))
-  nextCycle <- step at Nop (state current (previousStore:twoReady))
+  nextCycle <- step at (InstructionOccurrence 0 1) Nop (state current (previousStore:twoReady))
   check "a previous Done task is advanced rather than committed twice" (shared nextCycle == current)
 
   -- These use actual stage advancement. A store decoded against old memory
   -- must preserve an unrelated write committed before it reaches MEM.
   let stub = Map.fromList [(R0, RegVal (8,8)), (R1, StdVal 36), (R15, StdVal 4)]
       pendingStore = AbsTaskState cost MEM (Executed (mkTask store old) stub)
-  afterStore <- step at store (state current (pendingStore:twoReady))
+  afterStore <- step at occurrence store (state current (pendingStore:twoReady))
   kept <- valueAt (shared afterStore) 32
   written <- valueAt (shared afterStore) 36
   check "MEM store starts from the latest committed memory" (kept == RegVal (4,4) && written == RegVal (8,8))
@@ -100,8 +103,8 @@ runPipelineMemoryTests = do
   let load = Ldr (Reg R0) (Ind R1)
       loadStub = Map.fromList [(R0, Bottom), (R1, StdVal 32), (R15, StdVal 4)]
       pendingLoad = AbsTaskState cost MEM (Executed (mkTask load old) loadStub)
-  afterLoad <- step at load (state current (pendingLoad:twoReady))
-  result <- isDone load afterLoad
+  afterLoad <- step at occurrence load (state current (pendingLoad:twoReady))
+  result <- isDone occurrence afterLoad
   check "MEM load reads the current value instead of its decode snapshot" $
     case result of
       Just task -> case getReg (taskRegisters task) R0 of
@@ -111,7 +114,7 @@ runPipelineMemoryTests = do
       Nothing -> False
 
   let fetched = AbsTaskState cost DI (Fetched (mkTask Nop old) (Map.singleton R15 (StdVal 4)))
-  decoded <- step at Nop (state current (fetched:twoReady))
+  decoded <- step at occurrence Nop (state current (fetched:twoReady))
   let Coord tasks = coords decoded
   check "DI refreshes the task's memory snapshot" $
     or [taskShared task == current | AbsTaskState {stage = EX, task = Decoded task _} <- Vec.toList tasks]

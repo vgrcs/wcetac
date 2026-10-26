@@ -9,7 +9,10 @@ implementation correspondence with the published design, not a new semantics.
 Model v6 retains these continuation rules and adds an explicit transfer-cost
 ledger and dynamic-flow LP. See the
 [timing composition contract](TIMING_COMPOSITION_CONTRACT.md). The v5 archive
-below records the earlier revision; active certificates now use model v6.
+below records the earlier revision; active certificates now use model v9.
+Models v8/v9 retain this lifting and give every instruction the same resource
+boundary, an address/serial occurrence identity and explicit control-transfer
+handling, as described in that contract.
 
 ## What is an alternative?
 
@@ -40,7 +43,8 @@ In [Interpreter](../src/Analyzer/Interpreter.hs):
 - `PipelineExecution.executionLive` holds one final live endpoint.
   `executionHistory :: PipelineHistory` holds chronological completion
   snapshots, including the endpoint. History is not a set of simulation inputs.
-- `collection` returns the final task, endpoint and history explicitly. No
+- `collection` returns the final task, endpoint, history and ordered occurrence
+  identities explicitly. No
   caller recovers the live endpoint by selecting an element of the history.
 - `transfFrontiers` lifts the full relation transfer over complete `St` inputs.
   Each input gets its own return resolution, actual-PC check and `Container.store`
@@ -53,13 +57,15 @@ In [Interpreter](../src/Analyzer/Interpreter.hs):
   for the certificate and timing extraction.
 
 The per-input resource synchronization follows the existing transformer:
-`PipelineModel.merge` copies that input's outer architectural registers and
-shared data memory into its current pipeline configuration, after clearing
-transient pipeline infeasibility metadata. The current instruction cache and
-pending tasks remain in the pipeline state. No other alternative's resources
-are copied. This is needed because branch complementation and initialization
-currently update outer registers. The correspondence of this synchronization
-and each pipeline stage with the concrete machine remains a proof premise.
+`PipelineModel.merge` imports that input's outer architectural registers,
+shared data memory and instruction memory through `importResources`, also used
+between instructions inside a block. It preserves pending tasks and their
+flags. Model v9 removes the former blanket pending-infeasibility cleanup.
+Only the selected conditional occurrence is specialized with the imported
+comparison information and its original instruction PC; an already executed
+guard buffer is reevaluated without charging EX again. No other alternative's
+resources are copied. Correspondence of these stage and guard transformers
+with the thesis remains a proof premise.
 
 In [Frontier](../src/Analyzer/Frontier.hs), `exploreAlternatives` starts one work
 item for each complete entry state. Inputs share the graph entry label and
@@ -70,11 +76,12 @@ Finished alternatives contribute componentwise maximum counts, never their
 sum. A remaining live continuation prevents a completed finite result.
 Only the separately returned live node is resumed; evidence joins are write-only.
 
-These interfaces check for a sequential relation without repeated equal
-instructions. The full transfer also checks the source and active core.
-They do not add support for
-threaded execution, arbitrary instruction-occurrence reuse or an arbitrary
-joined CPU domain. Low-level simulation does not itself compute loop bounds or
+These interfaces check for a sequential relation with a separate boundary for
+every control transfer. Equal instructions are supported: immutable fetch
+addresses and issue serials distinguish their occurrences, targets, completions
+and flush behavior. The full transfer also checks the source and active core.
+They do not add support for threaded execution or an arbitrary joined CPU
+domain. Low-level simulation does not itself compute loop bounds or
 resolve CFG feasibility; those are responsibilities of the full transfer and
 frontier layers.
 
@@ -102,7 +109,7 @@ Post(gamma_set(A))
   = gamma_set(F_set(A)).
 ```
 
-Thus pointwise lifting preserves the per-input simulation property. Independent
+Thus pointwise lifting preserves the per-input successor-containment property. Independent
 `evalStateT` calls realize this construction: the previous input's final task or
 remaining instructions cannot affect the next input. The endpoint/history split
 keeps evidence accumulation outside this transition relation.
@@ -142,13 +149,14 @@ computed target cannot be silently discarded.
 These regressions check implementation correspondence for the fixtures. They
 do not replace the conditional lifting argument or prove the pipeline model.
 The CLI regression continues to check certificate generation and reference
-replay in a fresh process using the same analyzer. Model v5 binds evidence to
-the changed continuation protocol;
-v4 certificates require regeneration. The wire envelope format is unchanged.
+replay in a fresh process using the same analyzer. Model v9 serializes occurrence
+identities and the issue counter and requires regeneration of earlier
+certificates. The full model-v9 regression suite passes; the historical v5 records below
+identify their own source snapshot.
 
 The implementation performs no new state pruning, compact fixed-point
-construction or clock quotient. Those remain later steps, with separate
-abstraction/weighted-simulation obligations. Historical model-v4 validation
+construction or clock quotient. Those remain later steps requiring derivation
+from the thesis's domains, orders and abstract transformers. Historical model-v4 validation
 records remain unchanged and are not evidence of testing this revision.
 
 The [v5 validation manifest](../audit/2026-10-26/pipeline-alternatives/manifest.json)

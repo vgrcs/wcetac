@@ -133,9 +133,6 @@ exploreAlternativesWithTiming limit graph initialStates@(initialState:_) = do
         unknown ("control-flow source mismatch at " ++ show (labelSt s))
       unless (sequential (expr r)) $
         unknown "threaded/interleaved transfer requires a separate frontier semantics"
-      let instructions = toListExpr (expr r)
-      unless (length instructions == length (List.nub instructions)) $
-        unknown "repeated instruction in a block requires position-aware pipeline simulation"
       node <- currentNode s
       let current = reset node
           cpu = value current

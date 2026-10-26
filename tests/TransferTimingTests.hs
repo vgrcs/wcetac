@@ -70,6 +70,15 @@ retiredCharge state = case coords state of
     [charge] -> pure charge
     _ -> fail "timing snapshot does not contain one architectural completion"
 
+retiredOccurrence :: PState WCET -> IO InstructionOccurrence
+retiredOccurrence state = case coords state of
+  Coord slots -> case [occurrence |
+                       slot <- Vec.toList slots, stage slot == WB,
+                       Done completed <- [task slot],
+                       Just occurrence <- [taskOccurrence completed]] of
+    [occurrence] -> pure occurrence
+    _ -> fail "timing snapshot does not identify one architectural occurrence"
+
 checkCoverage :: String -> CPU WCET -> PipelineExecution WCET -> IO ()
 checkCoverage label initial result = do
   start <- endpoint initial
@@ -196,6 +205,26 @@ testCompositionPartitions = forM_ [False,True] $ \tdm -> do
      fromValue (getReg (registers (core storedEnd)) R2) == (9,9) &&
      getReg (registers (core storedEnd)) R3 == RegVal (10,10))
 
+  -- The two identical additions are different instruction occurrences. A
+  -- syntax-based matcher used to reject the grouped version (and could reuse
+  -- the first addition's target or completion when the guard was removed).
+  repeated <- load ["mov r0, #0", "add r0, r0, #1", "add r0, r0, #1",
+                    "mov r1, r0", "mov r4, #4", "mov r5, #5", "mov r6, #6"]
+  let increment = Add (Reg R0) (Reg R0) (Con 1)
+      prefix = [Mov (Reg R0) (Con 0), increment, increment]
+      continuation = Mov (Reg R1) (Reg R0)
+  repeatedEnd <- checkPartitions "identical additions at distinct addresses"
+    repeated prefix continuation
+  check "both identical additions execute before the dependent continuation"
+    (getReg (registers (core repeatedEnd)) R1 == RegVal (2,2))
+  (_, repeatedSnapshots, _) <- runGroups 0 repeated [prefix ++ [continuation]]
+  occurrences <- mapM retiredOccurrence repeatedSnapshots
+  check "identical instructions retire once at each source address"
+    (map occurrenceAddress occurrences == [0,4,8,12])
+  check "architectural completions retain strictly increasing issue identities"
+    (and (zipWith (<) (map occurrenceSerial occurrences)
+                     (drop 1 (map occurrenceSerial occurrences))))
+
 testInstructionMemoryBoundary :: IO ()
 testInstructionMemoryBoundary = do
   initial <- load ["mov r0, #1", "mov r2, #2", "mov r3, #3", "mov r4, #4"]
@@ -239,7 +268,7 @@ testResourceImportPreservesPendingState = do
       Coord slots = coords cold
       before = cold {simtime = 17, nextpc = 44, cpsr = setControlI 0,
         coords = Coord (Vec.map markPending slots),
-        targets = [(Mov (Reg R0) (Con 1), 99)], final = False,
+        targets = [(InstructionOccurrence 0 1, 99)], final = False,
         busytime = 3.5, busyPeriods = (2,7), stableP = False, parallelP = False}
       outer = initial {memory = newShared, stable = True, parallel = True,
         multi = Map.adjust

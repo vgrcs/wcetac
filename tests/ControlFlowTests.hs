@@ -1,9 +1,12 @@
 module ControlFlowTests (runControlFlowTests) where
 
 import Control.Exception (SomeException, bracket, displayException, try)
-import Control.Monad (forM_, unless)
+import Control.Monad (foldM, forM_, unless)
+import Control.Monad.State (evalStateT)
+import Data.IORef (readIORef, writeIORef)
 import Data.List (isInfixOf)
 import qualified Data.Map as Map
+import qualified Data.Vec as Vec
 import System.Directory (createDirectory, getTemporaryDirectory, removeFile,
                          removePathForcibly, withCurrentDirectory)
 import System.IO (hClose, openBinaryTempFile)
@@ -12,9 +15,24 @@ import Analyzer.Analysis
 import Analyzer.ARM5StagePipeline ()
 import Analyzer.Certificate
 import Analyzer.ILP (convert)
+import qualified Analyzer.IR as IR
+import Analyzer.Interpreter (PipelineExecution (..), simulateAlternatives)
 import Analyzer.Label
-import Analyzer.PipelineModel (WCET)
+import Analyzer.Lattice (Lattice (bottom))
+import Analyzer.PipelineModel (WCET, FiveStagePipeline (executeInstr), lrServerOff, prepareBranch)
+import Analyzer.Semantics (Expr (..), Rel (..), St (..))
+import Analyzer.Serializer (sameEvidence)
+import Analyzer.ValueAbstraction (Control (back), Value (..))
+import Arm.Assembler (asmString)
 import Arm.CPU
+import Arm.Instruction
+import Arm.Loader (loadProgram)
+import Arm.Memory (readMemInstrWord)
+import Arm.Operand (Operand (Reg, Con, Mrg))
+import qualified Arm.Operand as Operand
+import Arm.Pipeline
+import Arm.Register (fromValue, getReg, getRegStub, setReg)
+import Arm.RegisterName
 
 type Result = (Relations WCET,Relations WCET,Relations WCET,Invs (CPU WCET),EdgeCount,EdgeCount)
 
@@ -33,9 +51,178 @@ analyze mode input = do
   result <- timeout 10000000 (analysisWithLimit 2000 input Nothing mode)
   maybe (fail "control-flow analysis timed out") pure result
 
+relation :: Integer -> Integer -> Expr -> Rel (St (CPU WCET))
+relation from to expression = Rel (bare to, expression, bare from)
+  where bare point = St (NodeL (Identifier point (Proc 1 "main" "main") Nothing))
+                       Map.empty Map.empty (0,0)
+
+core :: CPU WCET -> Core WCET
+core cpu = multi cpu Map.! snd (active cpu)
+
+endpoint :: CPU WCET -> PState WCET
+endpoint cpu = case pipeline (core cpu) of
+  [state] -> state
+  _ -> error "control-flow fixture requires one live state"
+
+one :: Rel (St (CPU WCET)) -> CPU WCET -> IO (PipelineExecution WCET)
+one transfer cpu = do
+  results <- simulateAlternatives transfer [cpu]
+  case results of
+    [result] -> pure result
+    _ -> fail "control-flow fixture lost its single alternative"
+
+partitions :: [a] -> [[[a]]]
+partitions [] = [[]]
+partitions values = [take count values : rest |
+  count <- [1 .. length values], rest <- partitions (drop count values)]
+
+block :: [Instruction] -> Expr
+block [instruction] = Exec instruction
+block (instruction:rest) = Cons instruction (block rest)
+block [] = error "empty control-flow fixture block"
+
+runGroups :: CPU WCET -> [[Instruction]] -> IO (CPU WCET)
+runGroups initial groups = snd <$> foldM run (0,initial) groups
+  where run (point,cpu) instructions = do
+          let destination = point + toInteger (length instructions)
+          result <- one (relation point destination (block instructions)) cpu
+          pure (destination, executionLive result)
+
+-- The route bit is chosen at the CFG branch, after a warm-cache pipeline can
+-- already have decoded that branch while retiring its predecessor. Its saved
+-- CPSR must therefore use the selected incoming abstract guard environment.
+testGuardSelection :: IO ()
+testGuardSelection = bracket (readIORef lrServerOff) (writeIORef lrServerOff) $ \_ ->
+  forM_ [False,True] $ \tdm -> do
+    writeIORef lrServerOff tdm
+    forM_ [(0,0),(0,1)] $ \input -> do
+      parsed <- asmString (unlines
+        ["\t.text", "\t.align 2", "\t.global main", "\t.type main, %function", "main:"
+        ,"\tcmp r0, #0", "\tmov r1, #1", "\tmov r2, #2", "\tbeq .Ltake"
+        ,"\tmov r3, #3", ".Ltake:", "\tmov r4, #4", "\tmov r5, #5"
+        ,"\tmov r6, #6", "\t.size main, .-main"])
+      (_,program) <- either pure (fail . show) parsed
+      loaded <- loadProgram program bottom :: IO (CPU WCET)
+      let cold = endpoint loaded
+      warm <- foldM (\memory address -> do
+        (_,_,updated) <- readMemInstrWord memory address
+        pure updated) (mem cold) [0,4..28]
+      let initial = loaded {multi = Map.adjust
+            (\current -> current {registers = setReg (registers current) R0 (RegVal input),
+                                  instrMem = warm, pipeline = [cold {mem = warm}]})
+            (snd (active loaded)) (multi loaded)}
+          prefix = [Cmp (Reg R0) (Con 0), Mov (Reg R1) (Con 1), Mov (Reg R2) (Con 2)]
+          branch = Beq (Operand.Rel 8)
+      reference <- runGroups initial (map (:[]) prefix)
+      forM_ (partitions prefix) $ \groups -> do
+        incoming <- runGroups initial groups
+        check "prefix grouping changed the pending guard or its resources"
+          (sameEvidence incoming reference)
+        let before = endpoint incoming
+            Coord slots = coords before
+            guards = [slot | slot <- Vec.toList slots,
+                      Decoded pending _ <- [task slot], taskInstr pending == branch]
+        check "warm-cache guard fixture did not reach EX before route selection"
+          (case guards of [_] -> True; _ -> False)
+        forM_ [False,True] $ \complementary -> do
+          selected <- if complementary then setCompl incoming else pure incoming
+          result <- one (relation 3 (if complementary then 4 else 5) (Exec branch)) selected
+          let live = executionLive result
+              regs = registers (core live)
+              feasible = not complementary || input == (0,1)
+          check "guard used a stale decoded route instead of the selected alternative"
+            (fromValue (getReg regs R15) ==
+               if complementary then (16,16) else (20,20))
+          check "guard feasibility changed when a branch was decoded speculatively"
+            (infeasiblePath regs == not feasible)
+          check "branch flush committed a speculative fall-through instruction"
+            (getReg regs R3 == Bottom)
+          whenFeasible feasible $ do
+            let expectedValue = if complementary then 1 else 0
+                (lower,upper) = fromValue (getReg regs R0)
+                selectedProjection = case getReg regs CPSR of
+                  CtrVal status -> Map.lookup R0 (back status)
+                  _ -> Nothing
+            -- The derived branch transformer records the selected comparison
+            -- projection in CPSR.back; it does not assign the compared register.
+            check "guard did not retain its selected comparison projection"
+              (selectedProjection == Just (RegVal (expectedValue,expectedValue)))
+            check "guard register state excluded the selected concrete value"
+              (lower <= expectedValue && expectedValue <= upper)
+            following <- one
+              (if complementary then relation 4 5 (Exec (Mov (Reg R3) (Con 3)))
+                                else relation 5 6 (Exec (Mov (Reg R4) (Con 4)))) live
+            check "guard selected the wrong subsequent instruction"
+              (getReg (registers (core (executionLive following)))
+                (if complementary then R3 else R4) == RegVal
+                  (if complementary then (3,3) else (4,4)))
+
+        -- Exercise a guard whose EX allocation has already happened. Rebinding
+        -- the selected guard environment must preserve that timing observation
+        -- and every unrelated pipeline slot; it must not invent a new cycle.
+        case guards of
+          [guard] -> case task guard of
+            Decoded pending stub -> do
+              executed <- executeInstr (property guard) False pending stub
+              let replace slot | task slot == task guard = executed
+                               | otherwise = slot
+                  alreadyExecuted = before {coords = Coord (Vec.map replace slots)}
+              selected <- setCompl incoming
+              let selectedState = alreadyExecuted {regfile = registers (core selected)}
+              occurrence <- maybe (fail "decoded branch has no occurrence") pure (taskOccurrence pending)
+              prepared <- prepareBranch occurrence selectedState
+              let Coord preparedSlots = coords prepared
+                  changed = [slot | slot <- Vec.toList preparedSlots,
+                             Executed current _ <- [task slot],
+                             taskOccurrence current == taskOccurrence pending]
+              check "re-evaluating a selected guard altered its allocation clock"
+                (simtime prepared == simtime selectedState)
+              check "re-evaluating a selected guard changed unrelated pipeline state"
+                (sameEvidence (prepared {coords = coords selectedState}) selectedState &&
+                 and (zipWith (\old new -> task old == task executed || sameEvidence old new)
+                       (Vec.toList (case coords selectedState of Coord xs -> xs))
+                       (Vec.toList preparedSlots)))
+              case changed of
+                [rebound] -> case task rebound of
+                  Executed _ reboundStub -> do
+                    check "re-evaluating a selected guard charged EX twice"
+                      (sameEvidence (property rebound) (property executed))
+                    check "executed guard retained its previously selected target"
+                      (fromValue (getRegStub reboundStub R15) == (16,16))
+                  _ -> fail "guard preparation lost its executed task"
+                _ -> fail "guard preparation lost or duplicated its occurrence"
+            _ -> fail "guard fixture lost its decoded task"
+          _ -> fail "guard fixture has no unique decoded branch"
+  where whenFeasible True action = action
+        whenFeasible False _ = pure ()
+
+-- Reduction is composition of adjacent straight-line instruction transformers.
+-- Neither equal counts nor a Cons wrapper authorizes crossing control edges.
+testReductionBoundaries :: IO ()
+testReductionBoundaries = do
+  let mov0 = Mov (Reg R0) (Con 0)
+      mov1 = Mov (Reg R1) (Con 1)
+      first = relation 0 1 (Exec mov0)
+      next = relation 1 2 (Exec mov1)
+      reduce a b = evalStateT (IR.transform (IR.Seq (IR.Leaf a) (IR.Leaf b)))
+        (IR.TransformState Map.empty False)
+  adjacent <- reduce first next
+  check "reduction failed to compose adjacent straight-line instructions"
+    (length (IR.toList adjacent) == 1)
+  forM_ [ (first, relation 2 3 (Exec mov1))
+        , (relation 0 7 (Exec mov0), next)
+        , (first, relation 1 (-1) (Exec (Ldmfd (Reg SP) (Mrg [FP,SP,PC]))))
+        , (relation 0 2 (Cons mov0 (Exec (B (Operand.Rel 4)))), relation 2 3 (Exec mov1))
+        ] $ \(left,right) -> do
+    preserved <- reduce left right
+    check "reduction crossed a non-adjacent or control-flow boundary"
+      (length (IR.toList preserved) == 2)
+
 runControlFlowTests :: IO ()
 runControlFlowTests = bracket temporary removePathForcibly $ \directory ->
   withCurrentDirectory directory $ do
+    testGuardSelection
+    testReductionBoundaries
     forM_ [NotReduced,Reduced] $ \mode -> do
       -- Data-only LDM must continue to the following instructions. The old
       -- frontend classified every LDMFD as a procedure return.
@@ -59,7 +246,7 @@ runControlFlowTests = bracket temporary removePathForcibly $ \directory ->
       check "redirect test has no completion evidence" (not (null properties))
       check "timing extraction discarded a possible return context"
         (all ((== Just contexts) . connections) properties)
-    putStrLn "Control-flow checks passed (data LDM, actual return target, complete redirects)."
+    putStrLn "Control-flow checks passed (selected guards, reduction boundaries, data LDM, actual return target, complete redirects)."
   where
     temporary = do
       base <- getTemporaryDirectory

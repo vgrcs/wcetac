@@ -144,15 +144,16 @@ simulateAlternatives r inputs = do
       SimContext { simRel = r, simCPU = cpu,
                    simInstrs = toListExpr (expr r) }
 
--- These public simulation boundaries must not rely on Frontier's caller-side
--- checks: the instruction matcher is not occurrence-aware yet.
+-- These public boundaries also enforce the control-transfer boundary used by
+-- graph reduction. Conditional alternatives and calls/returns have their own
+-- transfer; repeated ordinary instructions are distinguished by occurrence.
 supportedRelation :: Rel (St (CPU a)) -> IO ()
 supportedRelation r = do
   unless (sequential (expr r)) $
     ioError (userError "PIPELINE UNKNOWN: threaded/interleaved transfer requires separate semantics")
   let instructions = toListExpr (expr r)
-  unless (length instructions == length (List.nub instructions)) $
-    ioError (userError "PIPELINE UNKNOWN: repeated instruction requires position-aware simulation")
+  when (length instructions > 1 && any branchInstr instructions) $
+    ioError (userError "CONTROL FLOW UNKNOWN: a control transfer requires its own instruction boundary")
   where
     sequential (Exec _) = True
     sequential (Cons _ rest) = sequential rest
@@ -227,35 +228,6 @@ transfFrontier r s = do
                             frontierCharge = executionCharge execution }
 
 
-targetInstr
-  :: (Stateable a) => Instruction
-  ->  Rel a
-  ->  [Instruction]
-
-targetInstr i r
-  = let e = expr r
-        l = toListExpr e
-    in [i]
-
-
-targetSink
-  :: (Stateable a) =>  Instruction
-  ->  Rel a
-  ->  Rel a
-
-targetSink i r
-  = let e = expr r
-        l = toListExpr e
-        p = case List.elemIndex i l of
-                 Just x -> x
-                 Nothing -> error $ "targetSink"
-        id = 1 + (toInteger p) + (ppoint . source) r
-        ret = NodeL $ (identifier (source r)) { labelId = id }
-        r' = adjustOut r ret
-    in  case (sink r, source r, p == 1 - length l)  of
-             (ExitL a, HookL b, True) -> r
-             _ -> r'
-
 simulate
    :: (Show a, Eq a, FiveStagePipeline a, Ord a) =>
    StateT (SimContext a) IO (CPU a)
@@ -270,10 +242,12 @@ simulateLive
    :: (Show a, Ord a, FiveStagePipeline a)
    => StateT (SimContext a) IO (PipelineExecution a)
 simulateLive = do
+  relation <- gets simRel
+  liftIO (supportedRelation relation)
   input <- merge
   instructions <- gets simInstrs
-  (_, endpoint, history) <- collection squash input
-  charge <- liftIO (chargeCompletions input endpoint instructions history)
+  (_, endpoint, history, occurrences) <- collection squash input
+  charge <- liftIO (chargeCompletions input endpoint (zip occurrences instructions) history)
   live <- gets simCPU
   return PipelineExecution { executionLive = live,
                              executionHistory = PipelineHistory history,
@@ -283,7 +257,8 @@ simulateLive = do
 -- preceding boundary and retains its original task-cost observation. Summing
 -- these charges telescopes over the simulator clock. This does not establish
 -- correspondence of that clock (or duration annotations) with real hardware.
-chargeCompletions :: Cost a => PState a -> PState a -> [Instruction] -> [PState a] -> IO Int
+chargeCompletions :: Cost a => PState a -> PState a
+                 -> [(InstructionOccurrence, Instruction)] -> [PState a] -> IO Int
 chargeCompletions input endpoint instructions history = do
   unless (length instructions == length history && not (List.null history)) $
     unknown "instruction/completion occurrence mismatch"
@@ -292,13 +267,13 @@ chargeCompletions input endpoint instructions history = do
   return total
   where
     unknown reason = ioError (userError ("TIMING UNKNOWN: " ++ reason))
-    charge (previous, total) (instruction, current) = do
+    charge (previous, total) ((occurrence,instruction), current) = do
       let now = simtime current
           Coord slots = coords current
       unless (previous >= 0 && now >= previous) $ unknown "nonmonotone retirement clock"
       cost <- case [slot | slot <- Vec.toList slots, stage slot == WB] of
         [AbsTaskState { task = Done task, property = cost }]
-          | taskInstr task == instruction -> return (relative cost)
+          | taskInstr task == instruction && taskOccurrence task == Just occurrence -> return (relative cost)
         _ -> unknown "retirement has no unique matching writeback charge"
       unless (cost >= 0) $ unknown "negative retired instruction charge"
       let next = toInteger total + toInteger (max (now - previous) cost)
@@ -312,8 +287,8 @@ withHistory (PipelineHistory snapshots) cpu =
 
 
 collection :: Show a
-              => (Instruction -> (PState a) -> StateT (SimContext a) IO (Task, (PState a)))
-              -> PState a -> StateT (SimContext a) IO (Task, PState a, [PState a])
+              => (InstructionOccurrence -> Instruction -> PState a -> StateT (SimContext a) IO (Task, PState a))
+              -> PState a -> StateT (SimContext a) IO (Task, PState a, [PState a], [InstructionOccurrence])
 
 collection f s
   = do
@@ -321,44 +296,45 @@ collection f s
     (i,is) <- case instructions of
       [] -> liftIO $ ioError (userError "PIPELINE UNKNOWN: empty instruction sequence")
       first:rest -> return (first,rest)
-    (s', y) <- next i s >>= f i
+    (occurrence, input) <- next i s
+    (s', y) <- f occurrence i input
     -- updateCPU exports every completed instruction, not only the last one
     -- in a Cons block. Retain its full pipeline endpoint and chronological
     -- snapshot; importResources supplies updateHS for the next instruction.
     cpu <- update (s', [y])
     modify (\c -> c { simCPU = cpu })
     if is == []
-       then return (s', y, [y])
+       then return (s', y, [y], [occurrence])
        else do
-            (s'', endpoint, ys) <- withStateT (\c -> c { simInstrs = is })
+            (s'', endpoint, ys, occurrences) <- withStateT (\c -> c { simInstrs = is })
               (collection f (importResources cpu y))
-            return (s'', endpoint, y : ys)
+            return (s'', endpoint, y : ys, occurrence : occurrences)
 
-next :: Instruction -> PState a -> StateT (SimContext a) IO (PState a)
+next :: Instruction -> PState a -> StateT (SimContext a) IO (InstructionOccurrence, PState a)
 next instruction input
   =  do
      rel <- gets simRel
      cpu <- gets simCPU
-     pc <- liftIO $ targetPc_ rel instruction (context cpu)
-     let t' = List.filter (\a -> fst a /= instruction ) (targets input)
-         targets' = List.nub $ (instruction, pc ):t'
-     return input { targets = targets'}
+     remaining <- gets simInstrs
+     let offset = toInteger (length (toListExpr (expr rel)) - length remaining)
+         sourceAddress = 4 * (ppoint (source rel) + offset)
+     unless (sourceAddress >= 0 && sourceAddress <= toInteger (maxBound :: Word32) - 4) $
+       liftIO $ ioError (userError "CONTROL FLOW UNKNOWN: instruction address is outside the supported word range")
+     occurrence <- liftIO (selectOccurrence (fromInteger sourceAddress) instruction input)
+     pc <- liftIO $ targetPc_ offset rel instruction (context cpu)
+     let t' = List.filter (\a -> fst a /= occurrence) (targets input)
+     return (occurrence, input {targets = (occurrence, pc) : t'})
 
 
-findTarget i targetPc state@PState { targets = t }
-  =  let t' = List.filter (\a -> fst a /= i ) t
-     in List.nub $ t' ++ (i, targetPc ):[]
-
-
-targetPc_ r (Ldmfd _ (Mrg regs)) []
+targetPc_ _ r (Ldmfd _ (Mrg regs)) []
   | any (`elem` [PC,R15]) regs
   = return 0
 
-targetPc_ r (Ldmfd _ (Mrg regs)) (c:[])
+targetPc_ _ r (Ldmfd _ (Mrg regs)) (c:[])
   | any (`elem` [PC,R15]) regs
   = return $ fromIntegral $ 4 * (ppoint c)
 
-targetPc_ r (Ldmfd _ (Mrg regs)) (c:cs)
+targetPc_ _ r (Ldmfd _ (Mrg regs)) (c:cs)
   | any (`elem` [PC,R15]) regs
   =  do
      let pc =  let hook = takeWhile (== c) cs
@@ -367,13 +343,11 @@ targetPc_ r (Ldmfd _ (Mrg regs)) (c:cs)
                        (h:hs) -> fromIntegral $ 4 * (ppoint h)
      return pc
 
-targetPc_ r i _
+targetPc_ offset r i _
   =  do
-     let l = ( toListExpr . expr) r
-         p = fromJust $  List.elemIndex i l
-         id = if branchInstr i
+     let id = if branchInstr i
                  then (ppoint . sink) r
-                 else 1 + (toInteger p) + (ppoint . source) r
+                 else 1 + offset + (ppoint . source) r
          pc = fromIntegral $ 4 * id
      return pc
 
@@ -397,21 +371,23 @@ targetPc (label,_) _
      return pc
 
 squash
- :: (FiveStagePipeline a, Show a, Ord a) => Instruction
+ :: (FiveStagePipeline a, Show a, Ord a) => InstructionOccurrence
+ -> Instruction
  -> PState a
  -> StateT (SimContext a) IO (Task, PState a)
 
-squash instr pipe
+squash occurrence instr pipe
   = do
     rel <- gets simRel
     let go state =
            do
-           state' <- liftIO $ step (sink rel) instr state
-           done <- liftIO $ isDone instr state'
+           state' <- liftIO $ step (sink rel) occurrence instr state
+           done <- liftIO $ isDone occurrence state'
            case  done of
                  Nothing -> go state'
                  Just task ->
                     if  instr == taskInstr task
                         then liftIO $ return (task, keep state')
                         else error ("instruction mismatch " ++ show (taskInstr task))
-    go pipe
+    prepared <- liftIO (prepareBranch occurrence pipe)
+    go prepared

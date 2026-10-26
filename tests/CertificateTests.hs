@@ -63,7 +63,7 @@ sampleControl = Control 3 table table table table table table table table
 
 sampleTask :: Task
 sampleTask = Task (SMul (Reg R0) (Reg R1) (Reg R2) (Reg R3)) 28 7
-  sampleRegisters bottom bottom
+  sampleRegisters bottom bottom (Just (InstructionOccurrence 24 8))
 
 sampleRegisters :: Registers
 sampleRegisters = setReg (setReg bottom CPSR (CtrVal sampleControl)) R1 (RegVal (1,9))
@@ -78,8 +78,8 @@ sampleState = PState
     coords = Coord (AbsTaskState sampleCost WB (Done sampleTask) Vec.:.
                     AbsTaskState sampleCost DI (Fetched sampleTask Map.empty) Vec.:.
                     AbsTaskState sampleCost FI (Stalled Structural sampleTask Map.empty) Vec.:. ()),
-    targets = [(Nop,28)], final = True, stableP = True, parallelP = True,
-    busytime = 14, busyPeriods = (2,3) }
+    targets = [(InstructionOccurrence 24 8,28)], final = True, stableP = True, parallelP = True,
+    busytime = 14, busyPeriods = (2,3), nextIssue = 9 }
 
 sampleCPU :: CPU WCET
 sampleCPU = CPU bottom (Map.singleton 0 (Core sampleRegisters [sampleState] 0 bottom))
@@ -108,7 +108,7 @@ runCertificateTests = do
   assertTest "every instruction has a distinct transport tag"
     (length (nub (map (BS.head . encode) sampleInstructions)) == length sampleInstructions)
   mapM_ (roundTrip "task-state tag")
-    [Ready sampleTask, Fetched sampleTask Map.empty, Decoded sampleTask Map.empty,
+    [Ready sampleTask { taskOccurrence = Nothing }, Fetched sampleTask Map.empty, Decoded sampleTask Map.empty,
      Stalled Data sampleTask Map.empty, Executed sampleTask Map.empty, Done sampleTask]
   roundTrip "complete certificate (all semantic fields)" sampleCertificate
   roundTrip "source/model envelope" sampleEnvelope
@@ -128,13 +128,19 @@ runCertificateTests = do
     not (sameEvidence sampleCertificate sampleCertificate {primal = Map.empty})
   assertTest "exact evidence includes control refinement" $
     not (sameEvidence sampleControl sampleControl {back = Map.empty})
+  assertTest "exact evidence distinguishes successive occurrences at the same address" $
+    not (sameEvidence sampleTask sampleTask {taskOccurrence = Just (InstructionOccurrence 24 9)})
+  assertTest "exact evidence includes the next occurrence counter" $
+    not (sameEvidence sampleState sampleState {nextIssue = 10})
   assertTest "strict local checker accepts identical evidence" (cpuCoveredBy sampleCPU sampleCPU)
   let changeState f = sampleCPU {multi = Map.adjust (\c -> c {pipeline = map f (pipeline c)}) 0 (multi sampleCPU)}
       changedPc = changeState (\p -> p {nextpc = nextpc p + 4})
       changedTime = changeState (\p -> p {busytime = busytime p + 1})
+      changedIssue = changeState (\p -> p {nextIssue = nextIssue p + 1})
   assertTest "pipeline equality detects the changed PC at equal cost" (sampleCPU /= changedPc)
   assertTest "strict local checker rejects changed PC at equal cost" (not (cpuCoveredBy changedPc sampleCPU))
   assertTest "strict local checker rejects changed bus context" (not (cpuCoveredBy changedTime sampleCPU))
+  assertTest "strict local checker preserves occurrence allocation" (not (cpuCoveredBy changedIssue sampleCPU))
   let at = NodeL (Identifier 7 (Proc 2 "section" "procedure") Nothing)
       state = Semantics.St at Map.empty Map.empty (0,0)
       relation = Semantics.Rel (state, Semantics.Exec Nop, state)
@@ -173,12 +179,12 @@ runCertificateTests = do
       Right _ -> False
     let previousModel = BS.concat
           [ encode ("WCETAC-CERT" :: String), encode (1 :: Word16),
-            encode ("wcetac-reference-v7:source-calls1:frontier2:word-memory1:word-semantics1:registers1:pipeline2:transfer-time1:dynamic-flow1:blocking-time1:arm5:lru1024:l2=0:tdm2:slot1:lr=1,0.5" :: String),
+            encode ("wcetac-reference-v8:resource-sync1:source-calls1:frontier2:word-memory1:word-semantics1:registers1:pipeline2:transfer-time1:dynamic-flow1:blocking-time1:arm5:lru1024:l2=0:tdm2:slot1:lr=1,0.5" :: String),
             encode (certificateSource sampleEnvelope), encode True, encode False,
             encode sampleCertificate ]
     BS.writeFile path (GZip.compress previousModel)
     previous <- readCertificateFile path
-    assertTest "v7 evidence requires regeneration for the resource synchronization model" $
+    assertTest "v8 evidence requires regeneration for the occurrence and control-boundary model" $
       case previous of
         Left message -> "timing model" `isInfixOf` message
         Right _ -> False

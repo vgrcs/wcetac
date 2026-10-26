@@ -126,7 +126,7 @@ samePipelineState a b =
   sameEvidence (regfile a) (regfile b) && sameEvidence (mem a) (mem b) &&
   sameEvidence (shared a) (shared b) && sameEvidence (targets a) (targets b) &&
   final a == final b && stableP a == stableP b && parallelP a == parallelP b &&
-  busytime a == busytime b && busyPeriods a == busyPeriods b &&
+  busytime a == busytime b && busyPeriods a == busyPeriods b && nextIssue a == nextIssue b &&
   let Coord xs = coords a
       Coord ys = coords b
       sameTask x y = property x == property y && stage x == stage y &&

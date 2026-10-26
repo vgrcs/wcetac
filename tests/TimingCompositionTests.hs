@@ -78,7 +78,7 @@ expectedOriginal = Map.fromList $
 expectedReduced :: EdgeCount
 expectedReduced = Map.fromList
   [((0,5),TopL 1), ((5,72),TopL 1), ((6,8),TopL 3),
-   ((8,6),TopL 2), ((8,9),TopL 1), ((9,-1),TopL 1),
+   ((8,6),TopL 2), ((8,9),TopL 1), ((9,71),TopL 1), ((71,-1),TopL 1),
    ((72,78),TopL 1), ((78,6),TopL 1)]
 
 positiveCounts :: EdgeCount -> EdgeCount
@@ -106,7 +106,7 @@ checkSharedReturn :: String -> ReductionMode -> IO ()
 checkSharedReturn arbiter mode = bounded "shared return and caller tail" $ do
   (_,_,_,nodes,original,counts,evidence) <- analyze mode "shared-return-tail"
   let expected = case mode of NotReduced -> expectedOriginal; Reduced -> expectedReduced
-      tailPair = case mode of NotReduced -> (70,71); Reduced -> (9,-1)
+      tailPair = case mode of NotReduced -> (70,71); Reduced -> (9,71)
       label = "shared return, " ++ arbiter ++ ", " ++ show mode
   check (label ++ ": original trace counts changed")
     (positiveCounts original == expectedOriginal)

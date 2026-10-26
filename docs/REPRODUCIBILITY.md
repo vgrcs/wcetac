@@ -39,6 +39,7 @@ correspondence with this executable, including changes made during recovery.
 | Timing composition, model v6 | Per-retirement charges cover simulator clock advances and retain task-cost observations. Dynamic transfer endpoints, including returns, directly index LP costs/counts; actual entry and explicit nonnegative flow constraints replace static PC/return-hook attribution. |
 | Source calls, model v7 | Library/helper names retain ordinary call semantics and use supplied bodies. Missing or non-code branch targets produce Unknown; fixed-cost substitutions and the missing-symbol zero-offset fallback are removed. BX is explicitly unsupported. |
 | Resource synchronization, model v8 | Initialize global instruction memory and export/import registers, shared data and instruction memory after every instruction through a common boundary. Keep the retirement cache join; grouped execution no longer applies a different resource import from separate transfers. |
+| Occurrences and control boundaries, model v9 | Immutable fetch addresses and issue serials identify targets, completions and flush survivors; stage conflicts use issue order. Refresh the selected speculative guard from current comparison information without another EX charge. Preserve pending flags and contract only adjacent straight-line relations, with branches/calls/returns kept separate. |
 | Build | Modern library/executable/test split and compatibility repairs for GHC 9.8.4; no hardcoded `/opt/local/lib`. |
 
 The public checker deliberately uses **reference replay**. The old traversal
@@ -70,11 +71,10 @@ forever. The transfer budget does not bound time spent inside an individual
 pipeline transfer; benchmark process timeouts and heap caps remain independent.
 
 The frontier rejects missing comparison flags before splitting a complementary
-path. It also rejects a reduced `Cons` block containing duplicate equal
-instructions: the legacy pipeline identifies occurrences by instruction
-equality and first-match position, so those blocks need a separate execution
-model indexed by instruction position. `--noreduce` can avoid that grouping,
-but does not remove the other completion and precision limits.
+path. Model v9 supports repeated equal instructions in a `Cons` block by using
+source positions and address/serial task identities. Control transfers require
+their own boundary; the reducer retains those boundaries. Neither graph mode
+removes the other completion and precision limits.
 
 The frontier-only model at commit `7c59b9c` changed acceptance materially.
 Unlike the earlier recovery, it returned unknown for `mainwhile` instead of
@@ -162,7 +162,7 @@ counts, unfinished alternatives and source-map isolation are also checked.
 
 ## Whole-analyzer soundness iteration
 
-The active model is v8. It retains the v6 [timing composition argument](TIMING_COMPOSITION_CONTRACT.md), which
+The active model is v9. It retains the v6 [timing composition argument](TIMING_COMPOSITION_CONTRACT.md), which
 documents an internal underbound in the old mapping: a helper returning into
 a loop header could make the LP omit the caller's tail. The old certified LR
 bound was 135, below terminal simulator clocks 408 and 414 in the two graph
@@ -194,12 +194,16 @@ layout gate. Model v6 replaces that active LP mapping with conservation from
 the actual entry point and direct dynamic-edge charges; the helper-before-main
 fixture now generates and validates a bound in both graph modes.
 
-Self-targeting branches expose an instruction-occurrence limitation: multiple
-in-flight copies can retain different comparison metadata while sharing the
-same instruction identity. A reproduced stale continuation is rejected by the
-actual-PC check. The regression suite separately checks that a terminating
-alternative does not discharge a different, still-live infinite loop. This
-rejection is a supported-language boundary, not an occurrence-preservation proof.
+Earlier models confused self-targeting branch occurrences and their comparison
+metadata. The reproduced stale complementary continuation produced an actual-PC
+mismatch and `CONTROL FLOW UNKNOWN`, not an accepted finite bound. Model v9
+distinguishes occurrences and refreshes the selected guard. The frontend now
+constructs a conditional self-target loop with an empty body. Its terminating
+alternative completes while a live infinite alternative prevents a finite
+result and eventually exhausts the exploration budget. An unconditional
+self-target branch reports `LOOP BOUND UNKNOWN` before graph construction,
+because reachability must be resolved before justifying a finite bound. General
+CFG cycle reconstruction remains a separate obligation.
 
 The timing scope remains the declared blocking instruction-memory model with
 private data memory. Overlapping requests, invalid clocks and arithmetic
@@ -263,13 +267,15 @@ The loader now initializes `Core.instrMem`, and one `importResources` operation
 imports registers, shared data and instruction memory for both boundaries.
 Grouped execution exports every completed task through `update` before the
 next instruction. The retirement cache join remains. Resource import preserves
-coordinates, clocks, targets, demand, busy state and pending task flags;
-graph-edge infeasibility cleanup remains at its existing boundary.
+coordinates, clocks, targets, demand, busy state and pending task flags.
+Model v8 retained separate graph-edge infeasibility cleanup; model v9 removes
+that blanket cleanup and specializes only the selected guard.
 
 The [composition argument](TIMING_COMPOSITION_CONTRACT.md#resource-synchronization-model-v8)
 covers feasible straight-line grouping with unchanged edge-control handling.
-Full CFG reduction correspondence and instruction-occurrence identity remain
-separate questions. The full regression suite passes, including independent
+Full CFG reduction correspondence remained a separate question at v8; the
+occurrence and control-boundary repair is described below. The model-v8 full
+regression suite passed, including independent
 CLI generation/replay, and `cabal check` reports no errors or warnings.
 [`TransferTimingTests`](../tests/TransferTimingTests.hs) compares serialized
 states, histories and charges across straight-line grouping partitions with
@@ -279,6 +285,33 @@ two-instruction complete-state check failed before the repair. The
 `resource-sync1` model marker requires regeneration of v7 and earlier
 certificates. Historical archives retain their original source and executable
 bindings.
+
+## Occurrences and control boundaries, model v9
+
+`Task.taskOccurrence` records the immutable instruction address and an issue
+serial allocated by `PState.nextIssue`. Fetches advance this counter once;
+progress of an existing miss does not. Source position replaces first-equal
+syntax lookup. Targets, completion, charge attribution and flush matching use
+the full occurrence identity, while stage conflicts use issue order. Identical
+instructions at different addresses and successive loop iterations therefore
+remain distinct. These fields are included in state identity and serialization.
+
+Entry no longer clears all pending infeasibility flags. A selected conditional
+guard receives current imported comparison information and its original PC.
+If it already passed EX, its buffered result is reevaluated through the same
+instruction transformer without changing the clock or original stage cost.
+Reduction requires both graph and physical-address adjacency, checks whole
+expressions for control transfers and leaves branch/call/return instructions
+separate. The v8 resource joins and common import/export are retained.
+
+Tests cover repeated arithmetic under every partition, exact completion
+identities, complete frontend traces in both graph modes, same-address loops,
+speculative guard selection and reduction boundaries. The model-v9 full regression suite passes, including independent CLI generation
+and replay; `cabal check` reports no errors or warnings. The detailed [composition argument](TIMING_COMPOSITION_CONTRACT.md#instruction-occurrences-and-control-boundaries-model-v9)
+states its premises. No new fixed-point computation, general source-CFG proof
+or hardware correspondence theorem is claimed. Certificates now carry
+`occurrences1:control-boundary1`; regenerate older packets because evidence,
+graph edges and bounds can change. Historical archives remain unchanged.
 
 ## LP relaxation is intentional
 

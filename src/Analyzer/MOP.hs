@@ -32,6 +32,7 @@ import Analyzer.Semantics
 import Analyzer.Lattice
 import Analyzer.Label
 import Analyzer.IR
+import Arm.Instruction (Instruction (B))
 
 
 
@@ -130,6 +131,16 @@ sequential i1 s
                               then (ppoint start) > (ppoint after')
                               else False
 
+     -- Graph construction precedes value analysis, so reachability is not
+     -- established here. Do not unfold an unconditional self-edge forever
+     -- or turn it into a terminal node. Establishing a finite bound for a
+     -- program containing this shape requires a reachability argument.
+     case expr r of
+       Exec (B _) | ppoint (source r) == ppoint (sink r) ->
+         liftIO $ ioError (userError
+           "LOOP BOUND UNKNOWN: unconditional self-loop requires a reachability argument before a finite bound can be established")
+       _ -> return ()
+
      if (ppoint after') > (ppoint last)
         then modify (\ state@MOPState {} -> state { startLabel = after', lastLabel = after', insideLoop = isRec } )
         else modify (\ state@MOPState {} -> state { startLabel = after', insideLoop = isRec } )
@@ -165,7 +176,10 @@ multiple (i1,i2) state
          (b1, head) = ppoints r
 
      case head of
-          Head _ -> if  (ppoint b1) < (ppoint  head)
+          -- A branch to its own address is a loop with an empty body. The
+          -- recursive constructor already handles start == stop; classifying
+          -- it as a forward choice would discard the repeated continuation.
+          Head _ -> if  (ppoint b1) <= (ppoint  head)
                         then recursive (i1,i2) state
                         else parallel (i1,i2) state
           _ -> onepass (i1,i2) state

@@ -99,7 +99,7 @@ testLongMultiply =
 
 execute :: Instruction -> [(RegisterName,Value)] -> IO (Map.Map RegisterName Value)
 execute instruction values = do
-  let task = Task instruction 0 0 bottom bottom bottom
+  let task = Task instruction 0 0 bottom bottom bottom (Just (InstructionOccurrence 0 0))
   result <- executeInstr_ (emptyCost :: WCET) task (Map.fromList values)
   case Arm.Pipeline.task result of
     Executed _ stub -> pure stub

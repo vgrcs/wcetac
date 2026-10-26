@@ -29,8 +29,8 @@ attempted relation transfers per analysis pass (default 10000), not program
 iterations. Exhausting that budget reports an unknown bound and rejects
 certificate generation/verification. Increasing the budget cannot resolve
 every abstraction limitation.
-Reduced blocks with repeated identical instructions are currently unsupported;
---noreduce may avoid that grouping.
+Repeated identical instructions are supported: source addresses and issue
+serials distinguish their occurrences, including successive loop iterations.
 See docs/LOOP_COUNT_CONTRACT.md for the count contract and remaining assumptions.
 
 The word-memory repair distinguishes definite stores from possible-target
@@ -43,7 +43,7 @@ See docs/MEMORY_UPDATE_CONTRACT.md for the semantic argument and its limits.
 The next soundness iteration repairs word operations, numeric register joins,
 stale comparison projections, sequential register retirement and cache-hit
 recency propagation. It checks computed control-flow destinations and the
-blocking LR/TDM timing assumptions. Certificates now use model v8; earlier
+blocking LR/TDM timing assumptions. Certificates now use model v9; earlier
 model identifiers are rejected. docs/ANALYZER_SOUNDNESS.md states the conditional
 end-to-end theorem, local containment arguments and remaining proof obligations.
 The v6 timing ledger connects completed represented executions to the LP;
@@ -64,6 +64,17 @@ instruction memory through one operation. The existing retirement cache join
 is retained. This follows the thesis's resource synchronization at instruction
 boundaries; it does not establish every graph-reduction or hardware premise.
 See docs/TIMING_COMPOSITION_CONTRACT.md for the composition argument and scope.
+
+Model v9 preserves those resource boundaries and identifies each issued task
+by its immutable fetch address and issue serial. Completion, branch targets,
+flushes and conflicting stage requests use that identity. Pending branch
+results are evaluated with the selected path's current comparison information;
+graph boundaries no longer clear every pending task's infeasibility flag.
+Reduction contracts adjacent straight-line instructions and keeps branches,
+calls and returns as separate transfers. This repairs occurrence and control
+composition cases; it does not restore the published fixed-point algorithm or
+complete the source/CFG and hardware correspondence proofs. Regenerate older
+certificates because execution evidence, graph edges and bounds can change.
 
 See docs/REPRODUCIBILITY.md for the repairs, scope, benchmark procedure and
 remaining research obligations, and docs/RECOVERY_RESULTS.md for the recorded

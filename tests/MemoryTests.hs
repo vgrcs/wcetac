@@ -17,7 +17,7 @@ import qualified Arm.CPU as CPU
 import Arm.Loader (loadProgram)
 import Arm.Memory
 import Arm.Operand
-import Arm.Pipeline (AbsTaskState(..), Cost(emptyCost), Task(..), TaskState(..))
+import Arm.Pipeline (AbsTaskState(..), Cost(emptyCost), InstructionOccurrence(..), Task(..), TaskState(..))
 import Arm.Register (getReg, setReg)
 import Arm.RegisterName
 import Arm.Program (Program(..))
@@ -193,7 +193,7 @@ taskWith :: SharedMemory -> [(RegisterName, Value)] -> Task
 taskWith memory values =
   let registers = foldl (\regs (name,value) -> setReg regs name value) bottom
                    ((R15,StdVal 0):values)
-  in Task Nop 0 0 registers bottom memory
+  in Task Nop 0 0 registers bottom memory (Just (InstructionOccurrence 0 0))
 
 testAddressedInstructions :: IO ()
 testAddressedInstructions = do
@@ -319,6 +319,7 @@ testStoreReloadAliases = do
       registers = foldl (\regs (name,value) -> setReg regs name value) bottom values
       before = Task (Str (Reg R1) (Ind R2)) 0 0 registers bottom
                     (seeded [(1,RegVal (5,5)), (2,RegVal (9,9)), (3,RegVal (9,9))])
+                    (Just (InstructionOccurrence 0 0))
   stored <- memoryStep (Str (Reg R1) (Ind R2)) before
     (Map.fromList [(R1,RegVal (3,3)), (R2,StdVal 4)])
   check "a store does not retroactively change an already loaded register"

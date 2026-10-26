@@ -19,7 +19,7 @@ import Arm.Decoder (decode)
 import Arm.Encoder (encode)
 import Arm.Instruction
 import Arm.Operand
-import Arm.Pipeline (AbsTaskState(..), Cost(emptyCost), Reason(..), Stage(..), Task(..), TaskState(..))
+import Arm.Pipeline (AbsTaskState(..), Cost(emptyCost), InstructionOccurrence(..), Reason(..), Stage(..), Task(..), TaskState(..))
 import Arm.Register (cpsrSetByName, getRegStub)
 import Arm.RegisterName
 
@@ -189,7 +189,8 @@ testPredicatedMoves = do
               ,(Movge (Reg R0) (Reg R2), (>=), [7,8])]
       mkTask instruction = Task
         { taskInstr = instruction, taskNextPc = 0, taskCpsr = 0
-        , taskRegisters = bottom, taskMemory = bottom, taskShared = bottom }
+        , taskRegisters = bottom, taskMemory = bottom, taskShared = bottom
+        , taskOccurrence = Just (InstructionOccurrence 0 0) }
       cycles = emptyCost :: WCET
       execute instruction stub = do
         result <- executeInstr cycles False (mkTask instruction) stub

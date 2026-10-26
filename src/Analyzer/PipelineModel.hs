@@ -18,7 +18,8 @@
 {-# LANGUAGE CPP #-}
 module Analyzer.PipelineModel ( WCET (..), FiveStagePipeline (..),
   blocked, operators, step, isDone, merge, keep, alreadyInPipe, branchInstr, removeStubs,
-  fileToContext, cacheToContext, livePipelineState, importResources, lrServerOff
+  fileToContext, cacheToContext, livePipelineState, importResources, prepareBranch,
+  pipelineTask, selectOccurrence, lrServerOff
 ) where
 
 
@@ -432,24 +433,51 @@ done vec
 
 
 isProcessing
-  :: Instruction
+  :: InstructionOccurrence
   -> Targets
   -> (AbsTaskState a)
   -> Bool
 
-isProcessing i targets at@AbsTaskState { task }
-  = processing task == i
+isProcessing occurrence _ AbsTaskState { task } =
+  taskOccurrence (pipelineTask task) == Just occurrence
 
 
-waiting
-  :: Vec3 (AbsTaskState a)
-  -> [Instruction]
+waiting :: Vec3 (AbsTaskState a) -> [InstructionOccurrence]
 
 waiting vec
-  = let e = Data.Vec.zipWith (\t d -> (t, not d)) vec (done vec)
-        d = List.filter (snd) (toList e)
-        g = List.map (task . fst) d
-    in List.map processing g
+  = mapMaybe (taskOccurrence . pipelineTask . task) $
+      List.filter (\slot -> case task slot of Ready _ -> False; Done _ -> False; _ -> True)
+                  (toList vec)
+
+pipelineTask :: TaskState -> Task
+pipelineTask state = case state of
+  Ready t -> t
+  Fetched t _ -> t
+  Decoded t _ -> t
+  Stalled _ t _ -> t
+  Executed t _ -> t
+  Done t -> t
+
+-- Source position identifies the instruction; the issue serial identifies
+-- this execution of it. A previous WB at the same address is already retired.
+selectOccurrence :: Word32 -> Instruction -> PState a -> IO InstructionOccurrence
+selectOccurrence address instruction state@PState {coords = Coord slots, nextIssue, nextpc} =
+  case List.sortOn occurrenceSerial
+       [occurrence | slot <- toList slots,
+        case task slot of Ready _ -> False; Done _ -> False; _ -> True,
+        let t = pipelineTask (task slot), Just occurrence <- [taskOccurrence t],
+        occurrenceAddress occurrence == address] of
+    occurrence:_ -> do
+      unless (all ((>= occurrenceSerial occurrence) . occurrenceSerial) (waiting slots)) $
+        ioError (userError "CONTROL FLOW UNKNOWN: requested instruction would skip an older pending occurrence")
+      unless (all (\slot -> let t = pipelineTask (task slot)
+                           in taskOccurrence t /= Just occurrence || taskInstr t == instruction)
+                  (toList slots)) $
+        ioError (userError "PIPELINE UNKNOWN: fetched opcode disagrees with source occurrence")
+      return occurrence
+    [] | nextpc == address && null (waiting slots) -> return (InstructionOccurrence address nextIssue)
+       | otherwise -> ioError (userError ("CONTROL FLOW UNKNOWN: next fetch address " ++
+           show nextpc ++ " differs from requested instruction address " ++ show address))
 
 
 keep :: PState a -> (PState a)
@@ -486,20 +514,21 @@ during s vec
      in Data.Vec.map (f s) vec
 
 isDone
-  ::  (Cost a) => Instruction
+  ::  (Cost a) => InstructionOccurrence
       -> (PState a)
       -> IO (Maybe Task)
 
-isDone instr s@PState { mem, shared, coords }
+isDone occurrence s@PState { mem, shared, coords }
   = do
     completed <- completedWriteback coords
     case completed of
-      Just task | taskInstr task == instr ->
+      Just task | taskOccurrence task == Just occurrence ->
         -- fileToContext has already committed this cycle's data-memory effect.
         -- A task's older snapshot must not be joined back into that post-state.
         return $ Just task { taskMemory = join mem (taskMemory task),
                              taskShared = shared }
-      _ -> return Nothing
+      Just _ -> ioError (userError "PIPELINE UNKNOWN: unexpected instruction occurrence at retirement")
+      Nothing -> return Nothing
 
 -- The pipeline has one architectural writeback at a time. There is no
 -- justified ordering for two simultaneous completions, so refuse to select one
@@ -515,21 +544,33 @@ completedWriteback (Coord states) =
 
 step
   :: (Show a, Cost a, FiveStagePipeline a) => Label
+  -> InstructionOccurrence
   -> Instruction
   -> (PState a)
   -> IO (PState a)
 
-step label i state@PState { targets = t }
+step label occurrence i state@PState { targets = t }
   =  do
+     let Coord pending = coords state
+     unless (all ((>= occurrenceSerial occurrence) . occurrenceSerial) (waiting pending)) $
+       ioError (userError "CONTROL FLOW UNKNOWN: selected occurrence would discard an older pending instruction")
      d <- next state
      e <- apply state d
      -- A fetch changes the cache even if its task is then flushed by a branch.
      -- Identify new accesses from the transition, not a task's elapsed cost.
      f <- cacheToContext state (timeToContext e)
-     g <- flush i f
+     g <- flush occurrence i f
      a <- cpsrToContext g
-     b <- pcToContext i a
-     c <- fileToContext b
+     completed <- completedWriteback (coords a)
+     case completed of
+       Just retired -> do
+         unless (taskOccurrence retired == Just occurrence) $
+           ioError (userError "PIPELINE UNKNOWN: another occurrence would retire before the requested instruction")
+         let Coord slots = coords a
+         unless (all ((>= occurrenceSerial occurrence) . occurrenceSerial) (waiting slots)) $
+           ioError (userError "PIPELINE UNKNOWN: retirement would overtake an older issued instruction")
+       Nothing -> return ()
+     c <- fileToContext a
      return c
 
 apply
@@ -556,32 +597,42 @@ branchInPipe s@PState { coords = Coord column, targets }
      in or $ Data.Vec.toList $ Data.Vec.map f column
 
 
-clearInfeasible s@PState { coords = Coord column }
-  = let c stub = if  Map.member CPSR stub
-                     then case getRegStub stub CPSR of
-                               CtrVal s ->  let clear = s { control = clearControlI (control s) }
-                                           in setRegStub stub CPSR (CtrVal clear)
-                               Bottom -> stub
-                     else stub
-        r file = case getReg file CPSR of
-                      CtrVal s ->  let clear = s { control = clearControlI (control s) }
-                                  in setReg file CPSR (CtrVal clear)
-                      Bottom -> file
-        f at@AbsTaskState { task } =
-             case task of
-                  Ready t -> at
-                  Fetched t@Task {taskRegisters = file } stub ->
-                            at { task = Fetched t {taskRegisters = r file } (c stub) }
-                  Decoded t@Task {taskRegisters = file } stub ->
-                            at { task = Decoded t {taskRegisters = r file }  (c stub) }
-                  Stalled reason t@Task {taskRegisters = file } stub ->
-                            at { task = Stalled reason t {taskRegisters = r file } (c stub) }
-                  Executed t@Task { taskRegisters = file } stub ->
-                            at { task = Executed t { taskRegisters = r file } (c stub) }
-                  Done t@Task { taskRegisters = file} ->
-                            at { task = Done t {taskRegisters = r file}  }
-     in s { coords = Coord (Data.Vec.map f column) }
-
+-- A speculative guard can have decoded or executed before its CFG
+-- alternative is selected. Evaluate that guard with the current imported
+-- comparison information. If EX has already elapsed, replace only its
+-- buffered result; retain the elapsed time and the task's original cost.
+prepareBranch :: (FiveStagePipeline a, Show a)
+              => InstructionOccurrence -> PState a -> IO (PState a)
+prepareBranch occurrence state@PState {coords = Coord slots, regfile, stableP} = do
+  updated <- mapM prepare (toList slots)
+  return state {coords = Coord (Data.Vec.fromList updated)}
+  where
+    conditional instruction = case instruction of
+      Beq _ -> True; Bne _ -> True; Bgt _ -> True; Bge _ -> True
+      Ble _ -> True; Blt _ -> True; Blo _ -> True; Bls _ -> True
+      Bhi _ -> True; Bhs _ -> True; Bcc _ -> True
+      _ -> False
+    rebase t stub =
+      (t {taskRegisters = regfile},
+       Map.insert R15 (StdVal (occurrenceAddress occurrence + 4)) $
+         Map.insert CPSR (getReg regfile CPSR) stub)
+    prepare slot
+      | taskOccurrence t /= Just occurrence || not (conditional (taskInstr t)) = return slot
+      | otherwise = case task slot of
+          Fetched t stub -> let (t',stub') = rebase t stub
+                           in return slot {task = Fetched t' stub'}
+          Decoded t stub -> let (t',stub') = rebase t stub
+                           in return slot {task = Decoded t' stub'}
+          Stalled reason t stub -> let (t',stub') = rebase t stub
+                                  in return slot {task = Stalled reason t' stub'}
+          Executed t stub -> do
+            let (t',stub') = rebase t stub
+            evaluated <- executeInstr (property slot) stableP t' stub'
+            case task evaluated of
+              Executed resolved result -> return slot {task = Executed resolved result}
+              _ -> ioError (userError "PIPELINE UNKNOWN: guard did not produce an executed buffer")
+          _ -> return slot
+      where t = pipelineTask (task slot)
 
 -- Resource import in the thesis's updateHS (section 6.8, p.139). The
 -- completed task is exported by Semantics.update after every instruction;
@@ -612,8 +663,7 @@ merge
      -- Frontier supplies exactly one live state; permit only exact duplicate
      -- copies at this API boundary, never an arbitrary selected alternative.
      current <- liftIO (livePipelineState pipe)
-     let cleared = clearInfeasible current
-     return (importResources cpu cleared)
+     return (importResources cpu current)
 
 livePipelineState :: Eq a => Pipeline a -> IO (PState a)
 livePipelineState [] =
@@ -625,45 +675,27 @@ livePipelineState (current:others)
 
 
 flush
- :: (Cost a) => Instruction
+ :: (Cost a) => InstructionOccurrence
+ -> Instruction
  -> (PState a)
  -> IO (PState a)
 
-flush i s@PState { simtime = t, busytime = b, nextpc, cpsr, regfile = file, mem, coords = Coord state}
+flush occurrence i s@PState { simtime = t, busytime = b, nextpc, cpsr, regfile = file, mem, coords = Coord state}
  = do
    let  ready s@PState { nextpc, regfile} (m,sm)
            = Ready Task { taskInstr = Nop, taskNextPc = nextpc, taskCpsr =  0,
-                          taskRegisters = regfile, taskMemory = m, taskShared = sm }
+                          taskRegisters = regfile, taskMemory = m, taskShared = sm,
+                          taskOccurrence = Nothing }
 
-        f at@AbsTaskState { property = cycles, stage = WB, task = Done task }
-             = if  i == processing (Done task)
-                   then at { task = Done task }
-                   else at { property = flushed t cycles , stage = FI, task = ready s (memories task) }
-
-        f at@AbsTaskState { property = cycles, stage = DI, task = Fetched task stub }
-             = if  i == processing (Fetched task stub)
-                   then at { task = Fetched task stub }
-                   else at { property = flushed t cycles, stage = FI, task = ready s (memories task) }
-
-        f at@AbsTaskState { property = cycles, task = Stalled r task stub }
-             = if  i == processing (Stalled r task stub)
-                   then at { stage = DI, task = Stalled r task stub }
-                   else at { property = flushed t cycles, stage = FI, task = ready s (memories task) }
-
-        f at@AbsTaskState { property = cycles, stage = EX, task = Decoded task stub }
-             = if  i == processing (Decoded task stub)
-                   then at { task = Decoded task stub }
-                   else at { property = flushed t cycles, stage = FI, task = ready s (memories task) }
-
-        f at@AbsTaskState { property = cycles, stage = MEM, task = Executed task stub }
-             = if  i == processing (Executed task stub)
-                   then at { task =  Executed task stub }
-                   else at { property = flushed t cycles, stage = FI, task = ready s (memories task) }
-        f node = node
+        f at@AbsTaskState { task = Ready _ } = at
+        f at@AbsTaskState { property = cycles, task = state' }
+          | taskOccurrence (pipelineTask state') == Just occurrence = at
+          | otherwise = at { property = flushed t cycles, stage = FI,
+                             task = ready s (memories (pipelineTask state')) }
 
         getNextPc pc at@AbsTaskState { task = state' }
-           = if i == processing state'
-                then case List.lookup i (targets s) of
+           = if taskOccurrence (pipelineTask state') == Just occurrence
+                then case List.lookup occurrence (targets s) of
                           Just p -> p
                           Nothing -> pc
                 else pc
@@ -785,7 +817,9 @@ cacheToContext
 cacheToContext before after =
   case List.concatMap newAccess (List.zip (slots before) (slots after)) of
     [] -> return after { mem = mem before }
-    [memory] -> return after { mem = memory }
+    [fetched] -> return after { mem = taskMemory fetched,
+                               nextpc = taskNextPc fetched,
+                               nextIssue = nextIssue before + 1 }
     _ -> ioError (userError "PIPELINE UNKNOWN: simultaneous instruction fetches have no defined cache order")
   where
     slots state = let Coord states = coords state in Data.Vec.toList states
@@ -794,8 +828,8 @@ cacheToContext before after =
     startsFetch _ = False
     newAccess (old, new)
       | startsFetch old = case new of
-          AbsTaskState { stage = DI, task = Fetched fetched _ } -> [taskMemory fetched]
-          AbsTaskState { stage = FI, task = Stalled Structural fetched _ } -> [taskMemory fetched]
+          AbsTaskState { stage = DI, task = Fetched fetched _ } -> [fetched]
+          AbsTaskState { stage = FI, task = Stalled Structural fetched _ } -> [fetched]
           _ -> []
       -- A previous miss progressing from FI/Stalled to DI/Fetched has already
       -- committed its access. Replaying that snapshot could undo a newer one.
@@ -803,43 +837,6 @@ cacheToContext before after =
 
 
 
-
-targetPcFromContext
-  :: Word32
-  -> Instruction
-  -> Word32
-  -> Targets
-  -> (Word32, Targets)
-
-targetPcFromContext nextpc instr taskPc targets
-  =  case List.lookup instr targets of
-          Just pc -> if taskPc == pc
-                       then (max nextpc pc, targets)
-                       else if taskPc > pc && not (branchInstr instr)
-                            then let t' = List.filter (\a -> fst a /= instr ) targets
-                                     t'' = List.nub $ t' ++ (instr, taskPc):[]
-                                 in (taskPc, t'')
-                       else (max nextpc pc, targets)
-          Nothing -> let (is, pcs) = unzip targets
-                         pc' = 4 + List.maximum pcs
-                         targets' = List.nub $ targets ++ (instr, pc'):[]
-                    in (max nextpc pc', targets')
-
-
-pcToContext
-  :: Instruction
-  -> (PState a)
-  -> IO (PState a)
-
-pcToContext  _ s@PState {nextpc,  coords = Coord state, targets = tgt }
-  = do
-    let  update (p, tgt) at@AbsTaskState { task =  Fetched t stub }
-                =  targetPcFromContext p (taskInstr t) (taskNextPc t) tgt
-         update (p, tgt) at@AbsTaskState { stage =  FI, task = Stalled _ t stub }
-                =  targetPcFromContext p (taskInstr t) (taskNextPc t) tgt
-         update p _ = p
-         (pcFetch, targets') = Data.Vec.foldl update (nextpc, tgt) state
-    return s { nextpc = pcFetch, targets = targets' }
 
 cpsrToContext
   :: (PState a)
@@ -897,7 +894,9 @@ stalled targets s vec
           r0 = getElem 0 vec'
           r1 = getElem 1 vec'
           r2 = getElem 2 vec'
-          pc = Data.Vec.map (getPC targets) vec
+          -- Instruction addresses and branch destinations do not define age.
+          -- A loop may issue the same address more than once.
+          pc = Data.Vec.map (fmap occurrenceSerial . taskOccurrence . pipelineTask . task) vec
           true = True
           false = False
      in case (r0, r1, r2) of
@@ -977,14 +976,16 @@ regular
   -> Stage
   -> (AbsTask a)
 
-regular vec@PState { simtime = t, nextpc, cpsr, mem, busytime = b, parallelP }  hazards FI
+regular vec@PState { simtime = t, nextpc, nextIssue, cpsr, mem, regfile, busytime = b, parallelP } hazards FI
    = do
      \ cycles state ->
        do
        case state of
             Ready task -> do
                           if not hazards
-                              then let task' = task { taskInstr = Nop, taskNextPc = nextpc, taskMemory = mem }
+                              then let task' = task { taskInstr = Nop, taskNextPc = nextpc,
+                                                     taskMemory = mem, taskRegisters = regfile,
+                                                     taskOccurrence = Just (InstructionOccurrence nextpc nextIssue) }
                                        cycles' = reset t b cycles
                                    in fetchInstr cycles' parallelP task'
                               else do
@@ -1014,7 +1015,7 @@ regular vec@PState { simtime = t, nextpc, cpsr, regfile, mem, shared} hazards DI
        do
        if not hazards
            then case  state of
-                      Fetched task s   -> let task' = contextCpsr task
+                      Fetched task s   -> let task' = (contextCpsr . contextData) task
                                               stub' = stubsFromContext s task
                                          in decodeInstr cycles task' stub'
 
@@ -1033,11 +1034,16 @@ regular vec@PState { simtime = t, nextpc, cpsr, regfile, mem, shared} hazards DI
                                                                     task = Stalled r task' s }
 
 regular vec@PState { simtime = t, stableP } hazards EX
-   = \ cycles (Decoded task s) ->
-          if  not hazards
-              then executeInstr cycles stableP task s
-              else return $ AbsTaskState { property = dataHazard cycles,
-                                           stage = EX, task = Stalled Structural task s }
+   = \cycles state ->
+       let advance task stub =
+             if not hazards
+               then executeInstr cycles stableP task stub
+               else return $ AbsTaskState { property = dataHazard cycles,
+                                            stage = EX, task = Stalled Structural task stub }
+       in case state of
+            Decoded task stub -> advance task stub
+            Stalled Structural task stub -> advance task stub
+            _ -> ioError (userError "PIPELINE UNKNOWN: invalid execute-stage task")
 
 
 regular vec@PState { simtime = t, nextpc, cpsr, regfile, mem, shared, stableP } _ MEM
@@ -1050,10 +1056,12 @@ regular vec@PState { simtime = t, nextpc, cpsr, regfile, mem, shared, stableP } 
         return wb
 
 
-regular vec@PState { simtime = t, nextpc = pc, mem = m, shared = s, targets, busytime = b,
+regular vec@PState { simtime = t, nextpc = pc, nextIssue, mem = m, shared = s, regfile, targets, busytime = b,
                      parallelP } hazards WB
    = do
      \ cycles ( Done task@Task { taskInstr = i' , taskRegisters = file' } ) ->
       do let cycles' = reset t b cycles
-         let task' = task { taskInstr = Nop, taskNextPc = pc, taskShared = s, taskMemory = m}
+         let task' = task { taskInstr = Nop, taskNextPc = pc, taskShared = s, taskMemory = m,
+                            taskRegisters = regfile,
+                            taskOccurrence = Just (InstructionOccurrence pc nextIssue) }
          fetchInstr cycles' parallelP task'

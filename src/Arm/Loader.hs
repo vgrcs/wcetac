@@ -82,7 +82,7 @@ loadProgram program cpu
                                       regfile = regs''', mem = mem', shared = mem'',
                                       coords = Coord (defAbsTask :. defAbsTask :. defAbsTask :.()),
                                       targets = [], final = True, stableP = False, parallelP = False,
-                                      busyPeriods = (0,0) }
+                                      busyPeriods = (0,0), nextIssue = 0 }
 
               pipe'  =  [defaultState]
               main' = main { registers = regs''', pipeline = pipe', instrMem = mem' }
@@ -93,7 +93,8 @@ loadProgram program cpu
 -- |
 instance Initialize Task where
   initial = Task { taskInstr = Nop, taskCpsr = 0, taskNextPc = 0,
-                   taskRegisters = bottom, taskMemory = bottom, taskShared = bottom }
+                   taskRegisters = bottom, taskMemory = bottom, taskShared = bottom,
+                   taskOccurrence = Nothing }
 
 -- |
 instance (Cost a) => Initialize (AbsTaskState a) where
@@ -112,14 +113,15 @@ resetPipeline
 resetPipeline nextpc (c,t) mem sm regs
   = let regs' = setReg regs R15 (StdVal nextpc)
         defTask = Task { taskInstr = Nop, taskCpsr = 0, taskNextPc = 0,
-                         taskRegisters = regs', taskMemory = mem, taskShared = sm }
+                         taskRegisters = regs', taskMemory = mem, taskShared = sm,
+                         taskOccurrence = Nothing }
         defAbsTask = AbsTaskState { property = start c t, stage = FI,task = Ready defTask }
         initialState = PState { simtime = t, busytime = 0,
                                 nextpc = nextpc, cpsr = 0, regfile = regs',
                                 mem = mem, shared = sm,
                                 coords = Coord (defAbsTask :. defAbsTask :. defAbsTask :.()),
                                 targets = [], final = True, stableP = False, parallelP = False,
-                                busyPeriods = (0,0) }
+                                busyPeriods = (0,0), nextIssue = 0 }
     in [initialState]
 
 

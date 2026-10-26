@@ -29,8 +29,8 @@ import Arm.CPU
 import Arm.Instruction
 import Arm.Loader (loadProgram)
 import Arm.Program (SectionType(Code), instructions)
-import Arm.Register (setReg)
-import Arm.RegisterName (RegisterName(R2, CPSR))
+import Arm.Register (getReg, setReg)
+import Arm.RegisterName (RegisterName(R1, R2, CPSR))
 
 -- These are the actual checked-in audit fixtures, embedded so the installed
 -- regression executable can run from an unrelated working directory.
@@ -47,6 +47,22 @@ sourceText :: String -> String
 sourceText "zero0" = unlines (map zeroCounter (lines (sourceText "direct5")))
   where zeroCounter line | words line == ["mov", "r0,", "#5"] = "\tmov r0, #0"
                          | otherwise = line
+sourceText "repeated2" = unlines
+  ["\t.text", "\t.align 2", "\t.global main", "\t.type main, %function", "main:"
+  ,"\tmov ip, sp", "\tstmfd sp!, {fp, ip, lr, pc}", "\tsub fp, ip, #4", "\tsub sp, sp, #8"
+  ,"\tmov r0, #0", "\tadd r0, r0, #1", "\tadd r0, r0, #1", "\tmov r1, r0"
+  ,"\tmov r0, #0", "\tsub sp, fp, #12", "\tldmfd sp, {fp, sp, pc}", "\t.size main, .-main"]
+sourceText "self0" = unlines (map zeroCounter (lines (sourceText "self1")))
+  where zeroCounter line | words line == ["mov", "r2,", "#1"] = "\tmov r2, #0"
+                         | otherwise = line
+sourceText "self1" = unlines
+  ["\t.text", "\t.align 2", "\t.global main", "\t.type main, %function", "main:"
+  ,"\tmov ip, sp", "\tstmfd sp!, {fp, ip, lr, pc}", "\tsub fp, ip, #4", "\tsub sp, sp, #8"
+  ,"\tmov r2, #1", "\tcmp r2, #0", ".Lself:", "\tbgt .Lself", "\tmov r0, #0"
+  ,"\tsub sp, fp, #12", "\tldmfd sp, {fp, sp, pc}", "\t.size main, .-main"]
+sourceText "self-unconditional" = unlines (map unconditional (lines (sourceText "self1")))
+  where unconditional line | words line == ["bgt", ".Lself"] = "\tb .Lself"
+                           | otherwise = line
 sourceText name = maybe (error ("missing embedded fixture " ++ name)) id (lookup name sources)
 
 type Counts = Map.Map (Integer, Integer) Integer
@@ -59,6 +75,8 @@ expectedCounts :: [(String, Counts)]
 expectedCounts = map (\(name, counts) -> (name, Map.fromList counts))
   [ ("zero0", straight 0 4 1 ++ [((5,7),1), ((7,8),1), ((8,9),1)] ++
       straight 9 10 1 ++ [((11,-1),1)])
+  , ("repeated2", straight 0 9 1 ++ [((10,-1),1)])
+  , ("self0", straight 0 8 1 ++ [((9,-1),1)])
   , ("direct5", straight 0 4 1 ++
       [((5,7),1), ((6,7),5), ((7,8),6), ((8,6),5), ((8,9),1)] ++
       straight 9 10 1 ++ [((11,-1),1)])
@@ -151,11 +169,19 @@ checkReduced description concrete relations reported = do
 testCompletedCounts :: IO ()
 testCompletedCounts = forM_ [NotReduced, Reduced] $ \mode ->
   forM_ expectedCounts $ \(name, concrete) -> bounded (name ++ " " ++ show mode) $ do
-    (original, _, final, _, firstCounts, finalCounts) <-
+    (original, _, final, nodes, firstCounts, finalCounts) <-
       analysisWithLimit 2000 (sourceText name) Nothing mode :: IO AnalysisResult
     let description = name ++ " " ++ show mode
     check (description ++ ": empty original relation list") (not (null original))
     dominates (description ++ " original") concrete firstCounts
+    if name == "repeated2" then case Map.lookup (-1) nodes of
+      Just terminal -> do
+        let cpu = value terminal
+            current = multi cpu Map.! snd (active cpu)
+        check (description ++ ": repeated additions did not both reach the return")
+          (getReg (registers current) R1 == RegVal (2,2))
+      Nothing -> fail (description ++ ": no completed root return")
+    else pure ()
     let preciseEdges = case name of
           "memory5" -> [(9,10),(15,16),(16,17),(19,-1)]
           "mainwhile" -> [(17,18),(20,21),(22,23),(25,6)]
@@ -174,6 +200,11 @@ testUnfinished = forM_ [NotReduced, Reduced] $ \mode -> do
     (analysisWithLimit 30 (sourceText "constantloop") Nothing mode :: IO AnalysisResult)
   expectUnknown ("insufficient budget " ++ show mode) "budget exhausted"
     (analysisWithLimit 1 (sourceText "direct5") Nothing mode :: IO AnalysisResult)
+  expectUnknown ("self-targeting source branch " ++ show mode) "budget exhausted"
+    (analysisWithLimit 30 (sourceText "self1") Nothing mode :: IO AnalysisResult)
+  expectUnknown ("unconditional self-targeting source branch " ++ show mode)
+    "unconditional self-loop requires a reachability argument"
+    (analysisWithLimit 30 (sourceText "self-unconditional") Nothing mode :: IO AnalysisResult)
 
 nodeLabel :: Integer -> Label
 nodeLabel point = NodeL (Identifier point (Proc 1 "main" "main") Nothing)
@@ -270,12 +301,9 @@ testFrontierGuards = bounded "frontier acceptance guards" $ do
       moved = state {labelSt = nodeLabel (ipoint at + 1)}
       mismatch = Rel (state, Exec Nop, moved)
       self = Rel (state, Exec Nop, state)
-      repeated = Rel (state {labelSt = nodeLabel (ipoint at + 2)}, Cons Nop (Exec Nop), state)
   expectUnknown "source mismatch" "source mismatch" (explore 30 (IR.Leaf mismatch) state)
   expectUnknown "unsupported structured iteration" "unsupported" $
     explore 30 (IR.Iter (IR.Leaf self) IR.EmptyGraph) state
-  expectUnknown "repeated instruction in a reduced block" "repeated instruction" $
-    explore 30 (IR.Leaf repeated) state
   -- r2=0 terminates, while r2=1 keeps taking the very same branch edge.
   -- Use a real prologue/comparison/epilogue so both contexts and flags are
   -- valid; completion of the first alternative cannot discharge the second.
@@ -287,29 +315,17 @@ testFrontierGuards = bounded "frontier acceptance guards" $ do
       uncertainInput cpu = cpu {multi = Map.adjust
         (\core -> core {registers = setReg (registers core) R2 (RegVal (0,1))})
         (snd (active cpu)) (multi cpu)}
-  (_, selfState, selfRelations) <- frontierSetup selfSource uncertainInput
-  let relation edge = case [r | r <- selfRelations, (ipoint (source r), ipoint (sink r)) == edge] of
-        [r] -> r
-        _ -> error ("self-edge fixture has missing/ambiguous edge " ++ show edge)
-      sequenceOf = foldr (IR.Seq . IR.Leaf . relation) IR.EmptyGraph
-      -- Assemble the structured graph explicitly from parsed ARM relations:
-      -- the legacy MOP builder does not reconstruct a self-targeting branch.
-      selfGraph = IR.Seq (sequenceOf [(i,i+1) | i <- [0..4]])
-        (IR.Seq (IR.Rec (IR.Leaf (relation (5,5))) IR.EmptyGraph)
-                (sequenceOf [(5,6), (6,7), (7,8), (8,-1)]))
-  -- The legacy pipeline can confuse overlapping occurrences of this same
-  -- branch. The actual-PC gate must reject its stale taken continuation
-  -- instead of treating it as the complementary exit.
-  selfResult <- try (explore 30 selfGraph selfState >> pure ())
-    :: IO (Either SomeException ())
-  check "unsupported self-edge must not publish an inconsistent continuation"
-    (case selfResult of
-       Left problem -> "CONTROL FLOW UNKNOWN" `isInfixOf` displayException problem
-       Right () -> False)
+  -- Use the production CFG builder: the self-targeting guard must become
+  -- Rec guard EmptyGraph, with its complementary exit as the continuation.
+  (selfGraph, selfState) <- frontierInput selfSource uncertainInput
+  -- Each iteration is a new occurrence of the same branch address. The r2=0
+  -- alternative returns, but the r2=1 alternative remains live until the
+  -- exploration budget is exhausted; no stale completion may invent an exit.
+  expectUnknown "live self-loop after a terminal alternative" "budget exhausted" $
+    explore 30 selfGraph selfState
 
   -- Preserve the separate coverage obligation: a terminating alternative
-  -- cannot discharge another live infinite path. Distinct body/comparison/
-  -- branch instructions avoid the unsupported same-occurrence case above.
+  -- cannot discharge another live infinite path with a larger loop body.
   let liveSource = unlines
         ["\t.text", "\t.align 2", "\t.global main", "\t.type main, %function", "main:"
         ,"\tmov ip, sp", "\tstmfd sp!, {fp, ip, lr, pc}", "\tsub fp, ip, #4", "\tsub sp, sp, #8"

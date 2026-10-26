@@ -6,7 +6,7 @@ accepted result bounds every permitted execution. This document states that
 target precisely and separates the links that still need proof. It complements
 the manuscript [proof-to-code map](PROOF_CODE_MAP.md); it does not replace the
 historical audit records or turn benchmark agreement into a theorem.
-It describes the active [model-v8 implementation](../src/Analyzer/Serializer.hs).
+It describes the active [model-v9 implementation](../src/Analyzer/Serializer.hs).
 Earlier memory/frontier archives identify their own models and remain historical
 evidence, not validation of later source changes.
 The [v4 validation manifest](../audit/2026-10-26/soundness-repair/manifest.json)
@@ -335,15 +335,24 @@ The history still has a different obligation: retain all timing observations
 needed by the LP, including branch destinations and call contexts. Exact state
 comparison or structural deduplication can justify dropping an identical copy;
 a scalar-cost comparison cannot establish equivalence of future states.
-Reduced blocks also need an occurrence-preserving mapping back to source
-instructions. The rejection of duplicate equal instructions in a `Cons` block
-records an implementation limit, not a theorem about arbitrary reduced CFGs.
-Dynamic occurrence identity remains open as well. A self-targeting conditional
-branch can leave overlapping tasks with equal instruction syntax; the legacy
-flush/matching logic can confuse their operand snapshots. The actual-PC gate
-rejects the observed taken/complement destination mismatch as `CONTROL FLOW
-UNKNOWN`. That rejection does not prove general occurrence correctness or full
-self-loop support, even when a structured CFG is assembled explicitly.
+Model v9 replaces syntax-based identity with immutable fetch addresses and
+issue serials. Source position selects the instruction; its full occurrence
+identity selects targets, completions and flush survivors. Conflicting stage
+requests use issue order, and retirement cannot skip an older pending task.
+Repeated equal instructions no longer require a blanket `Cons` rejection.
+The occurrence data is execution bookkeeping, not a program value, domain
+coverage order or cost-based selection rule.
+
+A self-targeting conditional branch previously exposed stale comparison
+metadata and produced `CONTROL FLOW UNKNOWN` at the actual-PC gate. Model v9
+refreshes the selected guard's comparison information and immutable source PC;
+an already executed guard buffer is reevaluated without advancing time or
+adding another execution-stage cost. The frontend now represents conditional
+self-target loops with an empty body. Regressions exercise definite exit,
+definite looping and uncertain inputs in both graph modes; a live infinite
+alternative remains until budget exhaustion. This repairs stale continuation
+handling, not a previously accepted timing underbound. General source CFG
+construction and complete branch semantics remain separate proof obligations.
 
 There was also a concrete cache-propagation failure below the frontier. Start
 with a full 1024-entry LRU cache ordered `0..1023` from youngest to oldest.
@@ -377,7 +386,8 @@ one `importResources` operation for registers, shared data and instruction
 memory at both boundaries. Grouped execution exports each completed task
 through `update`, then imports those resources before continuing. This import
 preserves pipeline coordinates, clocks, targets, demand and busy-period state.
-Graph-edge infeasibility cleanup remains separate from resource import.
+Model v9 removes the former blanket graph-edge infeasibility cleanup; pending
+flags survive import and only the selected conditional occurrence is refreshed.
 
 The [composition argument](TIMING_COMPOSITION_CONTRACT.md#resource-synchronization-model-v8)
 identifies the common instruction transformer. Its regrouping result concerns
@@ -386,6 +396,24 @@ it is not a claim that all original and reduced CFG executions coincide.
 The local cache join is part of the prescribed resource transformer. Replacing
 one hybrid state by another is not automatically an upper bound in the outer
 powerset lattice merely because a cache component was joined.
+
+## Occurrence and control composition, model v9
+
+The [extended composition argument](TIMING_COMPOSITION_CONTRACT.md#instruction-occurrences-and-control-boundaries-model-v9)
+states the occurrence invariants and the selected-guard specialization.
+`IR.transform` now requires graph-label and physical-address adjacency for
+contraction and leaves all branch/call/PC-return expressions separate. The
+simulation interface enforces those same control boundaries. Regrouping an
+accepted straight-line sequence therefore composes the same instruction and
+resource transformers, without relocating guard selection or context changes.
+
+This is correspondence with the thesis's powerset lifting and composition,
+conditional on the reused machine transformers. It neither proves every
+source/CFG mapping nor restores the fixed-point algorithm. The active frontier
+still uses bounded exploration; a recovered fixed-point computation must use
+the declared domain orders, joins and derived transformers, with valid
+stabilization conditions. Auxiliary issue serials are not a termination
+argument. The model-v9 full regression suite passes, including independent CLI generation and replay.
 
 ## Timing-to-LP composition, model v6
 
@@ -433,10 +461,10 @@ model for those diagnostic pseudo-instructions.
 | Input and initial states | Internal encoding checks, explicit initial return sentinel and unsupported-form rejection. | Complete parser/loader/decoder and initial-state correspondence. |
 | Word values and flags | General local containment arguments for modular arithmetic, bitwise operations, shifts, long multiplication, numeric joins, predication and constraint forgetting; finite regression checks of implementations. | Discharge their initialization, provenance, flag-coverage and dispatch premises; connect aliases and ISA semantics to the same concretization. |
 | Word memory | Local strong/weak containment argument and committed-state contract. | Full transfer/pipeline ownership proof and declared initialization/calling conventions. |
-| Control flow | Source/destination checks, actual-PC consistency, unsupported-shape rejection. | Every permitted branch, call, return and reduction must preserve traces. |
+| Control flow | Source/destination checks, actual-PC consistency, occurrence-aware guard specialization and explicit control-transfer boundaries in reduction. | Complete correspondence of permitted branches, calls, returns and source CFG construction. |
 | Counts and completion | Prefix-simulation argument under sound transfers; no stability-based completion; explicit unknown on incomplete exploration. | Discharge its transfer/CFG premises and rule out hidden divergence. |
 | Bus timing | Blocking LR/TDM formulas and checked request/clock domain. | Hardware service premise and scheduler invariant; arbitrary release phases are not implicit. |
-| Pipeline/cache timing | Separate live paths, exact state identity, sequential retirement, fetch-transition cache propagation and common per-instruction resource synchronization. Explicit retirement charges cover the represented clock. | Complete correspondence with the thesis's stage, cache, hazard and flush definitions; hardware completion convention. External summaries are outside the current source-call scope. |
+| Pipeline/cache timing | Separate live paths, exact state and occurrence identity, issue-ordered conflicts, sequential retirement, fetch-transition cache propagation and common per-instruction resource synchronization. Explicit retirement charges cover the represented clock. | Complete correspondence with the thesis's stage, cache, hazard and flush definitions; hardware completion convention. External summaries are outside the current source-call scope. |
 | LP construction | Actual dynamic endpoints, actual entry, checked cost/capacity maps and nonnegative flows. A telescoping/counting argument connects completed represented paths to the objective. | Discharge source/CFG and machine-timing premises; mechanize implementation correspondence. |
 | LP witness | [Exact duality argument](LP_CERTIFICATE_ARGUMENT.md) for the generated matrix; unsupported domains rejected. | Mechanized code correspondence and trustworthy upstream model. |
 | Consumer and transport | Complete source/model-bound evidence and independent-process reference replay. | Producer and replay share the analyzer; this is not the published independently justified one-pass checker. |
@@ -452,8 +480,8 @@ They support that work without replacing its quantified statements.
    and ISA subset contracts, including PC operands, aliases, flag effects,
    supplied function bodies and data initialization. Complete the
    instruction-dispatch and saved-projection argument using the local numeric
-   lemmas, rather than reproving those arithmetic facts from tests. Instruction
-   occurrences must be distinguished where equal syntax can overlap.
+   lemmas, rather than reproving those arithmetic facts from tests. Connect the
+   repaired address/serial bookkeeping to the intended instruction trace.
 2. **Establish pipeline correspondence and time coverage.** Check scheduling,
    retirement, cache accesses and flushes against the thesis's calculated
    transformers under its blocking/private-memory assumptions. Connect their

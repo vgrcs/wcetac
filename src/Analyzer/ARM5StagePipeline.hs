@@ -320,7 +320,7 @@ instance (Cost a, Show a) => (FiveStagePipeline a) where
                             return $ AbsTaskState { property = p',  stage = FI,
                                                     task = Stalled Structural task' stub' }
              Nothing -> do
-                        let task' = task { taskInstr = Nop }
+                        let task' = task { taskInstr = Nop, taskOccurrence = Nothing }
                         return $ AbsTaskState { property = fetchFailed cycles,
                                                 stage = FI,
                                                 task = Ready task' }
