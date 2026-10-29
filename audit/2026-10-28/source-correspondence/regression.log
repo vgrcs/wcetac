@@ -1,0 +1,55 @@
+Build profile: -w ghc-9.8.4 -O1
+In order, the following will be built (use -v for more details):
+ - wcetac-1.0.0 (test:regression) (file docs/SOURCE_CORRESPONDENCE_CONTRACT.md changed)
+Preprocessing test suite 'regression' for wcetac-1.0.0..
+Building test suite 'regression' for wcetac-1.0.0..
+[27 of 35] Compiling SourceCFGTests   ( tests/SourceCFGTests.hs, /tmp/wcetac-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/SourceCFGTests.o ) [Source file changed]
+[36 of 36] Linking /tmp/wcetac-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression [Objects changed]
+Running 1 test suites...
+Test suite regression: RUNNING...
+Source layout checks passed (byte order, widths, escapes, partial-word containment, alignment, relocation, metadata and unsupported layouts).
+source occurrence and CFG correspondence tests passed
+Initialization contract tests passed.
+instruction transformer containment and frame tests passed
+invariant domain tests passed
+invariant state normalization tests passed
+Affine traversal-count certificates passed local, tampering and cycle checks.
+one-pass local certificate tests passed
+bounded CFG admission tests passed
+Direct flow certificate checks passed (dense layout, exact duality, sparse work and tampering).
+LP certificate checks passed (valid, tampered, malformed, and nonfinite witnesses).
+LP mapping boundary tests passed.
+Transfer timing LP tests passed.
+Timing composition witness: shared return, LR, NotReduced, clock=443, certified bound=890.0
+Timing composition witness: helper first, LR, NotReduced, clock=305, certified bound=543.0
+Timing composition witness: shared return, LR, Reduced, clock=443, certified bound=890.0
+Timing composition witness: helper first, LR, Reduced, clock=305, certified bound=533.0
+Timing composition witness: shared return, TDM, NotReduced, clock=339, certified bound=787.0
+Timing composition witness: helper first, TDM, NotReduced, clock=223, certified bound=456.0
+Timing composition witness: shared return, TDM, Reduced, clock=339, certified bound=787.0
+Timing composition witness: helper first, TDM, Reduced, clock=223, certified bound=456.0
+Timing composition checks passed (dynamic returns, caller tails, nonzero entry, LP coverage and exact witness checks).
+ALU operand contract checks passed (dependencies, writes, aliases, operand exclusions).
+Semantic regression tests passed (arithmetic, guards, predicated moves, must-cache joins, encoding).
+Word semantics containment checks passed (bitwise, complement, BIC, shifts, signed long multiply).
+register domain tests passed
+Blocking LR/TDM timing and checked-clock regressions passed.
+Transfer timing witness: first completion clock=11, retired=7, charged=11; two-instruction charge=18.
+Transfer timing checks passed (clock coverage, retirement charges, exact composition, resource import, internal pseudo-instructions, alternatives).
+Library call witness: supplied __divsi3 returns 4 for 8/2, NotReduced.
+Library call witness: supplied __divsi3 returns 4 for 8/2, Reduced.
+Library call checks passed (no automatic summaries, unavailable targets, supplied bodies and return-dependent branches).
+Pipeline exact-state preservation and sequential register retirement checks passed.
+Pipeline timing witness: cold 0 -> 11; warm 1 -> 9 (LR, synthetic entry states).
+Plural pipeline execution checks passed (correlations, endpoints, timing reversal, returns, counts, unfinished alternatives).
+Memory regressions passed.
+Pipeline memory commit and snapshot checks passed.
+Loop-bound regressions passed.
+Control-flow checks passed (CMP-produced complementary guards, source predicates, consecutive and nested branches, selected guards, reduction boundaries, data LDM, actual return target, complete redirects).
+CLI certificate integration checks passed.
+one-pass CLI integration tests passed
+All regression tests passed.
+Test suite regression: PASS
+Test suite logged to:
+/tmp/wcetac-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/test/wcetac-1.0.0-regression.log
+1 of 1 test suites (1 of 1 test cases) passed.

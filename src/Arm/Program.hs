@@ -57,6 +57,7 @@ data Constant
   | List [Constant]
   | String String
   | Word Word32
+  | WordInterval Word32 Word32 -- byte-image hull; unspecified bytes stay unknown
   | Pair String Constant
   deriving (Show, Eq)
 
@@ -74,6 +75,8 @@ constSize (Int _)     = 4
 constSize (List l)    = foldl (+) 0 (map constSize l)
 constSize (String s)  = fromIntegral ((length s `div` 4 + 1) * 4)
 constSize (Word _)    = 4
+constSize (WordInterval _ _) = 4
+constSize (Pair _ c)  = constSize c
 
 
 

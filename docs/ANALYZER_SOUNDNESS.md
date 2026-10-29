@@ -1,12 +1,27 @@
 # Whole-analyzer soundness obligations
 
-The current analyzer has local mathematical arguments, regression witnesses and
-explicit rejection gates. It does **not** yet have a complete proof that every
-accepted result bounds every permitted execution. This document states that
-target precisely and separates the links that still need proof. It complements
-the manuscript [proof-to-code map](PROOF_CODE_MAP.md); it does not replace the
-historical audit records or turn benchmark agreement into a theorem.
-It describes the active [model-v12 implementation](../src/Analyzer/Serializer.hs).
+Model v20 follows the thesis's coordinated must-cache and pipeline calculation.
+It removes the experimental v19 may-residency field and automatic hit/miss
+splitting, while retaining complete input alternatives at control-flow joins.
+The earlier claim that a matching-concrete-clock interpretation was required,
+and that the experiment completed the soundness chain, is withdrawn. That
+interpretation changed the proof obligation instead of first establishing the
+published timing abstraction's implementation correspondence.
+
+The analyzer has written component arguments for initialization, scalar and
+memory effects, control flow, invariant closure, traversal counts and exact LP
+checking. The assembled WCET claim uses the declared timing-abstraction and
+composition premises described below. Restoring the published transformer form
+is implementation alignment, not a new proof obtained from benchmark results.
+The [fetch-timing derivation](FETCH_TIMING_ARGUMENT.md) now supplies the
+identified timing-composition link for the admitted sequential pipeline with
+phase-independent blocking service. Its recurrence does not cover the optional
+phase-dependent TDM mode.
+This document complements the [proof-to-code map](PROOF_CODE_MAP.md).
+It describes the [model-v20 implementation](../src/Analyzer/Serializer.hs),
+including the frontier/reference route and the opt-in `--one-pass` local
+certificate route. Their different discovery and checking obligations are
+stated in the [local certificate contract](ONE_PASS_CERTIFICATE_CONTRACT.md).
 Earlier memory/frontier archives identify their own models and remain historical
 evidence, not validation of later source changes.
 The [v4 validation manifest](../audit/2026-10-26/soundness-repair/manifest.json)
@@ -16,6 +31,9 @@ the preceding source snapshot. The subsequent
 v5 lifting argument and the separate live/evidence ownership rules.
 The [v6 timing contract](TIMING_COMPOSITION_CONTRACT.md) adds the explicit
 charge ledger and dynamic-flow composition argument.
+The [v20 pipeline contract](PIPELINE_TRANSFORMER_CONTRACT.md) distinguishes the
+coordinated must-cache calculation from collecting control-flow alternatives,
+records the control-fetch repair, and states the intended timing correspondence.
 
 The foundation remains the thesis's calculational abstract interpretation:
 derived transformers overapproximate `alpha . F . gamma`, and the fixed-point
@@ -29,8 +47,8 @@ derived operators and their composition.
 Fix an assembly program `P`, an initial-state set `I`, a machine model `M`, and
 a graph/reduction mode. The machine model must specify word arithmetic, memory,
 flags, instruction effects, pipeline rules, cache behavior, arbitration and the
-clock origin. A physical ARM implementation satisfies this specification only
-after a separate hardware correspondence argument.
+clock origin. Physical-hardware applicability is outside this work's objectives.
+The target is the specified machine model.
 
 The desired result is:
 
@@ -38,7 +56,8 @@ The desired result is:
 > of `P` from `I` allowed by `M` terminates, and its elapsed time is at most `B`.
 
 For a complete concrete execution `tau`, let `d(tau)` count actual transfer
-occurrences. A sufficient proof chain for the active edge-variable LP is:
+occurrences. A sufficient proof chain for the reference route's edge-variable
+LP is:
 
 ```text
 initial-state coverage
@@ -66,11 +85,15 @@ Integer optima or total unimodularity are not required for this upper-bound
 argument. A continuous relaxation is acceptable if it includes every execution
 vector and its objective bounds that execution's time.
 
-Termination needs its own coverage premise. A completed finite worklist rules
+Termination needs its own coverage premise. Completed frontier exploration rules
 out an infinite concrete execution only if every concrete step is simulated,
 no feasible continuation was discarded, and no concrete divergence is hidden
 inside one abstract transfer. An exploration budget by itself proves neither
 termination nor nontermination. Exhaustion is an unknown result.
+For the v14 local route, checked invariant closure establishes reachability
+coverage; separate affine count inequalities and control progress establish
+finite traversal bounds and termination. A stabilized invariant worklist alone
+does not establish either of those latter properties.
 
 ## Declared timing scope
 
@@ -92,12 +115,25 @@ upper bound.
 
 The thesis already specifies the pipeline model and its transformers in §6.8,
 pp.126–139: stages, resource associations, hazards, clock progression, flushing
-and instruction-completion lifting. The remaining obligation is to establish
-that the active implementation realizes those definitions, and to resolve
-specific details delegated to the prototype, such as `memoryInstr` on p.136.
+and instruction-completion lifting. The [pipeline contract](PIPELINE_TRANSFORMER_CONTRACT.md) records the active
+implementation correspondence, including details delegated to the prototype,
+such as `memoryInstr` on p.136. Model v20 uses the thesis's deterministic
+abstract fetch classification per input and preserves distinct input hybrid
+states. Must absence is not asserted to be definite concrete cache absence.
 This is a correspondence audit against the existing semantics. The article's
-instruction-composition premise (§4.1, p.519) must likewise be connected to the
-active implementation.
+instruction-composition premise (§4.1, pp.519–520) is an assumption of this
+declared model. The implementation must preserve the state and resource
+protocol used by that argument. Thesis pp.138–139 explicitly retain all hybrid
+states at joins; the architectural premise does not authorize replacing them
+with the single state having the largest local timing property. Instruction
+times are state-dependent observations; LP coefficients summarize those
+observations after analysis.
+
+The model is in order and has no branch prediction (T §6.8, p.126). Sequential
+fetch ahead and overlapping pipeline stages can place a later instruction in
+the pipeline before an earlier transfer completes. Control-hazard flushing
+handles the pending instructions when a control transfer redirects execution.
+The explanations below use these terms for the implemented behavior.
 
 ## Blocking bus-delay argument and executable gates
 
@@ -128,9 +164,9 @@ A candidate invariant connecting this local rule to the scheduler is
 `busytime <= simtime`. Initially both are zero. A new request receives those
 values through `reset`; its miss becomes an `FI/Stalled` task, and
 `timeToContext` advances the clock to at least that request's completion.
-Other updates carry previous completion values. Establishing the invariant for
-every permitted scheduling/flush transition, including the number and order
-of requests issued in one step, remains a whole-pipeline proof obligation.
+Other updates carry previous completion values. The pipeline contract gives the ownership/progress induction through the
+permitted scheduling and flush transitions, including at most one fresh
+request per step. The calculated hit and conservative service branches preserve that protocol.
 The runtime request gate ensures that a violation is rejected rather than
 silently handled by a different service model.
 
@@ -498,12 +534,13 @@ does not resume joined invariant histories, and the branch stores `back`
 without assigning it to architectural registers. Thus this witness does not
 demonstrate a discarded active execution or accepted unsafe WCET bound.
 The less precise architectural state can instead make exploration fail to
-finish. Complete `Control` domain/order/lattice laws remain open before the
-published fixed-point algorithm can be restored.
+finish. Complete `Control` domain/order/lattice laws remain open for restoration
+of the published componentwise fixed-point algorithm. The v14 route below uses
+collecting union instead; it does not assert those legacy laws.
 
 A branch reached without comparison metadata now reports
 `SEMANTICS UNKNOWN: conditional branch requires comparison flags`, including
-speculative execution before the transfer-boundary check. This replaces a
+execution through pipeline overlap before the transfer-boundary check. This replaces a
 partial pattern exception and introduces no new initial-flag semantics.
 Complete initialization, ISA/CFG composition and pipeline correspondence remain
 obligations. The [manuscript review, M9](MANUSCRIPT_REVIEW.md#m9-correct-two-steps-in-the-guard-presentation)
@@ -519,9 +556,212 @@ state fields and binary tags. The
 the test scope; these checks support implementation correspondence and do not
 replace the containment argument.
 
+## Exact CFG continuations, model v13
+
+The original [three-diamond source witness](../tests/fixtures/control-flow/consecutive-branches.s)
+stopped with a source-label mismatch; two consecutive diamonds suffice to expose
+the defect. `MOP.parallel` previously selected the first label reachable in both
+expanded arms. `IR.cut` then removed leaves by numerical address, retained later
+`Choice` guards after their predecessors had disappeared, and sometimes left the
+first component of a sequence untrimmed. This is a demonstrated CFG construction
+mismatch and coverage failure, not a demonstrated accepted unsafe WCET bound.
+
+The replacement `prefixBefore j graph` has three internal outcomes: every
+completed finite prefix has reached the boundary, none has reached it, or the
+split is partial or unsupported. It compares source labels with `j`, without
+using address order:
+
+- At a leaf starting at `j`, return the empty prefix; otherwise retain the leaf.
+- In a sequence, stop when the first component reaches `j` on every completing
+  path. Otherwise continue into the second component only if no first-component
+  path has reached `j`. A partial split cannot be followed by a common suffix.
+- At a choice starting at `j`, remove the whole choice and its suffix. For an
+  earlier choice, retain its guard and split both arms; both must have the same
+  boundary status. The complementary-guard protocol is preserved.
+- A recursive component is kept intact, or split immediately before its guard.
+  A point inside its body is not assumed to occur on every execution. No loop
+  head is discarded and no new loop construction rule is introduced.
+
+For a well-formed acyclic represented graph, structural induction gives the local
+property: a successful split preserves exactly its instruction/guard prefixes
+through the first entry at `j`, and every such prefix ends at `j`. The sequence
+and choice cases compose prefix languages by concatenation and union,
+respectively. This is a graph-language argument; the existing abstract guard
+transformers and machine-state joins are unchanged.
+
+For a recursive component the splitter preserves the whole loop. Its completed
+finite traces compose with the following continuation; an infinite execution
+remains inside that same loop. Factoring does not establish loop termination or
+a finite count. The existing frontier must still complete its exploration before
+reporting a bound.
+
+`MOP.parallel` considers shared labels but factors only a candidate with
+successful splits of both arms. Under the premise that `j` has the same
+continuation in the incoming relation graph and context, reattaching that
+continuation once preserves complete traces and endpoints. A later valid
+candidate is also admissible: earlier shared instructions can remain in both
+syntactic arms while each execution traverses them once. When no candidate
+qualifies in the ordinary forward case, both complete arms remain inside the
+choice. Existing loop-exit `break` handling is unchanged and is outside this
+local correspondence argument. In particular, a shared reachable label on only
+some paths cannot cause an early-exit path to acquire another arm's suffix.
+
+The executable correspondence checks compare the original relation graph's
+paths with normalized and reduced structured paths, including instruction
+occurrences, selected guard edges and terminal endpoints. They cover consecutive
+and nested branches, unequal and empty arms, and graph-level terminal paths.
+Source checks cover every route through two and three diamonds, nested unequal
+arms and empty arms. The original witness also undergoes fresh certificate
+generation and independent-process replay in both graph modes, with its final
+registers checked against the hand-calculated result.
+
+The full model-v13 regression suite passes, including 15 graph fixtures in both
+graph modes, 38 additional source runs, prefix/loop preservation checks, fresh
+certificate generation/replay and v12 incompatibility. `cabal check` and
+whitespace checks pass. The model adds `cfg-continuations1`; v12
+certificates require regeneration, with no transport fields or tags changed.
+These checks support the local trace argument rather than proving general CFG
+coverage. General call-context reconstruction, arbitrary cycles, multiple
+source returns, unsupported concurrent structures and the complete source/ISA
+mapping remain open. A separate source witness with distinct early returns
+still gives an unfinished-continuation Unknown; graph-level terminal tests do
+not establish source-return coverage. Fixed-point restoration was deferred in
+v13; the restricted v14 construction below supplies a separate collecting
+fixed-point route. LR work remains deferred.
+
+## Collecting invariants and local certificates, model v14
+
+The opt-in `--one-pass` route separates the producer's collecting fixed-point
+discovery from a consumer that checks explicit local obligations. Its full
+[contract](ONE_PASS_CERTIFICATE_CONTRACT.md) defines the state, count and
+timing meanings. The existing frontier/reference route remains available.
+This change does not assert that the legacy componentwise `Control`, register
+or memory containers now implement complete lattices.
+
+The new invariant domain is the powerset of complete abstract alternatives at
+control locations and calling contexts, with empty set and union. Finite sets
+are its implementation representation, not a separate claimed complete
+lattice. Complete canonical identity distinguishes pipeline configurations.
+The producer adds alternatives until closure; resource exhaustion yields
+Unknown. The consumer independently reconstructs the source control graph,
+checks initial coverage, computes every required local successor once and
+checks inclusion in the supplied target annotation. It accepts post-fixed
+invariants, including nonleast ones. It does not run the producer worklist or
+compare its output with a regenerated certificate.
+
+`InvariantState` normalizes absolute clocks by a common multiple of the
+configured two-cycle TDM period, preserving phase, relative ages and elapsed
+charges. Materialization supplies a nonnegative representative before local
+execution. Live issue serials are replaced by order-preserving ranks while
+retaining occurrence addresses and references. Presentation-only `busyPeriods`
+are projected away. The target table is limited to three distinct occurrences;
+the state still retains all architectural resources and live pipeline slots.
+The normalization argument is conditional on the admitted timing and issue
+rules, and does not guarantee a finite reachable state set.
+
+Each local instruction has a limit of 256 pipeline microsteps. Exceeding that
+limit is Unknown, never evidence of infeasibility. Thus a certificate cannot
+hide an unbounded scheduler run inside one local closure obligation. This
+limit is unrelated to a program loop bound or an instruction timing estimate.
+
+The independent count witness gives every annotation a vector `B(v)` and
+advertises a global vector `U`. All counters start at zero. Every local edge
+must satisfy `B_i(u) + increment_i <= B_i(v)` for every counter, and every node
+must satisfy `0 <= B_i(v) <= U_i`. Induction proves the bound for every covered
+prefix. Arithmetic is exact over `Integer`; checked conversions protect the
+existing LP interface. The initial producer obtains these vectors by
+topological propagation on a DAG. It may unfold source loops into state
+partitions; general affine register/count relations and compact cyclic
+certificates are not implemented.
+
+Count invariants alone permit zero-increment cycles. The admitted structured
+control compiler supplies the additional progress property: a recursive
+continuation must pass through its guard transfer, so an infinite covered
+path cannot consist solely of uncounted forks. Every coverage reference is
+checked against those control locations. Finite all-prefix counts then exclude
+infinite covered executions, conditional on source/CFG coverage and the absence
+of hidden divergence inside an admitted machine transfer.
+
+The consumer checks local timing charges and reconstructs the flow/cost
+obligations from that evidence before exact LP validation. `FlowCertificate`
+validates supplied dense endpoint/column indices and directly checks network
+balances, capacities and signed dual equalities. It does not rebuild or
+optimize a generic LP in the consumer. It shares the local
+machine transformers with the producer, but does not repeat invariant discovery
+or count production. Its counter work is `O((V+E)*(K+1))` over explicit
+annotations, arcs and dimensions, with integer bit costs additional. The source
+compiler has at most two successor obligations per annotation, so this is
+linear in its explicit count-table and graph size. Local state/transfer sizes,
+transport and source construction still contribute work.
+
+The result is a restricted return to fixed-point generation and local checking,
+not a claim that the historical compressed checker or its measured performance
+has been reproduced. The source/initialization, accepted-transformer,
+pipeline/cache and timing correspondence premises below remain open. Existing
+v13 test records remain evidence for v13; v14 validation must identify its own
+source snapshot and execution results.
+
+## Invariant-domain admission, model v15
+
+The [domain contract](INVARIANT_DOMAIN_CONTRACT.md) states the carrier and
+sufficient inclusion argument used by the local checker. Normalization now
+checks every retained register file, shared memory, instruction cache and task
+operand buffer. It enforces architectural register positions, supported control
+bits and projection keys, valid signed intervals, aligned load provenance, and
+the modeled memory/cache shape. These checks also apply to terminal annotations
+with no incoming references. Numeric widening and valid nonleast invariants
+remain admissible.
+
+The v14 witness appended an unreachable terminal annotation containing an
+invalid interval. That annotation passed local checking despite failing its own
+inclusion predicate. The v15 admission check closes this representation gap;
+it is not evidence of a previously accepted unsafe WCET bound. The inclusion
+argument does not replace the separate initialization, transformer, CFG and
+timing correspondence obligations. The default remains reference replay.
+
+The model identifier advances to v15 with `domain-admission1`; v14 certificates
+require regeneration although the transport layout is unchanged. Historical
+validation records retain their original model identifiers.
+
+## Entry coverage and instruction effects, model v16
+
+The [initialization contract](INITIALIZATION_CONTRACT.md) specifies the concrete
+entry set independently of the abstract loader. Register assignments and
+sequential singleton memory writes establish coverage at the admitted `Program`
+boundary, with the explicit PC, SP, return-sentinel, cold-cache and empty-pipeline
+conventions. Numeric CPSR initializers and conflicting PC/SP bindings are
+unsupported. Image footprints use mathematical integers before address
+conversion. Byte packing uses positions 0, 8, 16 and 24, and new images clear
+stale instruction caches. This does not prove arbitrary source directives or
+hardware startup conditions correspond to that `Program`.
+
+The [instruction contract](INSTRUCTION_TRANSFORMER_CONTRACT.md) maps the supported
+families to the calculated scalar, register, backward-guard and memory effects.
+The value arguments compose with a repaired frame rule: operand buffers contain
+reads as well as results, so only actual instruction writes may replace the
+current architectural register values. Newly written buffered results forget
+historical load links; fresh loads establish provenance from current memory.
+Selected branch projections additionally rely on the documented occurrence,
+guard-preparation and flushing protocol. No elapsed-cost selection is involved.
+
+A source witness loaded 5 into R0, compared it, and then stored 3 to the same
+address while ADD/MOVEQ/CMP retained an older buffer. Old retirement restored
+invalidated load provenance. The repaired path preserves R0's numerical 5 and
+the stored 3 without restoring that link. This is a metadata correspondence
+defect, not an exhibited unsafe WCET. The audit also found SWI accepted with no
+exception-handler effect or timing contract. Source preparation and the stage
+entry points now give explicit Unknown for that unsupported instruction.
+
+These arguments supply specific initial-state and local transformer premises
+to fixed-point induction. Complete source/CFG correspondence, pipeline scheduling
+and cache/timing correspondence remain open; the whole-analyzer theorem is not
+claimed complete. Model v16 adds `initialization1:instruction-effects1`; older
+certificates require regeneration and reference replay remains the default.
+
 ## Path preservation and counts
 
-The [count contract](LOOP_COUNT_CONTRACT.md) gives the conditional induction:
+For the frontier/reference route, the [count contract](LOOP_COUNT_CONTRACT.md)
+gives the conditional induction:
 each active work item represents concrete prefixes and their cumulative edge
 counts. Feasible transfers increment counts; alternatives retain their own
 states and continuations; only completed paths contribute to the final
@@ -584,7 +824,7 @@ tasks are subsequently flushed. A previous miss progressing to decode is not
 a new access and cannot replay an old snapshot. Ambiguous simultaneous fetches
 are rejected. [`PipelineStateTests`](../tests/PipelineStateTests.hs) preserves
 the concrete-LRU witness. This fixes that propagation case; it is not a proof
-of the complete cache-transfer, speculation or pipeline-timing semantics.
+of complete cache transfers, sequential fetch ahead or pipeline timing.
 
 ## Resource synchronization, model v8
 
@@ -625,8 +865,10 @@ resource transformers, without relocating guard selection or context changes.
 
 This is correspondence with the thesis's powerset lifting and composition,
 conditional on the reused machine transformers. It neither proves every
-source/CFG mapping nor restores the fixed-point algorithm. The active frontier
-still uses bounded exploration; a recovered fixed-point computation must use
+source/CFG mapping nor restored the fixed-point algorithm in v9. The reference
+frontier still uses bounded exploration; the v14 local route instead uses
+collecting fixed-point closure and separately checked counter invariants.
+Any componentwise fixed-point extension must use
 the declared domain orders, joins and derived transformers, with valid
 stabilization conditions. Auxiliary issue serials are not a termination
 argument. The model-v9 full regression suite passes, including independent CLI generation and replay.
@@ -659,67 +901,94 @@ argument: local clock differences telescope; a completed represented path's
 dynamic counts satisfy the generated flow constraints and capacity bounds;
 cost maxima bound every occurrence; and exact LP duality supplies the final
 upper bound. No benchmarking premise is needed for these implications. The
-consumer regenerates and compares the ledger as part of reference replay.
+reference consumer regenerates and compares the ledger as part of replay.
+The v14 local consumer checks each supplied charge against its local transfer
+and validates the count/flow witness without rerunning frontier exploration.
 
-This closes composition for the represented simulator executions, conditional
-on the frontier and retirement correspondence arguments. The remaining timing
-work is correspondence with the thesis's derived pipeline transformers,
-including startup, drain, speculation and hazards. Internal summary durations
+This closes composition for represented calculated executions. Connecting that
+ledger to permitted concrete executions uses the pipeline timing abstraction
+and composition argument, including startup, sequential fetch ahead and hazards.
+The v20 pipeline contract records that correspondence separately from clock
+telescoping. The selected final instruction defines program completion; trailing
+fetched tasks are flushed. Internal summary durations
 change task costs without equivalent clock delays; model v7 no longer generates
 these summaries from source calls. The charge bounds clock time and task-cost
 sums separately; their maximum does not establish a combined physical-time
 model for those diagnostic pseudo-instructions.
 
-## Status of the chain
+## Status of the chain, model v20
 
-| Link | Present argument or enforcement | What remains |
+| Link | Argument or enforcement | Scope and further work |
 | --- | --- | --- |
-| Input and initial states | Internal encoding checks, explicit initial return sentinel and unsupported-form rejection. | Complete parser/loader/decoder and initial-state correspondence. |
-| Word values and flags | Local containment arguments for word operations, numeric joins, predication and constraint forgetting; canonical aliases, occurrence-local PC, v11 ALU forms and v12 initialized comparison/sparse-guard union. | Discharge initialization, provenance, other flag-setting instructions, complete `Control` lattice laws and remaining ISA/dispatch premises. PC comparisons remain unsupported. |
-| Word memory | Local strong/weak containment argument and committed-state contract. | Full transfer/pipeline ownership proof and declared initialization/calling conventions. |
-| Control flow | Source/destination checks, actual-PC consistency, occurrence-aware guard specialization and explicit control-transfer boundaries in reduction. | Complete correspondence of permitted branches, calls, returns and source CFG construction. |
-| Counts and completion | Prefix-simulation argument under sound transfers; no stability-based completion; explicit unknown on incomplete exploration. | Discharge its transfer/CFG premises and rule out hidden divergence. |
-| Bus timing | Blocking LR/TDM formulas and checked request/clock domain. | Hardware service premise and scheduler invariant; arbitrary release phases are not implicit. |
-| Pipeline/cache timing | Separate live paths, exact state and occurrence identity, issue-ordered conflicts, sequential retirement, fetch-transition cache propagation and common per-instruction resource synchronization. Explicit retirement charges cover the represented clock. | Complete correspondence with the thesis's stage, cache, hazard and flush definitions; hardware completion convention. External summaries are outside the current source-call scope. |
-| LP construction | Actual dynamic endpoints, actual entry, checked cost/capacity maps and nonnegative flows. A telescoping/counting argument connects completed represented paths to the objective. | Discharge source/CFG and machine-timing premises; mechanize implementation correspondence. |
-| LP witness | [Exact duality argument](LP_CERTIFICATE_ARGUMENT.md) for the generated matrix; unsupported domains rejected. | Mechanized code correspondence and trustworthy upstream model. |
-| Consumer and transport | Complete source/model-bound evidence and independent-process reference replay. | Producer and replay share the analyzer; this is not the published independently justified one-pass checker. |
+| Input and initialization | v17 source layout/relocation and byte-hull containment compose with v16 entry coverage, image bounds, bindings and cold must caches. | Additional layouts and entry conventions need their own interpretation. |
+| Values, flags and memory | Scalar containment, backward guards, current-memory effects, actual-write retirement and provenance forgetting, with operand reservations and ordered MEM/commit ownership. | Unsupported ISA/flag forms and unsupported handler contracts give Unknown. |
+| Control flow | Independently checked source occurrences and CFG coverage; actual-PC checks; computed control targets retire before continuation fetch. | Unsupported recursion and control shapes give Unknown. |
+| Pipeline and cache | Must-only fetch, extensive retirement join, fixed issued-prefix proof and collecting continuations connect cache containment to conservative timing in the phase-independent mode. | The proof uses the three-slot, in-order, unit-stage and control-flush rules; altered pipeline designs need a new recurrence. |
+| Timing | Max-plus issue/decode/WB recurrence and fixed-service clock sum prove whole-execution domination; normalization, retirement charges and telescoping transport it to checked costs. | Optional TDM whole-pipeline composition and general LR-server work remain separate. The fixed service is the configured model bound, not a general interference derivation. |
+| Invariants and counts | Immutable initial/local closure supplies fixed-point induction; separate affine count inequalities and control progress supply traversal bounds. | Architectural invariant stabilization is not a count bound. The count producer requires an acyclic annotation graph. |
+| LP and consumer | Checked capacities/flow constraints contain represented traversal vectors; edge coefficients cover their calculated charges; exact dual evidence bounds the objective. | This composition depends on the upstream calculated timing interpretation. Local checks remain separate from discovery and optimization. |
 
-The mathematical work is to discharge these premises against the active code,
-or shrink the accepted language/model until they are established. Regression
-oracles preserve counterexamples and check correspondence at chosen boundaries.
-They support that work without replacing its quantified statements.
+The cache-domain calculation establishes guaranteed-hit facts. A missing
+promise may receive conservative abstract timing under the intended composition
+argument; it does not establish a concrete miss. The implementation must agree
+with that calculated operator. Neither a larger collecting implementation nor
+a smaller benchmark state count establishes this correspondence by itself.
 
-## Remaining work in dependency order
+For the normalized local checker, the clock/occurrence quotient and sufficient
+annotation inclusion must compose with the same coordinated transformer. The
+checker preserves cache/scheduling structure exactly in coverage checks; it
+does not independently widen caches or discard pipeline alternatives. The
+thesis's discussion of history-sensitive unfolding does not permit deriving
+counts from invariant stabilization. Separate count evidence supplies that part
+of the current architecture.
 
-1. **Specify and cover the accepted machine transitions.** Fix the initial-state
-   and ISA subset contracts, including remaining special-register and flag effects,
-   supplied function bodies and data initialization. Extend the alias, PC
-   operand, v11 ALU and v12 comparison arguments to the remaining accepted
-   dispatch and complete source/CFG compositions. Complete the `Control` domain
-   laws and flag-setting coverage using the local numeric and projection lemmas,
-   rather than reproving those facts from tests. Connect the
-   repaired address/serial bookkeeping to the intended instruction trace.
-2. **Establish pipeline correspondence and time coverage.** Check scheduling,
-   retirement, cache accesses and flushes against the thesis's calculated
-   transformers under its blocking/private-memory assumptions. Connect their
-   time interpretation to the allowed initial TDM phases. The v6 ledger already
-   covers each represented simulator-clock advance. Any future external-call
-   summaries would need their own derived value and timing effects; model v7
-   instead analyzes supplied bodies.
-3. **Prove trace and count mapping.** Connect parsed source to the structured CFG,
-   complementary branches, calls/returns and reduced blocks. Discharge the
-   frontier induction's premises, entry/exit conventions and count aggregation.
-   An actual-PC mismatch gate helps reject unsupported paths, but cannot prove
-   that the CFG included every permitted path in the first place.
-4. **Discharge the composition premises.** The v6 dynamic-flow and retirement
-   ledger argument supplies trace feasibility and charge attribution for
-   completed represented paths. Connect its trace/clock premises to the source
-   and hardware semantics; mechanize the arithmetic, map and transport
-   correspondence where feasible. The exact LP duality argument then closes
-   the concrete upper-bound chain.
+## Subsequent work
 
-Mechanized correspondence for the implementation and a smaller one-pass
-semantic checker are subsequent assurance tasks. Reference replay does not
-obviate the four obligations above, and a one-pass checker is not a prerequisite
-for proving the currently implemented reference algorithm sound.
+The retirement/import audit is complete at the resource level. The
+[boundary argument](PIPELINE_TRANSFORMER_CONTRACT.md#retirement-and-import-resource-containment-model-v20)
+identifies current and historical copies, proves
+`gamma(C) subset gamma(C join S)` over their common instruction image, and
+establishes export/import transport and normalization commutation. Loading,
+read-only instruction effects and exact image coverage preserve that common
+image along checked reachable annotations. No synchronization defect or
+unsafe certificate was established; the prescribed join remains unchanged.
+
+The [timing calculation](FETCH_TIMING_ARGUMENT.md) now completes that connection
+for the supported phase-independent service mode. The scheduler recurrence
+first establishes a fixed cache-access/retirement-boundary order for arbitrary
+hit/miss choices. Cache containment then gives pointwise conservative fetch
+choices; monotonicity of the recurrence and the fixed-service clock sum give
+whole-execution timing domination. Exact scheduling coverage and clock/issue
+renaming transport a coherent history through immutable annotations. The
+charge ledger, checked counts and exact dual witness complete the conditional
+upper-bound chain for this subset.
+
+The optional TDM mode needs its own whole-pipeline timing-composition argument:
+its phase-dependent delays do not satisfy the fixed-service clock equation.
+The result above neither changes that mode's execution rules nor establishes
+an unsafe bound for it. Extending the service or instruction subset requires
+checking the stated premises again. The written derivation is not a
+machine-checked verification of the implementation.
+
+Separating modules and certificate components supports independent local
+checking. Independently summarizing value, cache and pipeline analyses may
+reduce some representation costs but lose correlations and introduce additional
+pipeline uncertainty. A staged variant needs sound summary interfaces and a
+comparison against the coordinated result; it is not an automatic cure for
+state explosion. Compact count evidence remains a separate development task.
+
+Physical-hardware applicability is outside the project objectives. No defect
+in the thesis's LR composition argument follows from the experimental v19 TDM
+observation. The guarantee being pursued remains conditional on the explicitly
+admitted source, machine and service abstractions.
+
+## Source correspondence, model v17
+
+The [source correspondence contract](SOURCE_CORRESPONDENCE_CONTRACT.md) states the
+accepted symbolic source/linker interpretation and the preservation argument.
+The implementation fixes directive byte counts, string escapes, common storage,
+relocation and metadata occurrence identity, then validates source relations and
+structured CFG coverage independently of the certificate. Unsupported source
+layouts give Unknown. The v20 pipeline contract connects this source argument
+to the coordinated must-cache/pipeline calculation; physical-hardware applicability is not
+an objective.

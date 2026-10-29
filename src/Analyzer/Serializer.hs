@@ -30,12 +30,13 @@ import Analyzer.LRU
 import Analyzer.Label
 import Analyzer.ValueAbstraction
 import Analyzer.Certificate
+import Analyzer.LocalCertificate
 import Analyzer.PipelineModel
 
 -- This identifies the implemented timing/abstraction model, not a signature.
 -- Source and mode are checked against the consumer's independent inputs.
 certificateModelId :: String
-certificateModelId = "wcetac-reference-v12:guard-projections1:alu-forms1:register-alias1:pc-operands1:occurrences1:control-boundary1:resource-sync1:source-calls1:frontier2:word-memory1:word-semantics1:registers1:pipeline2:transfer-time1:dynamic-flow1:blocking-time1:arm5:lru1024:l2=0:tdm2:slot1:lr=1,0.5"
+certificateModelId = "wcetac-v20:must-cache2:coordinated-fetch1:control-fetch1:source-correspondence1:initialization1:instruction-effects1:domain-admission1:local-closure1:relative-clock1:counter-witness1:sparse-lp1:cfg-continuations1:guard-projections1:alu-forms1:register-alias1:pc-operands1:occurrences1:control-boundary1:resource-sync1:source-calls1:frontier2:word-memory1:word-semantics1:registers1:pipeline2:transfer-time1:dynamic-flow1:blocking-time1:arm5:lru1024:l2=0:tdm2:slot1:lr=1,0.5"
 
 data CertificateFile = CertificateFile
   { certificateSource :: String
@@ -43,24 +44,59 @@ data CertificateFile = CertificateFile
   , certificateTDM :: Bool
   , certificatePayload :: Cert (CPU WCET)
   }
+  | LocalCertificateFile
+  { certificateSource :: String
+  , certificateReduced :: Bool
+  , certificateTDM :: Bool
+  , certificatePayload :: Cert (CPU WCET)
+  , certificateLocal :: LocalCertificate (CPU WCET)
+  }
 
 instance Binary CertificateFile where
-  put CertificateFile {certificateSource, certificateReduced, certificateTDM, certificatePayload} = do
+  put envelope = do
     put ("WCETAC-CERT" :: String)
-    put (1 :: Word16)
+    put (2 :: Word16)
     put certificateModelId
-    put certificateSource
-    put certificateReduced
-    put certificateTDM
-    put certificatePayload
+    case envelope of
+      CertificateFile {} -> putWord8 0
+      LocalCertificateFile {} -> putWord8 1
+    put (certificateSource envelope)
+    put (certificateReduced envelope)
+    put (certificateTDM envelope)
+    put (certificatePayload envelope)
+    case envelope of
+      CertificateFile {} -> return ()
+      LocalCertificateFile {certificateLocal} -> put certificateLocal
   get = do
     magic <- get :: Get String
     version <- get :: Get Word16
     model <- get :: Get String
-    unless (magic == "WCETAC-CERT" && version == 1) $
-      fail "unsupported certificate format (expected WCETAC-CERT version 1)"
+    unless (magic == "WCETAC-CERT" && version == 2) $
+      fail "unsupported certificate format (expected WCETAC-CERT version 2)"
     unless (model == certificateModelId) $ fail "certificate timing model does not match this analyzer"
-    CertificateFile <$> get <*> get <*> get <*> get
+    tag <- getWord8
+    case tag of
+      0 -> CertificateFile <$> get <*> get <*> get <*> get
+      1 -> LocalCertificateFile <$> get <*> get <*> get <*> get <*> get
+      _ -> fail "unsupported certificate checking mode"
+
+instance Binary b => Binary (LocalAnnotation b) where
+  put x = put (annotationLocation x) >> put (annotationLabel x) >> put (annotationState x)
+  get = LocalAnnotation <$> get <*> get <*> get
+
+instance Binary LocalArc where
+  put x = put (arcTarget x) >> put (arcCounter x) >> put (arcCharge x)
+  get = LocalArc <$> get <*> get <*> get
+
+instance Binary b => Binary (LocalCertificate b) where
+  put x = do
+    put (localEntry x)
+    put (localAnnotations x)
+    put (localCoverage x)
+    put (localCountEdges x)
+    put (localCounts x)
+    put (localFlowLayout x)
+  get = LocalCertificate <$> get <*> get <*> get <*> get <*> get <*> get
 
 -- Structural equality deliberately bypasses the analyzer's coarse Eq instances
 -- (notably CPU, Control and PState), which are unsuitable for evidence validation.

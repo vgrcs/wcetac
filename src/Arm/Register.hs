@@ -27,7 +27,9 @@ module Arm.Register ( Interval, Std, Registers (..), Stubs (..), stackSize,
          getControlHI, setControlHI, clearControlHI,
          above, below, getReg, setReg, setReg',
          cpsrClearByName, showCPSRFlags,
-         fromValueToInt32, joinRegisterValue ) where
+         fromValueToInt32, joinRegisterValue,
+         canonicalValue, canonicalControl, canonicalRegisters, canonicalStubs,
+         valueIncluded, controlIncluded, registersIncluded ) where
 
 
 -----------------------------------------------------------------------------
@@ -164,7 +166,11 @@ wordToString word
 
 
 instance PartialOrd Control where
-  cmp a b = if a == b then Just EQ else Nothing
+  cmp a b = case (controlIncluded a b, controlIncluded b a) of
+    (True,True) -> Just EQ
+    (True,False) -> Just LT
+    (False,True) -> Just GT
+    (False,False) -> Nothing
 
 instance PartialOrd Value where
   cmp Bottom Bottom = Just EQ
@@ -266,11 +272,145 @@ unknownControl known = (bottom :: Control)
   { control = foldl setBit routing [31,30,29,25,24] }
   where routing = control known .&. (bit 28 .|. bit 27)
 
+-- | Normalize representation identities without forgetting transfer-sensitive
+-- information. Numeric tags and load provenance remain distinct here: their
+-- equal word denotations alone do not prove that every stage treats them alike.
+-- Bottom is an uninitialized slot in this API, never an unreachable state.
+canonicalValue :: Value -> Either String Value
+canonicalValue value = case value of
+  Bottom -> Right Bottom
+  CtrVal status -> CtrVal <$> canonicalControl status
+  MemVal (_,origins) | not (validOrigins origins) ->
+    Left "unaligned byte address in invariant load provenance"
+  _ -> case numericInterval value of
+    Just bounds | validInterval bounds -> Right value
+    _ -> Left "invalid initialized word in invariant"
+
+-- Load provenance records byte addresses produced by checked word accesses.
+-- Keep its ordering and alternatives intact; validating alignment does not
+-- identify values with different provenance or assume a particular memory size.
+validOrigins :: [Word32] -> Bool
+validOrigins = all (\address -> address `mod` 4 == 0)
+
+validControlBits :: Control -> Bool
+validControlBits status = control status .&. 0x00ffffff == 0
+
+validProjectionKey :: RegisterName -> Bool
+validProjectionKey name = canonicalRegister name < R15
+
+canonicalNumericValue :: Value -> Either String Value
+canonicalNumericValue (CtrVal _) = Left "comparison metadata in a numeric invariant slot"
+canonicalNumericValue value = canonicalValue value
+
+canonicalControl :: Control -> Either String Control
+canonicalControl status = do
+  unless (validControlBits status) $
+    Left "unsupported bits in invariant comparison control"
+  lo <- projection (lower status)
+  ls <- projection (lowersame status)
+  lt <- projection (lessthan status)
+  eq <- projection (equal status)
+  gt <- projection (greaterthan status)
+  hi <- projection (higher status)
+  hs <- projection (highersame status)
+  selected <- projection (back status)
+  return status { lower = lo, lowersame = ls, lessthan = lt, equal = eq,
+                  greaterthan = gt, higher = hi, highersame = hs,
+                  back = selected }
+  where
+    projection entries = Map.fromList <$> mapM entry (Map.toList entries)
+    entry (name,value) = do
+      unless (validProjectionKey name) $
+        Left "non-data register in invariant comparison projection"
+      normalized <- canonicalNumericValue value
+      return (canonicalRegister name,normalized)
+
+-- Registers and decoded operand buffers have the same architectural typing.
+-- A sparse buffer may omit a register; a present CPSR entry is comparison
+-- metadata or uninitialized, while all other entries are numeric or uninitialized.
+canonicalRegisterValue :: RegisterName -> Value -> Either String Value
+canonicalRegisterValue name value
+  | canonicalRegister name /= CPSR = canonicalNumericValue value
+  | otherwise = case value of
+      Bottom -> Right Bottom
+      CtrVal _ -> canonicalValue value
+      _ -> Left "numeric word in invariant comparison-status slot"
+
+canonicalStubs :: Stubs -> Either String Stubs
+canonicalStubs entries = Map.fromList <$> mapM entry (Map.toList entries)
+  where
+    entry (name,value) = do
+      normalized <- canonicalRegisterValue name value
+      return (canonicalRegister name,normalized)
+
+-- | A sufficient decidable inclusion test for architectural values. This is
+-- intentionally stricter than numeric-set inclusion across constructor tags.
+-- It also preserves the distinction between uninitialized and initialized
+-- full-range words, and does not reinterpret missing comparison metadata.
+valueIncluded :: Value -> Value -> Bool
+valueIncluded Bottom Bottom = True
+valueIncluded (CtrVal a) (CtrVal b) = controlIncluded a b
+valueIncluded (RegVal a) (RegVal b) = intervalIncluded a b
+valueIncluded (BackVal a) (BackVal b) = intervalIncluded a b
+valueIncluded (PtrVal a) (PtrVal b) = intervalIncluded a b
+valueIncluded (PcVal a) (PcVal b) = intervalIncluded a b
+valueIncluded (LrVal a) (LrVal b) = intervalIncluded a b
+valueIncluded (SpVal a) (SpVal b) = intervalIncluded a b
+valueIncluded (ConVal a) (ConVal b) = intervalIncluded a b
+valueIncluded (MemVal (a,origins)) (MemVal (b,upperOrigins)) =
+  validOrigins origins && origins == upperOrigins && intervalIncluded a b
+valueIncluded (StdVal a) (StdVal b) = a == b
+valueIncluded (CharVal a) (CharVal b) = a == b
+valueIncluded _ _ = False
+
+intervalIncluded :: Interval -> Interval -> Bool
+intervalIncluded a@(lo,hi) b@(lowerBound,upperBound) =
+  validInterval a && validInterval b &&
+  toInt32 lowerBound <= toInt32 lo && toInt32 hi <= toInt32 upperBound
+
+-- | Comparison possibilities, routing flags and sparse projection shapes are
+-- retained exactly. Only the values in matching projection entries may widen.
+-- In particular, a zero comparison mask is not treated as an empty reachable
+-- set, and a missing sparse constraint is not confused with Value.Bottom.
+-- Finite collecting union handles different masks/shapes without combining
+-- their routing metadata. The legacy Control.join remains an evidence summary;
+-- it is not the union operation used by invariant checking.
+controlIncluded :: Control -> Control -> Bool
+controlIncluded candidate upper =
+  validControlBits candidate && control candidate == control upper &&
+  and [projectionIncluded (field candidate) (field upper) | field <-
+       [lower,lowersame,lessthan,equal,greaterthan,higher,highersame,back]]
+  where
+    projectionIncluded a b = all validProjectionKey (Map.keys a) && Map.keys a == Map.keys b &&
+      and [projectedValueIncluded value (b Map.! name) |
+           (name,value) <- Map.toList a]
+    projectedValueIncluded (CtrVal _) _ = False
+    projectedValueIncluded _ (CtrVal _) = False
+    projectedValueIncluded a b = valueIncluded a b
+
 
 
 -- | The container Registers indexed by the RegisterName
 data Registers
   = Registers (Array.Array RegisterName Value) deriving (Eq)
+
+canonicalRegisters :: Registers -> Either String Registers
+canonicalRegisters (Registers values)
+  | bounds values /= (R0,CPSR) = Left "nonarchitectural register-file bounds"
+  | otherwise = Registers . Array.listArray (R0,CPSR) <$>
+      mapM (uncurry canonicalRegisterValue) (Array.assocs values)
+
+registersIncluded :: Registers -> Registers -> Bool
+registersIncluded (Registers candidate) (Registers upper) =
+  bounds candidate == (R0,CPSR) && bounds upper == (R0,CPSR) &&
+  and [registerValueIncluded name (candidate ! name) (upper ! name) | name <- indices candidate]
+  where
+    registerValueIncluded name a b = typed name a && typed name b && valueIncluded a b
+    typed CPSR Bottom = True
+    typed CPSR (CtrVal _) = True
+    typed CPSR _ = False
+    typed _ (CtrVal _) = False
+    typed _ _ = True
 
 -- | Order relation over the Register domain
 instance Ord Registers where

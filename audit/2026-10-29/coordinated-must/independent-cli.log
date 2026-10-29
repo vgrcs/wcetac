@@ -1,0 +1,143 @@
+v18-incompatibility
+
+READING ASSEMBLER /tmp/wcetac-v20-cli/v18-incompatibility/direct5.s
+
+CERTIFICATE VALIDATION: FAILED: certificate timing model does not match this analyzer
+
+v19-incompatibility
+
+READING ASSEMBLER /tmp/wcetac-v20-cli/v19-incompatibility/direct5.s
+
+CERTIFICATE VALIDATION: FAILED: certificate timing model does not match this analyzer
+
+direct5-reference-lr-produce
+
+READING ASSEMBLER /tmp/wcetac-v20-cli/direct5-reference-lr/direct5.s
+
+USING THE LR-SERVER ABSTRACTION
+WCET= 257.0
+
+
+direct5-reference-lr-check
+
+READING ASSEMBLER /tmp/wcetac-v20-cli/direct5-reference-lr/direct5.s
+
+USING THE LR-SERVER ABSTRACTION
+REFERENCE REPLAY VALIDATION (recomputes abstract evidence)
+CERTIFICATE VALIDATION: OK (reference replay)
+
+
+direct5-reference-tdm-produce
+
+READING ASSEMBLER /tmp/wcetac-v20-cli/direct5-reference-tdm/direct5.s
+
+WCET= 186.0
+
+
+direct5-reference-tdm-check
+
+READING ASSEMBLER /tmp/wcetac-v20-cli/direct5-reference-tdm/direct5.s
+
+REFERENCE REPLAY VALIDATION (recomputes abstract evidence)
+CERTIFICATE VALIDATION: OK (reference replay)
+
+
+direct5-local-lr-produce
+
+READING ASSEMBLER /tmp/wcetac-v20-cli/direct5-local-lr/direct5.s
+
+USING THE LR-SERVER ABSTRACTION
+WCET= 257.0
+
+
+direct5-local-lr-check
+
+READING ASSEMBLER /tmp/wcetac-v20-cli/direct5-local-lr/direct5.s
+
+USING THE LR-SERVER ABSTRACTION
+INVARIANT CLOSURE: OK; COUNT WITNESS: OK; TIMING CHARGES: OK; LP WITNESS: OK
+LOCAL CHECK WORK: LocalCheckStats {checkedAnnotations = 39, checkedObligations = 44, checkedTransfers = 32, checkedCounterInequalities = 1534, checkedLPEntries = 52}
+CERTIFICATE VALIDATION: OK (one-pass local obligations)
+
+
+direct5-local-tdm-produce
+
+READING ASSEMBLER /tmp/wcetac-v20-cli/direct5-local-tdm/direct5.s
+
+WCET= 186.0
+
+
+direct5-local-tdm-check
+
+READING ASSEMBLER /tmp/wcetac-v20-cli/direct5-local-tdm/direct5.s
+
+INVARIANT CLOSURE: OK; COUNT WITNESS: OK; TIMING CHARGES: OK; LP WITNESS: OK
+LOCAL CHECK WORK: LocalCheckStats {checkedAnnotations = 39, checkedObligations = 44, checkedTransfers = 32, checkedCounterInequalities = 1534, checkedLPEntries = 52}
+CERTIFICATE VALIDATION: OK (one-pass local obligations)
+
+
+control-boundary-reference-lr-produce
+
+READING ASSEMBLER /tmp/wcetac-v20-cli/control-boundary-reference-lr/control-boundary.s
+
+USING THE LR-SERVER ABSTRACTION
+WCET= 99.0
+
+
+control-boundary-reference-lr-check
+
+READING ASSEMBLER /tmp/wcetac-v20-cli/control-boundary-reference-lr/control-boundary.s
+
+USING THE LR-SERVER ABSTRACTION
+REFERENCE REPLAY VALIDATION (recomputes abstract evidence)
+CERTIFICATE VALIDATION: OK (reference replay)
+
+
+control-boundary-reference-tdm-produce
+
+READING ASSEMBLER /tmp/wcetac-v20-cli/control-boundary-reference-tdm/control-boundary.s
+
+WCET= 80.0
+
+
+control-boundary-reference-tdm-check
+
+READING ASSEMBLER /tmp/wcetac-v20-cli/control-boundary-reference-tdm/control-boundary.s
+
+REFERENCE REPLAY VALIDATION (recomputes abstract evidence)
+CERTIFICATE VALIDATION: OK (reference replay)
+
+
+control-boundary-local-lr-produce
+
+READING ASSEMBLER /tmp/wcetac-v20-cli/control-boundary-local-lr/control-boundary.s
+
+USING THE LR-SERVER ABSTRACTION
+WCET= 99.0
+
+
+control-boundary-local-lr-check
+
+READING ASSEMBLER /tmp/wcetac-v20-cli/control-boundary-local-lr/control-boundary.s
+
+USING THE LR-SERVER ABSTRACTION
+INVARIANT CLOSURE: OK; COUNT WITNESS: OK; TIMING CHARGES: OK; LP WITNESS: OK
+LOCAL CHECK WORK: LocalCheckStats {checkedAnnotations = 14, checkedObligations = 14, checkedTransfers = 12, checkedCounterInequalities = 473, checkedLPEntries = 44}
+CERTIFICATE VALIDATION: OK (one-pass local obligations)
+
+
+control-boundary-local-tdm-produce
+
+READING ASSEMBLER /tmp/wcetac-v20-cli/control-boundary-local-tdm/control-boundary.s
+
+WCET= 80.0
+
+
+control-boundary-local-tdm-check
+
+READING ASSEMBLER /tmp/wcetac-v20-cli/control-boundary-local-tdm/control-boundary.s
+
+INVARIANT CLOSURE: OK; COUNT WITNESS: OK; TIMING CHARGES: OK; LP WITNESS: OK
+LOCAL CHECK WORK: LocalCheckStats {checkedAnnotations = 14, checkedObligations = 14, checkedTransfers = 12, checkedCounterInequalities = 473, checkedLPEntries = 44}
+CERTIFICATE VALIDATION: OK (one-pass local obligations)
+

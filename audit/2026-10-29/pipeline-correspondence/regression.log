@@ -1,0 +1,262 @@
+Build profile: -w ghc-9.8.4 -O1
+In order, the following will be built (use -v for more details):
+ - wcetac-1.0.0 (lib) (file docs/PIPELINE_TRANSFORMER_CONTRACT.md changed)
+ - wcetac-1.0.0 (exe:wcetac) (dependency rebuilt)
+ - wcetac-1.0.0 (test:regression) (dependency rebuilt)
+Preprocessing library for wcetac-1.0.0..
+Building library for wcetac-1.0.0..
+[44 of 81] Compiling Analyzer.Interpreter ( src/Analyzer/Interpreter.hs, /tmp/wcetac-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/build/Analyzer/Interpreter.o, /tmp/wcetac-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/build/Analyzer/Interpreter.dyn_o ) [Source file changed]
+
+src/Analyzer/Interpreter.hs:62:10: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘Show (Core a)’ matches
+        instance (Show a, Show (PState a)) => Show (Core a)
+          -- Defined in ‘Arm.CPU’
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the instance declaration for ‘Abstractable (CPU a)’
+   |
+62 | instance (Show a, Eq a, Ord a, Cost a, Show (Core a)) => Abstractable (CPU a) where
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/Analyzer/Interpreter.hs:78:7: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘Abstractable (CPU a)’ matches
+        instance (Show a, Eq a, Ord a, Cost a, Show (Core a)) =>
+                 Abstractable (CPU a)
+          -- Defined at src/Analyzer/Interpreter.hs:62:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        transf :: (Show a,
+                   Cost a,
+                   Eq a,
+                   Ord a,
+                   FiveStagePipeline a,
+                   Abstractable (CPU a)) =>
+                  ACC -> (Rel (St (CPU a))) -> (RelAbs (St (CPU a)))
+   |
+78 |    :: (Show a, Cost a, Eq a, Ord a, FiveStagePipeline a, Abstractable (CPU a))
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:78:7: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined in ‘Analyzer.ARM5StagePipeline’
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        transf :: (Show a,
+                   Cost a,
+                   Eq a,
+                   Ord a,
+                   FiveStagePipeline a,
+                   Abstractable (CPU a)) =>
+                  ACC -> (Rel (St (CPU a))) -> (RelAbs (St (CPU a)))
+   |
+78 |    :: (Show a, Cost a, Eq a, Ord a, FiveStagePipeline a, Abstractable (CPU a))
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:137:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined in ‘Analyzer.ARM5StagePipeline’
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        simulateAlternatives :: (Show a, Ord a, FiveStagePipeline a) =>
+                                Rel (St (CPU a)) -> [CPU a] -> IO [PipelineExecution a]
+    |
+137 |   :: (Show a, Ord a, FiveStagePipeline a)
+    |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:175:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined in ‘Analyzer.ARM5StagePipeline’
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        transfFrontiers :: (Show a, Ord a, FiveStagePipeline a) =>
+                           Rel (St (CPU a)) -> [St (CPU a)] -> IO [FrontierTransfer a]
+    |
+175 |   :: (Show a, Ord a, FiveStagePipeline a)
+    |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:184:7: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined in ‘Analyzer.ARM5StagePipeline’
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        transfFrontier :: (Show a, Cost a, Ord a, FiveStagePipeline a) =>
+                          Rel (St (CPU a)) -> St (CPU a) -> IO (FrontierTransfer a)
+    |
+184 |    :: (Show a, Cost a, Ord a, FiveStagePipeline a)
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:193:7: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined in ‘Analyzer.ARM5StagePipeline’
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        transfFrontierBounded :: (Show a,
+                                  Cost a,
+                                  Ord a,
+                                  FiveStagePipeline a) =>
+                                 Int -> Rel (St (CPU a)) -> St (CPU a) -> IO (FrontierTransfer a)
+    |
+193 |    :: (Show a, Cost a, Ord a, FiveStagePipeline a)
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:198:7: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined in ‘Analyzer.ARM5StagePipeline’
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        transfFrontierUsing :: (Show a,
+                                Cost a,
+                                Ord a,
+                                FiveStagePipeline a) =>
+                               Maybe Int
+                               -> Rel (St (CPU a)) -> St (CPU a) -> IO (FrontierTransfer a)
+    |
+198 |    :: (Show a, Cost a, Ord a, FiveStagePipeline a)
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:248:7: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined in ‘Analyzer.ARM5StagePipeline’
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        simulate :: (Show a, Eq a, FiveStagePipeline a, Ord a) =>
+                    StateT (SimContext a) IO (CPU a)
+    |
+248 |    :: (Show a, Eq a, FiveStagePipeline a, Ord a) =>
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:258:7: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined in ‘Analyzer.ARM5StagePipeline’
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        simulateLive :: (Show a, Ord a, FiveStagePipeline a) =>
+                        StateT (SimContext a) IO (PipelineExecution a)
+    |
+258 |    :: (Show a, Ord a, FiveStagePipeline a)
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:263:7: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined in ‘Analyzer.ARM5StagePipeline’
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        simulateLiveUsing :: (Show a, Ord a, FiveStagePipeline a) =>
+                             Maybe Int -> StateT (SimContext a) IO (PipelineExecution a)
+    |
+263 |    :: (Show a, Ord a, FiveStagePipeline a)
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:395:5: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined in ‘Analyzer.ARM5StagePipeline’
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        squash :: (FiveStagePipeline a, Show a, Ord a) =>
+                  InstructionOccurrence
+                  -> Instruction
+                     -> PState a -> StateT (SimContext a) IO (Task, PState a)
+    |
+395 |  :: (FiveStagePipeline a, Show a, Ord a) => InstructionOccurrence
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:403:5: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined in ‘Analyzer.ARM5StagePipeline’
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        squashUsing :: (FiveStagePipeline a, Show a, Ord a) =>
+                       Maybe Int
+                       -> InstructionOccurrence
+                          -> Instruction
+                             -> PState a -> StateT (SimContext a) IO (Task, PState a)
+    |
+403 |  :: (FiveStagePipeline a, Show a, Ord a) => Maybe Int -> InstructionOccurrence
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+Preprocessing executable 'wcetac' for wcetac-1.0.0..
+Building executable 'wcetac' for wcetac-1.0.0..
+[2 of 2] Linking /tmp/wcetac-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/x/wcetac/build/wcetac/wcetac [Library changed]
+Preprocessing test suite 'regression' for wcetac-1.0.0..
+Building test suite 'regression' for wcetac-1.0.0..
+[33 of 36] Compiling TimingTests      ( tests/TimingTests.hs, /tmp/wcetac-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/TimingTests.o ) [Source file changed]
+
+tests/TimingTests.hs:69:27: warning: [GHC-63394] [-Wx-partial]
+    In the use of ‘head’
+    (imported from Prelude, but defined in GHC.List):
+    "This is a partial function, it throws an error on empty lists. Use pattern matching or Data.List.uncons instead. Consider refactoring to use Data.List.NonEmpty."
+   |
+69 |               scheduled = head [clock | clock <- [at..], clock `mod` 2 == slot]
+   |                           ^^^^
+[37 of 37] Linking /tmp/wcetac-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression [Objects changed]
+Running 1 test suites...
+Test suite regression: RUNNING...
+Source layout checks passed (byte order, widths, escapes, partial-word containment, alignment, relocation, metadata and unsupported layouts).
+source occurrence and CFG correspondence tests passed
+Initialization contract tests passed.
+instruction transformer containment and frame tests passed
+invariant domain tests passed
+invariant state normalization tests passed
+Affine traversal-count certificates passed local, tampering and cycle checks.
+one-pass local certificate tests passed
+bounded CFG admission tests passed
+Direct flow certificate checks passed (dense layout, exact duality, sparse work and tampering).
+LP certificate checks passed (valid, tampered, malformed, and nonfinite witnesses).
+LP mapping boundary tests passed.
+Transfer timing LP tests passed.
+Timing composition witness: shared return, LR, NotReduced, clock=427, certified bound=890.0
+Timing composition witness: helper first, LR, NotReduced, clock=273, certified bound=543.0
+Timing composition witness: shared return, LR, Reduced, clock=427, certified bound=890.0
+Timing composition witness: helper first, LR, Reduced, clock=273, certified bound=533.0
+Timing composition witness: shared return, TDM, NotReduced, clock=335, certified bound=790.0
+Timing composition witness: helper first, TDM, NotReduced, clock=211, certified bound=457.0
+Timing composition witness: shared return, TDM, Reduced, clock=335, certified bound=790.0
+Timing composition witness: helper first, TDM, Reduced, clock=211, certified bound=457.0
+Timing composition checks passed (dynamic returns, caller tails, nonzero entry, LP coverage and exact witness checks).
+ALU operand contract checks passed (dependencies, writes, aliases, operand exclusions).
+Semantic regression tests passed (arithmetic, guards, predicated moves, must-cache joins, encoding).
+Word semantics containment checks passed (bitwise, complement, BIC, shifts, signed long multiply).
+register domain tests passed
+Blocking LR/TDM timing and checked-clock regressions passed.
+Transfer timing witness: first completion clock=11, retired=7, charged=11; two-instruction charge=18.
+Transfer timing checks passed (clock coverage, retirement charges, exact composition, resource import, internal pseudo-instructions, alternatives).
+Library call witness: supplied __divsi3 returns 4 for 8/2, NotReduced.
+Library call witness: supplied __divsi3 returns 4 for 8/2, Reduced.
+Library call checks passed (no automatic summaries, unavailable targets, supplied bodies and return-dependent branches).
+Pipeline exact-state preservation and sequential register retirement checks passed.
+Whole-pipeline concrete word/memory correspondence checks passed.
+Pipeline timing witness: cold 0 -> 11; warm 1 -> 9 (LR, synthetic entry states).
+Plural pipeline execution checks passed (correlations, endpoints, timing reversal, returns, counts, unfinished alternatives).
+Memory regressions passed.
+Pipeline memory commit and snapshot checks passed.
+Loop-bound regressions passed.
+Control-flow checks passed (CMP-produced complementary guards, source predicates, consecutive and nested branches, selected guards, reduction boundaries, data LDM, actual return target, complete redirects).
+CLI certificate integration checks passed.
+one-pass CLI integration tests passed
+All regression tests passed.
+Test suite regression: PASS
+Test suite logged to:
+/tmp/wcetac-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/test/wcetac-1.0.0-regression.log
+1 of 1 test suites (1 of 1 test cases) passed.

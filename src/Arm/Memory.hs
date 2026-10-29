@@ -22,7 +22,9 @@
 module Arm.Memory ( Memory (..), SharedMemory (..), Main (..),
                     Classification (..), Stacked (..) , DataMem (..),
                     readMemInstrWord, writeMemWord, writeMemWords, readMemWord,
-                    stackSize, writeMemInstrWord )
+                    stackSize, writeMemInstrWord,
+                    canonicalDataMem, canonicalSharedMemory,
+                    dataMemIncluded, sharedMemoryIncluded )
 where
 
 -----------------------------------------------------------------------------
@@ -98,7 +100,8 @@ instance Lattice SharedMemory where
 -- | Partial order on the instruction Memory domain
 instance Ord Memory where
   compare a b
-     = case (mustL2 a `compare` mustL2 b,  mustL1 a `compare` mustL1 b,  must a `compare` must b) of
+     = case (mustL2 a `compare` mustL2 b, mustL1 a `compare` mustL1 b,
+             must a `compare` must b) of
                  (GT, _, _) -> GT
                  (_, GT, _) -> GT
                  (_, _, GT) -> GT
@@ -107,7 +110,11 @@ instance Ord Memory where
 
 -- | Partial order on the data SharedMemory domain
 instance Ord SharedMemory where
-  compare a b = datam a `compare` datam b
+  compare a b
+    | a == b = EQ
+    | sharedMemoryIncluded a b = LT
+    | sharedMemoryIncluded b a = GT
+    | otherwise = error "MEMORY UNKNOWN: incomparable shared memories"
 
 
 -- | The data memory sub-component
@@ -132,18 +139,53 @@ instance Lattice DataMem where
               | addr <- Array.indices a])
 
 instance Ord DataMem where
-  compare (DataMem a) (DataMem b)
-    = let a' = assocs a
-          b' = assocs b
-          m = List.zipWith (\(aa,va) (ab,vb) -> case le va vb  of
-                                                    Just True -> True
-                                                    Just False -> False
-                                                    Nothing -> False
-                           ) a' b'
-     in if List.all id m
-           then LT
-           else if a == b then EQ
-           else GT
+  compare a b
+    | a == b = EQ
+    | dataMemIncluded a b = LT
+    | dataMemIncluded b a = GT
+    | otherwise = error "MEMORY UNKNOWN: incomparable data memories"
+
+-- | Unlike a guard's empty value, an uninitialized memory cell is a live
+-- machine state. These inclusion predicates therefore use the architectural
+-- value contract, never Value's Bottom-as-empty partial order. Array bounds
+-- and stack layout are part of the state and cannot be truncated by zip.
+dataMemIncluded :: DataMem -> DataMem -> Bool
+dataMemIncluded (DataMem candidate) (DataMem upper) =
+  Array.bounds candidate == Array.bounds upper &&
+  and (zipWith memoryValueIncluded (Array.elems candidate) (Array.elems upper))
+
+sharedMemoryIncluded :: SharedMemory -> SharedMemory -> Bool
+sharedMemoryIncluded candidate upper =
+  dataMemIncluded (datam candidate) (datam upper) &&
+  map fst entries == map fst upperEntries &&
+  and (zipWith memoryValueIncluded (map snd entries) (map snd upperEntries))
+  where
+    entries = stackToList (stack candidate)
+    upperEntries = stackToList (stack upper)
+
+memoryValueIncluded :: Value -> Value -> Bool
+memoryValueIncluded (CtrVal _) _ = False
+memoryValueIncluded _ (CtrVal _) = False
+memoryValueIncluded a b = valueIncluded a b
+
+canonicalDataMem :: DataMem -> Either String DataMem
+canonicalDataMem (DataMem values) =
+  DataMem . Array.listArray (Array.bounds values) <$>
+    mapM canonicalMemoryValue (Array.elems values)
+
+canonicalSharedMemory :: SharedMemory -> Either String SharedMemory
+canonicalSharedMemory memory = do
+  values <- canonicalDataMem (datam memory)
+  saved <- mapM canonicalEntry (stackToList (stack memory))
+  return memory { datam = values, stack = listToStack saved }
+  where
+    canonicalEntry (address,value) = do
+      normalized <- canonicalMemoryValue value
+      return (address,normalized)
+
+canonicalMemoryValue :: Value -> Either String Value
+canonicalMemoryValue (CtrVal _) = Left "comparison metadata in word memory invariant"
+canonicalMemoryValue value = canonicalValue value
 
 -- | The instruction main memory sub-component
 type Main = Array.Array Address OpCode
@@ -158,7 +200,8 @@ data Classification = HR1 | HW1 | MR1 | MW1
                     | HR2 | HW2 | MR2 | MW2 | DontKnow
                     deriving (Eq, Show, Ord)
 
--- | Must and May classification
+-- | Must classification and a legacy unused slot. The coordinated cache
+-- analysis is must-only; reads and writes return DontKnow in the second slot.
 type Analysis = (Classification, Classification)
 
 

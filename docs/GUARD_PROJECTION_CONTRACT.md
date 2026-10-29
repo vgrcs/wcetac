@@ -142,7 +142,7 @@ The repair applies the domain operation to the feasible disjuncts selected by
 the existing branch definitions. It preserves the backward projection
 calculation and the complementary-route protocol; it introduces no new concrete
 flag semantics. A conditional branch without comparison metadata reports an
-explicit `Unknown`, including when pipeline speculation reaches its execute
+explicit `Unknown`, including when pipeline overlap reaches its execute
 stage before the selected transfer boundary. The previous partial pattern
 exception did not supply initial-flag semantics either.
 The diagnostic is `SEMANTICS UNKNOWN: conditional branch requires comparison flags`.
@@ -186,7 +186,10 @@ and an unrestricted map afterward; both joined concrete alternatives survive
 the latter. Tests check implementation correspondence and preserve witnesses;
 the mathematical containment argument is the calculation above.
 
-Certificates use `wcetac-reference-v12:guard-projections1:` followed by the
+This iteration used `wcetac-reference-v12:guard-projections1:` followed by the
 retained v11 model markers. No task/state fields or binary tags are added. V11
 and earlier certificates require regeneration; historical validation archives
 continue to identify their own source and model versions.
+The active v13 model retains this guard contract and adds
+[exact CFG continuation factoring](ANALYZER_SOUNDNESS.md#exact-cfg-continuations-model-v13);
+v12 certificates now also require regeneration.

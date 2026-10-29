@@ -21,7 +21,7 @@ to the library have been made in the move from Gofer to Haskell:
 -----------------------------------------------------------------------------}
 
 module Arm.ParseLib
-   (Parser, item, papply, (+++), sat, many, many1, sepby, sepby1, chainl,
+   (Parser, item, eof, notFollowedBy, papply, (+++), sat, many, many1, sepby, sepby1, chainl,
     chainl1, chainr, chainr1, ops, bracket, char, digit, lower, upper, label,
     letter, alphanum, prop, sentence, string, ident, nat, int, spaces, comment, junk,
     parse, token, natural, integer, symbol, identifier) where
@@ -72,9 +72,20 @@ item               = P (\inp -> case inp of
                                    []     -> []
                                    (x:xs) -> [(x,xs)])
 
+eof               :: Parser ()
+eof                = P (\inp -> case inp of
+                                  [] -> [((),[])]
+                                  _ -> [])
+
+notFollowedBy     :: Parser a -> Parser ()
+notFollowedBy (P p) = P (\inp -> case p inp of
+                                  [] -> [((),inp)]
+                                  _ -> [])
+
 force             :: Parser a -> Parser a
-force (P p)        = P (\inp -> let x = p inp in
-                                (fst (head x), snd (head x)) : tail x)
+force (P p)        = P (\inp -> case p inp of
+                                [] -> []
+                                (x:xs) -> x:xs)
 
 first             :: Parser a -> Parser a
 first (P p)        = P (\inp -> case p inp of
@@ -166,14 +177,21 @@ ident             :: Parser String
 ident              = do {x <- lower; xs <- many alphanum; return (x:xs)}
 
 nat               :: Parser Int
-nat                = do {x <- digit; return (digitToInt x)} `chainl1` return op
-                     where
-                        m `op` n = 10*m + n
+nat                = do n <- decimalInteger
+                        if n <= toInteger (maxBound :: Int)
+                           then return (fromInteger n)
+                           else mzero
+
+-- Address offsets and directive sizes must not first overflow a host Int.
+decimalInteger     :: Parser Integer
+decimalInteger      = do digits <- many1 (sat (`elem` ['0'..'9']))
+                         return (foldl (\n d -> 10*n + toInteger (digitToInt d)) 0 digits)
 
 int               :: Parser Integer
-int                = (do {char '-'; n <- nat; return (-(toInteger n))})
+int                = (do {char '-'; n <- decimalInteger; return (-n)})
                      +++
-                     (do {n <- nat; return (toInteger n)})
+                     (do {char '+'; decimalInteger})
+                     +++ decimalInteger
 
 --- Lexical combinators ------------------------------------------------------
 

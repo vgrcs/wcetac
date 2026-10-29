@@ -16,11 +16,79 @@ To generate and check in independent processes:
 Use the same --tdm and --noreduce options when generating and checking.
 The default model is the LR abstraction and the reduced dependency graph.
 
-The checker now replays the abstract analysis and checks the LP certificate
-exactly. This reference mode does not reproduce the publication's lightweight
-one-pass checker or its verification-time and compressed-certificate claims.
-Successful verification establishes consistency with this prototype's analysis;
-it does not establish the remaining abstract interpreter's soundness.
+Model v20 retains the opt-in local invariant checker introduced in v14:
+
+    cabal run wcetac -- direct5 --datadir benchmarks/proof-audit/loop-bound --one-pass --tdm --certificate direct5.local
+    cabal run wcetac -- direct5 --datadir benchmarks/proof-audit/loop-bound --one-pass --tdm --flow-budget 1 --verify direct5.local
+
+The producer discovers collecting invariants. The consumer checks initial
+inclusion and every local successor against immutable supplied annotations,
+then checks independent traversal-counter, timing-charge and exact LP witnesses.
+It does not run convergence, unfold loops or invoke the optimizer. Coverage
+references and dense LP indices are validated rather than trusted. Work counters
+report local obligations, counter inequalities and sparse LP entries.
+
+The new mode uses the original CFG. Count production currently requires an
+acyclic annotation graph; source loops may need many distinct state partitions.
+Compact affine ranking certificates and compact certificates in general are not
+claimed. Architectural invariant production/checking is also available through
+separate APIs without count inference or optimization. Unsupported analyses give
+Unknown. See docs/ONE_PASS_CERTIFICATE_CONTRACT.md for the domain, induction,
+timing, counter and duality arguments and their implementation limits.
+
+Reference replay remains the default while the remaining machine-transformer
+correspondence obligations are audited. Both modes share these semantic
+obligations. Physical-hardware applicability is outside this work's objectives.
+Passing tests does not reproduce the publication's checking-time measurements. Regenerate all certificates from v19 or earlier.
+
+Model v20 follows the thesis's coordinated must-cache calculation. A guaranteed
+hit uses hit timing; an access without that guarantee uses the conservative
+service treatment. It does not classify absence of a guarantee as a definite
+concrete miss. Each complete input has one calculated pipeline continuation,
+and collecting union preserves the distinct incoming control-flow alternatives.
+The experimental v19 may-residency field and automatic hit/miss expansion have
+been removed. See docs/PIPELINE_TRANSFORMER_CONTRACT.md for the timing premise,
+implementation correspondence and limits. Separate modules/checks are retained;
+independent value/cache/pipeline passes are not assumed equivalent.
+
+The phase-independent blocking-service timing argument is documented in
+docs/FETCH_TIMING_ARGUMENT.md. It derives issue/decode/retirement recurrences,
+fixed cache-access prefixes and a whole-execution bound, then connects that
+bound to invariant coverage, charges, traversal counts and LP duality.
+The optional phase-dependent TDM mode needs a separate whole-pipeline timing
+argument. This audit changes documentation and tests, not v20 semantics.
+
+Model v18 prevents issuing a control continuation before its PC is retired.
+The pipeline audit distinguishes state-dependent timing observations from the
+derived LP coefficients, and architectural timing compositionality from the
+collecting propagation of every pipeline alternative. See
+docs/PIPELINE_TRANSFORMER_CONTRACT.md for the correspondence argument and its
+remaining premises within the declared machine model.
+
+Model v17 adds checked source parsing, byte layout, symbol relocation and
+source-to-CFG coverage. Partial initialized words retain unknown bytes; unsupported
+interleaved text/data layouts produce Unknown. Metadata no longer changes
+instruction addresses. See docs/SOURCE_CORRESPONDENCE_CONTRACT.md for the declared
+linker layout, preservation argument and accepted subset.
+
+Model v15 checks domain membership for every annotation, including terminal
+alternatives with no incoming references. It validates register positions,
+comparison projections, word-memory shape, cache entries and all saved pipeline
+resources before normalization or inclusion. This closes a malformed-evidence
+admission gap; the witness did not demonstrate an unsafe WCET bound.
+See docs/INVARIANT_DOMAIN_CONTRACT.md for the sufficient inclusion argument and
+the distinct meanings of unspecified storage, empty projections and unreachable
+states. The pipeline remains in order without branch prediction, as in the
+thesis; sequential fetch ahead is pipeline overlap.
+
+Model v16 connects the loaded Program to an explicit concrete entry set and
+records the supported instruction calculations and their write effects.
+Retirement applies only actual instruction writes, so older operand buffers
+cannot restore load links invalidated by an intervening store. Buffered results
+forget historical load provenance; fresh loads establish it from current memory.
+Entry bindings and constant-image bounds are checked. SWI requires an exception
+handler contract and produces Unknown. See docs/INITIALIZATION_CONTRACT.md and
+docs/INSTRUCTION_TRANSFORMER_CONTRACT.md for the arguments and their limits.
 
 The subsequent loop-count repair separates current execution paths from the
 accumulated invariant. It unfolds feasible paths until they finish; invariant
@@ -43,7 +111,7 @@ See docs/MEMORY_UPDATE_CONTRACT.md for the semantic argument and its limits.
 The next soundness iteration repairs word operations, numeric register joins,
 stale comparison projections, sequential register retirement and cache-hit
 recency propagation. It checks computed control-flow destinations and the
-blocking LR/TDM timing assumptions. Certificates now use model v12; earlier
+blocking LR/TDM timing assumptions. Certificates now use model v17; earlier
 model identifiers are rejected. docs/ANALYZER_SOUNDNESS.md states the conditional
 end-to-end theorem, local containment arguments and remaining proof obligations.
 The v6 timing ledger connects completed represented executions to the LP;
@@ -73,7 +141,7 @@ graph boundaries no longer clear every pending task's infeasibility flag.
 Reduction contracts adjacent straight-line instructions and keeps branches,
 calls and returns as separate transfers. This repairs occurrence and control
 composition cases; it does not restore the published fixed-point algorithm or
-complete the source/CFG and hardware correspondence proofs. Regenerate older
+complete the whole-pipeline correspondence proof. Regenerate older
 certificates because execution evidence, graph edges and bounds can change.
 
 Model v10 gives each register alias one canonical identity throughout register
@@ -103,6 +171,14 @@ Branches without comparison metadata give an explicit SEMANTICS UNKNOWN.
 See docs/GUARD_PROJECTION_CONTRACT.md for the invariant, derivation, witness and
 validation status. Regenerate v11 certificates. Complete Control lattice laws,
 initialization and source/CFG correspondence remain open; LR work is deferred.
+
+Model v13 repairs composition of consecutive conditionals. A shared suffix is
+factored only at an exact entry reached by every completing path in both forward
+arms; otherwise complete alternatives stay separate. This preserves later guards together with
+their preceding instructions and avoids treating a merely reachable label as a
+common continuation. The trace argument and its limits are recorded in
+docs/ANALYZER_SOUNDNESS.md. Regenerate v12 certificates; transport fields and tags
+are unchanged. General source/CFG correspondence remains open.
 
 See docs/REPRODUCIBILITY.md for the repairs, scope, benchmark procedure and
 remaining research obligations, and docs/RECOVERY_RESULTS.md for the recorded

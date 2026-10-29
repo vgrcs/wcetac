@@ -1,0 +1,4 @@
+
+READING ASSEMBLER /tmp/wcetac-v16-cli-gn3a8jo_/software-interrupt.s
+
+wcetac: user error (SEMANTICS UNKNOWN: software interrupt requires exception/system-call semantics)

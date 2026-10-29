@@ -1,25 +1,31 @@
 module TransferTimingTests (runTransferTimingTests) where
 
 import Control.Exception (bracket)
-import Control.Monad (foldM, forM_, unless)
+import Control.Monad (foldM, forM, forM_, unless)
+import Control.Monad.State (evalStateT)
+import Data.Foldable (toList)
 import Data.IORef (readIORef, writeIORef)
 import qualified Data.Map as Map
 import qualified Data.Vec as Vec
 import System.Timeout (timeout)
 
 import Analyzer.ARM5StagePipeline ()
+import Analyzer.Certificate (Node(..), InLoop(No))
 import Analyzer.Interpreter (PipelineExecution (..), PipelineHistory (..), simulateAlternatives)
+import Analyzer.InvariantState (normalizeState)
 import Analyzer.Label
 import Analyzer.Lattice (Lattice (bottom))
-import Analyzer.PipelineModel (WCET, importResources, lrServerOff)
+import Analyzer.LRU (L1Box(..))
+import Analyzer.PipelineModel (WCET, importResources, isDone, lrServerOff)
 import Analyzer.Semantics
+import qualified Analyzer.Semantics as Semantics
 import Analyzer.Serializer (sameEvidence)
 import Analyzer.ValueAbstraction (Control (..), Value (RegVal, CtrVal))
 import Arm.Assembler (asmString)
 import Arm.CPU
 import Arm.Instruction
 import Arm.Loader (loadProgram)
-import Arm.Memory (readMemInstrWord, readMemWord, writeMemWord)
+import Arm.Memory (Memory(..), Classification(..), readMemInstrWord, readMemWord, writeMemWord)
 import Arm.Operand (Operand (Reg, Con, Ind, Bas, Mrg))
 import Arm.Pipeline
 import Arm.Program (instructions)
@@ -120,7 +126,7 @@ testOrdinaryInstructions = do
                      pipelineSnapshots (executionHistory second)))
     if tdm then pure () else do
       retired <- retiredCharge firstEnd
-      -- Real default-loader cold entry. Two speculative misses advance the
+      -- Real default-loader cold entry. Two fetch-ahead misses advance the
       -- global clock while the first instruction gets only unit stage charges.
       check "the reproduced cold-entry witness remains observable"
         (simtime firstEnd == 11 && retired == 7)
@@ -248,6 +254,75 @@ testInstructionMemoryBoundary = do
        sameEvidence (pipelineSnapshots (executionHistory imported))
                     (pipelineSnapshots (executionHistory coherent)) &&
        executionCharge imported == executionCharge coherent)
+
+-- Fetches after the selected instruction have already updated the current
+-- cache when that instruction retires. Export joins this current resource
+-- with its older task snapshot: a sound must weakening, not cache rollback.
+-- This source witness records the lost guarantees and the unchanged pending
+-- continuation. Both service modes exercise the same cache operation; neither
+-- is the foundation of the must-domain containment argument.
+testRetirementCacheBoundary :: IO ()
+testRetirementCacheBoundary = do
+  initial <- load ["mov r0, #1", "mov r1, #2", "mov r2, #3", "mov r3, #4",
+                   "mov r4, #5", "mov r5, #6", "mov r6, #7", "mov pc, lr"]
+  let transfer = relation 0 1 (Exec (Mov (Reg R0) (Con 1)))
+      classify memory = mapM (\address -> do
+        (classification,_,_) <- readMemInstrWord memory address
+        pure (fst classification)) [0,4,8]
+      age word memory = let L1Box entries = mustL1 memory in lookup word
+        [(address,index) | (index,line) <- zip [0 :: Int ..] (toList entries),
+                          (address,_) <- line]
+      node cpu = Node cpu False [] False No [] Nothing False
+      normalize = either fail pure . normalizeState
+      -- Use the actual retirement/export/import functions on either quotient
+      -- representative, rather than duplicating the cache join in the test.
+      boundary annotation = do
+        let cpu = value annotation
+        before <- endpoint cpu
+        occurrence <- retiredOccurrence before
+        Just retired <- isDone occurrence before
+        exported <- evalStateT (Semantics.update (retired,[before]))
+          SimContext {simCPU = cpu, simRel = transfer, simInstrs = []}
+        pure annotation {value = exported {multi = Map.adjust
+          (\current -> current {pipeline = [importResources exported before]})
+          (snd (active exported)) (multi exported)}}
+  forM_ [False,True] $ \tdm -> do
+    writeIORef lrServerOff tdm
+    result <- one transfer initial
+    let live = executionLive result
+    before <- endpoint live
+    let Coord slots = coords before
+        completed = [old | slot <- Vec.toList slots, stage slot == WB,
+                           Done old <- [task slot]]
+    old <- case completed of
+      [retired] -> pure retired
+      _ -> fail "retirement cache fixture requires one completed task"
+    occurrence <- retiredOccurrence before
+    Just returned <- isDone occurrence before
+    currentClasses <- classify (mem before)
+    snapshotClasses <- classify (taskMemory old)
+    returnedClasses <- classify (taskMemory returned)
+    check "later issued fetches retain current guarantees before retirement export"
+      (currentClasses == [HR1,HR1,HR1] && age 0 (mem before) == Just 2)
+    check "completed task snapshot predates the later issued fetches"
+      (snapshotClasses == [HR1,MR2,MR2] && age 0 (taskMemory old) == Just 0)
+    check "retirement weakens guarantees and retains the older bound on common residents"
+      (returnedClasses == [HR1,MR2,MR2] && age 0 (taskMemory returned) == Just 2)
+    let after = importResources live before
+        unchanged = after {regfile = regfile before, shared = shared before,
+          mem = mem before, stableP = stableP before, parallelP = parallelP before}
+    check "retirement exports exactly the cache imported at the next instruction"
+      (sameEvidence (instrMem (core live)) (taskMemory returned) &&
+       sameEvidence (mem after) (taskMemory returned))
+    check "cache resource import preserves the complete pending continuation"
+      (sameEvidence unchanged before && any (\slot -> case task slot of
+        Ready _ -> False
+        Done _ -> False
+        _ -> True) (Vec.toList slots))
+    normalizedThenBoundary <- normalize (node live) >>= boundary
+    boundaryThenNormalized <- boundary (node live) >>= normalize
+    check "retirement/export/import commutes with clock and occurrence normalization"
+      (sameEvidence normalizedThenBoundary boundaryThenNormalized)
 
 -- The model's PC source operand is the fetched address plus four. The
 -- architectural PC may belong to an older retired instruction, and grouping
@@ -427,6 +502,45 @@ testAlternativeCharges = do
      length forward == 2 && executionCharge (head forward) > executionCharge (last forward))
   sequence_ [checkCoverage "cache alternative" input output | (input,output) <- zip [initial,warm] forward]
 
+-- Distinct incoming cache/pipeline states remain separate through every
+-- grouping. Compare their full endpoints, observations and charges, not only
+-- a maximum scalar timing value.
+testCollectingPartitions :: IO ()
+testCollectingPartitions = forM_ [False,True] $ \tdm -> do
+  writeIORef lrServerOff tdm
+  loaded <- load ["mov r0, #1", "mov r1, #2", "mov r2, #3", "mov r3, #4",
+                  "mov r4, #5", "mov r5, #6", "mov r6, #7", "mov r7, #8"]
+  let initialMemory = instrMem (core loaded)
+  (_,_,warmThird) <- readMemInstrWord initialMemory 8
+  let warmInput = loaded {multi = Map.adjust
+        (\current -> current {instrMem = warmThird})
+        (snd (active loaded)) (multi loaded)}
+      instructions = [Mov (Reg R0) (Con 1), Mov (Reg R1) (Con 2),
+                      Mov (Reg R2) (Con 3), Mov (Reg R3) (Con 4)]
+      continuation = Mov (Reg R4) (Con 5)
+      same (cpu,snapshots,charge) (cpu',snapshots',charge') =
+        sameEvidence cpu cpu' && sameEvidence snapshots snapshots' && charge == charge'
+      equalSets left right =
+        all (\a -> any (same a) right) left && all (\b -> any (same b) left) right
+      runGroupsAll _ accumulated [] = pure accumulated
+      runGroupsAll point accumulated (group:rest) = do
+        let nextPoint = point + toInteger (length group)
+        next <- fmap concat $ forM accumulated $ \(cpu,history,total) -> do
+          results <- simulateAlternatives (relation point nextPoint (block group)) [cpu]
+          forM results $ \result -> do
+            checkCoverage "collecting partition" cpu result
+            pure (executionLive result,
+                  history ++ pipelineSnapshots (executionHistory result),
+                  total + executionCharge result)
+        runGroupsAll nextPoint next rest
+  let inputs = [(loaded,[],0),(warmInput,[],0)]
+  reference <- runGroupsAll 0 inputs (map (:[]) (instructions ++ [continuation]))
+  check "collecting transfer must retain both incoming continuations" (length reference == 2)
+  forM_ (partitions instructions) $ \groups -> do
+    actual <- runGroupsAll 0 inputs (groups ++ [[continuation]])
+    check ("collecting partition preserves complete execution evidence " ++ show (map length groups))
+      (equalSets actual reference)
+
 runTransferTimingTests :: IO ()
 runTransferTimingTests = bracket (readIORef lrServerOff) (writeIORef lrServerOff) $ \_ -> do
   completed <- timeout (20 * 1000000) $ do
@@ -435,9 +549,11 @@ runTransferTimingTests = bracket (readIORef lrServerOff) (writeIORef lrServerOff
     testPcOperandPartitions
     testNewAluPartitions
     testInstructionMemoryBoundary
+    testRetirementCacheBoundary
     testResourceImportPreservesPendingState
     testSummaryCharge
     testAlternativeCharges
+    testCollectingPartitions
   case completed of
     Nothing -> fail "transfer timing tests timed out"
     Just () -> putStrLn "Transfer timing checks passed (clock coverage, retirement charges, exact composition, resource import, internal pseudo-instructions, alternatives)."

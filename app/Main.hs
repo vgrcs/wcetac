@@ -62,6 +62,7 @@ data WCETAC = WCETAC { file :: FilePath,
                        certificate :: FilePath,
                        verifyfile :: FilePath,
                        flowbudget :: Int,
+                       onepass :: Bool,
                        noreduce :: Bool }
               deriving (Data,Typeable,Show,Eq)
 
@@ -75,17 +76,19 @@ wcetav = WCETAC {
          analyze = True  &= help "run the WCET analyzer",
          certificate = "certificate.bin" &= typFile &= help "write the complete certificate to <file>",
          verifyfile = "" &= name "verify" &= typFile &= help "validate an existing certificate without running the supplier",
-         flowbudget = defaultFlowBudget &= name "flow-budget" &= typ "N" &= help "maximum abstract flow transitions per analysis pass; exhaustion returns unknown",
+         flowbudget = defaultFlowBudget &= name "flow-budget" &= typ "N" &= help "maximum producer annotations (one-pass) or reference flow transitions; exhaustion returns unknown",
+         onepass = False &= name "one-pass" &= help "generate/check full original-CFG invariants and separate count/timing evidence without reference replay",
          noreduce = False &= help "don't apply the sequential recursive transformations",
-         check = False &= name "c" &= help "generate, reload, and validate using the reference replay checker" } &=
+         check = False &= name "c" &= help "generate, reload, and validate the selected certificate kind" } &=
          verbosity &=
          help "WCET Static Analyzer/Checker" &=
          summary "WCETAC v1.0.0, Vitor Rodrigues" &=
          details ["To analyze the WCET of an assembler <file> (without extension) use [FILE]",
                   "To generate and check the WCET estimate use --check or -c",
                   "To independently check an existing certificate use --verify certificate.bin; use the same --tdm/--noreduce modes as generation",
-                  "Validation recomputes abstract evidence and checks the LP witness; it is not the historical one-pass ACC checker",
-                  "Use --flow-budget N to limit generation and replay; an unfinished analysis produces no certificate",
+                  "--one-pass uses local invariant closure, separate count evidence and exact sparse LP checking on the original CFG",
+                  "Without --one-pass, validation uses development reference replay; neither mode establishes unproved machine-model premises",
+                  "Use --flow-budget N to limit generation and reference replay; the local consumer does not use this convergence budget",
                   "To use the TDM arbiter instead of the default LR-server use --tdm or -t",
                   "The default data location '../share/wcetac-1.0.0/' can be changed using --datadir or -d",
                   "",
@@ -108,15 +111,17 @@ main = do
        writeIORef lrServerOff (tdm line)
        when (not (tdm line)) (putStrLn "USING THE LR-SERVER ABSTRACTION")
 
-       let rmode = if (noreduce line) then NotReduced else Reduced
+       let rmode = if (noreduce line || onepass line) then NotReduced else Reduced
 
        if not (null (verifyfile line))
          then do
            source <- readFile (path ++ ".s")
            validateFile (flowbudget line) source (verifyfile line) rmode (tdm line) verbosity
          else do
-           (source, _) <- timeStamp verbosity "GENERATION TIME SUPPLIER=" $
-                            senderToWithLimit (flowbudget line) (certificate line) path rmode verbosity
+           source <- timeStamp verbosity "GENERATION TIME SUPPLIER=" $
+             if onepass line
+               then fst <$> senderLocalToWithLimit (flowbudget line) (certificate line) path verbosity
+               else fst <$> senderToWithLimit (flowbudget line) (certificate line) path rmode verbosity
            when (check line) $
              validateFile (flowbudget line) source (certificate line) rmode (tdm line) verbosity
        putStrLn ""
@@ -129,6 +134,13 @@ validateFile limit source certificatePath mode usingTDM verbosity = do
       | certificateSource envelope /= source -> rejected "certificate source differs from the assembler input"
       | certificateReduced envelope /= (mode == Reduced) -> rejected "certificate reduction mode differs from the requested mode"
       | certificateTDM envelope /= usingTDM -> rejected "certificate arbiter differs from the requested model"
+      | LocalCertificateFile {} <- envelope -> do
+          result <- receiverLocal source envelope verbosity
+          case result of
+            Left message -> rejected message
+            Right stats -> do
+              putStrLn ("LOCAL CHECK WORK: " ++ show stats)
+              putStrLn "CERTIFICATE VALIDATION: OK (one-pass local obligations)"
       | otherwise -> do
           valid <- timeStamp verbosity "REFERENCE VALIDATION TIME=" $
                      receiverWithLimit limit source (certificatePayload envelope) mode verbosity

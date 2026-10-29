@@ -13,7 +13,8 @@
 --
 -----------------------------------------------------------------------------
 {-# LANGUAGE NamedFieldPuns  #-}
-module Analyzer.MOP ( MOPState (..), mop, mopStartLabel
+{-# LANGUAGE FlexibleContexts #-}
+module Analyzer.MOP ( MOPState (..), mop, mopStartLabel, validateCFGRelations
 
 ) where
 
@@ -22,17 +23,152 @@ module Analyzer.MOP ( MOPState (..), mop, mopStartLabel
 -- Standard libraries.
 -----------------------------------------------------------------------------
 import Control.Monad.State
+import Control.Monad (foldM, unless)
 import Data.List
+import qualified Data.IntMap.Strict as IntMap
+import qualified Data.Map.Strict as Map
+import qualified Data.Set as Set
 import Prelude hiding (seq)
 
 -----------------------------------------------------------------------------
 -- Local libraries.
 -----------------------------------------------------------------------------
-import Analyzer.Semantics
+import Analyzer.Semantics hiding (lift)
 import Analyzer.Lattice
 import Analyzer.Label
 import Analyzer.IR
-import Arm.Instruction (Instruction (B))
+import Arm.Instruction (Instruction (..), mayWriteProgramCounter)
+
+-- The structured graph is admitted by a separate finite control check. Its
+-- transitions must cover the original occurrence graph in every explicit
+-- calling context. No instruction semantics, loop unfolding or invariant
+-- feasibility participates in this source correspondence check.
+data SourceFlow a = SourceEnd | SourceStep (Rel a) Int | SourceFork Int Int
+type SourceBuild a = StateT (Int, IntMap.IntMap (SourceFlow a)) (Either String)
+
+validateCFGRelations :: Stateable a => [Rel a] -> Label -> CFG a -> Either String ()
+validateCFGRelations relations entry graph = do
+  (first,(_,program)) <- runStateT (build graph 0)
+    (1,IntMap.singleton 0 SourceEnd)
+  visit program Map.empty [(first,ppoint entry,[])]
+  where
+    unknown reason = Left ("SOURCE CFG UNKNOWN: " ++ reason)
+    require yes reason = unless yes (unknown reason)
+    originals = Map.fromListWith (++) [(ppoint (source r),[r]) | r <- relations]
+    sameEdge a b = expr a == expr b &&
+      ppoint (source a) == ppoint (source b) &&
+      ppoint (sink a) == ppoint (sink b) &&
+      heads (source a) == heads (source b) &&
+      bl (sink a) == bl (sink b) && exit (sink a) == exit (sink b)
+
+    reserve :: SourceBuild a Int
+    reserve = do (n,table) <- get; put (n+1,table); return n
+    define n flow = modify (\(next,table) -> (next,IntMap.insert n flow table))
+    emit flow = do n <- reserve; define n flow; return n
+    build EmptyGraph next = return next
+    build (Leaf r) next = case expr r of
+      Exec _ -> emit (SourceStep r next)
+      _ -> do
+        occurrences <- lift (expandGrouped r)
+        foldM (\continuation occurrence -> emit (SourceStep occurrence continuation))
+          next (reverse occurrences)
+    build (Seq first second) next = build second next >>= build first
+    build (Choice guard yes no) next = do
+      left <- build (Seq (Leaf guard) yes) next
+      right <- build no next
+      emit (SourceFork left right)
+    build (Rec (Leaf guard) body) next = do
+      loop <- reserve
+      bodyEntry <- build body loop
+      guardEntry <- emit (SourceStep guard bodyEntry)
+      define loop (SourceFork guardEntry next)
+      return loop
+    build _ _ = lift (unknown "unsupported recursive or concurrent CFG shape")
+
+    -- Reduction may group straight-line instructions, but the source image
+    -- remains authoritative for every constituent occurrence and boundary.
+    -- Check the entire block before expanding it for the local control proof.
+    expandGrouped relation = do
+      instructions <- linear (expr relation)
+      require (not (null instructions)) "empty grouped source relation"
+      let start = ppoint (source relation)
+      require (ppoint (sink relation) == start + toInteger (length instructions) &&
+               not (bl (sink relation) || exit (sink relation)))
+        "grouped relation changes its source continuation"
+      mapM occurrence (zip [start..] instructions)
+      where
+        linear (Exec instruction) = return [instruction]
+        linear (Cons instruction rest) = (instruction:) <$> linear rest
+        linear _ = unknown "nonsequential grouped source expression"
+        occurrence (point,instruction) = case Map.findWithDefault [] point originals of
+          [original] -> do
+            require (expr original == Exec instruction)
+              "grouped relation changes an instruction occurrence"
+            require (ppoint (sink original) == point+1 &&
+                     not (heads (source original) || bl (sink original) || exit (sink original)) &&
+                     not (directControl instruction))
+              "grouped relation crosses a control boundary"
+            return original
+          _ -> unknown "grouped relation omits a source branch alternative"
+    directControl instruction = case instruction of
+      B _ -> True; Bl _ -> True; Bx _ -> True
+      Beq _ -> True; Bne _ -> True; Bgt _ -> True; Blt _ -> True
+      Bge _ -> True; Ble _ -> True; Bls _ -> True; Bhi _ -> True
+      Blo _ -> True; Bhs _ -> True; Bcc _ -> True
+      _ -> mayWriteProgramCounter instruction
+
+    -- Stop at the next real instruction. The admitted scalar ISA has at most
+    -- two syntactic outcomes at a point; more epsilon alternatives cannot
+    -- justify omission of one of those outcomes.
+    firstSteps program = go Set.empty
+      where
+        go visited location = do
+          require (Set.notMember location visited) "control-only cycle"
+          case IntMap.lookup location program of
+            Nothing -> unknown "missing structured control node"
+            Just SourceEnd -> return [Nothing]
+            Just (SourceStep relation next) -> return [Just (relation,next)]
+            Just (SourceFork yes no) -> do
+              let seen = Set.insert location visited
+              left <- go seen yes
+              right <- go seen no
+              require (length left + length right <= 2)
+                "structured choice has no matching source branch"
+              return (left ++ right)
+
+    visit _ _ [] = return ()
+    visit program checked ((location,point,stack):pending) =
+      case Map.lookup location checked of
+        Just previous -> do
+          require (previous == (point,stack))
+            "structured continuation combines different program points or calling contexts"
+          visit program checked pending
+        Nothing -> do
+          next <- firstSteps program location
+          let seen = Map.insert location (point,stack) checked
+          case next of
+            [Nothing] -> do
+              require (point == -1 && null stack)
+                "source execution falls through or loses a calling continuation"
+              visit program seen pending
+            _ -> do
+              require (all present next) "terminal alternative omits a source transition"
+              let outgoing = [pair | Just pair <- next]
+                  expected = Map.findWithDefault [] point originals
+              require (not (null expected) && length expected == length outgoing &&
+                       all (\r -> length [() | (actual,_) <- outgoing, sameEdge r actual] == 1)
+                           expected)
+                ("structured successors do not cover source occurrence " ++ show point)
+              let advance (relation,destination)
+                    | bl (sink relation) =
+                        (destination,ppoint (sink relation),(point+1):stack)
+                    | exit (sink relation) = case stack of
+                        returnPoint:outer -> (destination,returnPoint,outer)
+                        [] -> (destination,-1,[])
+                    | otherwise = (destination,ppoint (sink relation),stack)
+              visit program seen (map advance outgoing ++ pending)
+    present Nothing = False
+    present (Just _) = True
 
 
 
@@ -44,7 +180,8 @@ data MOPState a = MOPState { relational :: [Rel a],
                              calls :: [Id],
                              debug :: Bool,
                              threads :: [(Label, CFG a)],
-                             noConc :: Bool }
+                             noConc :: Bool,
+                             expansionFuel :: Maybe Int }
 
 instance Show (MOPState a) where
   show s = "startLabel= " ++ show (startLabel s) ++ "\n"  ++
@@ -74,7 +211,7 @@ mopStartLabel rel
 instance Initialize (MOPState a) where
   initial = MOPState { relational = [], startLabel = initial, stopLabel = Empty, lastLabel = Empty,
                        loops = [], insideLoop = False, calls = [], debug = False, threads = [],
-                       noConc = True  }
+                       noConc = True, expansionFuel = Nothing }
 
 
 
@@ -93,6 +230,17 @@ mop
 
 mop s
    = do
+     -- Graph construction precedes value analysis and may otherwise expand an
+     -- unsupported recursive call or unconditional cycle forever. This is an
+     -- admission budget for syntax expansion, never an execution-count bound.
+     -- Every recursive arm consumes the same state-threaded budget; restoring
+     -- a continuation must not replenish it.
+     remaining <- gets expansionFuel
+     case remaining of
+       Nothing -> return ()
+       Just n | n > 0 -> modify (\state -> state {expansionFuel = Just (n-1)})
+              | otherwise -> liftIO $ ioError (userError
+                  "CONTROL FLOW UNKNOWN: CFG construction budget exhausted")
      state <- get
      start <- gets startLabel
      stop <- gets stopLabel
@@ -276,12 +424,18 @@ parallel (i1,i2) arg
 
              let lft_labels = labels [] lft
                  rht_labels = labels [] rht
-                 join_labels = intersect lft_labels rht_labels
-             case join_labels of
-                  j:js -> do
-
-                         lft' <- liftIO $ cut False j (normalize lft)
-                         rht' <- liftIO $ cut False j (normalize rht)
+                 -- Reachability in both suffixes does not make a label a
+                 -- common continuation. Factor only an exact boundary reached
+                 -- on every completing path of each arm. The ordinary forward
+                 -- case keeps complete arms if factoring is unavailable;
+                 -- existing loop-exit handling below is unchanged.
+                 continuations =
+                   [(j, leftPrefix, rightPrefix) |
+                     j <- nub (intersect lft_labels rht_labels),
+                     Just leftPrefix <- [prefixBefore j lft],
+                     Just rightPrefix <- [prefixBefore j rht]]
+             case continuations of
+                  (j,lft',rht'):_ -> do
 
                          let lft'' = Seq (Leaf r) lft'
                              rht'' = Seq (Leaf s) rht'

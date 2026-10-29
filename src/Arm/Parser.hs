@@ -31,9 +31,7 @@ import Control.Monad
 ----------------------------------------------------------------------
 -- Local libraries.
 ----------------------------------------------------------------------
-import Arm.BinaryNumber
 import Arm.Instruction
-import qualified Analyzer.LRU as LRU
 import Arm.Operand
 import Arm.Program
 import Arm.RegisterName
@@ -114,95 +112,57 @@ sep c
 ----------------------------------------------------------------------
 -- Parse a 32-bit decimal word.
 ----------------------------------------------------------------------
+-- Parse in mathematical integers first; word-valued instruction operands
+-- admit exactly the unsigned word range and its signed notation.
+pUnsigned :: Integer -> (Char -> Bool) -> Parser Integer
+pUnsigned radix predicate = do
+  ds <- many1 (sat predicate)
+  return (foldl (\n d -> radix*n + toInteger (digitToInt d)) 0 ds)
+
+pNaturalInteger :: Parser Integer
+pNaturalInteger =
+  (do string "0x" +++ string "0X"; pUnsigned 16 isHexDigit)
+  +++ (do string "0b" +++ string "0B"; pUnsigned 2 (`elem` "01"))
+  +++ (do char '0'
+          ds <- many (sat (`elem` ['0'..'7']))
+          return (foldl (\n d -> 8*n + toInteger (digitToInt d)) 0 ds))
+  +++ pUnsigned 10 (`elem` ['0'..'9'])
+
+pSignedInteger :: Parser Integer
+pSignedInteger = (char '-' >> fmap negate pNaturalInteger)
+  +++ (char '+' >> pNaturalInteger) +++ pNaturalInteger
+
+wordOperand :: Integer -> Parser Word32
+wordOperand n
+  | n >= negate (2^31) && n <= toInteger (maxBound :: Word32) = return (fromInteger n)
+  | otherwise = mzero
+
 pWord :: Parser Word32
-pWord
-  = do { x <- digit; return (fromIntegral (digitToInt x)) } `chainl1` return op
-    where
-      op :: Word32 -> Word32 -> Word32
-      m `op` n = 10*m + n
+pWord = pUnsigned 10 (`elem` ['0'..'9']) >>= wordOperand
 
 pIntNeg :: Parser Constant
-pIntNeg
-  = do char '-'
-       Int i <- pInt
-       return (Int (-i))
+pIntNeg = char '-' >> fmap (Int . negate) pNaturalInteger
 
 pWordNeg :: Parser Word32
-pWordNeg
-  = do char '-'
-       w <- pWord
-       return (fromIntegral (-w) :: Word32)
+pWordNeg = char '-' >> pNaturalInteger >>= wordOperand . negate
 
- {-do {char '-'; pWord } `chainl1` return op
-    where
-      op :: Word32 -> Word32 -> Word32
-      m `op` n = 10*m + n-}
+hexDigit :: Parser Char
+hexDigit = sat isHexDigit
 
+hexValue :: Char -> Word32
+hexValue = fromIntegral . digitToInt
 
+pHex' :: Parser Word32
+pHex' = pUnsigned 16 isHexDigit >>= wordOperand
 
-----------------------------------------------------------------------
--- Parse a 32-bit hexadecimal word.
-----------------------------------------------------------------------
-hexDigit
-  = sat isHexDigit
+pHex :: Parser Word32
+pHex = (string "0x" +++ string "0X") >> pHex'
 
--- isHexDigit = (`elem` "0123456789abcdefABCDEF")
+pBinary :: Parser Word32
+pBinary = (string "0b" +++ string "0B") >> pUnsigned 2 (`elem` "01") >>= wordOperand
 
-hexValue '0' = 0
-hexValue '1' = 1
-hexValue '2' = 2
-hexValue '3' = 3
-hexValue '4' = 4
-hexValue '5' = 5
-hexValue '6' = 6
-hexValue '7' = 7
-hexValue '8' = 8
-hexValue '9' = 9
-hexValue 'a' = 10
-hexValue 'b' = 11
-hexValue 'c' = 12
-hexValue 'd' = 13
-hexValue 'e' = 14
-hexValue 'f' = 15
-hexValue 'A' = 10
-hexValue 'B' = 11
-hexValue 'C' = 12
-hexValue 'D' = 13
-hexValue 'E' = 14
-hexValue 'F' = 15
-
-pHex'
-  = do { x <- hexDigit; return (hexValue x) }
-    `chainl1` return op
-  where
-    op :: Word32 -> Word32 -> Word32
-    m `op` n = 16*m + n
-
-pHex
-  = do string "0x"
-       pHex'
-
-
-
-----------------------------------------------------------------------
--- Parse a binary word.
-----------------------------------------------------------------------
-pBinary
-  :: Parser Word32
-
-pBinary
-  = do string "0b"
-       bits <- many (char '0' +++ char '1')
-       let bn = read bits
-       return (binary32ToWord32 bn)
-
-
-
-----------------------------------------------------------------------
--- Parse an integer, either hex or decimal.
-----------------------------------------------------------------------
-pIntegral
-  = pHex +++ pBinary +++ pWord +++ pWordNeg
+pIntegral :: Parser Word32
+pIntegral = pSignedInteger >>= wordOperand
 
 
 
@@ -229,32 +189,34 @@ pAut
 -- base + offset
 pBas :: Parser Operand
 pBas
-  = (do { char '['; (Reg r) <- pReg; csep;  rs <- pRegShift; char ']'; return (BasShift r rs) })
+  = (do { char '['; spaces'; (Reg r) <- pReg; csep;  rs <- pRegShift; spaces'; char ']'; return (BasShift r rs) })
     +++
-    (do { char '['; (Reg r1) <- pReg; csep;  r2 <- pReg; char ']'; return (BasShift r1 r2) })
+    (do { char '['; spaces'; (Reg r1) <- pReg; csep;  r2 <- pReg; spaces'; char ']'; return (BasShift r1 r2) })
     +++
-    (do { char '['; (Reg r) <- pReg; csep;  Rel c <- pRel2; char ']'; return (Bas r (fromIntegral c)) })
+    (do { char '['; spaces'; (Reg r) <- pReg; csep;  Rel c <- pRel2; spaces'; char ']'; return (Bas r c) })
 
 
 -- constant
 pCon :: Parser Operand
 pCon
-  = (do char '#' >> pIntegral >>= \w -> return (Con (fromIntegral w)))
+  = (do char '#' >> pIntegral >>= \w -> return (Con w))
 
 -- relative offset
 pRel2
-   = (do { char '#'; i <- int; return (Rel i) })
+   = (do { char '#'; i <- pSignedInteger; return (Rel i) })
 
 -- indirect
 pInd :: Parser Operand
 pInd
-  = do { char '['; Reg r <- pReg; char ']'; return (Ind r) }
+  = do { char '['; spaces'; Reg r <- pReg; spaces'; char ']'; return (Ind r) }
 
 -- multiple register
 pMrg
   = do char '{'
+       spaces'
        regs <- pMrg'
        regs' <- many (do { spaces'; char ','; spaces'; pMrg' })
+       spaces'
        char '}'
        return (Mrg (foldl (++) [] (regs : regs')))
   where
@@ -264,19 +226,27 @@ pMrg
                 return [canonicalRegister r])
     pRegRange
       = do Reg r1 <- pReg
+           spaces'
            char '-'
+           spaces'
            Reg r2 <- pReg
+           guard (canonicalRegister r1 <= canonicalRegister r2)
            return (enumFromTo (canonicalRegister r1) (canonicalRegister r2))
 
 -- post-indexed
 pPos :: Parser Operand
 pPos
-  = --do { char '['; Reg r <- pReg; char ']'; csep; Con c <- pCon; return (Pos (Ind r) c) }
-    do { char '['; Reg r <- pReg; char ']'; csep; Rel c <- pRel2; return (Pos (Ind r) (fromIntegral c)) }
+  = --do { char '['; spaces'; Reg r <- pReg; spaces'; char ']'; csep; Con c <- pCon; return (Pos (Ind r) c) }
+    do { char '['; spaces'; Reg r <- pReg; spaces'; char ']'; csep; Rel c <- pRel2; return (Pos (Ind r) c) }
 
 -- register
 pReg :: Parser Operand
-pReg
+pReg = do
+  operand <- pRegisterName
+  notFollowedBy (sat (\c -> isAscii c && (isAlphaNum c || c `elem` "_.$")))
+  return operand
+
+pRegisterName
   = (do char 'r'
         i <- nat
         if or [i < 0, i > 15]
@@ -297,7 +267,7 @@ pReg
 
 -- relative offset
 pRel
-   = (do { i <- int; return (Rel i) })
+   = (do { i <- pSignedInteger; return (Rel i) })
 
 -- parse an operand
 pOperand :: Parser Operand
@@ -313,28 +283,28 @@ pRegShift
         string "asl"
         spaces'
         Rel c <- pRel2
-        return (ArithShiftL r (fromIntegral c)))
+        return (ArithShiftL r c))
     +++
     (do Reg r <- pReg
         csep
         string "asr"
         spaces'
         Rel c <- pRel2
-        return (ArithShiftR r (fromIntegral c)))
+        return (ArithShiftR r c))
     +++
     (do Reg r <- pReg
         csep
         string "lsr"
         spaces'
         Rel c <- pRel2
-        return (BinShiftR r (fromIntegral c)))
+        return (BinShiftR r c))
     +++
     (do Reg r <- pReg
         csep
         string "lsl"
         spaces'
         Rel c <- pRel2
-        return (BinShiftL r (fromIntegral c)))
+        return (BinShiftL r c))
     +++
     (do Reg r1 <- pReg
         csep
@@ -376,20 +346,20 @@ p4Ops
 ----------------------------------------------------------------------
 pAdd   = ops3 "add"   Add
 pAnd   = ops3 "and"   And
-pB     = ops1 "b"     B
+pB     = branchOp "b"     B
 pAdr   = ops2 "adr"   Adr
-pBeq   = ops1 "beq"   Beq
-pBgt   = ops1 "bgt"   Bgt
+pBeq   = branchOp "beq"   Beq
+pBgt   = branchOp "bgt"   Bgt
 pBic   = ops3 "bic"   Bic
-pBcc   = ops1 "bcc"   Bcc
-pBl    = ops1 "bl"    Bl
+pBcc   = branchOp "bcc"   Bcc
+pBl    = branchOp "bl"    Bl
 pBx    = ops1 "bx"    Bx
-pBlt   = ops1 "blt"   Blt
-pBne   = ops1 "bne"   Bne
-pBge   = ops1 "bge"   Bge
-pBle   = ops1 "ble"   Ble
-pBls   = ops1 "bls"   Bls
-pBhi   = ops1 "bhi"   Bhi
+pBlt   = branchOp "blt"   Blt
+pBne   = branchOp "bne"   Bne
+pBge   = branchOp "bge"   Bge
+pBle   = branchOp "ble"   Ble
+pBls   = branchOp "bls"   Bls
+pBhi   = branchOp "bhi"   Bhi
 pCmp   = ops2 "cmp"   Cmp
 pEor   = ops3 "eor"   Eor
 pLdmia = ops2 "ldmia" Ldmia
@@ -406,90 +376,30 @@ pStrb  = ops2 "strb"  Strb
 pSub   = ops3 "sub"   Sub
 pRsb   = ops3 "rsb"   Rsb
 pSwi   = ops1 "swi"   Swi
-pSave  = ops1 ".save" Ann1
-pSetFP = ops3 ".setfp" Ann3
-pPad   = ops1 ".pad" Ann1
+pSave  = do
+  string ".save"
+  horizontalSpace
+  operand <- pOperand
+  return (DotProp ".save" [String (show operand)])
+pSetFP = do
+  string ".setfp"
+  horizontalSpace
+  (a,b,c) <- p3Ops
+  return (DotProp ".setfp" (map (String . show) [a,b,c]))
+pPad = do
+  string ".pad"
+  horizontalSpace
+  operand <- pOperand
+  return (DotProp ".pad" [String (show operand)])
 
-pLdrb  = (do
-          string "ldrb"
-          spaces
-          (op1, op2) <- p2Ops
-          char '\t'
-          char '@'
-          char ' '
-          string "zero_extendqisi2"
-          return (Instruction (Ldrb op1 op2)) )
-         +++
-         (do
-          string "ldrb"
-          spaces
-          (op1, op2) <- p2Ops
-          return (Instruction (Ldrb op1 op2)) )
-
-pStrh  = do
-         string "strh"
-         spaces
-         (op1, op2) <- p2Ops
-         spaces'
-         char '@'
-         spaces'
-         string "movhi"
-         return (Instruction (Strh op1 op2))
-
-
-pLdrh   = (do i <- (ops2 "ldrh"   Ldrh)
-              char '\t'
-              char '@'
-              char ' '
-              string "movhi"
-              return i)
-          +++
-          ops2 "ldrh"   Ldrh
-
-pMov   = (do i <- (ops2 "mov"   Mov)
-             char '\t'
-             char '@'
-             char ' '
-             string "movhi"
-             return i)
-         +++
-         (ops2' "mov"   Mov)
-         +++
-         (ops2 "mov"   Mov)
-         +++
-         (ops2 "movlt"   Movlt)
-         +++
-         (ops2 "movne"   Movne)
-         +++
-         (ops2 "moveq"   Moveq)
-         +++
-         (ops2 "movls"   Movls)
-         +++
-         (ops2 "movhi"   Movhi)
-         +++
-         (ops2 "movge"   Movge)
-         +++
-         (ops2 "movcs"   Movcs)
-         +++
-         (ops2 "movcc"   Movcc)
-
-pLdr   = (do i <- (ops2 "ldr"   Ldr)
-             char '\t'
-             char '@'
-             char ' '
-             string "float"
-             return i)
-         +++
-         (ops2 "ldr"   Ldr)
-
-pStr   = (do i <- (ops2 "str"   Str)
-             char '\t'
-             char '@'
-             char ' '
-             string "float"
-             return i)
-         +++
-         (ops2 "str"   Str)
+pLdrb = ops2 "ldrb" Ldrb
+pStrh = ops2 "strh" Strh
+pLdrh = ops2 "ldrh" Ldrh
+pLdr = ops2 "ldr" Ldr
+pStr = ops2 "str" Str
+pMov = ops2 "mov" Mov +++ ops2 "movlt" Movlt +++ ops2 "movne" Movne
+  +++ ops2 "moveq" Moveq +++ ops2 "movls" Movls +++ ops2 "movhi" Movhi
+  +++ ops2 "movge" Movge +++ ops2 "movcs" Movcs +++ ops2 "movcc" Movcc
 
 ----------------------------------------------------------------------
 -- Instruction meta-parsers.
@@ -500,24 +410,29 @@ pStr   = (do i <- (ops2 "str"   Str)
 ops1 name instr
   = do
     string name
-    spaces
+    horizontalSpace
     op1 <- pOperand
     return (Instruction (instr op1))
 
+-- Direct branches have symbol/relative operands; a symbol named r1 or sp
+-- must not be reinterpreted as a register operand.
+branchOp name instr = do
+  string name
+  horizontalSpace
+  operand <- pRel +++ pBranchLabel2
+  return (Instruction (instr operand))
+
 -- instruction with two operands
 ops2 name instr
-  = do { string name; spaces; (op1, op2) <- p2Ops; return (Instruction (instr op1 op2)) }
-
-ops2' name instr
-  = do { string name; spaces; (op1, op2,_,_) <- p4Ops ; return (Instruction (instr op1 op2)) }
+  = do { string name; horizontalSpace; (op1, op2) <- p2Ops; return (Instruction (instr op1 op2)) }
 
 -- instruction with three operands
 ops3 name instr
-  = do { string name; spaces; (op1, op2, op3) <- p3Ops; return (Instruction (instr op1 op2 op3)) }
+  = do { string name; horizontalSpace; (op1, op2, op3) <- p3Ops; return (Instruction (instr op1 op2 op3)) }
 
 -- instruction with three operands
 ops4 name instr
-  = do { string name; spaces; (op1, op2, op3,op4) <- p4Ops; return (Instruction (instr op1 op2 op3 op4)) }
+  = do { string name; horizontalSpace; (op1, op2, op3,op4) <- p4Ops; return (Instruction (instr op1 op2 op3 op4)) }
 
 
 ----------------------------------------------------------------------
@@ -530,60 +445,28 @@ pInstr
          +++ pMul +++ pOrr +++ pStr   +++ pStrb  +++ pSub  +++ pSwi +++ pBhi
          +++ pLdmfd +++ pStmfd +++ pStmia +++ pRsb +++ pAdr +++ pSMul  +++ pStrh +++
          pLdrh +++ pLdrsh +++ pLdrls
-         +++ pSave +++ pSetFP +++ pPad
+
 
 
 
 ----------------------------------------------------------------------
 -- Parse a label.
 ----------------------------------------------------------------------
-pLabel
-  = (do l1 <- many1 letter
-        char '.'
-        l2 <- many1 digit
-        char ':'
-        return (Symbol (l1 ++ "." ++ l2)))
-    +++
-    (do l <- pLabel'
-        char ':'
-        return (Symbol l) )
-    +++
-    (do char '.'
-        l <- pLabel'
-        char ':'
-        return (Symbol ("." ++ l)))
+pSourceSymbol :: Parser String
+pSourceSymbol = do
+  first <- sat (\c -> isAscii c && (isAlpha c || c `elem` "_.$"))
+  rest <- many (sat (\c -> isAscii c && (isAlphaNum c || c `elem` "_.$")))
+  return (first:rest)
 
+pLabel = do name <- pSourceSymbol; char ':'; return (Symbol name)
 
-pBranchLabel2
-  = (do l1 <- many1 letter
-        char '_'
-        l2 <- many1 letter
-        char '_'
-        l3 <- many1 letter
-        return (Lab (l1 ++ "_" ++ l2 ++ "_" ++ l3)))
-    +++
-    (do l1 <- many1 letter
-        char '_'
-        l2 <- many1 letter
-        return (Lab (l1 ++ "_" ++ l2)))
-    +++
-    (do l <- pLabel'
-        return (Lab l))
-    +++
-    (do char '.'
-        l <- pLabel'
-        char '+'
-        offset <- int
-        return (LabRel ("." ++ l) offset))
-    +++
-    (do char '.'
-        l <- pLabel'
-        return (Lab ("." ++ l)))
+pBranchLabel2 = do
+  name <- pSourceSymbol
+  (do char '+'; offset <- pSignedInteger; return (LabRel name offset))
+    +++ (do char '-'; offset <- pNaturalInteger; return (LabRel name (-offset)))
+    +++ return (Lab name)
 
-
-
-pLabel'
-  = do { xs <- many1 label; return xs }
+pLabel' = pSourceSymbol
 
 
 
@@ -607,89 +490,68 @@ optional p
 ----------------------------------------------------------------------
 -- Parse various constants for the data segment.
 ----------------------------------------------------------------------
-pInt
-  = int >>= (return . Int)
+pInt = fmap Int pSignedInteger
 
-pChar
-  = do char '\''
-       c <- sat (\_ -> True)
-       char '\''
-       return (Int (toInteger (fromEnum c)))
+-- The source language uses ASCII text and explicit byte escapes. Reading a
+-- UTF-8 source character and emitting its Unicode value as one byte would
+-- change its bytes. Unknown and out-of-range escapes are unsupported too.
+pEscapedByte :: Parser Char
+pEscapedByte = do
+  char '\\'
+  (do c <- sat (`elem` "bfnrt\\\"'")
+      return (case c of
+        'b' -> '\b'; 'f' -> '\f'; 'n' -> '\n'
+        'r' -> '\r'; 't' -> '\t'; _ -> c))
+    +++ (do char 'x' +++ char 'X'
+            value <- pUnsigned 16 isHexDigit
+            if value <= 255 then return (chr (fromInteger value)) else mzero)
+    -- GNU as consumes decimal digits even in these base-eight escapes:
+    -- \008 is a single backspace byte, not NUL followed by the digit 8.
+    +++ (do first <- sat (`elem` ['0'..'9'])
+            rest <- atMost 2 (sat (`elem` ['0'..'9']))
+            let value = foldl (\n d -> 8*n + digitToInt d) 0 (first:rest)
+            if value <= 255 then return (chr value) else mzero)
+  where
+    atMost 0 _ = return []
+    atMost n parser = (do c <- parser; cs <- atMost (n-1) parser; return (c:cs))
+      +++ return []
 
-pString
-  = do char '"'
-       s <- many (sat (\c -> c /= '"'))
-       char '"'
-       return (String s)
+pQuotedByte quote = pEscapedByte +++ sat
+  (\c -> c /= quote && c /= '\\' && c /= '\n' && c /= '\r' && ord c <= 127)
 
-pArray
-  = do string "array"
-       spaces'
-       n <- int
-       spaces'
-       c <- pData
-       return (Array (fromIntegral n) c)
+pChar = do
+  char '\''
+  value <- pQuotedByte '\''
+  char '\''
+  return (Int (toInteger (ord value)))
 
+pString = do
+  char '"'
+  bytes <- many (pQuotedByte '"')
+  char '"'
+  return (String bytes)
 
+pArray = do
+  string "array"
+  horizontalSpace
+  n <- pNaturalInteger
+  guard (n <= toInteger (maxBound :: Word32))
+  horizontalSpace
+  value <- pData
+  return (Array (fromInteger n) value)
 
-----------------------------------------------------------------------
--- Parse a single constant.
-----------------------------------------------------------------------
+-- Bare directive expressions are preserved for the layout resolver to admit
+-- or diagnose. They are never converted to a fabricated zero initializer.
+pData = pString +++ pBareData
 
+pBareData = pChar +++ pArray
+  +++ (do n <- pSignedInteger
+          return (if n >= 0 && n <= toInteger (maxBound :: Word32)
+                    then Word (fromInteger n) else Int n))
+  +++ (do expression <- many1 (sat (\c -> not (isSpace c) && c `notElem` ",;@\"'"))
+          return (String expression))
 
-dataSep = do { char '.' ; return () } +++ do { char ',' ; return () }
-
-pData
-  = (do w <- pIntegral
-        return (Word w))
-    +++ pInt
-    +++ pChar
-    +++ pString
-    +++ pArray
-    +++ (do c1 <- many1 letter
-            char '.'
-            c2 <- many1 digit
-            return (String (c1 ++ "." ++ c2)))
-    +++ (do c <- many1 label
-            return (String c))
-    +++ (do char '.'
-            string "text"
-            char '.'
-            c <- many1 label
-            return (String (".text." ++ c)))
-    +++ (do char '.'
-            string "note"
-            char '.'
-            c <- many1 label
-            return (String (".node." ++ c)))
-    +++ (do char '.'
-            char '-'
-            c <- many1 label
-            return (String (".-" ++ c)))
-    +++ (do char '%'
-            c <- many1 label
-            return (String ("%" ++ c)))
-    +++ (do char '.'
-            c1 <- many1 alphanum
-            char '-'
-            char '.'
-            c2 <- many1 alphanum
-            return (String ("." ++ c1 ++ "-." ++ c2)))
-    +++ (do char '.'
-            c <- many1 label
-            return (String ("." ++ c)))
-    +++ (do return (String "empty"))
-
-----------------------------------------------------------------------
--- Parse a list of constants
-----------------------------------------------------------------------
-pDataList
-  = (do c <- pData
-        csep
-        cs <- pDataList
-        return (c : cs))
-    +++ (do c <- pData
-            return [c])
+pDataList = pData `sepby` csep
 
 pGenericList p sep
   = (do c <- p
@@ -804,7 +666,11 @@ pHeaderLine
   = do spaces'
        label <- pHeaderProp
        spaces'
-       cs    <- pDataList
+       cs    <- if label `elem` [".ascii", ".asciz", ".string"]
+                  then pString `sepby1` csep
+                  else if label `elem` [".word", ".long", ".short", ".hword", ".byte"]
+                    then pBareData `sepby1` csep
+                    else pDataList
        return (DotProp label cs)
 
 {-pHeaderProp
@@ -812,117 +678,42 @@ pHeaderLine
        l <- pLabel'
        return ("." ++ l)-}
 
-pHeaderProp
-   = (do l <- string ".file"
-         return l)
-     +++
-     (do l <- string ".text"
-         return l)
-     +++
-     (do l <- string ".data"
-         return l)
-     +++
-     (do l <- string ".align"
-         return l)
-     +++
-     (do l <- string ".global"
-         return l)
-     +++
-     (do l <- string ".type"
-         return l)
-     +++
-     (do l <- string ".size"
-         return l)
-     +++
-     (do l <- string ".ident"
-         return l)
-     +++
-     (do l <- string ".section"
-         return l)
-     +++
-     (do l <- string ".ascii"
-         return l)
-     +++
-     (do l <- string ".word"
-         return l)
-     +++
-     (do l <- string ".short"
-         return l)
-     +++
-     (do l <- string ".comm"
-         return l)
-     +++
-     (do l <- string ".space"
-         return l)
-     +++
-     (do l <- string ".byte"
-         return l)
-     +++
-     (do l <- string ".local"
-         return l)
-     +++
-     (do l <- string ".p2align"
-         return l)
-     +++
-     (do l <- string ".bss"
-         return l)
-     +++
-     (do l <- string ".weak"
-         return l)
-     +++
-     (do l <- string ".uleb128"
-         return l)
-     +++
-     (do l <- string ".arch"
-         return l)
-     +++
-     (do l <- string ".fpu"
-         return l)
-     +++
-     (do l <- string ".eabi_attribute"
-         return l)
-     +++
-     (do l <- string ".fnstart"
-         return l)
-     +++
-     (do l <- string ".personality"
-         return l)
-     +++
-     (do l <- string ".handlerdata"
-         return l)
-     +++
-     (do l <- string ".fnend"
-         return l)
-     +++
-     (do l <- string ".cantunwind"
-         return l)
-     +++
-     (do a <- pLabel'
-         char ' '
-         l <- string "="
-         char ' '
-         b <- pLabel'
-         return (a ++ l ++ b))
+pHeaderProp = do
+  char '.'
+  name <- many1 (sat (\c -> isAscii c && (isAlphaNum c || c == '_')))
+  return ('.':name)
+
 ----------------------------------------------------------------------
 -- Parse a single program file element.
 ----------------------------------------------------------------------
-pProgElem
-  = do spaces'
-       elem <- (pNl
-                +++ pHeader
-                +++ pSection
-                )
-       return elem
+horizontalSpace :: Parser ()
+horizontalSpace = many1 (char ' ' +++ char '\t') >> return ()
 
+-- Statements, not heuristic sections, determine source order. A label may
+-- precede a statement on the same line. ARM-style @ comments and semicolon
+-- statement separators are recognized only outside quoted strings.
+pSourceComment :: Parser ParseElement
+pSourceComment = char '@' >> many (sat (/= '\n')) >> return Comment
 
+pStatementEnd :: Parser ()
+pStatementEnd = do
+  spaces'
+  (char ';' >> return ()) +++ (pSourceComment >> return ())
+    +++ (pNl >> return ()) +++ eof
 
-----------------------------------------------------------------------
--- Parse an entire program.
-----------------------------------------------------------------------
+pProgElem = do
+  spaces'
+  pNl +++ pSourceComment +++ pLabel
+    +++ (do element <- pSave +++ pSetFP +++ pPad +++ pHeaderLine +++ pInstr
+            pStatementEnd
+            return element)
+
 pProgram :: Parser [ParseElement]
+pProgram = do
+  elements <- many pProgElem
+  spaces'
+  return elements
 
-pProgram
-  = do { elems <- many pProgElem; return elems }
 
 
 ----------------------------------------------------------------------

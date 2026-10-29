@@ -4,12 +4,15 @@ import Control.Exception (SomeException, displayException, evaluate, try)
 import Control.Monad (forM_, unless)
 import qualified Data.Array as Array
 import Data.Int (Int32)
-import Data.List (isInfixOf)
+import Data.Foldable (toList)
+import Data.List (elemIndex, isInfixOf, permutations, subsequences)
 import qualified Data.Map as Map
+import qualified Data.Sequence as Seq
 import Data.Word (Word32)
 
 import Analyzer.ARM5StagePipeline (memoryInstr_)
 import Analyzer.Lattice (Lattice(..))
+import Analyzer.LRU (L1Box(..), OpCode(..))
 import Analyzer.PipelineModel (WCET)
 import Analyzer.ValueAbstraction (Value(..), Control(..))
 import Arm.Instruction
@@ -182,6 +185,55 @@ testMemoryJoin = do
   expectUnknown "different memory bounds cannot be truncated during join" $
     forceMemory (return (merge initialized differentBounds))
 
+-- The concrete cache here is an independent youngest-first list. A must
+-- element constrains promised residents and upper age bounds; absence of a
+-- promise says nothing about concrete absence. A modeled miss is therefore
+-- a timing choice, not a cache-membership theorem.
+testInstructionCacheResidency :: IO ()
+testInstructionCacheResidency = do
+  let empty = bottom :: Memory
+      image = empty {must = must empty Array.//
+        [(address,OpCode (fromIntegral address)) | address <- [0..3]]}
+      concreteCache order = image {mustL1 = L1Box (Seq.fromList
+        (map (\address -> [(address,must image Array.! address)]) order ++
+         replicate (1024 - length order) []))}
+      residents memory =
+        let L1Box cache = mustL1 memory
+        in [(address,age) | (age,line) <- zip [0..] (toList cache),
+                           (address,_) <- line]
+      containsCache memory order =
+        all (\(address,age) -> maybe False (<= age) (elemIndex address order))
+          (residents memory)
+      warm = concreteCache [0]
+      uncertain = join image warm
+  (coldClass,_,_) <- readMemInstrWord image 0
+  (warmClass,_,_) <- readMemInstrWord warm 0
+  (joinedClass,_,_) <- readMemInstrWord uncertain 0
+  check "absence of a must guarantee uses the modeled miss treatment"
+    (fst coldClass == MR2 && fst joinedClass == MR2)
+  check "a must promise proves a hit" (fst warmClass == HR1)
+  check "an empty must state includes both empty and resident concrete caches"
+    (containsCache uncertain [] && containsCache uncertain [0])
+  (_,_,accessed) <- readMemInstrWord uncertain 0
+  (accessedClass,_,_) <- readMemInstrWord accessed 0
+  check "the actual fetch establishes its must-residency guarantee"
+    (fst accessedClass == HR1)
+  (_,written) <- writeMemInstrWord image 4 (OpCode 1)
+  (writtenClass,_,_) <- readMemInstrWord written 4
+  check "instruction writes update the must cache" (fst writtenClass == HR1)
+  let orders = concatMap permutations (subsequences [0,1,2])
+  forM_ orders $ \left -> forM_ orders $ \right -> do
+    let merged = join (concreteCache left) (concreteCache right)
+        description = "instruction cache join " ++ show (left,right)
+    check (description ++ " excludes a concrete input")
+      (containsCache merged left && containsCache merged right)
+    forM_ [0..3] $ \address -> do
+      (classification,_,updated) <- readMemInstrWord merged (4 * address)
+      check (description ++ " claims a hit without a concrete guarantee at " ++ show address)
+        (fst classification /= HR1 || all (address `elem`) [left,right])
+      check (description ++ " excludes a concrete LRU update at " ++ show address)
+        (all (containsCache updated . (address :) . filter (/= address)) [left,right])
+
 memoryStep :: Instruction -> Task -> Map.Map RegisterName Value -> IO Task
 memoryStep instruction before stub = do
   result <- memoryInstr_ (emptyCost :: WCET) before {taskInstr = instruction} stub
@@ -344,6 +396,7 @@ runMemoryTests = do
   testAddressValidation
   testUnsupportedValues
   testMemoryJoin
+  testInstructionCacheResidency
   testStoreReloadAliases
   testAddressedInstructions
   testMultipleTransfers

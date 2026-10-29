@@ -1,0 +1,912 @@
+
+src/Analyzer/Stack.hs:4:1: warning: [GHC-94817] [-Wtabs]
+    Tab character found here, and in one further location.
+    Suggested fix: Please use spaces instead.
+  |
+4 |               --listToStack, isElement, mapStack, reverseStack,
+  | ^^^^^^^^
+
+src/Analyzer/Stack.hs:27:16: warning: [GHC-63394] [-Wx-partial]
+    In the use of ‘head’
+    (imported from Data.List, but defined in GHC.List):
+    "This is a partial function, it throws an error on empty lists. Use pattern matching or Data.List.uncons instead. Consider refactoring to use Data.List.NonEmpty."
+   |
+27 | top          = head   . stackToList
+   |                ^^^^
+
+src/Arm/BinaryNumber.hs:124:10: warning: [GHC-06201] [-Wmissing-methods]
+    • No explicit implementation for
+        (either ‘rotate’ or (‘rotateL’ and ‘rotateR’)),
+        ‘bitSizeMaybe’, and ‘popCount’
+    • In the instance declaration for ‘Bits Binary32’
+    |
+124 | instance Bits Binary32 where
+    |          ^^^^^^^^^^^^^
+
+src/Arm/ParseLib.hs:56:4: warning: [GHC-22705] [-Wnoncanonical-monad-instances]
+    Noncanonical ‘return’ definition detected
+    in the instance declaration for ‘Monad Parser’.
+    ‘return’ will eventually be removed in favour of ‘pure’
+    Suggested fix:
+      Either remove definition for ‘return’ (recommended) or define as ‘return = pure’
+      See also: https://gitlab.haskell.org/ghc/ghc/-/wikis/proposal/monad-of-no-return
+   |
+56 |    return v        = P (\inp -> [(v,inp)])
+   |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/Analyzer/Certificate.hs:122:10: warning: [GHC-06201] [-Wmissing-methods]
+    • No explicit implementation for
+        ‘*’, ‘abs’, ‘signum’, and (either ‘negate’ or ‘-’)
+    • In the instance declaration for ‘Num Loop’
+    |
+122 | instance Num Loop where
+    |          ^^^^^^^^
+
+src/Analyzer/Certificate.hs:137:10: warning: [GHC-06201] [-Wmissing-methods]
+    • No explicit implementation for
+        either ‘compare’ or ‘<=’
+    • In the instance declaration for ‘Ord Loop’
+    |
+137 | instance Ord Loop where
+    |          ^^^^^^^^
+
+src/Arm/Pipeline.hs:44:10: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘Ord (PState a)’ matches
+        instance (Eq a, Ord a, Cost a, Show a) => Ord (PState a)
+          -- Defined at src/Arm/Pipeline.hs:198:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the instance declaration for ‘Lattice (Pipeline a)’
+   |
+44 | instance (Eq a, Ord (PState a), Show (PState a)) => Lattice (Pipeline a) where
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/Arm/CPU.hs:76:10: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘Ord (PState a)’ matches
+        instance (Eq a, Ord a, Cost a, Show a) => Ord (PState a)
+          -- Defined at src/Arm/Pipeline.hs:198:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the instance declaration for ‘Lattice (CPU a)’
+   |
+76 | instance (Show a, Ord a, Eq a, Cost a, Ord (PState a), Show (PState a)) => Lattice (CPU a) where
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/Arm/CPU.hs:116:10: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘Ord (PState a)’ matches
+        instance (Eq a, Ord a, Cost a, Show a) => Ord (PState a)
+          -- Defined at src/Arm/Pipeline.hs:198:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the instance declaration for ‘Lattice (Core a)’
+    |
+116 | instance (Show a, Ord a, Eq a, Cost a, Ord (PState a), Show (PState a)) => Lattice (Core a) where
+    |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/Arm/CPU.hs:130:10: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘Ord (PState a)’ matches
+        instance (Eq a, Ord a, Cost a, Show a) => Ord (PState a)
+          -- Defined at src/Arm/Pipeline.hs:198:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the instance declaration for ‘Ord (Core a)’
+    |
+130 | instance (Show a, Ord a, Eq a, Ord (PState a),  Cost a) => Ord (Core a) where
+    |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/Analyzer/Container.hs:60:10: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘Lattice (CPU a)’ matches
+        instance (Show a, Ord a, Eq a, Cost a, Ord (PState a),
+                  Show (PState a)) =>
+                 Lattice (CPU a)
+          -- Defined at src/Arm/CPU.hs:76:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the instance declaration for
+        ‘Container (Invs (CPU a)) (CPU a)’
+   |
+60 | instance (Lattice (CPU a), Show a, Eq a, Cost a) =>
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interleavings.hs:51:39: warning: [GHC-63394] [-Wx-partial]
+    In the use of ‘head’
+    (imported from Prelude, but defined in GHC.List):
+    "This is a partial function, it throws an error on empty lists. Use pattern matching or Data.List.uncons instead. Consider refactoring to use Data.List.NonEmpty."
+   |
+51 |        let entry = (ipoint . source) (head thread)
+   |                                       ^^^^
+
+src/Analyzer/Chaotic.hs:62:7: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘Show (Core a)’ matches
+        instance (Show a, Show (PState a)) => Show (Core a)
+          -- Defined at src/Arm/CPU.hs:64:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        chaotic :: (Show a,
+                    Eq a,
+                    Cost a,
+                    Ord a,
+                    Transition r,
+                    Show (Core a)) =>
+                   r -> Invs (CPU a) -> ACC -> (CPU a) -> IO (Invs (CPU a))
+   |
+62 |    :: (Show a, Eq a, Cost a, Ord a, Transition r, Show (Core a)) => r
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/ProgramFlow.hs:138:10: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘Show (Node (CPU a))’ matches
+        instance Show a => Show (Node a)
+          -- Defined at src/Analyzer/ScreenPrinter.hs:170:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the instance declaration for ‘Iterable (St (CPU a))’
+    |
+138 | instance (Show a,  Eq a, Cost a, Ord a, Show (Node (CPU a) )) =>
+    |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:62:10: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘Show (Core a)’ matches
+        instance (Show a, Show (PState a)) => Show (Core a)
+          -- Defined at src/Arm/CPU.hs:64:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the instance declaration for ‘Abstractable (CPU a)’
+   |
+62 | instance (Show a, Eq a, Ord a, Cost a, Show (Core a)) => Abstractable (CPU a) where
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/Analyzer/Interpreter.hs:78:7: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘Abstractable (CPU a)’ matches
+        instance (Show a, Eq a, Ord a, Cost a, Show (Core a)) =>
+                 Abstractable (CPU a)
+          -- Defined at src/Analyzer/Interpreter.hs:62:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        transf :: (Show a,
+                   Cost a,
+                   Eq a,
+                   Ord a,
+                   FiveStagePipeline a,
+                   Abstractable (CPU a)) =>
+                  ACC -> (Rel (St (CPU a))) -> (RelAbs (St (CPU a)))
+   |
+78 |    :: (Show a, Cost a, Eq a, Ord a, FiveStagePipeline a, Abstractable (CPU a))
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:78:7: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined at src/Analyzer/ARM5StagePipeline.hs:300:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        transf :: (Show a,
+                   Cost a,
+                   Eq a,
+                   Ord a,
+                   FiveStagePipeline a,
+                   Abstractable (CPU a)) =>
+                  ACC -> (Rel (St (CPU a))) -> (RelAbs (St (CPU a)))
+   |
+78 |    :: (Show a, Cost a, Eq a, Ord a, FiveStagePipeline a, Abstractable (CPU a))
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:137:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined at src/Analyzer/ARM5StagePipeline.hs:300:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        simulateAlternatives :: (Show a, Ord a, FiveStagePipeline a) =>
+                                Rel (St (CPU a)) -> [CPU a] -> IO [PipelineExecution a]
+    |
+137 |   :: (Show a, Ord a, FiveStagePipeline a)
+    |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:175:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined at src/Analyzer/ARM5StagePipeline.hs:300:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        transfFrontiers :: (Show a, Ord a, FiveStagePipeline a) =>
+                           Rel (St (CPU a)) -> [St (CPU a)] -> IO [FrontierTransfer a]
+    |
+175 |   :: (Show a, Ord a, FiveStagePipeline a)
+    |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:184:7: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined at src/Analyzer/ARM5StagePipeline.hs:300:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        transfFrontier :: (Show a, Cost a, Ord a, FiveStagePipeline a) =>
+                          Rel (St (CPU a)) -> St (CPU a) -> IO (FrontierTransfer a)
+    |
+184 |    :: (Show a, Cost a, Ord a, FiveStagePipeline a)
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:193:7: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined at src/Analyzer/ARM5StagePipeline.hs:300:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        transfFrontierBounded :: (Show a,
+                                  Cost a,
+                                  Ord a,
+                                  FiveStagePipeline a) =>
+                                 Int -> Rel (St (CPU a)) -> St (CPU a) -> IO (FrontierTransfer a)
+    |
+193 |    :: (Show a, Cost a, Ord a, FiveStagePipeline a)
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:203:7: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined at src/Analyzer/ARM5StagePipeline.hs:300:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        transfFrontierAlternatives :: (Show a,
+                                       Ord a,
+                                       FiveStagePipeline a) =>
+                                      Rel (St (CPU a)) -> St (CPU a) -> IO [FrontierTransfer a]
+    |
+203 |    :: (Show a, Ord a, FiveStagePipeline a)
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:208:7: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined at src/Analyzer/ARM5StagePipeline.hs:300:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        transfFrontierAlternativesBounded :: (Show a,
+                                              Ord a,
+                                              FiveStagePipeline a) =>
+                                             Int
+                                             -> Rel (St (CPU a))
+                                                -> St (CPU a) -> IO [FrontierTransfer a]
+    |
+208 |    :: (Show a, Ord a, FiveStagePipeline a)
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:213:7: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined at src/Analyzer/ARM5StagePipeline.hs:300:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        transfFrontierUsing :: (Show a,
+                                Cost a,
+                                Ord a,
+                                FiveStagePipeline a) =>
+                               Maybe Int
+                               -> Rel (St (CPU a)) -> St (CPU a) -> IO [FrontierTransfer a]
+    |
+213 |    :: (Show a, Cost a, Ord a, FiveStagePipeline a)
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:265:7: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined at src/Analyzer/ARM5StagePipeline.hs:300:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        simulate :: (Show a, Eq a, FiveStagePipeline a, Ord a) =>
+                    StateT (SimContext a) IO (CPU a)
+    |
+265 |    :: (Show a, Eq a, FiveStagePipeline a, Ord a) =>
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:275:7: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined at src/Analyzer/ARM5StagePipeline.hs:300:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        simulateLive :: (Show a, Ord a, FiveStagePipeline a) =>
+                        StateT (SimContext a) IO (PipelineExecution a)
+    |
+275 |    :: (Show a, Ord a, FiveStagePipeline a)
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:280:7: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined at src/Analyzer/ARM5StagePipeline.hs:300:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        simulateLiveUsing :: (Show a, Ord a, FiveStagePipeline a) =>
+                             Maybe Int -> StateT (SimContext a) IO (PipelineExecution a)
+    |
+280 |    :: (Show a, Ord a, FiveStagePipeline a)
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:287:7: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined at src/Analyzer/ARM5StagePipeline.hs:300:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        simulateLiveAlternativesUsing :: (Show a,
+                                          Ord a,
+                                          FiveStagePipeline a) =>
+                                         Maybe Int -> StateT (SimContext a) IO [PipelineExecution a]
+    |
+287 |    :: (Show a, Ord a, FiveStagePipeline a)
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:315:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined at src/Analyzer/ARM5StagePipeline.hs:300:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        completeAlternatives :: (Show a, Ord a, FiveStagePipeline a) =>
+                                Maybe Int
+                                -> Rel (St (CPU a))
+                                   -> InstructionOccurrence
+                                      -> Instruction -> PState a -> StateT Int IO [(Task, PState a)]
+    |
+315 |   :: (Show a, Ord a, FiveStagePipeline a)
+    |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:454:5: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined at src/Analyzer/ARM5StagePipeline.hs:300:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        squash :: (FiveStagePipeline a, Show a, Ord a) =>
+                  InstructionOccurrence
+                  -> Instruction
+                     -> PState a -> StateT (SimContext a) IO (Task, PState a)
+    |
+454 |  :: (FiveStagePipeline a, Show a, Ord a) => InstructionOccurrence
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Interpreter.hs:462:5: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined at src/Analyzer/ARM5StagePipeline.hs:300:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        squashUsing :: (FiveStagePipeline a, Show a, Ord a) =>
+                       Maybe Int
+                       -> InstructionOccurrence
+                          -> Instruction
+                             -> PState a -> StateT (SimContext a) IO (Task, PState a)
+    |
+462 |  :: (FiveStagePipeline a, Show a, Ord a) => Maybe Int -> InstructionOccurrence
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Frontier.hs:42:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined at src/Analyzer/ARM5StagePipeline.hs:300:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        explore :: (Show a,
+                    Cost a,
+                    Ord a,
+                    Binary a,
+                    FiveStagePipeline a) =>
+                   Int -> IR.CFG (St (CPU a)) -> St (CPU a) -> IO (St (CPU a))
+   |
+42 |   :: (Show a, Cost a, Ord a, Binary a, FiveStagePipeline a)
+   |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Frontier.hs:47:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined at src/Analyzer/ARM5StagePipeline.hs:300:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        exploreWithTiming :: (Show a,
+                              Cost a,
+                              Ord a,
+                              Binary a,
+                              FiveStagePipeline a) =>
+                             Int
+                             -> IR.CFG (St (CPU a))
+                                -> St (CPU a) -> IO (St (CPU a), TimingEvidence)
+   |
+47 |   :: (Show a, Cost a, Ord a, Binary a, FiveStagePipeline a)
+   |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Frontier.hs:56:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined at src/Analyzer/ARM5StagePipeline.hs:300:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        exploreAlternatives :: (Show a,
+                                Cost a,
+                                Ord a,
+                                Binary a,
+                                FiveStagePipeline a) =>
+                               Int -> IR.CFG (St (CPU a)) -> [St (CPU a)] -> IO (St (CPU a))
+   |
+56 |   :: (Show a, Cost a, Ord a, Binary a, FiveStagePipeline a)
+   |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Frontier.hs:64:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined at src/Analyzer/ARM5StagePipeline.hs:300:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        exploreAlternativesWithTiming :: (Show a,
+                                          Cost a,
+                                          Ord a,
+                                          Binary a,
+                                          FiveStagePipeline a) =>
+                                         Int
+                                         -> IR.CFG (St (CPU a))
+                                            -> [St (CPU a)] -> IO (St (CPU a), TimingEvidence)
+   |
+64 |   :: (Show a, Cost a, Ord a, Binary a, FiveStagePipeline a)
+   |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/ForSyDe/Backend/GraphML/Ppr.hs:196:1: warning: [GHC-94817] [-Wtabs]
+    Tab character found here, and in one further location.
+    Suggested fix: Please use spaces instead.
+    |
+196 |                    text "<y:BendStyle smoothed=\"false\"/>"
+    | ^^^^^^^^
+
+src/Analyzer/GraphMLBackend.hs:116:57: warning: [GHC-63394] [-Wx-partial]
+    In the use of ‘head’
+    (imported from Prelude, but defined in GHC.List):
+    "This is a partial function, it throws an error on empty lists. Use pattern matching or Data.List.uncons instead. Consider refactoring to use Data.List.NonEmpty."
+    |
+116 |                                          (a', id) = if  head s == '.' && p == "main"
+    |                                                         ^^^^
+
+src/Analyzer/GraphMLBackend.hs:208:50: warning: [GHC-63394] [-Wx-partial]
+    In the use of ‘head’
+    (imported from Prelude, but defined in GHC.List):
+    "This is a partial function, it throws an error on empty lists. Use pattern matching or Data.List.uncons instead. Consider refactoring to use Data.List.NonEmpty."
+    |
+208 |                                   (a', id) = if  head s == '.' && p == "main"
+    |                                                  ^^^^
+
+src/Analyzer/Compiler.hs:58:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘Show (Core a)’ matches
+        instance (Show a, Show (PState a)) => Show (Core a)
+          -- Defined at src/Arm/CPU.hs:64:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        generator :: (Show a,
+                      Cost a,
+                      Ord a,
+                      FiveStagePipeline a,
+                      Show (Node (CPU a)),
+                      Show (Core a)) =>
+                     ACC
+                     -> (St (CPU a) -> IO (St (CPU a)))
+                        -> CFG (St (CPU a)) -> FunTraces (St (CPU a))
+   |
+58 |   :: (Show a, Cost a,  Ord a, FiveStagePipeline a, Show (Node (CPU a)), Show (Core a)) => ACC
+   |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Compiler.hs:58:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘Show (Node (CPU a))’ matches
+        instance Show a => Show (Node a)
+          -- Defined at src/Analyzer/ScreenPrinter.hs:170:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        generator :: (Show a,
+                      Cost a,
+                      Ord a,
+                      FiveStagePipeline a,
+                      Show (Node (CPU a)),
+                      Show (Core a)) =>
+                     ACC
+                     -> (St (CPU a) -> IO (St (CPU a)))
+                        -> CFG (St (CPU a)) -> FunTraces (St (CPU a))
+   |
+58 |   :: (Show a, Cost a,  Ord a, FiveStagePipeline a, Show (Node (CPU a)), Show (Core a)) => ACC
+   |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Compiler.hs:58:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined at src/Analyzer/ARM5StagePipeline.hs:300:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        generator :: (Show a,
+                      Cost a,
+                      Ord a,
+                      FiveStagePipeline a,
+                      Show (Node (CPU a)),
+                      Show (Core a)) =>
+                     ACC
+                     -> (St (CPU a) -> IO (St (CPU a)))
+                        -> CFG (St (CPU a)) -> FunTraces (St (CPU a))
+   |
+58 |   :: (Show a, Cost a,  Ord a, FiveStagePipeline a, Show (Node (CPU a)), Show (Core a)) => ACC
+   |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Compiler.hs:156:49: warning: [GHC-63394] [-Wx-partial]
+    In the use of ‘head’
+    (imported from Prelude, but defined in GHC.List):
+    "This is a partial function, it throws an error on empty lists. Use pattern matching or Data.List.uncons instead. Consider refactoring to use Data.List.NonEmpty."
+    |
+156 |                                (entry, exit) = (head trace, last trace)
+    |                                                 ^^^^
+
+src/Analyzer/Compiler.hs:158:63: warning: [GHC-63394] [-Wx-partial]
+    In the use of ‘tail’
+    (imported from Prelude, but defined in GHC.List):
+    "This is a partial function, it throws an error on empty lists. Replace it with drop 1, or use pattern matching or Data.List.uncons instead. Consider refactoring to use Data.List.NonEmpty."
+    |
+158 |                            graphing id InsideThread $ (init . tail) trace
+    |                                                               ^^^^
+
+src/Analyzer/Analysis.hs:99:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘Show (Core a)’ matches
+        instance (Show a, Show (PState a)) => Show (Core a)
+          -- Defined at src/Arm/CPU.hs:64:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        analysis :: (Show a,
+                     Cost a,
+                     Ord a,
+                     Binary a,
+                     FiveStagePipeline a,
+                     Show (Node (CPU a)),
+                     Show (Core a)) =>
+                    String
+                    -> Maybe (Cert (CPU a))
+                       -> ReductionMode
+                          -> IO (Relations a, Relations a, Relations a, Invs (CPU a),
+                                 EdgeCount, EdgeCount)
+   |
+99 |   :: (Show a, Cost a, Ord a, Binary a, FiveStagePipeline a, Show (Node (CPU a)), Show (Core a)) => String
+   |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Analysis.hs:99:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘Show (Node (CPU a))’ matches
+        instance Show a => Show (Node a)
+          -- Defined at src/Analyzer/ScreenPrinter.hs:170:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        analysis :: (Show a,
+                     Cost a,
+                     Ord a,
+                     Binary a,
+                     FiveStagePipeline a,
+                     Show (Node (CPU a)),
+                     Show (Core a)) =>
+                    String
+                    -> Maybe (Cert (CPU a))
+                       -> ReductionMode
+                          -> IO (Relations a, Relations a, Relations a, Invs (CPU a),
+                                 EdgeCount, EdgeCount)
+   |
+99 |   :: (Show a, Cost a, Ord a, Binary a, FiveStagePipeline a, Show (Node (CPU a)), Show (Core a)) => String
+   |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Analysis.hs:99:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined at src/Analyzer/ARM5StagePipeline.hs:300:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        analysis :: (Show a,
+                     Cost a,
+                     Ord a,
+                     Binary a,
+                     FiveStagePipeline a,
+                     Show (Node (CPU a)),
+                     Show (Core a)) =>
+                    String
+                    -> Maybe (Cert (CPU a))
+                       -> ReductionMode
+                          -> IO (Relations a, Relations a, Relations a, Invs (CPU a),
+                                 EdgeCount, EdgeCount)
+   |
+99 |   :: (Show a, Cost a, Ord a, Binary a, FiveStagePipeline a, Show (Node (CPU a)), Show (Core a)) => String
+   |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Analysis.hs:109:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘Show (Core a)’ matches
+        instance (Show a, Show (PState a)) => Show (Core a)
+          -- Defined at src/Arm/CPU.hs:64:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        analysisWithLimit :: (Show a,
+                              Cost a,
+                              Ord a,
+                              Binary a,
+                              FiveStagePipeline a,
+                              Show (Node (CPU a)),
+                              Show (Core a)) =>
+                             Int
+                             -> String
+                                -> Maybe (Cert (CPU a))
+                                   -> ReductionMode
+                                      -> IO (Relations a, Relations a, Relations a, Invs (CPU a),
+                                             EdgeCount, EdgeCount)
+    |
+109 |   :: (Show a, Cost a, Ord a, Binary a, FiveStagePipeline a, Show (Node (CPU a)), Show (Core a))
+    |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Analysis.hs:109:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘Show (Node (CPU a))’ matches
+        instance Show a => Show (Node a)
+          -- Defined at src/Analyzer/ScreenPrinter.hs:170:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        analysisWithLimit :: (Show a,
+                              Cost a,
+                              Ord a,
+                              Binary a,
+                              FiveStagePipeline a,
+                              Show (Node (CPU a)),
+                              Show (Core a)) =>
+                             Int
+                             -> String
+                                -> Maybe (Cert (CPU a))
+                                   -> ReductionMode
+                                      -> IO (Relations a, Relations a, Relations a, Invs (CPU a),
+                                             EdgeCount, EdgeCount)
+    |
+109 |   :: (Show a, Cost a, Ord a, Binary a, FiveStagePipeline a, Show (Node (CPU a)), Show (Core a))
+    |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Analysis.hs:109:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined at src/Analyzer/ARM5StagePipeline.hs:300:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        analysisWithLimit :: (Show a,
+                              Cost a,
+                              Ord a,
+                              Binary a,
+                              FiveStagePipeline a,
+                              Show (Node (CPU a)),
+                              Show (Core a)) =>
+                             Int
+                             -> String
+                                -> Maybe (Cert (CPU a))
+                                   -> ReductionMode
+                                      -> IO (Relations a, Relations a, Relations a, Invs (CPU a),
+                                             EdgeCount, EdgeCount)
+    |
+109 |   :: (Show a, Cost a, Ord a, Binary a, FiveStagePipeline a, Show (Node (CPU a)), Show (Core a))
+    |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Analysis.hs:120:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘Show (Core a)’ matches
+        instance (Show a, Show (PState a)) => Show (Core a)
+          -- Defined at src/Arm/CPU.hs:64:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        analysisWithTimingLimit :: (Show a,
+                                    Cost a,
+                                    Ord a,
+                                    Binary a,
+                                    FiveStagePipeline a,
+                                    Show (Node (CPU a)),
+                                    Show (Core a)) =>
+                                   Int
+                                   -> String
+                                      -> Maybe (Cert (CPU a))
+                                         -> ReductionMode
+                                            -> IO (Relations a, Relations a, Relations a,
+                                                   Invs (CPU a), EdgeCount, EdgeCount,
+                                                   TimingEvidence)
+    |
+120 |   :: (Show a, Cost a, Ord a, Binary a, FiveStagePipeline a, Show (Node (CPU a)), Show (Core a))
+    |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Analysis.hs:120:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘Show (Node (CPU a))’ matches
+        instance Show a => Show (Node a)
+          -- Defined at src/Analyzer/ScreenPrinter.hs:170:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        analysisWithTimingLimit :: (Show a,
+                                    Cost a,
+                                    Ord a,
+                                    Binary a,
+                                    FiveStagePipeline a,
+                                    Show (Node (CPU a)),
+                                    Show (Core a)) =>
+                                   Int
+                                   -> String
+                                      -> Maybe (Cert (CPU a))
+                                         -> ReductionMode
+                                            -> IO (Relations a, Relations a, Relations a,
+                                                   Invs (CPU a), EdgeCount, EdgeCount,
+                                                   TimingEvidence)
+    |
+120 |   :: (Show a, Cost a, Ord a, Binary a, FiveStagePipeline a, Show (Node (CPU a)), Show (Core a))
+    |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Analysis.hs:120:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined at src/Analyzer/ARM5StagePipeline.hs:300:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        analysisWithTimingLimit :: (Show a,
+                                    Cost a,
+                                    Ord a,
+                                    Binary a,
+                                    FiveStagePipeline a,
+                                    Show (Node (CPU a)),
+                                    Show (Core a)) =>
+                                   Int
+                                   -> String
+                                      -> Maybe (Cert (CPU a))
+                                         -> ReductionMode
+                                            -> IO (Relations a, Relations a, Relations a,
+                                                   Invs (CPU a), EdgeCount, EdgeCount,
+                                                   TimingEvidence)
+    |
+120 |   :: (Show a, Cost a, Ord a, Binary a, FiveStagePipeline a, Show (Node (CPU a)), Show (Core a))
+    |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Analysis.hs:133:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘Show (Core a)’ matches
+        instance (Show a, Show (PState a)) => Show (Core a)
+          -- Defined at src/Arm/CPU.hs:64:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        prepareAnalysis :: (Show a,
+                            Cost a,
+                            Ord a,
+                            FiveStagePipeline a,
+                            Show (Core a)) =>
+                           String -> IO (CPU a, Relations a)
+    |
+133 |   :: (Show a, Cost a, Ord a, FiveStagePipeline a, Show (Core a))
+    |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Analysis.hs:133:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined at src/Analyzer/ARM5StagePipeline.hs:300:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        prepareAnalysis :: (Show a,
+                            Cost a,
+                            Ord a,
+                            FiveStagePipeline a,
+                            Show (Core a)) =>
+                           String -> IO (CPU a, Relations a)
+    |
+133 |   :: (Show a, Cost a, Ord a, FiveStagePipeline a, Show (Core a))
+    |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Analysis.hs:225:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘Show (Core a)’ matches
+        instance (Show a, Show (PState a)) => Show (Core a)
+          -- Defined at src/Arm/CPU.hs:64:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        accAnalysis :: (Show a,
+                        Cost a,
+                        Ord a,
+                        Binary a,
+                        FiveStagePipeline a,
+                        Show (Node (CPU a)),
+                        Show (Core a)) =>
+                       Int
+                       -> CPU a
+                          -> Maybe (Cert (CPU a))
+                             -> Relations a
+                                -> ReductionMode
+                                   -> IO (Relations a, Relations a, Relations a, Invs (CPU a),
+                                          EdgeCount, EdgeCount, TimingEvidence)
+    |
+225 |   :: (Show a, Cost a, Ord a, Binary a, FiveStagePipeline a, Show (Node (CPU a)), Show (Core a))
+    |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Analysis.hs:225:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘Show (Node (CPU a))’ matches
+        instance Show a => Show (Node a)
+          -- Defined at src/Analyzer/ScreenPrinter.hs:170:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        accAnalysis :: (Show a,
+                        Cost a,
+                        Ord a,
+                        Binary a,
+                        FiveStagePipeline a,
+                        Show (Node (CPU a)),
+                        Show (Core a)) =>
+                       Int
+                       -> CPU a
+                          -> Maybe (Cert (CPU a))
+                             -> Relations a
+                                -> ReductionMode
+                                   -> IO (Relations a, Relations a, Relations a, Invs (CPU a),
+                                          EdgeCount, EdgeCount, TimingEvidence)
+    |
+225 |   :: (Show a, Cost a, Ord a, Binary a, FiveStagePipeline a, Show (Node (CPU a)), Show (Core a))
+    |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+src/Analyzer/Analysis.hs:225:6: warning: [GHC-62412] [-Wsimplifiable-class-constraints]
+    • The constraint ‘FiveStagePipeline a’ matches
+        instance (Cost a, Show a) => FiveStagePipeline a
+          -- Defined at src/Analyzer/ARM5StagePipeline.hs:300:10
+      This makes type inference for inner bindings fragile;
+        either use MonoLocalBinds, or simplify it using the instance
+    • In the type signature:
+        accAnalysis :: (Show a,
+                        Cost a,
+                        Ord a,
+                        Binary a,
+                        FiveStagePipeline a,
+                        Show (Node (CPU a)),
+                        Show (Core a)) =>
+                       Int
+                       -> CPU a
+                          -> Maybe (Cert (CPU a))
+                             -> Relations a
+                                -> ReductionMode
+                                   -> IO (Relations a, Relations a, Relations a, Invs (CPU a),
+                                          EdgeCount, EdgeCount, TimingEvidence)
+    |
+225 |   :: (Show a, Cost a, Ord a, Binary a, FiveStagePipeline a, Show (Node (CPU a)), Show (Core a))
+    |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...
+
+tests/InvariantStateTests.hs:435:28: warning: [GHC-63394] [-Wx-partial]
+    In the use of ‘head’
+    (imported from Prelude, but defined in GHC.List):
+    "This is a partial function, it throws an error on empty lists. Use pattern matching or Data.List.uncons instead. Consider refactoring to use Data.List.NonEmpty."
+    |
+435 |       testNonleastNumeric (head examples)
+    |                            ^^^^
+
+tests/InvariantStateTests.hs:437:24: warning: [GHC-63394] [-Wx-partial]
+    In the use of ‘head’
+    (imported from Prelude, but defined in GHC.List):
+    "This is a partial function, it throws an error on empty lists. Use pattern matching or Data.List.uncons instead. Consider refactoring to use Data.List.NonEmpty."
+    |
+437 |       testLocalBudget (head examples)
+    |                        ^^^^
+invariant state normalization tests passed

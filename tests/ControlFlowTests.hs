@@ -133,9 +133,9 @@ testGuardSelection = bracket (readIORef lrServerOff) (writeIORef lrServerOff) $ 
           check "guard used a stale decoded route instead of the selected alternative"
             (fromValue (getReg regs R15) ==
                if complementary then (16,16) else (20,20))
-          check "guard feasibility changed when a branch was decoded speculatively"
+          check "guard feasibility changed when a branch was decoded ahead of its CFG transfer"
             (infeasiblePath regs == not feasible)
-          check "branch flush committed a speculative fall-through instruction"
+          check "branch flush committed an instruction fetched from the sequential fall-through"
             (getReg regs R3 == Bottom)
           whenFeasible feasible $ do
             let expectedValue = if complementary then 1 else 0
@@ -367,6 +367,72 @@ testBranchPrograms = forM_ [NotReduced,Reduced] $ \mode ->
          Left err -> "SEMANTICS UNKNOWN: conditional branch requires comparison flags" `isInfixOf` displayException err
          Right _ -> False)
 
+-- Each branch chooses a concrete, initialized input. Decimal accumulation makes
+-- omitted, duplicated or reordered diamonds visible in the final register. The
+-- first fixture preserves the source witness that originally failed while
+-- composing three guards; two smaller diamonds already exhibit the same fault.
+-- These checks exercise graph construction as well as pipeline execution.
+testComposedBranchPrograms :: IO ()
+testComposedBranchPrograms = forM_ [NotReduced,Reduced] $ \mode -> do
+  let completed description body expected = do
+        (_,_,_,nodes,_,_) <- analyze mode (source body)
+        case Map.lookup (-1) nodes of
+          Just terminal -> do
+            let regs = registers (core (value terminal))
+            forM_ expected $ \(register,result) ->
+              check (description ++ " changed " ++ show register ++ " in " ++ show mode)
+                (getReg regs register == RegVal (result,result))
+          Nothing -> fail (description ++ " did not reach the root return in " ++ show mode)
+      diamond index input =
+        [if input == -1 then "mvn r10, #0" else "mov r10, #" ++ show input,
+         "cmp r10, #0", "mov sl, #77", "beq .Ltake" ++ show index,
+         "mov r0, #1", "b .Ljoin" ++ show index,
+         ".Ltake" ++ show index ++ ":", "mov r0, #2",
+         ".Ljoin" ++ show index ++ ":", "mul r6, r6, r7",
+         "add r6, r6, r0", "add r8, r8, sl"]
+      consecutive inputs = ["mov r6, #0", "mov r7, #10", "mov r8, #0"] ++
+        concat (zipWith diamond [0 :: Int ..] inputs)
+      pathNumber = foldl (\number input -> 10 * number + if input == 0 then 2 else 1) 0
+  completed "original three-diamond witness" (consecutive [-1,0,1 :: Int])
+    [(R6,121),(R8,231),(R10,77)]
+  forM_ [[first,second] | first <- [0,1], second <- [0,1]] $ \inputs ->
+    completed ("two consecutive diamonds " ++ show inputs) (consecutive inputs)
+      [(R6,pathNumber inputs),(R8,154),(R10,77)]
+  forM_ [[first,second,third] | first <- [0,1], second <- [0,1], third <- [0,1]] $ \inputs ->
+    completed ("three consecutive diamonds " ++ show inputs) (consecutive inputs)
+      [(R6,pathNumber inputs),(R8,231),(R10,77)]
+
+  -- Both outer arms contain a diamond. Their different lengths and distinct
+  -- inner continuations expose accidental suffix sharing across nested guards.
+  forM_ [(outer,inner) | outer <- [0,1], inner <- [0,1]] $ \(outer,inner) -> do
+    let body =
+          ["mov r0, #" ++ show outer, "mov r1, #" ++ show inner,
+           "cmp r0, #0", "beq .LouterTaken",
+           "cmp r1, #0", "beq .LleftTaken",
+           "mov r6, #1", "b .LleftJoin",
+           ".LleftTaken:", "mov r6, #2",
+           ".LleftJoin:", "add r6, r6, #10", "b .LouterJoin",
+           ".LouterTaken:", "cmp r1, #0", "beq .LrightTaken",
+           "mov r6, #1", "add r6, r6, #3", "b .LrightJoin",
+           ".LrightTaken:", "mov r6, #2",
+           ".LrightJoin:", "add r6, r6, #20",
+           ".LouterJoin:", "add r6, r6, #100"]
+        expected = 100 + if outer == 0 then 20 + if inner == 0 then 2 else 4
+                                      else 10 + if inner == 0 then 2 else 1
+    completed ("nested unequal diamonds " ++ show (outer,inner)) body [(R6,expected)]
+
+  -- Each branch skips its optional body directly to a shared continuation.
+  -- Empty arms must still contribute their selected guard transfer exactly once.
+  forM_ [0,1] $ \input -> do
+    let body =
+          ["mov r6, #10", "mov r0, #" ++ show input,
+           "cmp r0, #0", "beq .LfirstJoin", "add r6, r6, #1",
+           ".LfirstJoin:", "add r6, r6, #10",
+           "cmp r0, #1", "beq .LsecondJoin", "add r6, r6, #2",
+           ".LsecondJoin:", "add r6, r6, #100"]
+    completed ("consecutive empty arms " ++ show input) body
+      [(R6,if input == 0 then 122 else 121)]
+
 runControlFlowTests :: IO ()
 runControlFlowTests = bracket temporary removePathForcibly $ \directory ->
   withCurrentDirectory directory $ do
@@ -376,6 +442,7 @@ runControlFlowTests = bracket temporary removePathForcibly $ \directory ->
     testAluPrograms
     testComplementaryGuards
     testBranchPrograms
+    testComposedBranchPrograms
     forM_ [NotReduced,Reduced] $ \mode -> do
       -- Data-only LDM must continue to the following instructions. The old
       -- frontend classified every LDMFD as a procedure return.
@@ -399,7 +466,7 @@ runControlFlowTests = bracket temporary removePathForcibly $ \directory ->
       check "redirect test has no completion evidence" (not (null properties))
       check "timing extraction discarded a possible return context"
         (all ((== Just contexts) . connections) properties)
-    putStrLn "Control-flow checks passed (CMP-produced complementary guards, source predicates, selected guards, reduction boundaries, data LDM, actual return target, complete redirects)."
+    putStrLn "Control-flow checks passed (CMP-produced complementary guards, source predicates, consecutive and nested branches, selected guards, reduction boundaries, data LDM, actual return target, complete redirects)."
   where
     temporary = do
       base <- getTemporaryDirectory

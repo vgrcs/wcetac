@@ -5,11 +5,13 @@
 -- elsewhere.  Its nonnegative counts satisfy the recorded capacities, and
 -- multiplying them by the maximum charge for each pair covers all its charges.
 -- This construction does not infer occurrences from PCs or return hooks.
-module Analyzer.TimingLP (timingProgram, calculationTimed) where
+module Analyzer.TimingLP
+  ( timingProgram, timingProgramWithWork, TimingProgramWork(..), calculationTimed
+  ) where
 
 import Control.Monad (unless)
+import Data.List (foldl')
 import qualified Data.Map as Map
-import qualified Data.Set as Set
 
 import Analyzer.Certificate
 import Analyzer.ILP (checkerProblem)
@@ -20,7 +22,20 @@ import Data.LinearProgram
 -- remain Integers; only the finite variable indices are used in column names.
 -- All bounds are rows so that the exact checker sees the complete problem.
 timingProgram :: EdgeCount -> TimingEvidence -> Either String (LP String Int)
-timingProgram capacities evidence = do
+timingProgram capacities evidence = fmap fst (timingProgramWithWork capacities evidence)
+
+-- | Count edge visits and emitted nonzero flow coefficients in the incidence
+-- construction. Map insertion still has logarithmic indexing cost; there is
+-- no vertex-by-edge scan, even for disconnected or self-looping graphs.
+data TimingProgramWork = TimingProgramWork
+  { incidenceEdgeVisits :: !Integer
+  , incidenceCoefficients :: !Integer
+  , incidenceRows :: !Int
+  } deriving (Eq, Show)
+
+timingProgramWithWork :: EdgeCount -> TimingEvidence
+                      -> Either String (LP String Int, TimingProgramWork)
+timingProgramWithWork capacities evidence = do
   require (not (Map.null capacities)) "empty transfer graph"
   require (timingEntry evidence /= -1) "entry is the terminal point"
   require (Map.keys capacities == Map.keys (transferCosts evidence))
@@ -31,28 +46,35 @@ timingProgram capacities evidence = do
     "negative transfer cost"
   let entries = zip [0 :: Int ..] (Map.toAscList capacities)
       name index = "d" ++ show index
-      points = Set.toAscList $ Set.fromList
-        (timingEntry evidence : (-1) : concatMap (\((a,b),_) -> [a,b])
-                                                (Map.toAscList capacities))
-      balance point (from,to) = fromEnum (from == point) - fromEnum (to == point)
-      flow point = Constr Nothing
-        (Map.fromList [(name index, coefficient)
-                     | (index,(pair,_)) <- entries
-                     , let coefficient = balance point pair
-                     , coefficient /= 0])
+      -- Every edge contributes at most two coefficients. Retain endpoints of
+      -- self edges as empty rows: their flow contribution cancels, but their
+      -- objective and capacity columns must remain present.
+      addEdge (rows, visits, terms) (index,((from,to),_)) =
+        let rows' = if from == to
+              then Map.insertWith (++) from [] rows
+              else Map.insertWith (++) from [(name index, 1)]
+                     (Map.insertWith (++) to [(name index, -1)] rows)
+            visits' = visits + 1
+            terms' = terms + if from == to then 0 else 2
+        in rows' `seq` visits' `seq` terms' `seq` (rows', visits', terms')
+      (incidence, edgeVisits, terms) = foldl' addEdge
+        (Map.fromList [(timingEntry evidence, []), (-1, [])], 0, 0) entries
+      flow (point, coefficients) = Constr Nothing (Map.fromList coefficients)
         (Equ (if point == timingEntry evidence then 1
               else if point == -1 then -1 else 0))
       bounds (index,(_,capacity)) =
         [ Constr Nothing (Map.singleton (name index) (-1)) (UBound 0)
         , Constr Nothing (Map.singleton (name index) 1) (UBound (fromEnum capacity)) ]
-  return LP
-    { direction = Max
-    , objective = Map.fromList
-        [(name index, transferCosts evidence Map.! pair) | (index,(pair,_)) <- entries]
-    , constraints = map flow points ++ concatMap bounds entries
-    , varBounds = Map.empty
-    , varTypes = Map.empty
-    }
+      program = LP
+        { direction = Max
+        , objective = Map.fromList
+            [(name index, cost) | (index,cost) <- zip [0 :: Int ..]
+                                          (Map.elems (transferCosts evidence))]
+        , constraints = map flow (Map.toAscList incidence) ++ concatMap bounds entries
+        , varBounds = Map.empty
+        , varTypes = Map.empty
+        }
+  return (program, TimingProgramWork edgeVisits terms (Map.size incidence))
 
 -- | Supplier optimization and consumer checking use the very same integer
 -- specification.  Consumer checking is exact and never invokes GLPK.

@@ -298,40 +298,38 @@ compareRegs2 stub (Reg reg1) op2 op
 
 -- | Definition of the ARM 5 stages pipeline
 instance (Cost a, Show a) => (FiveStagePipeline a) where
-  fetchInstr cycles parallel task@Task { taskNextPc=nextpc, taskMemory=m, taskRegisters=r }
+  -- Keep the plural interface used to lift the stage over a collecting set.
+  -- Fetch itself has one abstract continuation for each supplied input state.
+  fetchInstrAlternatives cycles parallel task@Task { taskNextPc=nextpc, taskMemory=m, taskRegisters=r }
      = do
-       (cl, opcode, m') <- readMemInstrWord m nextpc
+       (classification, opcode, m') <- readMemInstrWord m nextpc
        let instr = case opcode of
                         OpCode op -> decode op
                         BottomW   -> Nothing
-
-           infeasible = infeasiblePath r
-
        let  pc' = nextpc + 4
             stub' = setRegStub bottom R15 (StdVal pc')
-            hit c = case  c of
-                          (HR1,_) -> True
-                          (HW1,_) -> error "write on read"
-                          _ -> False
        case  instr of
              Just i  -> do
-                       if hit cl
-                          then
-                            do
-                            let task' = task { taskInstr = i, taskNextPc = pc', taskMemory = m' }
-                            return $ AbsTaskState { property = fetchedInstr cycles, stage = DI,
-                                                    task = Fetched task' stub' }
-                          else
-                            do
-                            let task' = task { taskInstr = i, taskNextPc = pc', taskMemory = m' }
-                            p' <- sharedAccess cycles
-                            return $ AbsTaskState { property = p',  stage = FI,
-                                                    task = Stalled Structural task' stub' }
+                       -- The coordinated must analysis gives one abstract
+                       -- timing continuation per input pipeline state. Only
+                       -- a guaranteed L1 hit takes the hit timing; absence of
+                       -- that guarantee receives the conservative service
+                       -- delay under the declared composition premise. This
+                       -- does not assert a definite concrete cache miss.
+                       let task' = task { taskInstr = i, taskNextPc = pc', taskMemory = m' }
+                       case classification of
+                         (HR1,_) -> return [AbsTaskState
+                           { property = fetchedInstr cycles, stage = DI,
+                             task = Fetched task' stub' }]
+                         _ -> do
+                           p' <- sharedAccess cycles
+                           return [AbsTaskState { property = p', stage = FI,
+                             task = Stalled Structural task' stub' }]
              Nothing -> do
                         let task' = task { taskInstr = Nop, taskOccurrence = Nothing }
-                        return $ AbsTaskState { property = fetchFailed cycles,
+                        return [AbsTaskState { property = fetchFailed cycles,
                                                 stage = FI,
-                                                task = Ready task' }
+                                                task = Ready task' }]
 
 -- | The decode transfer function detects data hazards.
 -- The stubs are kept unmodified.
@@ -345,6 +343,8 @@ instance (Cost a, Show a) => (FiveStagePipeline a) where
                                           task = Decoded task stub }
              else return $ AbsTaskState { property = dataHazard cycles, stage = DI,
                                           task = Stalled Data task stub }
+
+  executeInstr _ _ Task { taskInstr = Swi _ } _ = unsupportedSwi
 
   executeInstr _ _ Task { taskInstr = instruction } _
     | Just (Left reason) <- aluOperands instruction =
@@ -360,6 +360,8 @@ instance (Cost a, Show a) => (FiveStagePipeline a) where
                     else executeInstr_ cycles task stub
            _ -> executeInstr_ cycles task stub
 
+
+  memoryInstr _ _ Task { taskInstr = Swi _ } _ = unsupportedSwi
 
   memoryInstr cycles stable task@Task { taskRegisters = file} stub
     = case getReg file CPSR of
@@ -913,9 +915,7 @@ executeInstr_ cycles  task@Task { taskInstr = Ldrsh (Reg reg1) op2 } stub
   =  return $ AbsTaskState { property = executedALU cycles, stage = MEM,
                              task = Executed task stub }
 
-executeInstr_ cycles  task@Task { taskInstr = Swi (Con isn) } stub
-  =  return $ AbsTaskState { property = executedALU cycles, stage = MEM,
-                             task = Executed task stub }
+executeInstr_ _ Task { taskInstr = Swi _ } _ = unsupportedSwi
 
 executeInstr_ cycles  task@Task { taskInstr = Printf (Con duration) } stub
   = let prop  =  constantBound (fromIntegral duration) cycles
@@ -1058,12 +1058,20 @@ executeRegisterShift operation cycles task stub destination source count = do
   pure (AbsTaskState { property = executedALU cycles, stage = MEM,
                       task = Executed task (setRegStub stub destination (RegVal result)) })
 
--- Speculative execution may reach a conditional branch before the frontier
+-- Pipeline overlap may reach a conditional branch before the frontier
 -- checks for a preceding comparison. Keep that unsupported case explicit.
 branchComparison :: Stubs -> Control
 branchComparison stub = case getRegStub stub CPSR of
   CtrVal status -> status
   _ -> error "SEMANTICS UNKNOWN: conditional branch requires comparison flags"
+
+-- An SWI transfers to an exception/system-call environment. No handler,
+-- register/memory effect or timing contract is supplied by this model, so it
+-- cannot be admitted as an ordinary instruction with no architectural writes.
+-- The public stages check this before stable/infeasible execution shortcuts.
+unsupportedSwi :: IO a
+unsupportedSwi = ioError (userError
+  "SEMANTICS UNKNOWN: software interrupt requires exception/system-call semantics")
 
 -- A saved projection is a sparse set of register constraints. A missing key
 -- in a feasible alternative is unrestricted, so disjunction retains only
@@ -1096,6 +1104,7 @@ conditionalMove cycles task stub destination assigned yes no = do
 -- Comparison projections describe values at the comparison, not values
 -- subsequently assigned to those registers. Preserve the flags, but forget
 -- stale destination constraints before overlaying a completed instruction.
+memoryInstr_ _ Task { taskInstr = Swi _ } _ = unsupportedSwi
 memoryInstr_ cycles task stub = do
   let written = writtenRegisters (taskInstr task)
       destinations = List.filter (`notElem` [R15,CPSR]) written
@@ -1125,40 +1134,47 @@ memoryInstr_ cycles task stub = do
     _ -> ioError (userError "PIPELINE UNKNOWN: memory stage did not complete its instruction")
 
 writtenRegisters :: Instruction -> [RegisterName]
-writtenRegisters instruction = case aluOperands instruction of
-  Just (Right operands) -> aluDestinations operands
-  Just (Left reason) -> error ("SEMANTICS UNKNOWN: " ++ reason)
-  Nothing -> List.nub (List.map canonicalRegister (writes instruction))
+writtenRegisters = either (error . ("SEMANTICS UNKNOWN: " ++)) id . instructionWrites
+
+-- An operand buffer contains reads as well as results. Reading a register
+-- does not give this instruction ownership of its current architectural value
+-- or metadata: an intervening store may already have invalidated its link to
+-- memory. Commit only the instruction's actual writes into the rebased file.
+-- Buffered results may themselves predate that store (CMP projections and a
+-- skipped conditional MOV are examples). Forget their load links while keeping
+-- every numeric value. Fresh LDR results are handled separately at MEM, where
+-- their provenance is established against the current memory.
+commitBufferedWrites :: Instruction -> Registers -> Stubs -> IO Registers
+commitBufferedWrites instruction file stub = foldM commit file (writtenRegisters instruction)
   where
-    one (Reg r) = [r]
-    one _ = []
-    base (Aut (Reg r)) = [r]
-    base _ = []
-    writes (Ldr a _) = one a
-    writes (Ldrb a _) = one a
-    writes (Ldrh a _) = one a
-    writes (Ldrsh a _) = one a
-    writes (Stmfd a _) = base a
-    writes (Stmia a _) = base a
-    writes (Ldmfd a (Mrg regs)) = base a ++ regs
-    writes (Bl _) = [R14]
-    writes (Generic _) = [R13,R11]
-    writes _ = []
+    commit current register = case Map.lookup (canonicalRegister register) stub of
+      Nothing -> ioError (userError "SEMANTICS UNKNOWN: missing instruction result at retirement")
+      Just value -> pure (setReg current register (forgetBufferedProvenance value))
+
+forgetBufferedProvenance :: Value -> Value
+forgetBufferedProvenance (MemVal (value,_)) = RegVal value
+forgetBufferedProvenance (CtrVal status) =
+  let forget = Map.map forgetBufferedProvenance
+  in CtrVal status { lower = forget (lower status), lowersame = forget (lowersame status),
+                    lessthan = forget (lessthan status), equal = forget (equal status),
+                    greaterthan = forget (greaterthan status), higher = forget (higher status),
+                    highersame = forget (highersame status), back = forget (back status) }
+forgetBufferedProvenance value = value
 
 
+memoryInstrRaw _ Task { taskInstr = Swi _ } _ = unsupportedSwi
 memoryInstrRaw cycles task@Task { taskInstr = Str (Reg reg1) op2, taskRegisters = file, taskShared = m } stub
   = do
     let memval = case getRegStub stub reg1 of
                       MemVal val -> RegVal $ fst val
                       value -> value
 
-    (stub', addrs) <- readAddrsFrom stub op2
+    (_, addrs) <- readAddrsFrom stub op2
     file' <- removeFromBack file reg1 addrs
 
     mem' <- writeMemAddrArray addrs memval m
 
-    let file''' = List.foldl (setReg') file' (Map.toList (Map.map (invalidateMemoryLink addrs) stub'))
-        task' = task { taskRegisters = file''' , taskShared = mem' }
+    let task' = task { taskRegisters = file', taskShared = mem' }
 
     return $ AbsTaskState { property = memoryExchange cycles, stage = WB, task = Done task'}
 
@@ -1169,11 +1185,13 @@ memoryInstrRaw _ Task { taskInstr = Strsh _ _ } _ = memoryUnknown "unsupported p
 
 memoryInstrRaw cycles task@Task { taskInstr =  Ldr (Reg reg1) op2, taskRegisters = file, taskShared = m } stub
  = do
-   (stub', mem', fromMem, memAddrs) <- readValueFrom m stub op2
+   (_, mem', fromMem, memAddrs) <- readValueFrom m stub op2
 
    stub' <- addToBack file stub reg1 fromMem memAddrs
 
-   let file' = List.foldl (setReg') file (Map.toList stub')
+   -- The loaded destination is the only write. Address/source operands must
+   -- not restore older register contents or invalidated provenance.
+   let file' = setReg file reg1 (getRegStub stub' reg1)
        task' = task { taskRegisters = file' , taskShared = mem' }
 
    return $ AbsTaskState { property = memoryExchange cycles, stage = WB, task = Done task'}
@@ -1196,9 +1214,8 @@ memoryInstrRaw cycles task@Task { taskInstr = Ldmfd base (Mrg regs) } stub =
 
 memoryInstrRaw cycles t@Task { taskRegisters = file, taskMemory = m } stub
  = do
-   let file' = List.foldl (setReg') file (Map.toList stub)
-       StdVal target = getReg file' R15
-       task' = t { taskRegisters = file', taskNextPc = target}
+   file' <- commitBufferedWrites (taskInstr t) file stub
+   let task' = t { taskRegisters = file' }
    return $ AbsTaskState { property = writeBack cycles, stage = WB, task = Done task' }
 
 
@@ -1299,9 +1316,8 @@ storeMultiple descending cycles task stub base input = do
                    (taskShared task) (List.zip addresses regs)
   file <- removeFromBack (taskRegisters task) reg addresses
   let updated = if writeback then setRegStub stub reg (StdVal (fromInteger final)) else stub
-      stub' = Map.map (invalidateMemoryLink addresses) updated
-      file' = List.foldl setReg' file (Map.toList stub')
-      -- The legacy stack mirror is not an authority for saved values.
+  file' <- commitBufferedWrites (taskInstr task) file updated
+  let -- The legacy stack mirror is not an authority for saved values.
       result = task { taskRegisters = file', taskShared = memory' { stack = emptyStack } }
   pure (AbsTaskState { property = memoryExchange cycles, stage = WB, task = Done result })
 
@@ -1321,12 +1337,8 @@ loadMultiple cycles task stub base input = do
                     pure (setRegStub values r restored)) stub (List.zip addresses regs)
   let final = address + 4 * toInteger (List.length regs)
       updated = if writeback then setRegStub loaded reg (StdVal (fromInteger final)) else loaded
-      file = List.foldl setReg' (taskRegisters task) (Map.toList updated)
-  target <- case getReg file R15 of
-    StdVal pc -> pure pc
-    value -> fromInteger <$> singletonWord value
-  let result = task { taskRegisters = file, taskShared = (taskShared task) { stack = emptyStack },
-                      taskNextPc = target }
+  file <- commitBufferedWrites (taskInstr task) (taskRegisters task) updated
+  let result = task { taskRegisters = file, taskShared = (taskShared task) { stack = emptyStack } }
   pure (AbsTaskState { property = memoryExchange cycles, stage = WB, task = Done result })
 
 

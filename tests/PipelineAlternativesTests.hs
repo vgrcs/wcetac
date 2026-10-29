@@ -15,7 +15,7 @@ import System.Timeout (timeout)
 import Analyzer.Analysis (defaultCFG)
 import Analyzer.ARM5StagePipeline ()
 import Analyzer.Certificate
-import Analyzer.Frontier (exploreAlternatives)
+import Analyzer.Frontier (exploreAlternatives, exploreAlternativesWithTiming)
 import Analyzer.Interpreter (PipelineExecution (..), PipelineHistory (..),
                              FrontierTransfer (..), simulateAlternatives, transfFrontiers)
 import qualified Analyzer.IR as IR
@@ -333,6 +333,33 @@ testUnfinishedAlternative = bounded "one completion cannot discharge a live alte
                        "budget exhausted" `isInfixOf` displayException problem
        Right _ -> False)
 
+-- A collecting union is idempotent even when its implementation uses a work
+-- queue. Identical futures must not spend the transfer budget repeatedly; the
+-- full clock remains part of future identity, even for equal arbiter phases.
+testExactFrontierUnion :: IO ()
+testExactFrontierUnion = bounded "exact frontier union" $ do
+  (graph, state) <- frontierSetup (assembly
+    ["mov ip, sp", "stmfd sp!, {fp, ip, lr, pc}", "sub fp, ip, #4", "sub sp, sp, #4",
+     "mov r0, #1", "sub sp, fp, #12", "ldmfd sp, {fp, sp, pc}"])
+  (single, singleTiming) <- exploreAlternativesWithTiming 7 graph [state]
+  (repeated, repeatedTiming) <- exploreAlternativesWithTiming 7 graph (replicate 4 state)
+  check "identical alternatives consume one copy of each transfer obligation"
+    (edges single == edges repeated)
+  check "exact union preserves timing evidence"
+    (sameEvidence singleTiming repeatedTiming)
+  check "exact union preserves invariant evidence"
+    (sameEvidence (invs single) (invs repeated))
+  check "exact union preserves the finite execution counts"
+    (edges repeated == Map.fromList ([((i,i+1),TopL 1) | i <- [0..5]] ++ [((6,-1),TopL 1)]))
+  let later = state {invs = Map.adjust
+        (\node -> node {value = (value node) {multi = Map.adjust
+          (\current -> current {pipeline =
+            [p {simtime = simtime p + 2} | p <- pipeline current]})
+          (snd (active (value node))) (multi (value node))}})
+        (ipoint (labelSt state)) (invs state)}
+  expectUnknown "equal phases with distinct clocks are separate obligations" "budget exhausted" $
+    exploreAlternatives 7 graph [state,later]
+
 runPipelineAlternativesTests :: IO ()
 runPipelineAlternativesTests = bracket temporary removePathForcibly $ \directory ->
   withCurrentDirectory directory $ do
@@ -343,7 +370,8 @@ runPipelineAlternativesTests = bracket temporary removePathForcibly $ \directory
     testTransferBoundaries
     testAlternativeCounts
     testUnfinishedAlternative
-    putStrLn "Plural pipeline execution checks passed (correlations, endpoints, timing reversal, returns, counts, unfinished alternatives)."
+    testExactFrontierUnion
+    putStrLn "Plural pipeline execution checks passed (correlations, endpoints, timing reversal, returns, counts, unfinished alternatives, exact frontier union)."
   where
     temporary = do
       base <- getTemporaryDirectory

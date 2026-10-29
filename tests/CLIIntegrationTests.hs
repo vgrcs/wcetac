@@ -17,7 +17,7 @@ import System.Timeout (timeout)
 
 import Arm.CPU
 import Arm.Register (fromValue, getReg)
-import Arm.RegisterName (RegisterName(R0))
+import Arm.RegisterName (RegisterName(R0, R6, R8, R10))
 import Analyzer.Certificate
 import Analyzer.Serializer
 import Paths_wcetac (getDataFileName)
@@ -105,6 +105,33 @@ runCLIIntegrationTests = bracket temporaryWorkspace removePathForcibly $ \direct
       unless (verifiedMemory == ExitSuccess &&
               "CERTIFICATE VALIDATION: OK (reference replay)" `isInfixOf` verificationOutput) $
         fail (name ++ " " ++ mode ++ " independent replay failed: " ++ verificationOutput ++ verificationError)
+
+  -- The former consecutive-branch failure must also produce a complete
+  -- certificate. Check its architectural result before independent replay so
+  -- agreement between producer and consumer cannot hide an omitted diamond.
+  writeFile (directory </> "consecutive-branches.s") consecutiveBranchesFixture
+  forM_ [("original", ["--noreduce"]), ("reduced", [])] $ \(mode, flags) -> do
+    let certificate = directory </> ("consecutive-branches-" ++ mode ++ ".bin")
+        options = ["--datadir",directory,"--flow-budget","2000"] ++ flags
+    (generatedBranches, branchOutput, branchError) <- run directory
+      (options ++ ["--certificate", certificate, "consecutive-branches"])
+    unless (generatedBranches == ExitSuccess) $
+      fail ("consecutive branches " ++ mode ++ " generation failed: " ++ branchOutput ++ branchError)
+    branchEnvelope <- readCertificateFile certificate >>= either fail pure
+    case Map.lookup (-1) (invariants (certificatePayload branchEnvelope)) of
+      Just node -> case value node of
+        BottomCPU -> fail ("consecutive branches " ++ mode ++ " has bottom exit evidence")
+        cpu -> case Map.lookup (snd (active cpu)) (multi cpu) of
+          Just core -> forM_ [(R6,121),(R8,231),(R10,77)] $ \(register,expected) ->
+            unless (fromValue (getReg (registers core) register) == (expected,expected)) $
+              fail ("consecutive branches " ++ mode ++ " has incorrect " ++ show register ++ " exit evidence")
+          Nothing -> fail ("consecutive branches " ++ mode ++ " has no active core")
+      Nothing -> fail ("consecutive branches " ++ mode ++ " has no exit evidence")
+    (verifiedBranches, verificationOutput, verificationError) <- run directory
+      (options ++ ["--verify", certificate, "consecutive-branches"])
+    unless (verifiedBranches == ExitSuccess &&
+            "CERTIFICATE VALIDATION: OK (reference replay)" `isInfixOf` verificationOutput) $
+      fail ("consecutive branches " ++ mode ++ " independent replay failed: " ++ verificationOutput ++ verificationError)
 
   -- A formerly summarized name must execute its supplied body. This body is a
   -- small call/return witness, not an implementation of the division helper.
@@ -200,6 +227,13 @@ localHelperFixture = callFixture "bl" "__divsi3" ++ unlines
 memoryFixture :: String
 memoryFixture = $(do
   let path = "benchmarks/proof-audit/loop-bound/memory5.s"
+  TH.qAddDependentFile path
+  contents <- TH.runIO (readFile path)
+  TH.lift contents)
+
+consecutiveBranchesFixture :: String
+consecutiveBranchesFixture = $(do
+  let path = "tests/fixtures/control-flow/consecutive-branches.s"
   TH.qAddDependentFile path
   contents <- TH.runIO (readFile path)
   TH.lift contents)

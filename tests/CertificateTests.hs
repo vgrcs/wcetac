@@ -2,11 +2,13 @@
 module CertificateTests (runCertificateTests) where
 
 import Control.Exception (SomeException, bracket, try)
-import Control.Monad (unless)
+import Control.Monad (forM_, unless)
 import Data.Binary (Binary, decodeOrFail, encode)
 import qualified Data.ByteString.Lazy as BS
 import qualified Codec.Compression.GZip as GZip
 import qualified Data.Map as Map
+import qualified Data.Array as Array
+import qualified Data.Sequence as Seq
 import qualified Data.Vec as Vec
 import Data.List (isInfixOf, nub)
 import Data.Int (Int64)
@@ -25,6 +27,7 @@ import Analyzer.Certificate
 import Analyzer.Chaotic (chaotic, cpuCoveredBy)
 import Analyzer.Label
 import Analyzer.Lattice
+import Analyzer.LRU (L1Box(..))
 import Analyzer.PipelineModel
 import Analyzer.Serializer
 import qualified Analyzer.Semantics as Semantics
@@ -63,7 +66,15 @@ sampleControl = Control 3 table table table table table table table table
 
 sampleTask :: Task
 sampleTask = Task (SMul (Reg R0) (Reg R1) (Reg R2) (Reg R3)) 28 7
-  sampleRegisters bottom bottom (Just (InstructionOccurrence 24 8))
+  sampleRegisters sampleInstructionMemory bottom (Just (InstructionOccurrence 24 8))
+
+sampleInstructionMemory :: Memory
+sampleInstructionMemory = initial {mustL1 = L1Box
+  (Seq.update 0 [(0,must initial Array.! 0)]
+    (Seq.update 1 [(3,must initial Array.! 3)] entries))}
+  where
+    initial = bottom :: Memory
+    L1Box entries = mustL1 initial
 
 sampleRegisters :: Registers
 sampleRegisters = setReg (setReg bottom CPSR (CtrVal sampleControl)) R1 (RegVal (1,9))
@@ -74,7 +85,7 @@ sampleCost = WCET 11 (Just 3) (Just 14) 2 1 True
 sampleState :: PState WCET
 sampleState = PState
   { simtime = 14, nextpc = 28, cpsr = 7, regfile = sampleRegisters,
-    mem = bottom, shared = bottom,
+    mem = sampleInstructionMemory, shared = bottom,
     coords = Coord (AbsTaskState sampleCost WB (Done sampleTask) Vec.:.
                     AbsTaskState sampleCost DI (Fetched sampleTask Map.empty) Vec.:.
                     AbsTaskState sampleCost FI (Stalled Structural sampleTask Map.empty) Vec.:. ()),
@@ -82,7 +93,7 @@ sampleState = PState
     busytime = 14, busyPeriods = (2,3), nextIssue = 9 }
 
 sampleCPU :: CPU WCET
-sampleCPU = CPU bottom (Map.singleton 0 (Core sampleRegisters [sampleState] 0 bottom))
+sampleCPU = CPU bottom (Map.singleton 0 (Core sampleRegisters [sampleState] 0 sampleInstructionMemory))
   (0,0) sampleLabels True True
 
 sampleCertificate :: Cert (CPU WCET)
@@ -114,6 +125,9 @@ runCertificateTests = do
     [Ready sampleTask { taskOccurrence = Nothing }, Fetched sampleTask Map.empty, Decoded sampleTask Map.empty,
      Stalled Data sampleTask Map.empty, Executed sampleTask Map.empty, Done sampleTask]
   roundTrip "complete certificate (all semantic fields)" sampleCertificate
+  roundTrip "must cache guarantees" sampleInstructionMemory
+  assertTest "exact evidence retains must cache guarantees" $
+    not (sameEvidence sampleInstructionMemory (bottom :: Memory))
   roundTrip "source/model envelope" sampleEnvelope
   assertTest "truncated certificate rejected" $
     case (decodeOrFail (BS.init (encode sampleEnvelope)) :: Either (BS.ByteString, Int64, String) (BS.ByteString, Int64, CertificateFile)) of
@@ -171,7 +185,7 @@ runCertificateTests = do
     trailing <- readCertificateFile path
     assertTest "trailing certificate data rejected" (either (const True) (const False) trailing)
     let otherModel = BS.concat
-          [ encode ("WCETAC-CERT" :: String), encode (1 :: Word16),
+          [ encode ("WCETAC-CERT" :: String), encode (2 :: Word16),
             encode ("different-hardware-model" :: String),
             encode (certificateSource sampleEnvelope), encode True, encode False,
             encode sampleCertificate ]
@@ -180,16 +194,30 @@ runCertificateTests = do
     assertTest "different timing model rejected" $ case mismatched of
       Left message -> "timing model" `isInfixOf` message
       Right _ -> False
+    -- Both earlier control-fetch evidence and the experimental may-residency
+    -- model require regeneration. Check identity before interpreting payloads.
+    let previousSuffix = "control-fetch1:source-correspondence1:initialization1:instruction-effects1:domain-admission1:local-closure1:relative-clock1:counter-witness1:sparse-lp1:cfg-continuations1:guard-projections1:alu-forms1:register-alias1:pc-operands1:occurrences1:control-boundary1:resource-sync1:source-calls1:frontier2:word-memory1:word-semantics1:registers1:pipeline2:transfer-time1:dynamic-flow1:blocking-time1:arm5:lru1024:l2=0:tdm2:slot1:lr=1,0.5"
+    forM_ [("v18","wcetac-v18:"),
+           ("v19","wcetac-v19:collecting-fetch1:may-residency1:")] $ \(version,prefix) -> do
+      let oldHeader = BS.concat
+            [ encode ("WCETAC-CERT" :: String), encode (2 :: Word16),
+              encode (prefix ++ previousSuffix) ]
+      BS.writeFile path (GZip.compress oldHeader)
+      previousCacheModel <- readCertificateFile path
+      assertTest (version ++ " evidence is refused before reading the changed cache representation") $
+        case previousCacheModel of
+          Left message -> "timing model" `isInfixOf` message
+          Right _ -> False
     let previousModel = BS.concat
           [ encode ("WCETAC-CERT" :: String), encode (1 :: Word16),
-            encode ("wcetac-reference-v11:alu-forms1:register-alias1:pc-operands1:occurrences1:control-boundary1:resource-sync1:source-calls1:frontier2:word-memory1:word-semantics1:registers1:pipeline2:transfer-time1:dynamic-flow1:blocking-time1:arm5:lru1024:l2=0:tdm2:slot1:lr=1,0.5" :: String),
+            encode ("wcetac-reference-v13:cfg-continuations1:guard-projections1:alu-forms1:register-alias1:pc-operands1:occurrences1:control-boundary1:resource-sync1:source-calls1:frontier2:word-memory1:word-semantics1:registers1:pipeline2:transfer-time1:dynamic-flow1:blocking-time1:arm5:lru1024:l2=0:tdm2:slot1:lr=1,0.5" :: String),
             encode (certificateSource sampleEnvelope), encode True, encode False,
             encode sampleCertificate ]
     BS.writeFile path (GZip.compress previousModel)
     previous <- readCertificateFile path
-    assertTest "v11 evidence requires regeneration for sparse guard projection disjunction" $
+    assertTest "v13 evidence requires regeneration for local certificate format" $
       case previous of
-        Left message -> "timing model" `isInfixOf` message
+        Left message -> "unsupported certificate format" `isInfixOf` message
         Right _ -> False
     BS.writeFile path (BS.pack [0,1,2,3])
     malformed <- readCertificateFile path

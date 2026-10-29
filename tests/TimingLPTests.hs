@@ -4,6 +4,7 @@ import Control.Exception (SomeException, bracket, displayException, try)
 import Control.Monad (forM_, unless)
 import Data.List (isInfixOf)
 import qualified Data.Map as Map
+import qualified Data.Set as Set
 import System.Directory (createDirectory, getTemporaryDirectory, removeFile,
                          removePathForcibly, withCurrentDirectory)
 import System.IO (hClose, openTempFile)
@@ -17,6 +18,7 @@ import Data.LinearProgram (LP(..), Constraint(..), Bounds(..))
 runTimingLPTests :: IO ()
 runTimingLPTests = inScratch $ do
   malformedInputs
+  sparseIncidenceTests
   -- A dynamically resolved helper return enters the loop at 6.  Together
   -- with its two backedges, this supplies all three visits to the loop body.
   -- Replacing 18->6 by the static return label 18->-1 loses this flow.
@@ -87,6 +89,48 @@ runTimingLPTests = inScratch $ do
       ("TIMING LP UNKNOWN: missing LP certificate" `isInfixOf` displayException problem)
     Right _ -> fail "consumer accepted a missing certificate"
   putStrLn "Transfer timing LP tests passed."
+
+sparseIncidenceTests :: IO ()
+sparseIncidenceTests = do
+  -- The mathematical incidence definition is an independent oracle for small
+  -- graphs. Include disconnected endpoints, both directions and self edges.
+  let pairs = [(from,to) | from <- [0,1,2], to <- [-1,0,1,2]]
+      fixtures = [pairs, reverse pairs] ++ map (:[]) pairs ++
+                 [[(0,1),(1,0),(2,2)], [(0,0),(1,1),(2,2)]]
+  forM_ fixtures $ \fixture -> do
+    let capacities = Map.fromList [(pair,TopL 2) | pair <- fixture]
+        evidence = TimingEvidence 0 (Map.map (const 7) capacities)
+        edges = Map.keys capacities
+        points = Set.toAscList (Set.fromList (0 : (-1) : concatMap (\(a,b) -> [a,b]) edges))
+        expected =
+          [(Map.fromList
+              [("d" ++ show index, coefficient)
+              | (index,(from,to)) <- zip [0 :: Int ..] edges
+              , let coefficient = fromEnum (point == from) - fromEnum (point == to)
+              , coefficient /= 0]
+           ,Equ (if point == 0 then 1 else if point == -1 then -1 else 0))
+          | point <- points]
+    (program,work) <- either fail return (timingProgramWithWork capacities evidence)
+    let actual = [(row,bound) | Constr _ row bound <- take (length points) (constraints program)]
+    check "edgewise incidence differs from the flow equation" (actual == expected)
+    check "incidence visited an edge more than once"
+      (incidenceEdgeVisits work == toInteger (length edges))
+    check "self-edge incidence failed to cancel"
+      (incidenceCoefficients work == 2 * toInteger (length (filter (uncurry (/=)) edges)))
+    check "incidence discarded an isolated point" (incidenceRows work == length points)
+
+  -- Long sparse chains used to incur a vertex-by-edge scan even though each
+  -- flow row has at most two coefficients. Record actual edge accumulation
+  -- visits instead of relying on a wall-clock threshold.
+  forM_ [64,256,1024] $ \size -> do
+    let pairs = zip [0..size - 1] ([1..size - 1] ++ [-1])
+        capacities = Map.fromList [(pair,TopL 1) | pair <- pairs]
+        evidence = TimingEvidence 0 (Map.map (const 1) capacities)
+    (program,work) <- either fail return (timingProgramWithWork capacities evidence)
+    check "sparse chain construction work grew beyond its incidence"
+      (work == TimingProgramWork size (2 * size) (fromInteger size + 1))
+    check "sparse chain lost flow rows or capacity constraints"
+      (length (constraints program) == fromInteger (3 * size + 1))
 
 malformedInputs :: IO ()
 malformedInputs = do

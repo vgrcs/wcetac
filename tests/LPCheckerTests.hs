@@ -13,6 +13,8 @@ import qualified Data.LinearProgram.GLPK.Types as Native
 runLPCheckerTests :: IO ()
 runLPCheckerTests = do
   manuscriptCounterexampleTests
+  sparseProductTests
+  denseReferenceTests
   accepts "optimal diamond certificate" diamond optimal
   rejects "integer false optimum with negative capacity multiplier" diamond
     (1, branchFlows 0, vector [2,0,0,-2,2,-2,0,-1,0,0,0,-1,0,0])
@@ -64,6 +66,10 @@ runLPCheckerTests = do
   rejects "unknown matrix column" diamond
     { problemRows = Map.adjust (\r -> r { rowCoefficients = Map.singleton 11 1 })
                                1 (problemRows diamond) } optimal
+  forM_ [-1,0,maxBound] $ \column ->
+    rejects "matrix index rejected before array indexing" diamond
+      { problemRows = Map.adjust (\r -> r { rowCoefficients = Map.singleton column 1 })
+                                 1 (problemRows diamond) } optimal
 
   let residualWitness = (wcet + 1e-9, Map.map (+1e-9) primal, Map.map (+1e-9) dual)
   rejects "consumer does not round near-integral witnesses" diamond residualWitness
@@ -78,6 +84,73 @@ runLPCheckerTests = do
     Right _ -> fail "supplier published an invalid integral witness"
   nativeSolverTests
   putStrLn "LP certificate checks passed (valid, tampered, malformed, and nonfinite witnesses)."
+
+-- Both a wide row and many rows sharing one column must be processed in sparse
+-- work, including zero-objective columns with no incident matrix coefficient.
+sparseProductTests :: IO ()
+sparseProductTests = forM_ [128,512,2048] $ \size -> do
+  let dense = Map.fromDistinctAscList (zip [1..size] (repeat 1))
+      wide = Problem 1 size
+        (vector [Row dense (AtMost (toInteger size))]) dense
+      shared = Problem size size
+        (vector (replicate size (Row (Map.singleton 1 1) (AtMost 1))))
+        (vector (toInteger size : replicate (size - 1) 0))
+      diagonal = Problem (size + 1) size
+        (vector ([Row (Map.singleton column 1) (AtMost 1) | column <- [1..size]] ++
+                 [Row Map.empty (EqualTo 0)])) dense
+      test name model witness expected =
+        case checkCertificateWithWork model witness of
+          Left reason -> fail (name ++ ": " ++ reason)
+          Right work -> unless (work == expected)
+            (fail (name ++ ": unexpected sparse traversal work " ++ show work))
+      bound = fromIntegral size
+      values = Map.map fromInteger dense
+  test "wide sparse row" wide (bound, values, vector [1])
+    (CertificateWork 1 size (toInteger size))
+  test "shared sparse column" shared (bound, values, values)
+    (CertificateWork size size (toInteger size))
+  test "diagonal with empty row" diagonal (bound, values, vector (replicate size 1 ++ [3]))
+    (CertificateWork (size + 1) size (toInteger size))
+
+-- Compare the array products with an independent, deliberately dense formula
+-- on small signed matrices. This covers absent coefficients, cancellations,
+-- unrestricted equality multipliers and invalid dual signs.
+denseReferenceTests :: IO ()
+denseReferenceTests = do
+  let matrices = sequence (replicate 4 [-1,0,1])
+      bounds = [[EqualTo 0, AtMost 1], [AtMost 0, EqualTo (-1)]]
+      costs = [(-1,1),(0,0),(1,2)]
+      values = [[-1,0],[0,0],[0.5,1],[1,1]]
+  forM_ matrices $ \[a,b,c,d] ->
+    forM_ bounds $ \limits ->
+      forM_ costs $ \(firstCost,secondCost) ->
+        forM_ values $ \primal ->
+          forM_ values $ \dual -> do
+            let matrix = [[a,b],[c,d]]
+                objective = [firstCost,secondCost]
+                sparse = Map.filter (/= 0) . vector
+                model = Problem 2 2
+                  (vector (zipWith Row (map sparse matrix) limits)) (vector objective)
+                claimed = sum (zipWith (\cost value -> fromInteger cost * value) objective primal)
+                witness = (claimed, vector primal, vector dual)
+                x = map toRational primal
+                y = map toRational dual
+                dot as bs = sum (zipWith (\coefficient value -> fromInteger coefficient * value) as bs)
+                rhs (EqualTo value) = value
+                rhs (AtMost value) = value
+                feasible (row,limit,multiplier) = case limit of
+                  EqualTo value -> dot row x == fromInteger value
+                  AtMost value -> dot row x <= fromInteger value && multiplier >= 0
+                reference = all feasible (zip3 matrix limits y) &&
+                  dot [a,c] y == fromInteger firstCost &&
+                  dot [b,d] y == fromInteger secondCost &&
+                  dot objective x == dot (map rhs limits) y &&
+                  toRational claimed == dot objective x
+                actual = case checkCertificate model witness of
+                  Right () -> True
+                  Left _ -> False
+            unless (actual == reference)
+              (fail ("sparse/dense certificate disagreement: " ++ show (model,witness)))
 
 -- The manuscript's three numerical checks omit the sign of capacity duals.
 -- This unit flow split has optimum 2, but the integral candidate (0,1) and

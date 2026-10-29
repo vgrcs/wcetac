@@ -15,7 +15,7 @@
 {-# LANGUAGE FlexibleContexts #-}
 {-# LANGUAGE UndecidableInstances #-}
 module Analyzer.Interpreter
-  ( transf, transfFrontier, transfFrontiers, targetPc
+  ( transf, transfFrontier, transfFrontierBounded, transfFrontierAlternatives, transfFrontierAlternativesBounded, transfFrontiers, targetPc
   , PipelineHistory (..), PipelineExecution (..), FrontierTransfer (..)
   , simulateAlternatives
   ) where
@@ -112,9 +112,9 @@ transf side r
 -- Keep this distinct from the singleton endpoint carried by executionLive.
 newtype PipelineHistory a = PipelineHistory { pipelineSnapshots :: [PState a] }
 
--- | One complete input gives one completion in the current deterministic
--- per-input pipeline model. The outer CPU retains the input's call context
--- and resources; different inputs are never joined before simulation.
+-- | One complete timed continuation, with its own history and charge. The
+-- coordinated must-cache calculation is deterministic for each complete input;
+-- the plural interface preserves distinct incoming CPU/context alternatives.
 data PipelineExecution a = PipelineExecution
   { executionLive :: CPU a
   , executionHistory :: PipelineHistory a
@@ -138,9 +138,9 @@ simulateAlternatives
   => Rel (St (CPU a)) -> [CPU a] -> IO [PipelineExecution a]
 simulateAlternatives r inputs = do
   supportedRelation r
-  forM inputs $ \cpu -> do
+  fmap concat $ forM inputs $ \cpu -> do
     requireActiveCore cpu
-    evalStateT simulateLive
+    evalStateT (simulateLiveAlternativesUsing Nothing)
       SimContext { simRel = r, simCPU = cpu,
                    simInstrs = toListExpr (expr r) }
 
@@ -155,7 +155,8 @@ supportedRelation r = do
   forM_ instructions $ \instruction -> case aluOperands instruction of
     Just (Left reason) -> ioError (userError ("SEMANTICS UNKNOWN: " ++ reason))
     _ -> return ()
-  when (length instructions > 1 && any branchInstr instructions) $
+  when (length instructions > 1 &&
+        any (\instruction -> branchInstr instruction || mayWriteProgramCounter instruction) instructions) $
     ioError (userError "CONTROL FLOW UNKNOWN: a control transfer requires its own instruction boundary")
   where
     sequential (Exec _) = True
@@ -173,7 +174,7 @@ requireActiveCore cpu = unless (Data.Map.member (snd (active cpu)) (multi cpu)) 
 transfFrontiers
   :: (Show a, Ord a, FiveStagePipeline a)
   => Rel (St (CPU a)) -> [St (CPU a)] -> IO [FrontierTransfer a]
-transfFrontiers r = mapM (transfFrontier r)
+transfFrontiers r inputs = concat <$> mapM (transfFrontierAlternatives r) inputs
 
 -- | Transfer a single live continuation. Unlike 'transf', this does not read
 -- accumulated invariants, invoke chaotic iteration, or infer an edge count.
@@ -184,7 +185,34 @@ transfFrontier
    => Rel (St (CPU a))
    -> St (CPU a)
    -> IO (FrontierTransfer a)
-transfFrontier r s = do
+transfFrontier r s = transfFrontierAlternatives r s >>= uniqueCompletion
+
+-- | A local certificate must not turn one closure obligation into an
+-- unbounded scheduler run. Exhaustion is Unknown, never infeasibility.
+transfFrontierBounded
+   :: (Show a, Cost a, Ord a, FiveStagePipeline a)
+   => Int -> Rel (St (CPU a)) -> St (CPU a) -> IO (FrontierTransfer a)
+transfFrontierBounded limit r s = transfFrontierAlternativesBounded limit r s >>= uniqueCompletion
+
+-- Single-result compatibility entry points cannot discard an alternative.
+uniqueCompletion :: [a] -> IO a
+uniqueCompletion [result] = return result
+uniqueCompletion _ = ioError (userError "PIPELINE UNKNOWN: collecting transfer requires plural continuations")
+
+transfFrontierAlternatives
+   :: (Show a, Ord a, FiveStagePipeline a)
+   => Rel (St (CPU a)) -> St (CPU a) -> IO [FrontierTransfer a]
+transfFrontierAlternatives = transfFrontierUsing Nothing
+
+transfFrontierAlternativesBounded
+   :: (Show a, Ord a, FiveStagePipeline a)
+   => Int -> Rel (St (CPU a)) -> St (CPU a) -> IO [FrontierTransfer a]
+transfFrontierAlternativesBounded limit = transfFrontierUsing (Just limit)
+
+transfFrontierUsing
+   :: (Show a, Cost a, Ord a, FiveStagePipeline a)
+   => Maybe Int -> Rel (St (CPU a)) -> St (CPU a) -> IO [FrontierTransfer a]
+transfFrontierUsing budget r s = do
   supportedRelation r
   unless (ipoint (source r) == ipoint (labelSt s)) $
     ioError (userError "PIPELINE UNKNOWN: control-flow source mismatch")
@@ -198,37 +226,39 @@ transfFrontier r s = do
   let sourceInvs = Data.Map.singleton (ipoint (source r)) sourceNode
   cpu <- read sourceInvs r
   current <- updateCallingContext r cpu
-  execution <- evalStateT simulateLive
+  executions <- evalStateT (simulateLiveAlternativesUsing budget)
     SimContext { simRel = r, simCPU = current { active = activeSt s, stable = False },
                  simInstrs = toListExpr (expr r) }
-  let result = executionLive execution
-  actual <- returnCallingContext r result
-  -- A syntactic return/call edge cannot stand in for a different computed
-  -- program counter. Accept only a singleton control target matching this
-  -- continuation; otherwise the frontier would omit possible executions.
-  let core = multi result ! snd (active result)
-      file = registers core
-      expected = if exit (sink actual) && ppoint (sink actual) == -1
-                   then 0 else 4 * ppoint (sink actual)
-  unless (infeasiblePath file) $ do
-    let (lo,hi) = fromValue (getReg file R15)
-    unless (expected >= 0 && expected <= toInteger (maxBound :: Word32) &&
-            lo == hi && toInteger lo == expected) $
-      ioError (userError ("CONTROL FLOW UNKNOWN: computed program counter " ++ show (lo,hi) ++
-        " does not match " ++ show (sink actual) ++ " after " ++ show (expr r) ++
-        " from " ++ show (source r)))
-  stored <- store sourceInvs actual result
-  let destination = ipoint (sink actual)
-  node <- maybe (ioError (userError "PIPELINE UNKNOWN: missing live destination"))
-                return (Data.Map.lookup destination stored)
-  -- Container stores the post-call/return stack on Node. Make the live CPU
-  -- agree with it too; never resume the pre-store CPU returned by simulation.
-  let live = node { value = (value node) { context = contexts node } }
-      evidence = Data.Map.insert destination
-        (node { value = withHistory (executionHistory execution) (value node) }) stored
-  return FrontierTransfer { frontierRelation = actual, frontierLive = live,
-                            frontierEvidence = evidence,
-                            frontierCharge = executionCharge execution }
+  forM executions $ \execution -> do
+    let result = executionLive execution
+    actual <- returnCallingContext r result
+    -- A syntactic return/call edge cannot stand in for a different computed
+    -- program counter. Accept only a singleton control target matching this
+    -- continuation; otherwise the frontier would omit possible executions.
+    let core = multi result ! snd (active result)
+        file = registers core
+        expected = if exit (sink actual) && ppoint (sink actual) == -1
+                     then 0 else 4 * ppoint (sink actual)
+    unless (infeasiblePath file) $ do
+      let (lo,hi) = fromValue (getReg file R15)
+      unless (expected >= 0 && expected <= toInteger (maxBound :: Word32) &&
+              lo == hi && toInteger lo == expected) $
+        ioError (userError ("CONTROL FLOW UNKNOWN: computed program counter " ++ show (lo,hi) ++
+          " does not match " ++ show (sink actual) ++ " after " ++ show (expr r) ++
+          " from " ++ show (source r)))
+    stored <- store sourceInvs actual result
+    let destination = ipoint (sink actual)
+    node <- maybe (ioError (userError "PIPELINE UNKNOWN: missing live destination"))
+                  return (Data.Map.lookup destination stored)
+    -- Container stores the post-call/return stack on Node. Make the live CPU
+    -- agree with it too; never resume the pre-store CPU returned by simulation.
+    let live = node { value = (value node) { context = contexts node } }
+        evidence = Data.Map.insert destination
+          (node { value = withHistory (executionHistory execution) (value node) }) stored
+    return FrontierTransfer { frontierRelation = actual, frontierLive = live,
+                              frontierEvidence = evidence,
+                              frontierCharge = executionCharge execution }
+
 
 
 simulate
@@ -244,22 +274,69 @@ simulate = do
 simulateLive
    :: (Show a, Ord a, FiveStagePipeline a)
    => StateT (SimContext a) IO (PipelineExecution a)
-simulateLive = do
-  relation <- gets simRel
+simulateLive = simulateLiveUsing Nothing
+
+simulateLiveUsing
+   :: (Show a, Ord a, FiveStagePipeline a)
+   => Maybe Int -> StateT (SimContext a) IO (PipelineExecution a)
+simulateLiveUsing budget = simulateLiveAlternativesUsing budget >>= liftIO . uniqueCompletion
+
+-- Each input continuation carries its full CPU, pipeline and retirement history.
+-- The common instruction boundary is identical inside and outside a Cons.
+simulateLiveAlternativesUsing
+   :: (Show a, Ord a, FiveStagePipeline a)
+   => Maybe Int -> StateT (SimContext a) IO [PipelineExecution a]
+simulateLiveAlternativesUsing budget = do
+  initialContext <- get
+  let relation = simRel initialContext
   liftIO (supportedRelation relation)
   input <- merge
-  instructions <- gets simInstrs
-  (_, endpoint, history, occurrences) <- collection squash input
-  charge <- liftIO (chargeCompletions input endpoint (zip occurrences instructions) history)
-  live <- gets simCPU
-  return PipelineExecution { executionLive = live,
-                             executionHistory = PipelineHistory history,
-                             executionCharge = charge }
+  liftIO $ evalStateT (advance input initialContext input [] []) (0 :: Int)
+  where
+    advance origin context input snapshots occurrences = case simInstrs context of
+      [] -> liftIO $ ioError (userError "PIPELINE UNKNOWN: empty instruction sequence")
+      instruction:rest -> do
+        (occurrence, selected) <- liftIO $ evalStateT (next instruction input) context
+        completions <- completeAlternatives budget (simRel context) occurrence instruction selected
+        fmap concat $ forM completions $ \(task,endpoint) -> do
+          cpu <- liftIO $ evalStateT (update (task,[endpoint])) context
+          let history = endpoint:snapshots
+              identities = occurrence:occurrences
+          if List.null rest then do
+            -- The starting boundary belongs to this complete transfer. Each
+            -- branch has the same initial CPU but its own subsequent clocks.
+            charge <- liftIO $ chargeCompletions origin endpoint
+              (zip (reverse identities) (toListExpr (expr (simRel context)))) (reverse history)
+            return [PipelineExecution cpu (PipelineHistory (reverse history)) charge]
+          else advance origin context {simCPU = cpu,simInstrs = rest}
+                 (importResources cpu endpoint) history identities
+
+completeAlternatives
+  :: (Show a, Ord a, FiveStagePipeline a)
+  => Maybe Int -> Rel (St (CPU a)) -> InstructionOccurrence -> Instruction
+  -> PState a -> StateT Int IO [(Task,PState a)]
+completeAlternatives budget relation occurrence instruction input = do
+  prepared <- liftIO $ prepareBranch occurrence input
+  go prepared
+  where
+    go state = do
+      used <- get
+      when (maybe False (used >=) budget) $
+        liftIO $ ioError (userError "PIPELINE UNKNOWN: local transfer step budget exhausted")
+      put (used + 1)
+      outcomes <- liftIO $ stepAlternatives (sink relation) occurrence instruction state
+      fmap concat $ forM outcomes $ \result -> do
+        done <- liftIO $ isDone occurrence result
+        case done of
+          Nothing -> go result
+          Just task
+            | taskInstr task == instruction -> return [(task,keep result)]
+            | otherwise -> liftIO $ ioError (userError "PIPELINE UNKNOWN: completed instruction mismatch")
 
 -- Each chronological retirement pays at least the clock advance since the
 -- preceding boundary and retains its original task-cost observation. Summing
--- these charges telescopes over the simulator clock. This does not establish
--- correspondence of that clock (or duration annotations) with real hardware.
+-- these state-dependent charges telescopes over the model clock. The pipeline
+-- transformer contract supplies the separate stage/composition premises.
 chargeCompletions :: Cost a => PState a -> PState a
                  -> [(InstructionOccurrence, Instruction)] -> [PState a] -> IO Int
 chargeCompletions input endpoint instructions history = do
@@ -379,18 +456,25 @@ squash
  -> PState a
  -> StateT (SimContext a) IO (Task, PState a)
 
-squash occurrence instr pipe
+squash = squashUsing Nothing
+
+squashUsing
+ :: (FiveStagePipeline a, Show a, Ord a) => Maybe Int -> InstructionOccurrence
+ -> Instruction -> PState a -> StateT (SimContext a) IO (Task, PState a)
+squashUsing budget occurrence instr pipe
   = do
     rel <- gets simRel
-    let go state =
+    let go used state =
            do
+           when (maybe False (used >=) budget) $
+             liftIO $ ioError (userError "PIPELINE UNKNOWN: local transfer step budget exhausted")
            state' <- liftIO $ step (sink rel) occurrence instr state
            done <- liftIO $ isDone occurrence state'
            case  done of
-                 Nothing -> go state'
+                 Nothing -> go (used + 1) state'
                  Just task ->
                     if  instr == taskInstr task
                         then liftIO $ return (task, keep state')
                         else error ("instruction mismatch " ++ show (taskInstr task))
     prepared <- liftIO (prepareBranch occurrence pipe)
-    go prepared
+    go 0 prepared

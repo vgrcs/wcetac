@@ -15,6 +15,7 @@
 {-# LANGUAGE FlexibleContexts #-}
 {-# LANGUAGE NamedFieldPuns #-}
 module Analyzer.ACC ( timeStamp, receiver, receiverWithLimit, sender, senderTo,
+                      senderLocalToWithLimit, receiverLocal,
                       senderToWithLimit, defensive
 
 ) where
@@ -55,6 +56,11 @@ import Analyzer.Label
 import Analyzer.PipelineModel
 import Analyzer.ARM5StagePipeline
 import Analyzer.Serializer
+import Analyzer.OnePass
+import Analyzer.LocalCertificate
+import qualified Analyzer.LPChecker as LocalLP
+import Analyzer.CountCertificate (countUpperBounds)
+import Analyzer.FlowCertificate (checkFlowCertificate)
 import Analyzer.Interpreter
 import Analyzer.LPModel
 import AMPL.AMPL hiding (var)
@@ -62,7 +68,7 @@ import ParserC
 
 
 process
-  :: (Cost t, Show t, Ord t, Ord (Coord t), Show (Node (CPU t)), Show (Core t)) =>
+  :: (Cost t, Show t, Ord t, Binary.Binary t, Ord (Coord t), Show (Node (CPU t)), Show (Core t)) =>
      Maybe (Cert (CPU t))
      -> FilePath
      -> ReductionMode
@@ -72,7 +78,7 @@ process
 process = processWithLimit defaultFlowBudget
 
 processWithLimit
-  :: (Cost t, Show t, Ord t, Ord (Coord t), Show (Node (CPU t)), Show (Core t)) =>
+  :: (Cost t, Show t, Ord t, Binary.Binary t, Ord (Coord t), Show (Node (CPU t)), Show (Core t)) =>
      Int
      -> Maybe (Cert (CPU t))
      -> FilePath
@@ -115,6 +121,60 @@ receiver
   -> IO Bool
 
 receiver = receiverWithLimit defaultFlowBudget
+
+-- | A separate supplier path: collecting fixed point, independent affine
+-- counter witness, sparse optimization. No reference unfolding is performed.
+senderLocalToWithLimit :: Int -> FilePath -> String -> Bool -> IO (String, CertificateFile)
+senderLocalToWithLimit limit certificatePath fileName verbosity = do
+  source <- readFile (fileName ++ ".s")
+  evidence <- timeStamp verbosity "COLLECTING FIXPOINT= " $
+    produceLocalCertificate limit source
+  semantic <- checkLocalCertificate source evidence
+  (capacities,timing,_) <- either (ioError . userError) return semantic
+  results <- calculationTimed capacities timing Supplier Nothing
+  (bound,p,d) <- case results of
+    [(True,w,p,d)] -> return (w,p,d)
+    _ -> ioError (userError "LOCAL CERTIFICATE UNKNOWN: supplier did not certify its LP")
+  usingTDM <- readIORef lrServerOff
+  let payload = Cert { invariants = Map.empty, iterations = capacities,
+        edgeCount = capacities, timingEvidence = timing, wcet = bound, primal = p, dual = d }
+      envelope = LocalCertificateFile source False usingTDM payload evidence
+  writeCertificateFile certificatePath envelope
+  putStrLn ("WCET= " ++ show bound)
+  return (source,envelope)
+
+-- | Per-component validation. The consumer calls no fixed-point/count producer
+-- and no optimizer. Compatibility maps in the envelope must agree with the
+-- independently checked local certificate; they are not trusted inputs.
+receiverLocal :: String -> CertificateFile -> Bool -> IO (Either String LocalCheckStats)
+receiverLocal source envelope verbosity = catch validate failed
+  where
+    failed :: SomeException -> IO (Either String LocalCheckStats)
+    failed err = return (Left (displayException err))
+    validate = case envelope of
+      CertificateFile {} -> return (Left "reference evidence requires reference replay")
+      LocalCertificateFile {certificateLocal = evidence, certificatePayload = payload} -> do
+        usingTDM <- readIORef lrServerOff
+        unless (certificateSource envelope == source && not (certificateReduced envelope) &&
+                certificateTDM envelope == usingTDM) $
+          ioError (userError "certificate source, graph or arbiter differs from the requested model")
+        result <- timeStamp verbosity "LOCAL INVARIANT/COUNT/TIMING CHECK= " $
+          checkLocalCertificate source evidence
+        case result of
+          Left message -> return (Left message)
+          Right (capacities,timing,stats) -> do
+            unless (Map.null (invariants payload) &&
+                    sameEvidence capacities (iterations payload) &&
+                    sameEvidence capacities (edgeCount payload) &&
+                    sameEvidence timing (timingEvidence payload)) $
+              ioError (userError "certificate summary differs from checked local evidence")
+            case checkFlowCertificate (timingEntry timing) (localCountEdges evidence)
+                   (countUpperBounds (localCounts evidence)) (localCostVector evidence)
+                   (localFlowLayout evidence) (wcet payload,primal payload,dual payload) of
+              Left message -> return (Left message)
+              Right work -> do
+                putStrLn "INVARIANT CLOSURE: OK; COUNT WITNESS: OK; TIMING CHARGES: OK; LP WITNESS: OK"
+                return (Right stats {checkedLPEntries = fromInteger (LocalLP.checkedCoefficients work)})
 
 receiverWithLimit
   :: Int

@@ -12,7 +12,7 @@
 --
 -----------------------------------------------------------------------------
 
-module Analyzer.IR ( CFG (..), labels , cut, cut2, headG, tailG, normalize, toList,
+module Analyzer.IR ( CFG (..), labels , prefixBefore, cut, cut2, headG, tailG, normalize, toList,
        transform, insertInterleave, enumerate, colorfyG, TransformState(..)
 
 ) where
@@ -24,6 +24,7 @@ module Analyzer.IR ( CFG (..), labels , cut, cut2, headG, tailG, normalize, toLi
 import Data.List
 import Data.Maybe
 import qualified Data.Map as Map
+import Control.Monad (when)
 import Control.Monad.Reader hiding (lift,join)
 import Control.Monad.State hiding (lift,join)
 
@@ -35,8 +36,6 @@ import Analyzer.Label
 import Analyzer.Certificate
 import Analyzer.Operators
 import Arm.Instruction
-import Arm.Operand (Operand (Mrg))
-import Arm.RegisterName (RegisterName (PC, R15))
 
 data CFG a = Seq (CFG a) (CFG a)
            | Rec (CFG a) (CFG a)
@@ -197,57 +196,52 @@ labels accum other
   = error $ "labels " ++ show other
 
 
-cut
-  :: Stateable a => Bool -> Label
-  -> CFG a
-  -> IO (CFG a)
+-- | Factor a continuation only when every completing path reaches its exact
+-- entry. Divergent paths remain in any preserved loop prefix. A shared reachable
+-- label alone is insufficient: it may occur in just one branch. No numerical
+-- ordering of instruction addresses is used here.
+--
+-- The Boolean records whether every completed finite prefix reaches the boundary.
+-- Nothing records a partial boundary (or an unsupported constructor), so Seq
+-- cannot accidentally continue past a boundary encountered on only one arm.
+prefixBefore :: Stateable a => Label -> CFG a -> Maybe (CFG a)
+prefixBefore boundary graph = do
+  (prefix, reached) <- split graph
+  if reached then Just (normalize prefix) else Nothing
+  where
+    split EmptyGraph = Just (EmptyGraph, False)
+    split leaf@(Leaf edge)
+      | source edge == boundary = Just (EmptyGraph, True)
+      | otherwise = Just (leaf, False)
+    split (Seq first second) = do
+      (prefix, reached) <- split first
+      if reached then Just (prefix, True) else do
+        (suffix, reached') <- split second
+        Just (Seq prefix suffix, reached')
+    split (Choice guard taken skipped)
+      | source guard == boundary = Just (EmptyGraph, True)
+      | otherwise = do
+          (taken', reachedTaken) <- split taken
+          (skipped', reachedSkipped) <- split skipped
+          if reachedTaken == reachedSkipped
+            then Just (Choice guard taken' skipped', reachedTaken)
+            else Nothing
+    -- Preserve a loop in its entirety unless factoring at its entry. A point
+    -- inside the body need not occur on every execution, and removing the loop
+    -- head would change the iteration language.
+    split loop@(Rec (Leaf guard) body)
+      | source guard == boundary = Just (EmptyGraph, True)
+      | boundary `elem` labels [] body = Nothing
+      | otherwise = Just (loop, False)
+    split _ = Nothing
 
-cut dbg label (Leaf a)
-  = do
-    if source a >= label
-       then do
-            if dbg
-               then   putStrLn $ "CUT AT= " ++ show (source a)
-               else   return ()
-            return EmptyGraph
-       else return (Leaf a)
-
-cut dbg label (Seq graph EmptyGraph)
-  = cut dbg label graph
-
-cut dbg label (Seq a b)
-  = do
-    b' <- cut dbg label b
-    if dbg
-       then  putStrLn $ "CUT SEQ => b=" ++ show b ++ " , b'=" ++ show b'
-       else  return ()
-    case b == b' of
-         False -> cut dbg label $ Seq a b'
-         True  -> return $ Seq a b
-
-cut dbg label (Rec (Leaf b) body)
-  = do
-    g <- cut dbg label body
-    if dbg
-       then  putStrLn $ "CUT REC => b=" ++ show body ++ " , b'=" ++ show g
-       else  return ()
-    case g == body of
-         False -> return g
-         True -> return $  (Rec (Leaf b) body)
-
-cut dbg label (Choice c a b)
-  = do
-    a' <- cut dbg label a
-    b' <- cut dbg label b
-    case a == a' && b == b' of
-         False  ->  return $ Choice c a' b'
-         True   ->  return $ Choice c a  b
-
-cut _ label EmptyGraph
-  = return EmptyGraph
-
-cut _ label other
-  = error $ "cut " ++ show other
+cut :: Stateable a => Bool -> Label -> CFG a -> IO (CFG a)
+cut dbg boundary graph = case prefixBefore boundary graph of
+  Just prefix -> do
+    when dbg (putStrLn ("CUT AT= " ++ show boundary))
+    return prefix
+  Nothing -> ioError (userError
+    "CONTROL FLOW UNKNOWN: no common continuation at the requested cut")
 
 
 
@@ -405,8 +399,7 @@ branchInstr (B _) = True
 branchInstr (Bl _) = True
 branchInstr (Bx _) = True
 branchInstr (Bcc _) = True
-branchInstr (Ldmfd _ (Mrg regs)) = any (`elem` regs) [PC, R15]
-branchInstr _ = False
+branchInstr instruction = mayWriteProgramCounter instruction
 
 
 data TransformState =  TransformState { count :: EdgeCount, traceT :: Bool }

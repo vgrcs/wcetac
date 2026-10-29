@@ -287,6 +287,46 @@ aluOperands instruction = case instruction of
       amountRegister <- numericRegister (Reg amount)
       pure [valueRegister, amountRegister]
 
+-- | Architectural writes shared by retirement and control-boundary admission.
+-- An operand buffer also contains reads; those do not confer write ownership.
+-- Conditional destinations are possible writes and remain boundaries even
+-- when a particular represented predicate later proves them unchanged.
+instructionWrites :: Instruction -> Either String [RegisterName]
+instructionWrites instruction = case aluOperands instruction of
+  Just result -> aluDestinations <$> result
+  Nothing -> Right (nub (map canonicalRegister (writes instruction)))
+  where
+    one (Reg register) = [register]
+    one _ = []
+    base (Aut (Reg register)) = [register]
+    base _ = []
+    writes (Ldr destination _) = one destination
+    writes (Ldrb destination _) = one destination
+    writes (Ldrh destination _) = one destination
+    writes (Ldrsh destination _) = one destination
+    writes (Stmfd operand _) = base operand
+    writes (Stmia operand _) = base operand
+    writes (Ldmfd operand (Mrg registers)) = base operand ++ registers
+    writes (B _) = [R15]
+    writes (Bl _) = [R14,R15]
+    writes (Generic _) = [R13,R11]
+    writes (Beq _) = [CPSR,R15]
+    writes (Bne _) = [CPSR,R15]
+    writes (Bgt _) = [CPSR,R15]
+    writes (Bge _) = [CPSR,R15]
+    writes (Ble _) = [CPSR,R15]
+    writes (Blt _) = [CPSR,R15]
+    writes (Blo _) = [CPSR,R15]
+    writes (Bls _) = [CPSR,R15]
+    writes (Bhi _) = [CPSR,R15]
+    writes (Bhs _) = [CPSR,R15]
+    writes _ = []
+
+-- Malformed ALU forms retain their own boundary until ordinary instruction
+-- admission reports Unknown; graph reduction must not hide that obligation.
+mayWriteProgramCounter :: Instruction -> Bool
+mayWriteProgramCounter = either (const True) (elem R15) . instructionWrites
+
 -- | Registers reserved/read by an instruction.  ALU users share the same
 -- admitted operand forms as execution instead of separate incomplete patterns.
 names :: Instruction -> [RegisterName]

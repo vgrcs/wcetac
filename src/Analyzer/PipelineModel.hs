@@ -17,7 +17,7 @@
 {-# LANGUAGE RankNTypes #-}
 {-# LANGUAGE CPP #-}
 module Analyzer.PipelineModel ( WCET (..), FiveStagePipeline (..),
-  blocked, operators, step, isDone, merge, keep, alreadyInPipe, branchInstr, removeStubs,
+  blocked, operators, step, stepAlternatives, isDone, merge, keep, alreadyInPipe, branchInstr, removeStubs,
   fileToContext, cacheToContext, livePipelineState, importResources, prepareBranch, decodeOperands,
   pipelineTask, selectOccurrence, lrServerOff
 ) where
@@ -65,6 +65,12 @@ import Control.Exception (evaluate)
 -- | The transition functions for each pipeline stage
 class (Cost t) => FiveStagePipeline t where
   fetchInstr ::  t -> Bool -> Task -> IO (AbsTaskState t)
+  fetchInstr cycles parallel task = do
+    alternatives <- fetchInstrAlternatives cycles parallel task
+    case alternatives of
+      [result] -> return result
+      _ -> ioError (userError "PIPELINE UNKNOWN: scalar instruction fetch requires one abstract outcome")
+  fetchInstrAlternatives :: t -> Bool -> Task -> IO [AbsTaskState t]
   decodeInstr :: t -> Task -> Stubs -> IO (AbsTaskState t)
   executeInstr :: t -> Bool -> Task -> Stubs -> IO (AbsTaskState t)
   memoryInstr :: t -> Bool -> Task -> Stubs -> IO (AbsTaskState t)
@@ -142,8 +148,11 @@ timingContext label clock previous =
       prior = checkedTimingClock (label ++ " finish") previous
   in now `seq` prior `seq` (now, previous)
 
--- | The timing model is currently independent from the instruction.
---   When upon a miss, export that to the caller using the adjoined boolean.
+-- | Stage events and resource service determine each task's timing. The unit
+-- stage charges below are event costs, not a context-independent instruction
+-- latency: cache state, hazards, incoming clock phase and pending work determine
+-- which events occur. Instruction-boundary charges additionally cover all
+-- elapsed model time (Analyzer.Interpreter.chargeCompletions).
 instance Cost WCET where
   emptyCost = WCET { taskcycles = 0, cpu = 0, arrival = Nothing, finish = Nothing, delay = 0, busy = False }
 
@@ -184,6 +193,9 @@ instance Cost WCET where
           slotEnd = slotStart + slots - 1
           wait = if slotStart <= phase && phase <= slotEnd
                    then 0 else (slotStart - phase) `mod` tdma
+          -- TDM completion is the end of the earliest eligible unit slot.
+          -- It is monotone in arrival and equivariant under shifts by tdma;
+          -- the delay itself may decrease at the next slot boundary.
           -- f <= ta implies max(ta + latency, f) = ta + latency.
           -- With latency=1, rate=1/2 and unit requests, the LR delay is 3.
           d = if usingTDM then wait + 1
@@ -529,13 +541,41 @@ step
   -> (PState a)
   -> IO (PState a)
 
-step label occurrence i state@PState { targets = t }
+step label occurrence i state = do
+  alternatives <- stepAlternatives label occurrence i state
+  case alternatives of
+    [result] -> return result
+    _ -> ioError (userError "PIPELINE UNKNOWN: scalar pipeline step requires one abstract outcome")
+
+-- The coordinated must-cache calculation returns one abstract outcome for
+-- each complete input. This lifting interface also preserves all outcomes of
+-- any future justified stage abstraction; its scalar wrapper never prunes.
+stepAlternatives
+  :: (Show a, Cost a, FiveStagePipeline a) => Label
+  -> InstructionOccurrence
+  -> Instruction
+  -> PState a
+  -> IO [PState a]
+
+stepAlternatives label occurrence i state@PState { targets = t }
   =  do
      let Coord pending = coords state
      unless (all ((>= occurrenceSerial occurrence) . occurrenceSerial) (waiting pending)) $
        ioError (userError "CONTROL FLOW UNKNOWN: selected occurrence would discard an older pending instruction")
-     d <- next state
-     e <- apply state d
+     d <- nextAlternatives state
+     -- The CFG supplies a continuation for checking, not a branch predictor.
+     -- Once this control occurrence is in flight, no fresh instruction fetch
+     -- may use that continuation until its computed PC retires. Previously
+     -- flush installed the supplied target immediately: the following cycle
+     -- could warm the target cache line and then discard the fetched task.
+     -- Already issued accesses may complete and retain their cache effects.
+     let controlTransfer = branchInstr i || mayWriteProgramCounter i
+         functions = if controlTransfer
+                       then deferControlFetchBy (:[]) occurrence state d else d
+     outcomes <- applyAlternatives state functions
+     mapM finish outcomes
+  where
+   finish e = do
      -- A fetch changes the cache even if its task is then flushed by a branch.
      -- Identify new accesses from the transition, not a task's elapsed cost.
      f <- cacheToContext state (timeToContext e)
@@ -553,19 +593,52 @@ step label occurrence i state@PState { targets = t }
      c <- fileToContext a
      return c
 
-apply
-  :: (Cost a) => (PState a)
-  -> (FunArray a)
-  -> IO (PState a)
+-- Ready slots own no outstanding access; a Done slot has already retired.
+-- Turn either into an idle slot while the selected control instruction is
+-- unresolved. In particular, do not leave an old WB in the vector where the
+-- ordinary completion check could mistake it for a second retirement.
+deferControlFetchBy :: Cost a => (AbsTaskState a -> result)
+  -> InstructionOccurrence -> PState a
+  -> Vec3 (a -> TaskState -> IO result)
+  -> Vec3 (a -> TaskState -> IO result)
+deferControlFetchBy liftResult occurrence state@PState {coords = Coord slots} functions
+  | not (List.any selected (toList slots)) = functions
+  | otherwise = Data.Vec.zipWith defer slots functions
+  where
+    selected slot = case task slot of
+      Ready _ -> False
+      Done _ -> False
+      pending -> taskOccurrence (pipelineTask pending) == Just occurrence
+    defer slot original = case task slot of
+      Ready _ -> idle
+      Done _ -> idle
+      _ -> original
+    idle cycles _ = return $ liftResult AbsTaskState
+      { property = flushed (simtime state) cycles, stage = FI,
+        task = Ready Task
+          { taskInstr = Nop, taskNextPc = nextpc state, taskCpsr = 0,
+            taskRegisters = regfile state, taskMemory = mem state,
+            taskShared = shared state, taskOccurrence = Nothing } }
 
-apply s@PState { simtime = t, nextpc, cpsr, regfile, mem, shared, coords = Coord state }  fun
+type AlternativeAbsTask a = a -> TaskState -> IO [AbsTaskState a]
+
+applyAlternatives
+  :: PState a
+  -> Vec3 (AlternativeAbsTask a)
+  -> IO [PState a]
+
+applyAlternatives s@PState { coords = Coord state } fun
   =  do let state' =  Data.Vec.zipWith
                       (\f at@AbsTaskState { property = cycles, task = s} -> f cycles s)
                       fun state
-        seq <- sequence (Data.Vec.toList state')
-        let state'' =  Data.Vec.fromList seq
-            s' = s { coords = Coord state'' }
-        return s'
+        slots <- sequence (Data.Vec.toList state')
+        unless (all (not . null) slots) $
+          ioError (userError "PIPELINE UNKNOWN: a stage returned no collecting outcome")
+        -- Arbitration admits at most one fresh fetch. The product also keeps
+        -- the definition correct if another independent stage later acquires
+        -- a justified collecting transformer.
+        return [s { coords = Coord (Data.Vec.fromList alternative) }
+               | alternative <- sequence slots]
 
 alreadyInPipe instrs s@PState { coords = Coord column, targets }
   =  let flags i = Data.Vec.toList $ Data.Vec.map (isProcessing i targets) column
@@ -577,7 +650,7 @@ branchInPipe s@PState { coords = Coord column, targets }
      in or $ Data.Vec.toList $ Data.Vec.map f column
 
 
--- A speculative guard can have decoded or executed before its CFG
+-- Pipeline overlap can decode or execute a conditional guard before its CFG
 -- alternative is selected. Evaluate that guard with the current imported
 -- comparison information. If EX has already elapsed, replace only its
 -- buffered result; retain the elapsed time and the task's original cost.
@@ -697,15 +770,15 @@ flush occurrence i s@PState { simtime = t, busytime = b, nextpc, cpsr, regfile =
           | otherwise = at { property = flushed t cycles, stage = FI,
                              task = ready s (memories (pipelineTask state')) }
 
-        getNextPc pc at@AbsTaskState { task = state' }
-           = if taskOccurrence (pipelineTask state') == Just occurrence
-                then case List.lookup occurrence (targets s) of
-                          Just p -> p
-                          Nothing -> pc
-                else pc
+        -- The instruction's result becomes a fetch address only at WB. The
+        -- supplied CFG target is checked by the enclosing transfer; it must
+        -- never manufacture an earlier cache access or override this result.
+        getNextPc pc AbsTaskState { stage = WB, task = Done completed }
+          | taskOccurrence completed == Just occurrence = taskNextPc completed
+        getNextPc pc _ = pc
         nextpc' = Data.Vec.foldl getNextPc nextpc state
         vec' = Data.Vec.map f state
-   if branchInstr i
+   if branchInstr i || mayWriteProgramCounter i
       then  return s { nextpc = nextpc', cpsr = 0, coords = Coord vec'}
       else  return s
 
@@ -860,12 +933,12 @@ cpsrToContext s@PState { cpsr, coords = Coord state }
     return s'
 
 
-next
+nextAlternatives
   :: (FiveStagePipeline a, Cost a) =>
   (PState a)
-  -> IO (FunArray a)
+  -> IO (Vec3 (AlternativeAbsTask a))
 
-next state@PState { targets }
+nextAlternatives state@PState { targets }
   = do
     let  Coord vec = coords state
          hazard1 = stalled targets FI vec
@@ -876,7 +949,7 @@ next state@PState { targets }
          hazard_ = priority targets (nextpc state) vec
          priorities = Data.Vec.zipWith (||) hazard'' hazard_
 
-    let fun = Data.Vec.map (regular state) priorities
+    let fun = Data.Vec.map (regularAlternatives state) priorities
     return $ Data.Vec.zipWith (\f abst -> f (stage abst)) fun vec
 
 
@@ -973,6 +1046,27 @@ priority targets pc vec
 
 
 
+
+regularAlternatives
+  :: (FiveStagePipeline a, Cost a) => PState a
+  -> Bool -> Stage -> AlternativeAbsTask a
+regularAlternatives state@PState { simtime = t, nextpc, nextIssue, mem,
+                                  regfile, busytime = b, parallelP }
+                    hazards FI cycles (Ready task)
+  | not hazards =
+      let task' = task { taskInstr = Nop, taskNextPc = nextpc,
+                         taskMemory = mem, taskRegisters = regfile,
+                         taskOccurrence = Just (InstructionOccurrence nextpc nextIssue) }
+      in fetchInstrAlternatives (reset t b cycles) parallelP task'
+regularAlternatives state@PState { simtime = t, nextpc, nextIssue, mem,
+                                  shared, regfile, busytime = b, parallelP }
+                    _ WB cycles (Done task) =
+  let task' = task { taskInstr = Nop, taskNextPc = nextpc,
+                     taskMemory = mem, taskShared = shared, taskRegisters = regfile,
+                     taskOccurrence = Just (InstructionOccurrence nextpc nextIssue) }
+  in fetchInstrAlternatives (reset t b cycles) parallelP task'
+regularAlternatives state hazards stage cycles task =
+  (:[]) <$> regular state hazards stage cycles task
 
 regular
   :: (FiveStagePipeline a, Cost a) => (PState a)

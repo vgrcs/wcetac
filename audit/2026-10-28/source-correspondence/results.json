@@ -1,0 +1,91 @@
+[
+  {
+    "name": "produce",
+    "arguments": [
+      "--one-pass",
+      "--tdm",
+      "--certificate",
+      "direct5.bin",
+      "direct5"
+    ],
+    "exit": 0,
+    "summary": [
+      "WCET= 193.0"
+    ]
+  },
+  {
+    "name": "check",
+    "arguments": [
+      "--one-pass",
+      "--tdm",
+      "--flow-budget",
+      "1",
+      "--verify",
+      "direct5.bin",
+      "direct5"
+    ],
+    "exit": 0,
+    "summary": [
+      "LOCAL CHECK WORK: LocalCheckStats {checkedAnnotations = 39, checkedObligations = 44, checkedTransfers = 32, checkedCounterInequalities = 1534, checkedLPEntries = 52}",
+      "CERTIFICATE VALIDATION: OK (one-pass local obligations)"
+    ]
+  },
+  {
+    "name": "source-data-produce",
+    "arguments": [
+      "--one-pass",
+      "--tdm",
+      "--certificate",
+      "source-data.bin",
+      "source-data"
+    ],
+    "exit": 0,
+    "summary": [
+      "WCET= 55.0"
+    ]
+  },
+  {
+    "name": "source-data-check",
+    "arguments": [
+      "--one-pass",
+      "--tdm",
+      "--flow-budget",
+      "1",
+      "--verify",
+      "source-data.bin",
+      "source-data"
+    ],
+    "exit": 0,
+    "summary": [
+      "LOCAL CHECK WORK: LocalCheckStats {checkedAnnotations = 8, checkedObligations = 7, checkedTransfers = 7, checkedCounterInequalities = 175, checkedLPEntries = 28}",
+      "CERTIFICATE VALIDATION: OK (one-pass local obligations)"
+    ]
+  },
+  {
+    "name": "pool-fallthrough",
+    "arguments": [
+      "--one-pass",
+      "--tdm",
+      "--certificate",
+      "pool-fallthrough.bin",
+      "pool-fallthrough"
+    ],
+    "exit": 1,
+    "summary": [
+      "wcetac: user error (SOURCE CFG UNKNOWN: source execution falls through or loses a calling continuation)"
+    ]
+  },
+  {
+    "name": "unresolved-data",
+    "arguments": [
+      "--tdm",
+      "--certificate",
+      "unresolved-data.bin",
+      "unresolved-data"
+    ],
+    "exit": 1,
+    "summary": [
+      "wcetac: user error (SOURCE UNKNOWN: unresolved symbol missing)"
+    ]
+  }
+]

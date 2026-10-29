@@ -126,6 +126,7 @@ runPipelineStateTests = do
   occurrenceChecks
   pcOperandChecks
   cacheOwnershipChecks
+  controlFetchChecks
   putStrLn "Pipeline exact-state preservation and sequential register retirement checks passed."
 
 occurrenceChecks :: IO ()
@@ -305,3 +306,70 @@ cacheOwnershipChecks = do
   unknown "multiple new cache accesses require a defined order"
     (cacheToContext (phases [idle,idle,idle])
                     (phases [fetched memory,fetched afterMiss,idle]))
+
+-- A CFG continuation is evidence to check, not a branch-prediction result.
+-- The destination stays cold until the control instruction has retired its
+-- own computed PC. Exercise both syntactic branches and ordinary PC writers.
+controlFetchChecks :: IO ()
+controlFetchChecks = do
+  dataMemory <- writeMemWord bottom 64 (RegVal (32,32))
+  let destinationInstruction = Mov (Reg R0) (Con 7)
+      instructionMemory = (bottom :: Memory)
+        { must = Array.listArray (0,4096) (repeat (OpCode (encode destinationInstruction))) }
+      identity = InstructionOccurrence 0 1
+      at = NodeL (Identifier 0 (Proc 1 "main" "main") Nothing)
+      current = setReg registerFile R2 (StdVal 64)
+      fetched instruction = AbsTaskState cost DI (Fetched
+        ((mkTask instruction) {taskOccurrence = Just identity,
+          taskRegisters = current, taskMemory = instructionMemory,
+          taskShared = dataMemory}) (Map.singleton R15 (StdVal 4)))
+      previouslyRetired = AbsTaskState cost WB (Done
+        ((mkTask Nop) {taskOccurrence = Just (InstructionOccurrence 4 0)}))
+      initial instruction = state
+        { regfile = current, shared = dataMemory, mem = instructionMemory,
+          nextpc = 4, nextIssue = 2,
+          -- Deliberately disagree with the computed destination: only the
+          -- enclosing CFG check may consume this supplied expectation.
+          targets = [(identity,96)],
+          coords = Coord (Vec.fromList [fetched instruction,previouslyRetired,idle]) }
+      targetIsCold pipeline = do
+        (classification,_,_) <- readMemInstrWord (mem pipeline) 32
+        pure (fst classification /= HR1)
+  forM_ [B (Rel 32), Bl (Rel 32), Mov (Reg PC) (Con 32),
+         Ldr (Reg PC) (Ind R2), Ldmfd (Reg R2) (Mrg [PC])] $ \instruction -> do
+    decoded <- step at identity instruction (initial instruction)
+    executed <- step at identity instruction decoded
+    forM_ [decoded,executed] $ \pending -> do
+      cold <- targetIsCold pending
+      check (show instruction ++ ": unresolved control cannot warm its target") cold
+      check (show instruction ++ ": unresolved control cannot redirect fetch") (nextpc pending == 4)
+    retired <- step at identity instruction executed
+    cold <- targetIsCold retired
+    check (show instruction ++ ": retirement does not also fetch its destination") cold
+    check (show instruction ++ ": fetch uses the computed PC after retirement")
+      (nextpc retired == 32 && getReg (regfile retired) R15 == StdVal 32)
+    completed <- isDone identity retired
+    check (show instruction ++ ": selected control occurrence completes")
+      (maybe False ((== Just identity) . taskOccurrence) completed)
+    fetchedTarget <- step at (InstructionOccurrence 32 2) destinationInstruction retired
+    coldAfterFetch <- targetIsCold fetchedTarget
+    check (show instruction ++ ": destination fetch starts on the following transfer")
+      (not coldAfterFetch)
+
+  -- An access issued before control selection has already changed the cache.
+  -- Completing and then flushing that task must not roll its effect back.
+  (_,_,afterAccess) <- readMemInstrWord instructionMemory 4
+  let instruction = B (Rel 32)
+      selected = AbsTaskState cost EX (Decoded
+        ((mkTask instruction) {taskOccurrence = Just identity})
+        (Map.singleton R15 (StdVal 4)))
+      outstanding = AbsTaskState cost FI (Stalled Structural
+        ((mkTask destinationInstruction) {taskOccurrence = Just (InstructionOccurrence 4 2),
+          taskMemory = afterAccess, taskNextPc = 8})
+        (Map.singleton R15 (StdVal 8)))
+      inFlight = (initial instruction)
+        { mem = afterAccess, nextpc = 8, nextIssue = 3,
+          coords = Coord (Vec.fromList [selected,outstanding,idle]) }
+  flushed <- step at identity instruction inFlight
+  check "control flushing preserves cache effects of an already issued access"
+    (mem flushed == afterAccess)

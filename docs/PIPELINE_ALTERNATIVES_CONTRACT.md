@@ -9,7 +9,7 @@ implementation correspondence with the published design, not a new semantics.
 Model v6 retains these continuation rules and adds an explicit transfer-cost
 ledger and dynamic-flow LP. See the
 [timing composition contract](TIMING_COMPOSITION_CONTRACT.md). The v5 archive
-below records the earlier revision; active certificates now use model v12.
+below records the earlier revision; active certificates now use model v13.
 Models v8/v9 retain this lifting and give every instruction the same resource
 boundary, an address/serial occurrence identity and explicit control-transfer
 handling, as described in that contract.
@@ -20,6 +20,10 @@ dispatch, preserving this continuation design; v10 certificates require regenera
 Model v12 repairs feasible sparse guard unions, preserving separate live paths
 and the rule that joined histories are not resumed. See the
 [guard contract](GUARD_PROJECTION_CONTRACT.md); v11 certificates require regeneration.
+Model v13 uses exact common continuations when composing branch graphs, retaining
+complete alternatives when a shared suffix cannot be factored on every path.
+See the [local trace argument](ANALYZER_SOUNDNESS.md#exact-cfg-continuations-model-v13);
+v12 certificates require regeneration. Live pipeline-state ownership is unchanged.
 
 ## What is an alternative?
 

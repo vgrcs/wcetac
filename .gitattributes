@@ -1,0 +1,2 @@
+# Preserve captured audit output byte-for-byte, including final blank lines.
+audit/**/*.log whitespace=-blank-at-eof

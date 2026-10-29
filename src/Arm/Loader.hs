@@ -24,8 +24,9 @@ import Data.Bits
 import Data.Word
 import Data.Char
 import Data.List
-import Data.Vec hiding (last)
+import qualified Data.Vec as Vec
 import Data.Array
+import Control.Monad (unless, when)
 import qualified Data.Map as Map
 import System.IO.Unsafe
 
@@ -54,6 +55,7 @@ loadProgram
   -> (CPU a)
   -> IO (CPU a)
 
+loadProgram _ BottomCPU = initializationUnknown "cannot load an unreachable CPU"
 loadProgram program cpu
   = let mem    = memory cpu
         main   = multi cpu Map.! 0
@@ -61,26 +63,27 @@ loadProgram program cpu
         org    = origin program
         instrs = instructions program
         consts = constants program
-    in do let loadedRegs = loadRegisters regs (regInit program)
-              -- The modeled top-level caller returns to the distinguished
-              -- zero target. Establish that convention at entry, rather than
-              -- treating any uninitialized PC restored from memory as zero.
-              regs' = case getReg loadedRegs R14 of
-                        Bottom -> setReg loadedRegs R14 (StdVal 0)
-                        _ -> loadedRegs
-              regs'' = setReg regs' R15 (StdVal org)
-              regs''' = setReg regs'' R13 (StdVal stackSize)
+    in do unless (Map.member 0 (multi cpu)) $
+            initializationUnknown "missing entry core"
+          unless (org `mod` 4 == 0 &&
+                  (if null instrs then org == 0 else toInteger org < 4 * toInteger (length instrs))) $
+            initializationUnknown "entry address is not in the instruction image"
+          regs''' <- either initializationUnknown return (entryRegisters program regs)
           -- | load the instruction in the local instruction memory
-          mem'   <- loadInstructions (instrMem main) 0 instrs
+          image <- loadInstructions (instrMem main) 0 instrs
+          -- Loading establishes a new cold instruction image. Cached words
+          -- from a previous program cannot supply the new program's fetches.
+          let mem' = image {mustL1 = bottomLRU, mustL2 = bottomLRU}
           -- | load the constants in the shared memory
-          mem''  <- loadConstants mem consts
+          loadedMemory <- loadConstants mem consts
+          mem'' <- either initializationUnknown return (canonicalSharedMemory loadedMemory)
 
           let defTask = initial { taskRegisters = regs''', taskMemory = mem', taskShared = mem'' }
               defAbsTask = initial { task = Ready defTask }
 
               defaultState = PState { simtime = 0, busytime = 0, nextpc = org, cpsr = 0,
                                       regfile = regs''', mem = mem', shared = mem'',
-                                      coords = Coord (defAbsTask :. defAbsTask :. defAbsTask :.()),
+                                      coords = Coord (defAbsTask Vec.:. defAbsTask Vec.:. defAbsTask Vec.:.()),
                                       targets = [], final = True, stableP = False, parallelP = False,
                                       busyPeriods = (0,0), nextIssue = 0 }
 
@@ -89,6 +92,29 @@ loadProgram program cpu
               cores = Map.insert 0 main' (multi cpu) -- the initial state one core
 
           return (cpu { multi = cores, memory = mem''})
+
+initializationUnknown :: String -> IO a
+initializationUnknown message = ioError (userError ("INITIALIZATION UNKNOWN: " ++ message))
+
+-- The entry convention is separate from the abstract-domain bottom. Explicit
+-- bindings must agree with fixed PC/SP roles, and a numeric binding cannot
+-- fabricate the calculated comparison environments stored at CPSR.
+entryRegisters :: Program -> Registers -> Either String Registers
+entryRegisters program prior = do
+  initial <- canonicalRegisters prior
+  mapM_ checkBinding (regInit program)
+  let loaded = loadRegisters initial (regInit program)
+      withReturn = case getReg loaded R14 of
+        Bottom -> setReg loaded R14 (StdVal 0)
+        _ -> loaded
+  canonicalRegisters (setReg (setReg withReturn R15 (StdVal (origin program)))
+                            R13 (StdVal stackSize))
+  where
+    checkBinding (name,word)
+      | canonicalRegister name == CPSR = Left "numeric CPSR initialization has no comparison abstraction"
+      | canonicalRegister name == R15 && word /= origin program = Left "PC initializer conflicts with the entry address"
+      | canonicalRegister name == R13 && word /= stackSize = Left "SP initializer conflicts with the entry stack convention"
+      | otherwise = Right ()
 
 -- |
 instance Initialize Task where
@@ -119,7 +145,7 @@ resetPipeline nextpc (c,t) mem sm regs
         initialState = PState { simtime = t, busytime = 0,
                                 nextpc = nextpc, cpsr = 0, regfile = regs',
                                 mem = mem, shared = sm,
-                                coords = Coord (defAbsTask :. defAbsTask :. defAbsTask :.()),
+                                coords = Coord (defAbsTask Vec.:. defAbsTask Vec.:. defAbsTask Vec.:.()),
                                 targets = [], final = True, stableP = False, parallelP = False,
                                 busyPeriods = (0,0), nextIssue = 0 }
     in [initialState]
@@ -156,13 +182,17 @@ loadInstructions mem _ []
   = return mem
 
 loadInstructions mem addr (ins: inss)
-  = do let opcode = encode ins
+  = do unless (inRange (bounds (must mem)) addr) $
+         initializationUnknown "instruction image exceeds modeled memory"
+       let opcode = encode ins
        let load m a op
              =  let must' = (must m) // [(addr, (OpCode opcode))]
                 in m { must  = must'}
 
        let mem' = load mem addr opcode
 
+       when (addr == maxBound && not (null inss)) $
+         initializationUnknown "instruction address would wrap"
        loadInstructions mem' (addr + 1) inss
 
 
@@ -193,23 +223,55 @@ loadConstant
   -> Constant
   -> IO SharedMemory
 
-loadConstant mem addr (Array count value)
+loadConstant mem addr constant = do
+  bytes <- either initializationUnknown return (constantBytes constant)
+  let DataMem cells = datam mem
+      (lo,hi) = bounds cells
+      start = toInteger addr
+  unless (bytes == 0 || (addr `mod` 4 == 0 && start >= 4 * toInteger lo &&
+                         start + bytes <= 4 * (toInteger hi + 1))) $
+    initializationUnknown "constant image exceeds modeled word memory"
+  loadConstantRaw mem addr constant
+
+-- Compute image footprints over mathematical integers before any Word32
+-- address arithmetic. Even an oversized nested array must not wrap to fit.
+constantBytes :: Constant -> Either String Integer
+constantBytes constant = case constant of
+  Array count value -> (toInteger count *) <$> constantBytes value
+  Int _ -> Right 4
+  Word _ -> Right 4
+  WordInterval lo hi -> if toInt32 lo <= toInt32 hi then Right 4 else Left "reversed initializer interval"
+  List values -> sum <$> mapM constantBytes values
+  String bytes -> do
+    unless (all ((<= 255) . ord) bytes) $
+      Left "string initializer contains a non-byte character"
+    Right (4 * (toInteger (length bytes) `div` 4 + 1))
+  Pair _ (Word _) -> Right 4
+  Pair _ _ -> Left "unresolved constant pair"
+
+loadConstantRaw mem addr (Array count value)
   = loadArray mem addr count value
 
-loadConstant mem addr (Int i)
+loadConstantRaw mem addr (Int i)
   = do writeMemWord mem addr (ConVal (fromInteger i))
 
-loadConstant mem addr (List l)
+loadConstantRaw mem addr (List l)
   = loadList mem addr l
 
-loadConstant mem addr (String s)
+loadConstantRaw mem addr (String s)
   = loadString mem addr (s ++ [chr 0])
 
-loadConstant mem addr (Word w)
+loadConstantRaw mem addr (Word w)
   = writeMemWord mem addr (ConVal (w,w))
 
-loadConstant mem addr (Pair pointer (Word w))
+loadConstantRaw mem addr (WordInterval lo hi)
+  = writeMemWord mem addr (ConVal (lo,hi))
+
+loadConstantRaw mem addr (Pair pointer (Word w))
   = writeMemWord mem addr (RegVal (fromIntegral w, fromIntegral w))
+
+loadConstantRaw _ _ (Pair _ _)
+  = initializationUnknown "unresolved constant pair"
 
 ----------------------------------------------------------------------
 -- Load an array of constants into memory.
@@ -221,12 +283,14 @@ loadArray
   -> Constant
   -> IO SharedMemory
 
-loadArray mem addr 0 const
-  = return mem
-
 loadArray mem addr count const
-  = do mem' <- loadConstant mem addr const
-       loadArray mem' (addr + constSize const) (count - 1) const
+  = do bytes <- either initializationUnknown return (constantBytes const)
+       -- Empty nested initializers perform no writes, however large count is.
+       let store memory _ 0 = return memory
+           store memory at remaining = do
+             written <- loadConstant memory at const
+             store written (at + fromInteger bytes) (remaining - 1)
+       if bytes == 0 then return mem else store mem addr count
 
 
 
@@ -244,7 +308,8 @@ loadList mem addr []
 
 loadList mem addr (const : consts)
   = do mem' <- loadConstant mem addr const
-       let addr' = constSize const + addr
+       bytes <- either initializationUnknown return (constantBytes const)
+       let addr' = fromInteger bytes + addr
        loadList mem' addr' consts
 
 
@@ -258,36 +323,20 @@ loadString
   -> String
   -> IO SharedMemory
 
-loadString mem addr []
-  = return mem
-
-loadString mem addr [c1]
-  = do
-    let w = fromIntegral (ord c1)
-    writeMemWord mem addr (CharVal w)
-
-loadString mem addr [c1, c2]
-  = do
-    let w = (fromIntegral (ord c2) `shiftL` 8)
-            .|. (fromIntegral (ord c1))
-    writeMemWord mem addr (CharVal (w :: Word32))
-
-loadString mem addr [c1, c2, c3]
-  = do
-    let w = (fromIntegral (ord c3) `shiftL` 12)
-            .|. (fromIntegral (ord c2) `shift` 8)
-            .|. (fromIntegral (ord c1))
-    writeMemWord mem addr (CharVal (w :: Word32))
-
-
-loadString mem addr (c1 : c2 : c3 : c4 : cs)
-  = do
-    let w = (fromIntegral (ord c4) `shiftL` 24)
-            .|. (fromIntegral (ord c3) `shiftL` 16)
-            .|. (fromIntegral (ord c2) `shiftL` 8)
-            .|. (fromIntegral (ord c1))
-    mem' <- writeMemWord mem addr (CharVal (w :: Word32))
-    loadString mem' (addr + 4) cs
+loadString mem addr bytes = do
+  unless (all ((<= 255) . ord) bytes) $
+    initializationUnknown "string initializer contains a non-byte character"
+  store mem addr bytes
+  where
+    store memory _ [] = return memory
+    store memory address remaining = do
+      let (chunk,rest) = splitAt 4 remaining
+          word = sum [fromIntegral (ord byte) `shiftL` (8 * index) |
+                      (index,byte) <- zip [0..] chunk] :: Word32
+      written <- writeMemWord memory address (CharVal word)
+      when (not (null rest) && address > maxBound - 4) $
+        initializationUnknown "string address would wrap"
+      store written (address + 4) rest
 
 
 

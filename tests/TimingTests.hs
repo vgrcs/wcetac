@@ -31,12 +31,36 @@ request :: Int -> Int -> Int -> WCET
 request core at prior = WCET 7 (Just (fromIntegral at))
   (Just (fromIntegral prior)) 0 core False
 
+-- Completion, rather than the varying service delay, is the monotone timing
+-- quantity. This is the local FIFO premise used when composing resource
+-- service with the pipeline. A common even clock translation preserves both
+-- eligible slots and elapsed charges, as required by invariant normalization.
+checkServiceComposition :: Bool -> IO ()
+checkServiceComposition tdm = forM_ [1,2] $ \core -> do
+  results <- mapM (\at -> sharedAccess (request core at at)) [0..24]
+  check "later arrivals cannot finish earlier" $
+    and (zipWith (<=) (map finish results) (map finish (drop 1 results)))
+  forM_ (zip [0..24] results) $ \(at, original) ->
+    forM_ [2,18,1024] $ \offset -> do
+      shifted <- sharedAccess (request core (at + offset) (at + offset))
+      check "common TDM-period translation preserves the service result" $
+        finish shifted == fmap (+ fromIntegral offset) (finish original) &&
+        taskcycles shifted == taskcycles original &&
+        delay shifted == delay original
+  if tdm then do
+    before <- sharedAccess (request core (2 - core) (2 - core))
+    atSlot <- sharedAccess (request core (3 - core) (3 - core))
+    check "decreasing TDM delay still gives a monotone completion" $
+      delay before == 2 && delay atSlot == 1 && finish before == finish atSlot
+  else pure ()
+
 runTimingTests :: IO ()
 runTimingTests = bracket (readIORef lrServerOff) (writeIORef lrServerOff) $ \_ -> do
   -- Every phase of both slots is covered repeatedly. The oracle enumerates
   -- concrete unit service slots, independently of the implementation formula.
   forM_ [False, True] $ \tdm -> do
     writeIORef lrServerOff tdm
+    checkServiceComposition tdm
     forM_ [1,2] $ \core ->
       forM_ [0..24] $ \at ->
         forM_ [0..at] $ \prior -> do

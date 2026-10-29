@@ -22,14 +22,38 @@ extra-source-files: docs/manual.pdf docs/REPRODUCIBILITY.md docs/RECOVERY_RESULT
                     docs/MEMORY_UPDATE_CONTRACT.md docs/ANALYZER_SOUNDNESS.md
                     docs/PIPELINE_ALTERNATIVES_CONTRACT.md docs/PIPELINE_RELATED_WORK_REVIEW.md
                     docs/TIMING_COMPOSITION_CONTRACT.md docs/GUARD_PROJECTION_CONTRACT.md
+                    docs/ONE_PASS_CERTIFICATE_CONTRACT.md
+                    docs/INVARIANT_DOMAIN_CONTRACT.md
+                    docs/INITIALIZATION_CONTRACT.md docs/INSTRUCTION_TRANSFORMER_CONTRACT.md
+                    docs/SOURCE_CORRESPONDENCE_CONTRACT.md
+                    docs/PIPELINE_TRANSFORMER_CONTRACT.md
                     scripts/benchmark.py benchmarks/published-table6.json
                     scripts/check_manuscript_witnesses.py
                     tests/MutateCertificate.hs cabal.project cabal.project.freeze
                     tests/fixtures/timing/*.s
+                    tests/fixtures/control-flow/*.s
                     benchmarks/recovery-2026-10-25/**/*.json
                     benchmarks/recovery-2026-10-25/**/*.log
                     audit/2026-10-25/*.json
                     audit/2026-10-25/*.log
+                    audit/2026-10-28/one-pass/*.json
+                    audit/2026-10-28/one-pass/*.log
+                    audit/2026-10-28/domain-admission/*.json
+                    audit/2026-10-28/domain-admission/*.log
+                    audit/2026-10-28/source-correspondence/*.json
+                    audit/2026-10-28/source-correspondence/*.log
+                    audit/2026-10-28/source-correspondence/*.s
+                    audit/2026-10-29/pipeline-correspondence/*.json
+                    audit/2026-10-29/pipeline-correspondence/*.log
+                    audit/2026-10-29/pipeline-correspondence/*.s
+                    audit/2026-10-29/pipeline-correspondence/*.hs
+                    audit/2026-10-29/collecting-fetch/*.json
+                    audit/2026-10-29/collecting-fetch/*.log
+                    audit/2026-10-29/coordinated-must/*.json
+                    audit/2026-10-29/coordinated-must/*.log
+                    audit/2026-10-29/coordinated-must/*.py
+                    audit/2026-10-28/instruction-correspondence/*.json
+                    audit/2026-10-28/instruction-correspondence/*.log
                     audit/2026-10-25/frontier-repair/*.json
                     audit/2026-10-25/frontier-repair/*.log
                     audit/2026-10-25/memory-repair/*.json
@@ -85,6 +109,12 @@ library
     Analyzer.ARM5StagePipeline
     Analyzer.Analysis
     Analyzer.Certificate
+    Analyzer.LocalCertificate
+    Analyzer.CountCertificate
+    Analyzer.FlowCertificate
+    Analyzer.InvariantDomain
+    Analyzer.InvariantState
+    Analyzer.OnePass
     Analyzer.Channel
     Analyzer.Chaotic
     Analyzer.Compiler
@@ -114,6 +144,7 @@ library
     Analyzer.ValueAbstraction
     Analyzer.WordSemantics
     Arm.Assembler
+    Arm.SourceLayout
     Arm.BinaryNumber
     Arm.CPU
     Arm.Decoder
@@ -167,7 +198,7 @@ test-suite regression
   type: exitcode-stdio-1.0
   hs-source-dirs: tests
   main-is: Main.hs
-  other-modules: GuardProjectionTests AluOperandTests LPCheckerTests LPMappingTests TimingLPTests TimingCompositionTests TransferTimingTests LibraryCallTests SemanticsTests WordSemanticsTests RegisterDomainTests TimingTests PipelineStateTests PipelineAlternativesTests ControlFlowTests CertificateTests CLIIntegrationTests LoopBoundTests MemoryTests PipelineMemoryTests Paths_wcetac
+  other-modules: TimingRecurrenceTests CacheTimingTests SourceCFGTests SourceLayoutTests SourceParserTests InitializationTests InstructionEffectTests OnePassTests FlowCertificateTests LocalCLIIntegrationTests CFGAdmissionTests InvariantDomainTests InvariantStateTests CountCertificateTests CFGCompositionTests GuardProjectionTests AluOperandTests LPCheckerTests LPMappingTests TimingLPTests TimingCompositionTests TransferTimingTests LibraryCallTests SemanticsTests WordSemanticsTests RegisterDomainTests TimingTests PipelineStateTests PipelineCorrespondenceTests PipelineAlternativesTests ControlFlowTests CertificateTests CLIIntegrationTests LoopBoundTests MemoryTests PipelineMemoryTests Paths_wcetac
   autogen-modules: Paths_wcetac
   build-depends: wcetac, filepath
   build-tool-depends: wcetac:wcetac

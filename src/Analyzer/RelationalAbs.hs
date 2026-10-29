@@ -12,7 +12,8 @@
 --
 -----------------------------------------------------------------------------
 {-# LANGUAGE FlexibleContexts #-}
-module Analyzer.RelationalAbs ( abstractProgram, TraceState (..), ProcedureControl (..),
+module Analyzer.RelationalAbs ( abstractProgram, validateProgramRelations,
+                                TraceState (..), ProcedureControl (..),
                                 filterSameSourceOrSink
 
 ) where
@@ -21,8 +22,10 @@ module Analyzer.RelationalAbs ( abstractProgram, TraceState (..), ProcedureContr
 -- Standard libraries.
 -----------------------------------------------------------------------------
 import Control.Monad.State hiding (put)
+import Control.Monad (unless)
 import Data.Word
 import Data.List
+import qualified Data.Map.Strict as Map
 
 -----------------------------------------------------------------------------
 -- Local libraries.
@@ -34,6 +37,7 @@ import Analyzer.Label
 import Analyzer.Lattice
 import Analyzer.MOP hiding (insideLoop)
 import Arm.RegisterName
+import qualified Arm.Program as Program
 import qualified Arm.Operand as Op
 import Arm.Operand hiding (Rel)
 
@@ -69,16 +73,18 @@ abstractProgram
   -> StateT TraceState IO (TransSys (St a))
 
 abstractProgram [] end  (TransSys l)
-  =  do
-     let l'' =  nubBy (\ r1 r2 -> ((procName . parent . sink) r1 == (procName . parent . sink) r2)
-                                 && (procName . parent . sink) r1 == "main" && exit (sink r1) && exit (sink r2) ) l
-         l' = TransSys $ (drop 1 . sort) l''
-     return l'
+  = return (TransSys (sortOn (ppoint . source)
+      [r | r <- l, ppoint (source r) >= 0]))
 
 abstractProgram (i:is) end (TransSys l)
   =  do
-     let r = maximumBy (\r s -> compare r s) l
-         (after, at) = ppoints r
+     -- Occurrences are positions in the loaded instruction image. A previous
+     -- branch target, duplicate guard edge or return must not renumber them.
+     p <- gets proc
+     let point = end - toInteger (length (i:is))
+         label n = NodeL (Identifier n p Nothing)
+         r = Rel (setLabel initial (label point), Exec Nop,
+                  setLabel initial (label (point-1)))
 
      labels <- processInstrunction end l r (i:is)
 
@@ -106,7 +112,7 @@ processStep l r i
     let (after, at) = ppoints r
         at' = ppoint at
         l' = filterSameSourceOrSink l
-        pc = fromIntegral ((length l') - 1) * 4 :: Word32
+        pc = fromInteger ((at' + 1) * 4) :: Word32
 
     (_,sec) <- destination lTab pc
     p' <- case i of
@@ -146,19 +152,14 @@ processInstrunction _ l r (Bl (Op.Rel offset):is)
     let (after, at) = ppoints r
         l' = filterSameSourceOrSink l
         drop = 1 + length l - length l'
-        pc = fromIntegral (((length l') - 1) * 4 + fromInteger offset) :: Word32
+        pc = fromInteger (((ppoint at) + 1) * 4 + offset) :: Word32
 
-    let dest = if offset /= 0
-                  then case findIndex (\(_,pc'') -> pc == pc'') lTab of
-                            Just d ->  let (s, _) = lTab !! d
-                                       in Just $ Proc { procId = d, section = s, procName = name }
-                            Nothing -> error ("missing procedure " ++ show pc ++ ",offset " ++ show offset
+    let dest = case symbolAt lTab pc of
+                            Just (d,s) -> Just $ Proc { procId = d, section = s, procName = name }
+                            Nothing -> error ("CONTROL FLOW UNKNOWN: missing procedure " ++ show pc ++ ",offset " ++ show offset
                                        ++  "\n" ++ show lTab ++ "\n" ++ show (TransSys l))
-                  else Nothing
     (state', rel) <- processBl dest at after offset drop
-    if offset /= 0
-       then modify (\ state@TraceState {} -> state {control = state', call = True} )
-       else return ()
+    modify (\ state@TraceState {} -> state {control = state', call = True} )
     return [rel]
 
 
@@ -217,6 +218,15 @@ processInstrunction _ l r (Bls (Op.Rel offset) : is)
      let (after, at) = ppoints r
      processCondBranch l is offset at after
 
+processInstrunction _ l r (Bhi (Op.Rel offset) : is) =
+  let (after,at) = ppoints r in processCondBranch l is offset at after
+processInstrunction _ l r (Blo (Op.Rel offset) : is) =
+  let (after,at) = ppoints r in processCondBranch l is offset at after
+processInstrunction _ l r (Bhs (Op.Rel offset) : is) =
+  let (after,at) = ppoints r in processCondBranch l is offset at after
+processInstrunction _ l r (Bcc (Op.Rel offset) : is) =
+  let (after,at) = ppoints r in processCondBranch l is offset at after
+
 processInstrunction _ l r (i : is)
   = processStep l r i
 
@@ -272,32 +282,12 @@ processLdmfd
   -> Integer
   -> StateT TraceState IO (Proc, ProcedureControl, [(Label, Label)])
 
-processLdmfd at (NodeL label@Identifier { procedure = p } ) end
-  = do
-    ctr <- gets control
-
-    let at' = ppoint at
-        exit = ExitL Identifier { labelId = -1, procedure = p, ilvpos = Nothing }
-    case ctr of
-         Call (bl:bls) -> do
-            let rel = if (fromElem . last) (bl:bls) ==  p && length (bl:bls) > 1
-                         then (exit, NodeL label { labelId = at'+ 1 }):
-                              (exit, NodeL label { labelId = at'+ 1 }):[]
-                         else (exit, NodeL label { labelId = at'+ 1 }):[]
-
-                pop (BlCall a) (BlCall b) = procName a == section b
-                state' =  Return $ deleteBy pop (BlCall p) (bl:bls)
-            return  (succ p, state', rel)
-
-         Return (bl:bls)
-          -> do
-             let state' = Return bls
-                 rel = (exit, NodeL label { labelId =  at' + 1 })
-             return (p, state', [rel])
-
-         Return [] -> return (p, Return [], [])
-         Call [] -> let rel = (exit, NodeL label { labelId = at'+ 1 }):[]
-                    in return  (succ p, Call [], rel)
+processLdmfd at (NodeL label@Identifier { procedure = p }) _ = do
+  ctr <- gets control
+  let destination = ExitL Identifier { labelId = -1, procedure = p, ilvpos = Nothing }
+  -- Every syntactic return is retained. The dynamic caller stack, not the
+  -- order in which procedure bodies appear in the source, selects its target.
+  return (p, ctr, [(destination, NodeL label { labelId = ppoint at + 1 })])
 
 
 processB
@@ -346,18 +336,14 @@ branchWithNegOffset
      -> StateT TraceState IO [(Label, Label)]
 
 branchWithNegOffset l offset at ( NodeL lafter@Identifier { labelId =  af } )
-  =  let after' =  af + offset `div` 4
-         skip = blockSize l after' ( NodeL lafter )
-         after'' = after' + skip
-         sink = NodeL lafter { labelId = after'' }
+  =  let destination = ppoint at + 1 + offset `div` 4
+         sink = NodeL lafter { labelId = destination }
          source = Head lafter { labelId = (ppoint at)+1 }
      in return [(sink,  source)]
 
 branchWithNegOffset l offset at ( CallL lafter@Identifier { labelId =  af } )
-  =  let after' =  af + offset `div` 4
-         skip = blockSize l after' ( CallL lafter )
-         after'' = after' + skip
-         sink = CallL lafter { labelId = after'' }
+  =  let destination = ppoint at + 1 + offset `div` 4
+         sink = CallL lafter { labelId = destination }
          source = Head lafter { labelId = (ppoint at)+1 }
      in return [(sink, source)]
 
@@ -369,7 +355,7 @@ branchWithPosOffset
   -> StateT TraceState IO [(Label, Label)]
 
 branchWithPosOffset is offset at (NodeL label@Identifier { labelId = af })
-  = let after' = af + (offset `div` 4)
+  = let after' = ppoint at + 1 + (offset `div` 4)
         sink  = NodeL  label { labelId = after' }
         source = Head label { labelId = (ppoint at)+1 }
     in return ((sink, source):[])
@@ -406,11 +392,23 @@ destination
   ->  StateT TraceState IO (Int, String)
 
 destination lTab pc
-  =  case findIndices (\(_,pc'') -> pc'' <= pc) lTab of
-          [] -> error ("destination " ++ show pc ++ "  " ++ show lTab)
-          is -> do
-                   let (s, _) = lTab !! (last is)
-                   return (last is, s)
+  = case [address | (_,address) <- lTab, address <= pc] of
+      [] -> error ("SOURCE CFG UNKNOWN: no code label at or before " ++ show pc)
+      addresses -> case symbolAt lTab (maximum addresses) of
+        Just named -> return named
+        Nothing -> error "SOURCE CFG UNKNOWN: inconsistent code symbol table"
+
+-- Symbol-table storage order is not a source property. Co-located labels
+-- denote the same address; prefer the named entry/procedure over local aliases
+-- consistently when constructing the legacy procedure annotations.
+symbolAt :: SymbolTable -> Word32 -> Maybe (Int,String)
+symbolAt symbols address = case sortOn priority
+  [(index,name) | (index,(name,location)) <- zip [0..] symbols, location == address] of
+    first:_ -> Just first
+    [] -> Nothing
+  where
+    priority (_,name) = (if name == "main" then 0 :: Int
+                        else if "." `isPrefixOf` name then 2 else 1,name)
 
 
 filterSameSourceOrSink
@@ -446,4 +444,70 @@ blockSize l after' after
         a = length l'
         b = length $ nub l'
      in toInteger (a - b)
+
+
+-- | Independently reconstruct each instruction occurrence's syntactic control
+-- obligations from the loaded image. This check does not use the relation
+-- builder's mutable procedure bookkeeping, Eq Rel, or its sorting convention.
+-- It precedes value analysis: an allegedly infeasible invariant cannot excuse
+-- a missing branch alternative or an instruction removed by the frontend.
+validateProgramRelations :: Program.Program -> [Rel (St a)] -> Either String ()
+validateProgramRelations program relations = do
+  require (not (null image)) "empty instruction image"
+  require (all (\r -> let p = ppoint (source r) in p >= 0 && p < size) relations)
+    "relation source is outside the instruction image"
+  mapM_ checkOccurrence (zip [0..] image)
+  where
+    image = Program.instructions program
+    size = toInteger (length image)
+    byPoint = Map.fromListWith (++) [(ppoint (source r),[r]) | r <- relations]
+    require yes reason = unless yes (Left ("SOURCE CFG UNKNOWN: " ++ reason))
+    target point offset = do
+      require (offset `mod` 4 == 0) "unaligned direct branch offset"
+      let destination = point + offset `div` 4
+      require (destination >= 0 && destination < size)
+        "direct branch target is outside the instruction image"
+      return destination
+    direct instruction = case instruction of
+      B operand -> Just (False,operand)
+      Bl operand -> Just (False,operand)
+      Beq operand -> Just (True,operand)
+      Bne operand -> Just (True,operand)
+      Bgt operand -> Just (True,operand)
+      Blt operand -> Just (True,operand)
+      Bge operand -> Just (True,operand)
+      Ble operand -> Just (True,operand)
+      Bls operand -> Just (True,operand)
+      Bhi operand -> Just (True,operand)
+      Blo operand -> Just (True,operand)
+      Bhs operand -> Just (True,operand)
+      Bcc operand -> Just (True,operand)
+      _ -> Nothing
+    checkOccurrence (point,instruction) = do
+      expected <- case direct instruction of
+        Just (conditional,Op.Rel offset) -> do
+          destination <- target point offset
+          let kind = case instruction of Bl _ -> 2; _ -> 0
+          return $ if conditional then [(destination,1),(point+1,0)]
+                   else [(destination,kind)]
+        Just _ -> Left "SOURCE CFG UNKNOWN: unresolved direct control operand"
+        Nothing -> case instruction of
+          Bx _ -> Left "SOURCE CFG UNKNOWN: indirect branch needs a target-set contract"
+          Ldmfd _ (Mrg registers) | R15 `elem` registers -> return [(-1,3)]
+          Ann1 _ -> Left "SOURCE CFG UNKNOWN: metadata occurred in the instruction image"
+          Ann2 _ _ -> Left "SOURCE CFG UNKNOWN: metadata occurred in the instruction image"
+          Ann3 _ _ _ -> Left "SOURCE CFG UNKNOWN: metadata occurred in the instruction image"
+          _ -> return [(point+1,0)]
+      let actual = Map.findWithDefault [] point byPoint
+          shape relation = (ppoint (sink relation),
+            if exit (sink relation) then 3 else if bl (sink relation) then 2
+            else if heads (source relation) && isConditional instruction then 1 else 0)
+      require (all ((== Exec instruction) . expr) actual)
+        ("instruction identity differs at byte address " ++ show (point*4))
+      require (sort (map shape actual) == sort expected)
+        ("missing or changed successor at byte address " ++ show (point*4) ++
+         "; expected " ++ show expected ++ ", supplied " ++ show (map shape actual))
+    isConditional instruction = case direct instruction of
+      Just (conditional,_) -> conditional
+      Nothing -> False
 

@@ -4,7 +4,8 @@ Model v6 connects completed frontier executions to the LP through an explicit
 transfer-cost ledger. It preserves every live configuration as in v5; cost
 maxima are summaries used after exploration, never selectors of a continuation.
 This document gives the composition argument for the analyzer's own clock.
-Concrete hardware correspondence remains a separate premise.
+Whole-pipeline time correspondence within the declared model remains a separate
+premise. Physical-hardware applicability is outside the current objectives.
 
 Model v7 retains this ledger and removes automatic library substitutions at the
 source boundary. Calls now use supplied bodies; unresolved targets give Unknown.
@@ -22,8 +23,71 @@ Model v12 corrects the union of feasible sparse branch projections and gives
 missing comparison metadata an explicit Unknown diagnostic. It preserves the
 live-path ownership and timing composition here; see the
 [guard contract](GUARD_PROJECTION_CONTRACT.md) for the derivation and scope.
+Model v13 repairs CFG continuation factoring; the
+[local trace argument](ANALYZER_SOUNDNESS.md#exact-cfg-continuations-model-v13)
+preserves branch prefixes and endpoints while leaving this timing ledger intact.
 The v6 archive below remains evidence for its recorded source snapshot, not a
-validation record for model v12.
+validation record for model v13.
+
+## Timing premise and state-dependent costs, model v18
+
+The timing property is calculated from the incoming pipeline, cache and resource
+state. It is not an intrinsic constant attached to an opcode. Thesis p.12
+describes flow-, path- and context-sensitive timing; the constants `c_k` in
+equation (7.5), p.148, are the derived program-label bounds held fixed during
+LP optimization. The current implementation derives edge coefficients from
+checked occurrence/context charges instead.
+
+The article calls the chosen architecture timing-compositional (p.519) and
+uses that premise when taking the maximum of local observations `{11,9,9,9}`
+(p.520). This is a premise of the declared machine model. It does not eliminate
+the collecting state domain: thesis pp.138–139 and article p.519 explicitly
+retain all arriving hybrid states, even with that architectural premise.
+Functional composition of the lifted state transformers and composition of
+numerical timing bounds have different roles.
+
+For TDM, completion is the first service slot at or after arrival, plus one
+cycle. It is monotone in arrival, although the delay alternates between one
+and two cycles. Translating every clock by an even integer translates the
+completion by the same amount. These component facts justify the existing
+phase-preserving quotient; they do not select a representative pipeline
+alternative by its elapsed cost.
+
+The [pipeline transformer contract](PIPELINE_TRANSFORMER_CONTRACT.md) connects
+these facts to the stage/resource protocol and identifies its remaining
+premises. Model v18 repairs premature control-target fetch: control resolution
+must precede issuing its continuation. Changed cache/timing evidence requires
+regeneration; the certificate model includes `control-fetch1`.
+
+## Coordinated must-cache calculation, model v20
+
+The thesis implements only must analysis for the LRU instruction cache
+(pp.122–124). Its fetch rule (p.133) uses a guaranteed hit when available and
+otherwise the abstract miss/service treatment. Cache and pipeline resources
+are updated together, yielding one calculated continuation per complete input.
+Incoming hybrid states at control-flow joins remain separate (p.138).
+
+Model v20 restores that rule. The v19 may-residency field and automatic splitting
+of unproved hits into two timed continuations were an experimental departure
+from this argument, and are removed. Missing must information is not a proof
+of concrete absence. The conservative timing treatment must be interpreted
+through the declared timing abstraction and composition premise, rather than
+an invented requirement that every concrete hit have identical abstract clock
+coordinates.
+
+The earlier four-MOV TDM observation remains specific to the explicit slot-based
+scheduler. It did not demonstrate an unsafe accepted bound or invalidate the
+LR-server abstraction. TDM's `arrival mod frame` is from the multicore resource
+model (§8.5, p.176), not an intrinsic single-core pipeline mechanism. LR service
+abstraction avoids enumerating cross-core instruction interleavings; its
+extension remains deferred.
+
+Each retained input still owns its full continuation and state-dependent charge.
+The retirement ledger covers the calculated clock advance; those advances
+compose by telescoping. Checked edge coefficients bound every retained local
+charge, and the count/LP arguments remain separate. The [pipeline contract](PIPELINE_TRANSFORMER_CONTRACT.md)
+records the timing-transformer correspondence premise needed to connect this
+calculated execution to the admitted concrete model.
 
 ## Resource synchronization, model v8
 
@@ -79,7 +143,7 @@ of hybrid states ordered by inclusion (thesis p.128). Replacing a singleton
 hybrid state with one having a joined cache is not automatically extensive in
 that outer order. The resource join belongs to the prescribed transformer;
 its name alone does not prove arbitrary replacements sound. Second, graph-edge
-normalization and speculative branch flags can affect full CFG execution.
+normalization and pending guard flags from overlapping instructions can affect full CFG execution.
 The common resource boundary alone does not establish general reduced/unreduced
 trace equality. Model v9 addresses the specific occurrence and control-boundary
 issues below, while full source/CFG correspondence remains a separate premise.
@@ -116,13 +180,15 @@ destinations cannot order overlapping loop iterations. Checks prevent a
 requested instruction from overtaking an older pending occurrence.
 
 Graph-edge entry no longer clears infeasibility from every pending task.
+The thesis's in-order model has no branch prediction (§6.8, p.126); pending
+instructions arise through sequential fetch ahead and pipeline overlap.
 `prepareBranch` refreshes only the selected conditional occurrence from the
 imported CPSR and its immutable source address plus four. If it already passed
-EX speculatively, its buffered guard result is reevaluated through the existing
-instruction transformer. That reevaluation preserves its stage, original cost
+EX through pipeline overlap, its buffered guard result is reevaluated through
+the existing instruction transformer. That reevaluation preserves its stage, original cost
 and pipeline clock; it is an abstract guard specialization, not another
 execution-stage cycle. Other pending task metadata is preserved. Thus a
-complementary path cannot reuse the preceding path's speculative guard result.
+complementary path cannot reuse the preceding path's buffered guard result.
 
 `IR.transform` now contracts only relations adjacent both in graph labels and
 in physical instruction positions. It checks every instruction in an expression
@@ -190,6 +256,18 @@ returns retain their continuation checks. The active frontier, LR formulas and
 hardware correspondence obligations are unchanged. The v10 full regression suite
 passes, including PC operands across warm/cold fetches, decode retries, grouping
 and repeated occurrences, plus fresh certificate generation and replay.
+
+## Instruction effects at resource boundaries, model v16
+
+Importing current resources at MEM is necessary but does not alone justify
+exporting every operand buffer entry. A buffered read may predate another
+instruction's metadata update. The [instruction-effect contract](INSTRUCTION_TRANSFORMER_CONTRACT.md)
+therefore commits only actual writes and forgets historical load provenance in
+buffered results. This preserves the numerical effects while preventing stale
+source operands or comparison metadata from being restored. Fresh scalar loads
+establish provenance from current memory. The common instruction boundary and
+timing charge are retained; complete scheduler and timing correspondence remain
+separate premises.
 
 ## Two implementation failures
 
@@ -364,12 +442,12 @@ obligation beyond these ALU checks.
 serializes it alongside invariants and counts. Consumer replay regenerates all
 of those fields from source before reconstructing the same LP and checking
 the witness without optimization. Changes to the entry or cost map are detected.
-The current model is v12, adding `guard-projections1` to the retained ALU,
-register-alias, PC-operand, occurrence, control-boundary, resource-sync and
-source-call markers. V11 and earlier packets require regeneration because
-saved comparison evidence can change. No task/state fields or binary tags are
-added by v12. Its validation status is recorded in the
-[guard contract](GUARD_PROJECTION_CONTRACT.md#validation-and-evidence-version).
+The current model is v13, adding `cfg-continuations1` to the retained guard,
+ALU, register-alias, PC-operand, occurrence, control-boundary, resource-sync and
+source-call markers. V12 and earlier packets require regeneration because
+structured continuations and their execution evidence can change. No task/state
+fields or binary tags are added. Its validation status is recorded with the
+[local trace argument](ANALYZER_SOUNDNESS.md#exact-cfg-continuations-model-v13).
 
 The old `ILP.convert`, `maxCountAt` and static-node calculation remain available
 for historical diagnostics and regression comparisons. Active certificate
