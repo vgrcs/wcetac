@@ -19,7 +19,7 @@
 module Analyzer.PipelineModel ( WCET (..), FiveStagePipeline (..),
   blocked, operators, step, stepAlternatives, isDone, merge, keep, alreadyInPipe, branchInstr, removeStubs,
   fileToContext, cacheToContext, livePipelineState, importResources, prepareBranch, decodeOperands,
-  pipelineTask, selectOccurrence, lrServerOff
+  pipelineTask, selectOccurrence, lrServerOff, lrServiceContract, configuredTimingModel
 ) where
 
 
@@ -43,6 +43,8 @@ import Analyzer.ScreenPrinter
 import Analyzer.Label
 import Analyzer.ValueAbstraction
 import Analyzer.Semantics hiding (apply, update)
+import Analyzer.LRService
+import Analyzer.TimingModel
 
 --Ord-----------------------------------------------------------------------------
 -- Standard libraries.
@@ -101,15 +103,22 @@ instance Ord WCET where
 lrServerOff :: IORef Bool
 lrServerOff = unsafePerformIO $ newIORef False
 
+-- Set before a run. Local checking snapshots this model for its pure domain
+-- operations; certificates bind the same independently supplied input.
+{-# NOINLINE lrServiceContract #-}
+lrServiceContract :: IORef LRContract
+lrServiceContract = unsafePerformIO $ newIORef defaultLRContract
+
+configuredTimingModel :: IO TimingModel
+configuredTimingModel = do
+  usingTDM <- readIORef lrServerOff
+  if usingTDM then return TDMComparator else LRService <$> readIORef lrServiceContract
+
 tdma = 2
 slots = 1
-rate = 0.5
-latency = 1
-
-lr = False
 
 -- The supported timing model has integral clocks, a blocking request stream
--- and one of the two configured TDM slots. Keep Double only for the existing
+-- and a supplied service contract. Keep Double only for the existing
 -- certificate representation; conversion must not silently round a clock.
 timingUnknown :: String -> a
 timingUnknown message = error ("TIMING UNKNOWN: " ++ message)
@@ -120,6 +129,12 @@ checkedTimingAdd label left right
   | total > toInteger (maxBound :: Int) = timingUnknown (label ++ ": cycle count overflow")
   | otherwise = fromInteger total
   where total = toInteger left + toInteger right
+
+checkedTimingInteger :: String -> Integer -> Int
+checkedTimingInteger label value
+  | value < 0 || value > toInteger (maxBound :: Int) =
+      timingUnknown (label ++ ": clock outside Int range")
+  | otherwise = fromInteger value
 
 checkedTimingClock :: String -> Double -> Int
 checkedTimingClock label value
@@ -139,8 +154,8 @@ timingClockDouble label value
 
 checkedTimingCpu :: Int -> Int
 checkedTimingCpu core
-  | core >= 1 && core <= tdma `div` slots = core
-  | otherwise = timingUnknown "processor has no configured TDM slot"
+  | core >= 1 = core
+  | otherwise = timingUnknown "requestor identity must be positive"
 
 timingContext :: String -> Int -> Double -> (Double, Double)
 timingContext label clock previous =
@@ -187,21 +202,25 @@ instance Cost WCET where
       core <- evaluate (checkedTimingCpu c)
       unless (f <= ta) $
         ioError (userError "TIMING UNKNOWN: overlapping requests violate the blocking timing model")
-      usingTDM <- readIORef lrServerOff
-      let phase = ta `mod` tdma
-          slotStart = slots * (core - 1)
-          slotEnd = slotStart + slots - 1
-          wait = if slotStart <= phase && phase <= slotEnd
-                   then 0 else (slotStart - phase) `mod` tdma
-          -- TDM completion is the end of the earliest eligible unit slot.
-          -- It is monotone in arrival and equivariant under shifts by tdma;
-          -- the delay itself may decrease at the next slot boundary.
-          -- f <= ta implies max(ta + latency, f) = ta + latency.
-          -- With latency=1, rate=1/2 and unit requests, the LR delay is 3.
-          d = if usingTDM then wait + 1
-                else checkedTimingClock "configured LR delay" (latency + 1 / rate)
+      model <- configuredTimingModel
+      finishClock <- case model of
+        LRService contract -> do
+          upper <- either (ioError . userError . ("TIMING UNKNOWN: " ++)) return
+            (lrBlockingCompletion contract (toInteger ta) (toInteger f))
+          evaluate (checkedTimingInteger "LR completion envelope" upper)
+        TDMComparator -> do
+          unless (core <= tdma `div` slots) $
+            ioError (userError "TIMING UNKNOWN: processor has no configured TDM slot")
+          let phase = ta `mod` tdma
+              slotStart = slots * (core - 1)
+              slotEnd = slotStart + slots - 1
+              wait = if slotStart <= phase && phase <= slotEnd
+                       then 0 else (slotStart - phase) `mod` tdma
+          evaluate (checkedTimingAdd "TDM request finish" ta (wait + 1))
+      -- Difference within one calculated history. The LR proof bounds whole
+      -- elapsed execution; it does not claim each actual response <= d.
+      let d = finishClock - ta
       total <- evaluate (checkedTimingAdd "request cost" cycles d)
-      finishClock <- evaluate (checkedTimingAdd "request finish" ta d)
       exactFinish <- evaluate (timingClockDouble "request finish" finishClock)
       return w { taskcycles = total, finish = Just exactFinish, delay = d, busy = False }
 

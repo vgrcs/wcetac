@@ -1,7 +1,7 @@
 # Whole-analyzer soundness obligations
 
-Model v20 follows the thesis's coordinated must-cache and pipeline calculation.
-It removes the experimental v19 may-residency field and automatic hit/miss
+Model v21 follows the thesis's coordinated must-cache and pipeline calculation.
+The v20 repair removed the experimental v19 may-residency field and automatic hit/miss
 splitting, while retaining complete input alternatives at control-flow joins.
 The earlier claim that a matching-concrete-clock interpretation was required,
 and that the experiment completed the soundness chain, is withdrawn. That
@@ -13,12 +13,13 @@ memory effects, control flow, invariant closure, traversal counts and exact LP
 checking. The assembled WCET claim uses the declared timing-abstraction and
 composition premises described below. Restoring the published transformer form
 is implementation alignment, not a new proof obtained from benchmark results.
-The [fetch-timing derivation](FETCH_TIMING_ARGUMENT.md) now supplies the
-identified timing-composition link for the admitted sequential pipeline with
-phase-independent blocking service. Its recurrence does not cover the optional
-phase-dependent TDM mode.
+The [fetch-timing derivation](FETCH_TIMING_ARGUMENT.md) supplies the scheduler
+and cache-prefix calculation. The [LR composition argument](LR_COMPOSITION_ARGUMENT.md)
+extends it to all blocking response histories admitted by the supplied LR
+finish-envelope guarantee, without a fixed individual-response premise.
+Neither argument covers the optional phase-dependent TDM mode.
 This document complements the [proof-to-code map](PROOF_CODE_MAP.md).
-It describes the [model-v20 implementation](../src/Analyzer/Serializer.hs),
+It describes the [model-v21 implementation](../src/Analyzer/Serializer.hs),
 including the frontier/reference route and the opt-in `--one-pass` local
 certificate route. Their different discovery and checking obligations are
 stated in the [local certificate contract](ONE_PASS_CERTIFICATE_CONTRACT.md).
@@ -34,6 +35,9 @@ charge ledger and dynamic-flow composition argument.
 The [v20 pipeline contract](PIPELINE_TRANSFORMER_CONTRACT.md) distinguishes the
 coordinated must-cache calculation from collecting control-flow alternatives,
 records the control-fetch repair, and states the intended timing correspondence.
+Version-labelled sections below retain the findings and limits at those
+historical revisions. The current assembled status is the v21 table near the
+end of this document.
 
 The foundation remains the thesis's calculational abstract interpretation:
 derived transformers overapproximate `alpha . F . gamma`, and the fixed-point
@@ -46,8 +50,9 @@ derived operators and their composition.
 
 Fix an assembly program `P`, an initial-state set `I`, a machine model `M`, and
 a graph/reduction mode. The machine model must specify word arithmetic, memory,
-flags, instruction effects, pipeline rules, cache behavior, arbitration and the
-clock origin. Physical-hardware applicability is outside this work's objectives.
+flags, instruction effects, pipeline rules, cache behavior, the supplied
+service guarantee and the clock origin. The LR route does not need an arbiter
+implementation. Physical-hardware applicability is outside this work's objectives.
 The target is the specified machine model.
 
 The desired result is:
@@ -106,12 +111,14 @@ misses rather than ordinary private data accesses. It does not justify using
 that timing for a machine with shared data interference, variable-latency DRAM,
 multiple outstanding requests or unsupported instructions.
 
-[`PipelineModel`](../src/Analyzer/PipelineModel.hs) fixes those parameters. The
-loader starts the modeled clock at zero; TDM's phase-sensitive calculation uses
-that clock and the assigned slot. An arbitrary release phase is not implicitly
-covered by a calculation for one initial phase. To claim that larger initial
-set, analysis must include its phases or prove a separate phase-independent
-upper bound.
+Model v21 makes the LR parameters independent semantic inputs through
+[`LRService`](../src/Analyzer/LRService.hs), with exact rational latency and
+rate and one service unit per fetch request. The default remains `1, 1/2`.
+The certificate records that contract and the consumer checks it against its
+own inputs. LR requestor identity does not impose a TDM slot, and its local
+state quotient permits every common integer clock translation. The loader
+starts with an empty service history at clock zero. TDM remains an optional
+comparator with its own assigned slot and initial-phase premise.
 
 The thesis already specifies the pipeline model and its transformers in §6.8,
 pp.126–139: stages, resource associations, hazards, clock progression, flushing
@@ -137,19 +144,30 @@ The explanations below use these terms for the implemented behavior.
 
 ## Blocking bus-delay argument and executable gates
 
-For a request with arrival `a`, previous completion bound `f`, request size one,
-latency `Theta = 1` and rate `rho = 1/2`, article equations (19)–(20), p.528 give
+For a request with arrival `a`, previous LR completion envelope `v`, request
+size one, latency `Theta >= 0` and rate `rho > 0`, article equations (19)–(20),
+p.528 give
 
 ```text
-finish <= max(a + Theta, f) + 1/rho.
+finish <= max(a + Theta, v) + 1/rho.
 ```
 
-The supported blocking model requires `f <= a`. Consequently this expression
-is `a + 3`. The current `sharedAccess` checks that premise and charges exactly
-three LR cycles. It rejects overlapping requests instead of using the legacy
-busy-period branch, whose stored finish did not match the displayed recurrence.
-This restriction preserves the supported blocking calculation; it does not
-implement general asynchronous LR service.
+The calculated blocking stream requires `V <= A`. Its rounded completion is
+therefore `A+d`, where `d = ceiling(Theta+1/rho) >= 1`. `sharedAccess` checks
+that calculated-state premise and uses exact outward rounding; the default
+contract gives three cycles. Unsupported overlapping calculated envelopes
+produce Unknown. This does not implement asynchronous pipeline requests.
+
+Concrete blocking alone does not imply `v <= a` for the actual stream: a
+previous request can finish sooner than its LR envelope. The
+[joint envelope/clock induction](LR_COMPOSITION_ARGUMENT.md#joint-envelope-and-clock-induction)
+maintains both actual time and the actual stream's envelope below a proof-only
+clock which advances by one per ordinary round and by `d` per true miss.
+The fixed issued-prefix and must-cache arguments then compare that clock with
+the calculated history, including its extra conservative misses. This supplies
+whole-execution domination from the absolute LR guarantee even when an actual
+response exceeds `d`. The service history persists across calls and controls;
+no additional certificate fields or other-core interleavings are needed.
 
 For TDM, let `s` be the core's slot and `p = a mod 2`. The first admissible
 service start is `a + ((s - p) mod 2)`, and completion occurs one cycle later.
@@ -173,8 +191,10 @@ silently handled by a different service model.
 [`TimingTests`](../tests/TimingTests.hs) enumerates both slots and all phases over
 small clock ranges, comparing TDM with independently enumerated service slots;
 it also checks LR's blocking delay and rejection at invalid/overflow/precision
-boundaries. These are finite correspondence checks, not a proof of every
-pipeline schedule or hardware service guarantee.
+boundaries. `LRServiceTests` checks exact contract operations, and
+`LRCompositionTests` checks envelope histories and their scheduler composition.
+These are finite correspondence checks, not the foundation of the general
+induction or a proof that a particular scheduler supplies the input guarantee.
 
 ## Instruction values, memory and control flow
 
@@ -916,7 +936,7 @@ these summaries from source calls. The charge bounds clock time and task-cost
 sums separately; their maximum does not establish a combined physical-time
 model for those diagnostic pseudo-instructions.
 
-## Status of the chain, model v20
+## Status of the chain, model v21
 
 | Link | Argument or enforcement | Scope and further work |
 | --- | --- | --- |
@@ -924,7 +944,7 @@ model for those diagnostic pseudo-instructions.
 | Values, flags and memory | Scalar containment, backward guards, current-memory effects, actual-write retirement and provenance forgetting, with operand reservations and ordered MEM/commit ownership. | Unsupported ISA/flag forms and unsupported handler contracts give Unknown. |
 | Control flow | Independently checked source occurrences and CFG coverage; actual-PC checks; computed control targets retire before continuation fetch. | Unsupported recursion and control shapes give Unknown. |
 | Pipeline and cache | Must-only fetch, extensive retirement join, fixed issued-prefix proof and collecting continuations connect cache containment to conservative timing in the phase-independent mode. | The proof uses the three-slot, in-order, unit-stage and control-flush rules; altered pipeline designs need a new recurrence. |
-| Timing | Max-plus issue/decode/WB recurrence and fixed-service clock sum prove whole-execution domination; normalization, retirement charges and telescoping transport it to checked costs. | Optional TDM whole-pipeline composition and general LR-server work remain separate. The fixed service is the configured model bound, not a general interference derivation. |
+| Timing | The max-plus scheduler, common fetch prefix and joint absolute LR envelope/clock induction prove whole-execution domination for the supplied blocking LR contract. Model-aware normalization, retirement charges and telescoping transport it to checked costs. | The contract's service guarantee is an explicit premise. General overlapping local requests and optional TDM whole-pipeline composition remain outside this result. |
 | Invariants and counts | Immutable initial/local closure supplies fixed-point induction; separate affine count inequalities and control progress supply traversal bounds. | Architectural invariant stabilization is not a count bound. The count producer requires an acyclic annotation graph. |
 | LP and consumer | Checked capacities/flow constraints contain represented traversal vectors; edge coefficients cover their calculated charges; exact dual evidence bounds the objective. | This composition depends on the upstream calculated timing interpretation. Local checks remain separate from discovery and optimization. |
 
@@ -953,11 +973,12 @@ read-only instruction effects and exact image coverage preserve that common
 image along checked reachable annotations. No synchronization defect or
 unsafe certificate was established; the prescribed join remains unchanged.
 
-The [timing calculation](FETCH_TIMING_ARGUMENT.md) now completes that connection
-for the supported phase-independent service mode. The scheduler recurrence
+The [scheduler calculation](FETCH_TIMING_ARGUMENT.md) and
+[LR envelope induction](LR_COMPOSITION_ARGUMENT.md) complete that connection
+for the supported blocking LR mode. The scheduler recurrence
 first establishes a fixed cache-access/retirement-boundary order for arbitrary
 hit/miss choices. Cache containment then gives pointwise conservative fetch
-choices; monotonicity of the recurrence and the fixed-service clock sum give
+choices; monotonicity of the recurrence and the joint clock/envelope bound give
 whole-execution timing domination. Exact scheduling coverage and clock/issue
 renaming transport a coherent history through immutable annotations. The
 charge ledger, checked counts and exact dual witness complete the conditional

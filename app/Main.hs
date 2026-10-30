@@ -29,6 +29,8 @@ import Data.Bits
 import System.Console.CmdArgs
 import Control.Monad
 import Data.IORef
+import Data.Ratio ((%))
+import Text.Read (readMaybe)
 import System.Exit (exitFailure)
 import System.IO (BufferMode(LineBuffering), hSetBuffering, stdout)
 
@@ -51,12 +53,16 @@ import Analyzer.Analysis
 import Analyzer.ValueAbstraction
 import Analyzer.Serializer
 import Analyzer.Frontier (defaultFlowBudget)
+import Analyzer.LRService
+import Analyzer.TimingModel
 
 data WCETAC = WCETAC { file :: FilePath,
                        graph :: FilePath,
                        datadir :: FilePath,
                        tdm :: Bool,
                        lr :: Bool,
+                       lrlatency :: String,
+                       lrrate :: String,
                        analyze :: Bool,
                        check :: Bool,
                        certificate :: FilePath,
@@ -71,8 +77,10 @@ wcetav = WCETAC {
          graph = "dependency.graphml" &= typFile &= help "export graph to <file>",
          file = def &= args &= typFile,
          datadir = "../share/wcetac-1.0.0/" &= name "d" &= typDir &= help "benchmarks location <datadir>/",
-         tdm = def  &= help "use the TDMA composable arbiter",
+         tdm = def  &= help "use the optional two-slot TDM comparator",
          lr = True &= help "use the LR-rate server abstraction",
+         lrlatency = "1" &= name "lr-latency" &= typ "N/D" &= help "LR latency in cycles (exact integer or fraction, default 1)",
+         lrrate = "1/2" &= name "lr-rate" &= typ "N/D" &= help "LR service units per cycle (exact positive integer or fraction, default 1/2)",
          analyze = True  &= help "run the WCET analyzer",
          certificate = "certificate.bin" &= typFile &= help "write the complete certificate to <file>",
          verifyfile = "" &= name "verify" &= typFile &= help "validate an existing certificate without running the supplier",
@@ -85,7 +93,7 @@ wcetav = WCETAC {
          summary "WCETAC v1.0.0, Vitor Rodrigues" &=
          details ["To analyze the WCET of an assembler <file> (without extension) use [FILE]",
                   "To generate and check the WCET estimate use --check or -c",
-                  "To independently check an existing certificate use --verify certificate.bin; use the same --tdm/--noreduce modes as generation",
+                  "To independently check an existing certificate use --verify certificate.bin; use the same service contract and --noreduce mode as generation",
                   "--one-pass uses local invariant closure, separate count evidence and exact sparse LP checking on the original CFG",
                   "Without --one-pass, validation uses development reference replay; neither mode establishes unproved machine-model premises",
                   "Use --flow-budget N to limit generation and reference replay; the local consumer does not use this convergence budget",
@@ -108,32 +116,50 @@ main = do
        putStrLn $ "\nREADING ASSEMBLER " ++ path ++ ".s\n"
        verbosity <- isLoud
 
+       contract <- either (ioError . userError . ("TIMING UNKNOWN: " ++)) return $ do
+         theta <- exactParameter (lrlatency line)
+         rho <- exactParameter (lrrate line)
+         mkLRContract theta rho
        writeIORef lrServerOff (tdm line)
-       when (not (tdm line)) (putStrLn "USING THE LR-SERVER ABSTRACTION")
+       writeIORef lrServiceContract contract
+       model <- configuredTimingModel
+       when (not (tdm line)) $ putStrLn
+         ("USING THE LR-SERVER ABSTRACTION: " ++ show contract ++ "; unit blocking fetch requests")
 
        let rmode = if (noreduce line || onepass line) then NotReduced else Reduced
 
        if not (null (verifyfile line))
          then do
            source <- readFile (path ++ ".s")
-           validateFile (flowbudget line) source (verifyfile line) rmode (tdm line) verbosity
+           validateFile (flowbudget line) source (verifyfile line) rmode model verbosity
          else do
            source <- timeStamp verbosity "GENERATION TIME SUPPLIER=" $
              if onepass line
                then fst <$> senderLocalToWithLimit (flowbudget line) (certificate line) path verbosity
                else fst <$> senderToWithLimit (flowbudget line) (certificate line) path rmode verbosity
            when (check line) $
-             validateFile (flowbudget line) source (certificate line) rmode (tdm line) verbosity
+             validateFile (flowbudget line) source (certificate line) rmode model verbosity
        putStrLn ""
 
-validateFile limit source certificatePath mode usingTDM verbosity = do
+-- Parsing never passes through Double: these are independently supplied
+-- semantic premises, not parameters recovered from the certificate.
+exactParameter :: String -> Either String Rational
+exactParameter text = case break (== '/') text of
+  (n,"") -> maybe invalid (Right . fromInteger) (readMaybe n :: Maybe Integer)
+  (n,'/':d) -> case (readMaybe n,readMaybe d) of
+    (Just numerator,Just denominator) | denominator > 0 -> Right (numerator % denominator)
+    _ -> invalid
+  _ -> invalid
+  where invalid = Left "LR parameters require an integer or a fraction with positive denominator"
+
+validateFile limit source certificatePath mode model verbosity = do
   decoded <- readCertificateFile certificatePath
   case decoded of
     Left message -> rejected message
     Right envelope
       | certificateSource envelope /= source -> rejected "certificate source differs from the assembler input"
       | certificateReduced envelope /= (mode == Reduced) -> rejected "certificate reduction mode differs from the requested mode"
-      | certificateTDM envelope /= usingTDM -> rejected "certificate arbiter differs from the requested model"
+      | certificateService envelope /= model -> rejected "certificate service contract differs from the requested model"
       | LocalCertificateFile {} <- envelope -> do
           result <- receiverLocal source envelope verbosity
           case result of

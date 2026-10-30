@@ -1,10 +1,11 @@
 {-# LANGUAGE NamedFieldPuns #-}
 -- | A quotient of instruction-boundary states by clock translation and
 -- order-preserving occurrence renaming. Values, caches, pending tasks and
--- pipeline slots are retained. Translation is by a multiple of the configured
--- two-cycle TDM period, even in blocking-LR mode.
+-- pipeline slots are retained. LR admits every common integer clock shift;
+-- the optional TDM comparator retains its two-cycle phase.
 module Analyzer.InvariantState
-  ( normalizeState, materializeState, stateIncluded, mapTaskState ) where
+  ( normalizeState, materializeState, stateIncluded,
+    normalizeStateFor, materializeStateFor, stateIncludedFor, mapTaskState ) where
 
 import Control.Monad (unless)
 import qualified Data.Array as Array
@@ -25,6 +26,7 @@ import Analyzer.LRU (L1Box(..), L2Box(..), CacheLevel(..), cacheSize)
 import Analyzer.PipelineModel (WCET(..), pipelineTask)
 import Analyzer.Serializer (sameEvidence)
 import Analyzer.Stack (stackToList)
+import Analyzer.TimingModel (TimingModel(..), clockPeriod)
 
 require :: Bool -> String -> Either String ()
 require p message = unless p (Left ("INVARIANT UNKNOWN: " ++ message))
@@ -184,8 +186,14 @@ renameOccurrences p = do
 
 -- Statistics have no transfer/timing meaning. They are written only by
 -- timeToContext and read only for presentation; removing them is projection.
+-- Legacy wrappers retain the conservative period-two quotient, safe in both
+-- modes. Production uses the explicit model APIs below; old TDM callers must
+-- not silently acquire the coarser, phase-independent LR quotient.
 normalizeState :: Node (CPU WCET) -> Either String (Node (CPU WCET))
-normalizeState node = do
+normalizeState = normalizeStateFor TDMComparator
+
+normalizeStateFor :: TimingModel -> Node (CPU WCET) -> Either String (Node (CPU WCET))
+normalizeStateFor model node = do
   require (not (infeasibleNode node)) "infeasible annotation"
   cpu' <- case value node of
     BottomCPU -> Left "INVARIANT UNKNOWN: unreachable annotation has no live transfers"
@@ -199,7 +207,8 @@ normalizeState node = do
           memory <- canonicalInstructions (instrMem core)
           admitted <- canonicalPipeline p
           _ <- clockValues admitted
-          p' <- translate (negate (toInteger (simtime admitted) `div` 2 * 2)) admitted
+          let period = clockPeriod model
+          p' <- translate (negate (toInteger (simtime admitted) `div` period * period)) admitted
           p'' <- renameOccurrences p'
           return core { registers = registers, instrMem = memory,
                         pipeline = [p'' {busyPeriods = (0,0)}] }
@@ -212,14 +221,18 @@ normalizeState node = do
 -- Clocks stored in certificates may be negative ages; execution never sees
 -- them. The common shift preserves phase, order, differences and max/add.
 materializeState :: Node (CPU WCET) -> Either String (Node (CPU WCET))
-materializeState node = do
-  canonical <- normalizeState node
+materializeState = materializeStateFor TDMComparator
+
+materializeStateFor :: TimingModel -> Node (CPU WCET) -> Either String (Node (CPU WCET))
+materializeStateFor model node = do
+  canonical <- normalizeStateFor model node
   let cpu = value canonical
   cores <- mapM (\core -> case pipeline core of
     [p] -> do
       clocks <- clockValues p
       let need = max 0 (negate (minimum clocks))
-          offset = ((need + 1) `div` 2) * 2
+          period = clockPeriod model
+          offset = ((need + period - 1) `div` period) * period
       p' <- translate offset p
       return core { pipeline = [p'] }
     _ -> Left "INVARIANT UNKNOWN: invalid representative") (multi cpu)
@@ -230,7 +243,10 @@ materializeState node = do
 -- retain exact identity. Thus no maximum-cost or heuristic state selection is
 -- used to discharge an obligation.
 stateIncluded :: Node (CPU WCET) -> Node (CPU WCET) -> Bool
-stateIncluded a b = case (normalizeState a, normalizeState b) of
+stateIncluded = stateIncludedFor TDMComparator
+
+stateIncludedFor :: TimingModel -> Node (CPU WCET) -> Node (CPU WCET) -> Bool
+stateIncludedFor model a b = case (normalizeStateFor model a, normalizeStateFor model b) of
   (Right x, Right y) ->
     sameEvidence (contexts x) (contexts y) && cpuIncluded (value x) (value y)
   _ -> False

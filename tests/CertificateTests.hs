@@ -12,7 +12,8 @@ import qualified Data.Sequence as Seq
 import qualified Data.Vec as Vec
 import Data.List (isInfixOf, nub)
 import Data.Int (Int64)
-import Data.Word (Word16)
+import Data.Word (Word8, Word16)
+import Data.Ratio ((%))
 import System.Directory (removeFile)
 import System.IO (hClose, openBinaryTempFile)
 
@@ -28,8 +29,10 @@ import Analyzer.Chaotic (chaotic, cpuCoveredBy)
 import Analyzer.Label
 import Analyzer.Lattice
 import Analyzer.LRU (L1Box(..))
+import Analyzer.LRService
 import Analyzer.PipelineModel
 import Analyzer.Serializer
+import Analyzer.TimingModel
 import qualified Analyzer.Semantics as Semantics
 import Analyzer.ValueAbstraction
 
@@ -107,7 +110,11 @@ sampleCertificate = Cert
                     (Yes sampleLabels) sampleLabels (Just sampleLabels) True
 
 sampleEnvelope :: CertificateFile
-sampleEnvelope = CertificateFile "main:\n mov r0, #1\n" True False sampleCertificate
+sampleEnvelope = CertificateFile "main:\n mov r0, #1\n" True defaultTimingModel sampleCertificate
+
+decodeService :: BS.ByteString -> Either (BS.ByteString, Int64, String)
+                                      (BS.ByteString, Int64, TimingModel)
+decodeService = decodeOrFail
 
 runCertificateTests :: IO ()
 runCertificateTests = do
@@ -129,6 +136,36 @@ runCertificateTests = do
   assertTest "exact evidence retains must cache guarantees" $
     not (sameEvidence sampleInstructionMemory (bottom :: Memory))
   roundTrip "source/model envelope" sampleEnvelope
+  fractional <- either fail pure (mkLRContract (1 % 2) (1 % 2))
+  mapM_ (roundTrip "service contract")
+    [defaultTimingModel, LRService fractional, TDMComparator]
+  assertTest "exact evidence retains service assumptions with equal rounded delay" $
+    lrBlockingDelay fractional == lrBlockingDelay defaultLRContract &&
+    not (sameEvidence sampleEnvelope sampleEnvelope
+      {certificateService = LRService fractional})
+  -- Construct the wire values directly: using the public constructor would
+  -- normalize rationals before serialization and hide malformed identities.
+  forM_ [("zero latency denominator",(1,0,1,2,1)),
+         ("negative latency denominator",(1,-1,1,2,1)),
+         ("zero rate denominator",(1,1,1,0,1)),
+         ("negative rate denominator",(1,1,1,-2,1)),
+         ("negative latency",(-1,1,1,2,1)),
+         ("zero rate",(1,1,0,1,1)),
+         ("negative rate",(1,1,-1,2,1)),
+         ("zero request units",(1,1,1,2,0)),
+         ("different request units",(1,1,1,2,2)),
+         ("noncanonical latency",(2,2,1,2,1)),
+         ("noncanonical zero latency",(0,2,1,2,1)),
+         ("noncanonical rate",(1,1,2,4,1))] $ \(name,identity) ->
+    assertTest ("malformed LR contract: " ++ name) $
+      case decodeService (BS.append (encode (0 :: Word8))
+             (encode (identity :: (Integer,Integer,Integer,Integer,Integer)))) of
+        Left _ -> True
+        Right _ -> False
+  assertTest "unknown service contract tag" $
+    case decodeService (encode (255 :: Word8)) of
+      Left _ -> True
+      Right _ -> False
   assertTest "truncated certificate rejected" $
     case (decodeOrFail (BS.init (encode sampleEnvelope)) :: Either (BS.ByteString, Int64, String) (BS.ByteString, Int64, CertificateFile)) of
       Left _ -> True
@@ -194,17 +231,18 @@ runCertificateTests = do
     assertTest "different timing model rejected" $ case mismatched of
       Left message -> "timing model" `isInfixOf` message
       Right _ -> False
-    -- Both earlier control-fetch evidence and the experimental may-residency
-    -- model require regeneration. Check identity before interpreting payloads.
+    -- Earlier control-fetch/cache evidence and the v20 service assumptions
+    -- require regeneration. Check identity before interpreting payloads.
     let previousSuffix = "control-fetch1:source-correspondence1:initialization1:instruction-effects1:domain-admission1:local-closure1:relative-clock1:counter-witness1:sparse-lp1:cfg-continuations1:guard-projections1:alu-forms1:register-alias1:pc-operands1:occurrences1:control-boundary1:resource-sync1:source-calls1:frontier2:word-memory1:word-semantics1:registers1:pipeline2:transfer-time1:dynamic-flow1:blocking-time1:arm5:lru1024:l2=0:tdm2:slot1:lr=1,0.5"
     forM_ [("v18","wcetac-v18:"),
-           ("v19","wcetac-v19:collecting-fetch1:may-residency1:")] $ \(version,prefix) -> do
+           ("v19","wcetac-v19:collecting-fetch1:may-residency1:"),
+           ("v20","wcetac-v20:must-cache2:coordinated-fetch1:")] $ \(version,prefix) -> do
       let oldHeader = BS.concat
             [ encode ("WCETAC-CERT" :: String), encode (2 :: Word16),
               encode (prefix ++ previousSuffix) ]
       BS.writeFile path (GZip.compress oldHeader)
       previousCacheModel <- readCertificateFile path
-      assertTest (version ++ " evidence is refused before reading the changed cache representation") $
+      assertTest (version ++ " evidence is refused before reading the changed representation") $
         case previousCacheModel of
           Left message -> "timing model" `isInfixOf` message
           Right _ -> False

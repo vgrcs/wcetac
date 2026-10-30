@@ -1,5 +1,52 @@
 # Recovery iteration
 
+## Blocking LR soundness milestone, model v21, 2026-10-30
+
+The [LR composition argument](LR_COMPOSITION_ARGUMENT.md) extends the
+fixed-service scheduler calculation to absolute LR completion envelopes.
+It maintains both the actual clock and preceding envelope below a proof-only
+clock, then compares this clock to the coordinated must-cache execution.
+Consequently the argument permits individual actual responses longer than
+the calculated service increment. It retains service history across control
+boundaries and accounts for conservative extra misses. This is a quantified
+induction for the declared model, with the tests checking correspondence.
+
+`Analyzer.LRService` validates exact rational latency and rate, fixes request
+units to one blocking instruction fetch, and rounds completion bounds outward.
+CLI inputs `--lr-latency` and `--lr-rate` accept integers or fractions. The
+default remains latency one and rate one-half. Both certificate kinds bind the
+canonical contract; independent checking refuses a different contract even
+when the rounded service increment is equal. The v21 model identity requires
+regenerating earlier evidence.
+
+LR requestors no longer depend on TDM slots. Pure local-state normalization
+takes the configured model explicitly: LR discards every common integer clock
+shift, while the optional comparator retains its phase. The one-pass consumer
+still checks immutable annotations, counts, charges and sparse LP witnesses;
+it performs no convergence, loop unfolding or optimization. Replay remains
+available as the development default.
+
+`LRServiceTests` checks exact service operations and `LRCompositionTests`
+preserves envelope-lag and history-reset counterexamples with an independent
+unrolled recurrence. Actual pipeline traces now check service increments one,
+two and three, plus control resets under default and fractional contracts.
+Certificate/CLI regressions include fresh default and fractional LR production,
+independent validation with producer budget one, parameter mismatches,
+canonical equivalent fractions, malformed inputs and v20 incompatibility.
+
+The [validation record](../audit/2026-10-30/lr-soundness/validation.json)
+and [regression log](../audit/2026-10-30/lr-soundness/regression.log) record the
+final checked sources and commands. The previous temporary build environment
+had disappeared after reboot; pinned Haskell dependencies and GLPK 5.0 were
+restored under `/tmp`, with no system installation or dependency-version change.
+The restored local package index is old-format, so Cabal's index-state warning
+is recorded separately from the exact frozen dependency versions.
+
+General overlapping requests, initial outstanding requests and changing
+contracts remain extensions. Completeness and the paper's stronger equality
+claims are not acceptance requirements for this soundness milestone. The
+optional TDM comparator's whole-pipeline timing argument remains separate.
+
 ## Fixed-service timing calculation, 2026-10-29
 
 The [fetch-timing argument](FETCH_TIMING_ARGUMENT.md) derives issue, decode and

@@ -211,11 +211,13 @@ Locations: thesis §8.4, pp.175–176, equations (8.4)–(8.6); article §6.2, p
 equations (23)–(27).
 
 The presentation alternates between numerical bounds, singleton sets and
-powersets ordered by inclusion. In particular `4<=7` does not imply
-`{4} subseteq {7}`. The displayed abstraction takes a union, while some prose
-describes a maximum. The thesis also writes a representation as a function of a
-finishing time even though its result depends on arrival time, previous bounded
-completion, request size and server parameters.
+powersets ordered by inclusion. A union of represented bounds and its numerical
+maximum need distinct definitions. However, with supplied LR bounds as the
+representation inputs, singleton embedding and powerset inclusion are valid;
+`{4} not-subseteq {7}` is not by itself an objection to that construction.
+The LR calculation needs arrival, previous envelope, request size and server
+parameters. Representation of its already supplied result does not need those
+inputs again. The earlier review conflated these two stages.
 
 These are formalization problems, not a demonstrated unsafe LR bound. After
 repairing types, the union-based abstraction and inverse-image-style
@@ -225,11 +227,28 @@ LR service premise and recurrence in §6.1; it would be incorrect to say that it
 ignores service assumptions or timing anomalies. Thesis pp.137–139 and article
 p.519 address retaining hybrid states and the architectural restrictions.
 
-A proposed repair uses numerical upper bounds with `alpha(X)=sup X` and
-`gamma(u)={t | t<=u}`, with appropriate bottom/infinity, and places the LR
-recurrence on request/history states. This is a proposal to be reconciled with
-the intended semantics, not a claim that a replacement proof has been completed.
-The executable correspondence is tracked separately in the proof-to-code map.
+The [reassessment](LR_ABSTRACTION_REASSESSMENT.md) now uses the representation
+construction already given in thesis §3.4, p.36: `beta:B->A` on supplied LR
+bounds, `alpha(X)=join {beta(b) | b in X}` and
+`gamma(a)={b | beta(b)<=a}`. Its adjunction is exact. Numerical service
+containment and local pipeline composition are separate derivation steps.
+The user agreed on 2026-10-30 that the milestone requires soundness, not
+completeness: `alpha . F . gamma <= F#` is the required transformer condition.
+The manuscript's equality of maximum LR-abstract timing between architectural
+and local control flows is a stronger claim to justify separately or explicitly
+qualify. It is not equality with concrete WCET, and it is not an implementation
+acceptance condition for this milestone. The review has not completed or
+refuted that exact derivation. Its arrival-history example compares different
+supplied inputs and does not refute the same-input claim. The
+[agreed milestone](LR_ABSTRACTION_REASSESSMENT.md#agreed-milestone-soundness)
+records the obligations to revisit.
+
+The intended architecture is independent per-core analysis under an LR service
+contract. Specialized TDM is an experimental comparator, not an obligation of
+that analysis. The current blocking service rule is already a restricted LR
+instantiation; arbitrary overlapping requests and parameterization remain
+implementation work. The executable correspondence is tracked separately in
+the proof-to-code map.
 
 ## M9: correct two steps in the guard presentation
 

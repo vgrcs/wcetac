@@ -21,6 +21,8 @@ import PipelineStateTests (runPipelineStateTests)
 import PipelineCorrespondenceTests (runPipelineCorrespondenceTests)
 import PipelineAlternativesTests (runPipelineAlternativesTests)
 import TimingTests (runTimingTests)
+import LRServiceTests (runLRServiceTests)
+import LRCompositionTests (runLRCompositionTests)
 import TimingRecurrenceTests (runTimingRecurrenceTests)
 import CacheTimingTests (runCacheTimingTests)
 import TransferTimingTests (runTransferTimingTests)
@@ -61,6 +63,8 @@ main = do
   runWordSemanticsTests
   runRegisterDomainTests
   runTimingTests
+  runLRServiceTests
+  runLRCompositionTests
   runTimingRecurrenceTests
   runCacheTimingTests
   runTransferTimingTests

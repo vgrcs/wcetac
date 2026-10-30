@@ -27,6 +27,11 @@ extra-source-files: docs/manual.pdf docs/REPRODUCIBILITY.md docs/RECOVERY_RESULT
                     docs/INITIALIZATION_CONTRACT.md docs/INSTRUCTION_TRANSFORMER_CONTRACT.md
                     docs/SOURCE_CORRESPONDENCE_CONTRACT.md
                     docs/PIPELINE_TRANSFORMER_CONTRACT.md
+                    docs/FETCH_TIMING_ARGUMENT.md docs/LR_ABSTRACTION_REASSESSMENT.md
+                    docs/LR_COMPOSITION_ARGUMENT.md
+                    audit/2026-10-29/lr-reassessment/*.md
+                    audit/2026-10-30/lr-soundness/*.json
+                    audit/2026-10-30/lr-soundness/*.log
                     scripts/benchmark.py benchmarks/published-table6.json
                     scripts/check_manuscript_witnesses.py
                     tests/MutateCertificate.hs cabal.project cabal.project.freeze
@@ -123,6 +128,8 @@ library
     Analyzer.GraphMLBackend
     Analyzer.ILP
     Analyzer.TimingLP
+    Analyzer.LRService
+    Analyzer.TimingModel
     Analyzer.IR
     Analyzer.Interleavings
     Analyzer.Interpreter
@@ -198,7 +205,7 @@ test-suite regression
   type: exitcode-stdio-1.0
   hs-source-dirs: tests
   main-is: Main.hs
-  other-modules: TimingRecurrenceTests CacheTimingTests SourceCFGTests SourceLayoutTests SourceParserTests InitializationTests InstructionEffectTests OnePassTests FlowCertificateTests LocalCLIIntegrationTests CFGAdmissionTests InvariantDomainTests InvariantStateTests CountCertificateTests CFGCompositionTests GuardProjectionTests AluOperandTests LPCheckerTests LPMappingTests TimingLPTests TimingCompositionTests TransferTimingTests LibraryCallTests SemanticsTests WordSemanticsTests RegisterDomainTests TimingTests PipelineStateTests PipelineCorrespondenceTests PipelineAlternativesTests ControlFlowTests CertificateTests CLIIntegrationTests LoopBoundTests MemoryTests PipelineMemoryTests Paths_wcetac
+  other-modules: LRServiceTests LRCompositionTests TimingRecurrenceTests CacheTimingTests SourceCFGTests SourceLayoutTests SourceParserTests InitializationTests InstructionEffectTests OnePassTests FlowCertificateTests LocalCLIIntegrationTests CFGAdmissionTests InvariantDomainTests InvariantStateTests CountCertificateTests CFGCompositionTests GuardProjectionTests AluOperandTests LPCheckerTests LPMappingTests TimingLPTests TimingCompositionTests TransferTimingTests LibraryCallTests SemanticsTests WordSemanticsTests RegisterDomainTests TimingTests PipelineStateTests PipelineCorrespondenceTests PipelineAlternativesTests ControlFlowTests CertificateTests CLIIntegrationTests LoopBoundTests MemoryTests PipelineMemoryTests Paths_wcetac
   autogen-modules: Paths_wcetac
   build-depends: wcetac, filepath
   build-tool-depends: wcetac:wcetac

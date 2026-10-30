@@ -1,2 +1,4 @@
 # Preserve captured audit output byte-for-byte, including final blank lines.
 audit/**/*.log whitespace=-blank-at-eof
+# The external research report is retained verbatim, including blank-line spaces.
+audit/2026-10-29/lr-reassessment/consensus-review.md -whitespace

@@ -7,6 +7,7 @@ import System.Environment (getArgs)
 import Arm.CPU
 import Analyzer.Certificate
 import Analyzer.Serializer
+import Analyzer.TimingModel
 
 main :: IO ()
 main = do
@@ -28,7 +29,8 @@ mutate kind envelope =
     "bounds" -> update cert {edgeCount = Map.map succ (edgeCount cert)}
     "invariant" -> update cert {invariants = Map.map changeNode (invariants cert)}
     "source" -> pure envelope {certificateSource = certificateSource envelope ++ "\n"}
-    "arbiter" -> pure envelope {certificateTDM = not (certificateTDM envelope)}
+    "arbiter" -> pure envelope {certificateService =
+      if certificateTDM envelope then defaultTimingModel else TDMComparator}
     _ -> fail "unknown mutation"
   where
     changeNode node = node {value = changeCPU (value node)}

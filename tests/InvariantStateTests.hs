@@ -23,7 +23,8 @@ import qualified Analyzer.IR as IR
 import Analyzer.Label
 import Analyzer.Lattice (Lattice(bottom))
 import Analyzer.LRU (LRUCache(bottomLRU), L1Box(..), L2Box(..), OpCode(..))
-import Analyzer.PipelineModel (WCET(..), lrServerOff, pipelineTask)
+import Analyzer.PipelineModel (WCET(..), lrServerOff, configuredTimingModel, pipelineTask)
+import Analyzer.TimingModel (TimingModel, defaultTimingModel, isTDM)
 import Analyzer.Semantics
 import Analyzer.Serializer (sameEvidence)
 import Analyzer.Stack (listToStack)
@@ -106,8 +107,11 @@ boundaries = do
         pure ((r,node):rest)
   walk (IR.toList graph) first
 
-checkRepresentative :: (Relation,State) -> IO ()
-checkRepresentative (relation,node) = do
+checkRepresentative :: TimingModel -> (Relation,State) -> IO ()
+checkRepresentative model (relation,node) = do
+  let normalizeState = normalizeStateFor model
+      materializeState = materializeStateFor model
+      stateIncluded = stateIncludedFor model
   normalized <- checked (normalizeState node)
   representative <- checked (materializeState normalized)
   again <- checked (normalizeState representative)
@@ -121,7 +125,7 @@ checkRepresentative (relation,node) = do
     (frontierCharge original == frontierCharge restored)
   check "materialization changed the completed local successor"
     (sameEvidence originalEnd restoredEnd)
-  forM_ [2,18] $ \periodShift -> do
+  forM_ (if isTDM model then [2,18] else [1,2,17,18]) $ \periodShift -> do
     let shifted = shiftClock periodShift node
     shiftedNormal <- checked (normalizeState shifted)
     check "translation by a TDM period changed normalized state"
@@ -143,8 +147,33 @@ checkRepresentative (relation,node) = do
   check "order-preserving serial renaming changed local successor"
     (sameEvidence originalEnd renamedEnd)
   oppositePhase <- checked (normalizeState (shiftClock 1 node))
-  check "normalization discarded the TDM phase"
-    (not (sameEvidence normalized oppositePhase) && not (stateIncluded node (shiftClock 1 node)))
+  check "normalization used the wrong service clock equivalence"
+    (if isTDM model
+       then not (sameEvidence normalized oppositePhase) && not (stateIncluded node (shiftClock 1 node))
+       else sameEvidence normalized oppositePhase && stateIncluded node (shiftClock 1 node))
+
+-- Legacy callers did not supply their selected service. Their former
+-- two-phase quotient remains conservative for either mode; only the explicit
+-- LR operations may remove an odd common clock shift.
+testLegacyPhaseWrappers :: State -> IO ()
+testLegacyPhaseWrappers node = do
+  let shifted = shiftClock 1 node
+  legacy <- checked (normalizeState node)
+  legacyShifted <- checked (normalizeState shifted)
+  check "legacy normalization erased opposite TDM phases"
+    (not (sameEvidence legacy legacyShifted))
+  check "legacy inclusion covered an opposite TDM phase"
+    (not (stateIncluded node shifted) && not (stateIncluded shifted node))
+  restored <- checked (materializeState legacy)
+  restoredShifted <- checked (materializeState legacyShifted)
+  check "legacy materialization erased opposite TDM phases"
+    (simtime (onlyPipeline restored) `mod` 2 /=
+      simtime (onlyPipeline restoredShifted) `mod` 2)
+  lr <- checked (normalizeStateFor defaultTimingModel node)
+  lrShifted <- checked (normalizeStateFor defaultTimingModel shifted)
+  check "explicit LR normalization retained an unnecessary phase"
+    (sameEvidence lr lrShifted && stateIncludedFor defaultTimingModel node shifted &&
+     stateIncludedFor defaultTimingModel shifted node)
 
 testRetainedState :: [(Relation,State)] -> IO ()
 testRetainedState examples = do
@@ -428,9 +457,11 @@ runInvariantStateTests = withScratch $
   bracket (readIORef lrServerOff) (writeIORef lrServerOff) $ \_ -> do
     result <- timeout (30 * 1000000) $ forM_ [False,True] $ \tdm -> do
       writeIORef lrServerOff tdm
+      model <- configuredTimingModel
       examples <- boundaries
       check "production source supplied too few local boundaries" (length examples >= 10)
-      forM_ examples checkRepresentative
+      testLegacyPhaseWrappers (snd (head examples))
+      forM_ examples (checkRepresentative model)
       testRetainedState examples
       testNonleastNumeric (head examples)
       testInstructionImageCoverage examples

@@ -135,10 +135,10 @@ senderLocalToWithLimit limit certificatePath fileName verbosity = do
   (bound,p,d) <- case results of
     [(True,w,p,d)] -> return (w,p,d)
     _ -> ioError (userError "LOCAL CERTIFICATE UNKNOWN: supplier did not certify its LP")
-  usingTDM <- readIORef lrServerOff
+  model <- configuredTimingModel
   let payload = Cert { invariants = Map.empty, iterations = capacities,
         edgeCount = capacities, timingEvidence = timing, wcet = bound, primal = p, dual = d }
-      envelope = LocalCertificateFile source False usingTDM payload evidence
+      envelope = LocalCertificateFile source False model payload evidence
   writeCertificateFile certificatePath envelope
   putStrLn ("WCET= " ++ show bound)
   return (source,envelope)
@@ -154,10 +154,10 @@ receiverLocal source envelope verbosity = catch validate failed
     validate = case envelope of
       CertificateFile {} -> return (Left "reference evidence requires reference replay")
       LocalCertificateFile {certificateLocal = evidence, certificatePayload = payload} -> do
-        usingTDM <- readIORef lrServerOff
+        model <- configuredTimingModel
         unless (certificateSource envelope == source && not (certificateReduced envelope) &&
-                certificateTDM envelope == usingTDM) $
-          ioError (userError "certificate source, graph or arbiter differs from the requested model")
+                certificateService envelope == model) $
+          ioError (userError "certificate source, graph or service contract differs from the requested model")
         result <- timeStamp verbosity "LOCAL INVARIANT/COUNT/TIMING CHECK= " $
           checkLocalCertificate source evidence
         case result of
@@ -326,8 +326,8 @@ chaoticTransf r rel cert@Cert { invariants } rmode
 
 
 saveCertificate path source mode verbose cert = do
-  usingTDM <- readIORef lrServerOff
-  let envelope = CertificateFile source (mode == Reduced) usingTDM cert
+  model <- configuredTimingModel
+  let envelope = CertificateFile source (mode == Reduced) model cert
   writeCertificateFile path envelope
   when verbose $ do
     bytes <- ByteString.readFile path

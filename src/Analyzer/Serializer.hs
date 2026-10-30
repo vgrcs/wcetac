@@ -6,7 +6,7 @@
 {-# LANGUAGE NamedFieldPuns #-}
 {-# LANGUAGE ScopedTypeVariables #-}
 module Analyzer.Serializer
-  ( CertificateFile(..), certificateModelId, readCertificateFile,
+  ( CertificateFile(..), certificateTDM, certificateModelId, readCertificateFile,
     writeCertificateFile, sameEvidence ) where
 
 import Control.Exception (SomeException, evaluate, try)
@@ -17,6 +17,7 @@ import qualified Data.ByteString.Lazy as ByteString
 import qualified Codec.Compression.GZip as GZip
 import qualified Data.Vec as Vec
 import Data.Word
+import Data.Ratio ((%))
 
 import Arm.CPU
 import Arm.Memory
@@ -32,25 +33,47 @@ import Analyzer.ValueAbstraction
 import Analyzer.Certificate
 import Analyzer.LocalCertificate
 import Analyzer.PipelineModel
+import Analyzer.LRService
+import Analyzer.TimingModel
 
 -- This identifies the implemented timing/abstraction model, not a signature.
 -- Source and mode are checked against the consumer's independent inputs.
 certificateModelId :: String
-certificateModelId = "wcetac-v20:must-cache2:coordinated-fetch1:control-fetch1:source-correspondence1:initialization1:instruction-effects1:domain-admission1:local-closure1:relative-clock1:counter-witness1:sparse-lp1:cfg-continuations1:guard-projections1:alu-forms1:register-alias1:pc-operands1:occurrences1:control-boundary1:resource-sync1:source-calls1:frontier2:word-memory1:word-semantics1:registers1:pipeline2:transfer-time1:dynamic-flow1:blocking-time1:arm5:lru1024:l2=0:tdm2:slot1:lr=1,0.5"
+certificateModelId = "wcetac-v21:lr-contract1:lr-envelope-composition1:must-cache2:coordinated-fetch1:control-fetch1:source-correspondence1:initialization1:instruction-effects1:domain-admission1:local-closure1:relative-clock2:counter-witness1:sparse-lp1:cfg-continuations1:guard-projections1:alu-forms1:register-alias1:pc-operands1:occurrences1:control-boundary1:resource-sync1:source-calls1:frontier2:word-memory1:word-semantics1:registers1:pipeline2:transfer-time1:dynamic-flow1:blocking-time1:arm5:lru1024:l2=0:unit-fetch1:optional-tdm2-slot1"
 
 data CertificateFile = CertificateFile
   { certificateSource :: String
   , certificateReduced :: Bool
-  , certificateTDM :: Bool
+  , certificateService :: TimingModel
   , certificatePayload :: Cert (CPU WCET)
   }
   | LocalCertificateFile
   { certificateSource :: String
   , certificateReduced :: Bool
-  , certificateTDM :: Bool
+  , certificateService :: TimingModel
   , certificatePayload :: Cert (CPU WCET)
   , certificateLocal :: LocalCertificate (CPU WCET)
   }
+
+certificateTDM :: CertificateFile -> Bool
+certificateTDM = isTDM . certificateService
+
+instance Binary TimingModel where
+  put (LRService contract) = putWord8 0 >> put (lrContractIdentity contract)
+  put TDMComparator = putWord8 1
+  get = do
+    tag <- getWord8
+    case tag of
+      0 -> do
+        identity@(tn,td,rn,rd,units) <- get
+        unless (td > 0 && rd > 0 && units == 1) $
+          fail "invalid LR contract denominators or request units"
+        contract <- either fail return (mkLRContract (tn % td) (rn % rd))
+        unless (lrContractIdentity contract == identity) $
+          fail "noncanonical LR contract identity"
+        return (LRService contract)
+      1 -> return TDMComparator
+      _ -> fail "unsupported service contract"
 
 instance Binary CertificateFile where
   put envelope = do
@@ -62,7 +85,7 @@ instance Binary CertificateFile where
       LocalCertificateFile {} -> putWord8 1
     put (certificateSource envelope)
     put (certificateReduced envelope)
-    put (certificateTDM envelope)
+    put (certificateService envelope)
     put (certificatePayload envelope)
     case envelope of
       CertificateFile {} -> return ()

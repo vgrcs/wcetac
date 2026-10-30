@@ -20,6 +20,7 @@ import Arm.Register (fromValue, getReg)
 import Arm.RegisterName (RegisterName(R0, R6, R8, R10))
 import Analyzer.Certificate
 import Analyzer.Serializer
+import Analyzer.TimingModel
 import Paths_wcetac (getDataFileName)
 
 -- Exercise the actual installed CLI in separate processes. One generation and
@@ -37,6 +38,15 @@ runCLIIntegrationTests = bracket temporaryWorkspace removePathForcibly $ \direct
   unless (accepted == ExitSuccess && "CERTIFICATE VALIDATION: OK (reference replay)" `isInfixOf` acceptanceOutput) $
     fail ("independent CLI verification failed: " ++ acceptanceOutput ++ acceptanceError)
   envelope <- readCertificateFile original >>= either fail pure
+  unless (certificateService envelope == defaultTimingModel) $
+    fail "reference CLI did not record its independently configured default LR contract"
+  (mismatched, mismatchOutput, mismatchErrors) <- run directory
+    (base ++ ["--lr-latency","1/2","--verify",original,"input"])
+  unless (mismatched /= ExitSuccess &&
+          "CERTIFICATE VALIDATION: FAILED" `isInfixOf` mismatchOutput &&
+          "certificate service contract differs" `isInfixOf` (mismatchOutput ++ mismatchErrors)) $
+    fail ("reference replay ignored changed LR assumptions with the same rounded delay: " ++
+      mismatchOutput ++ mismatchErrors)
   let cert = certificatePayload envelope
       withPayload payload = envelope {certificatePayload = payload}
       invalidPackets =
@@ -48,7 +58,7 @@ runCLIIntegrationTests = bracket temporaryWorkspace removePathForcibly $ \direct
               {timingEntry = timingEntry (timingEvidence cert) + 1}})
         , ("invariant", withPayload cert {invariants = Map.map changeNode (invariants cert)})
         , ("source", envelope {certificateSource = certificateSource envelope ++ "\n"})
-        , ("arbiter", envelope {certificateTDM = not (certificateTDM envelope)})
+        , ("service", envelope {certificateService = TDMComparator})
         ]
   unless (not (Map.null (edgeCount cert))) (fail "CLI fixture has no flow evidence")
   unless (not (Map.null (invariants cert))) (fail "CLI fixture has no invariant evidence")

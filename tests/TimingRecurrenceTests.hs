@@ -10,6 +10,7 @@ import qualified Data.Map.Strict as Map
 import qualified Data.Sequence as Seq
 import qualified Data.Vec as Vec
 import Data.Word (Word32)
+import Data.Ratio ((%))
 
 import Analyzer.ARM5StagePipeline ()
 import Analyzer.Interpreter (PipelineExecution(..), PipelineHistory(..), simulateAlternatives)
@@ -18,7 +19,8 @@ import Analyzer.Lattice (Lattice(bottom))
 import Analyzer.LRU (L1Box(..))
 import Analyzer.PipelineModel
   ( WCET, importResources, isDone, keep, lrServerOff, pipelineTask,
-    selectOccurrence, stepAlternatives )
+    lrServiceContract, selectOccurrence, stepAlternatives )
+import Analyzer.LRService
 import Analyzer.Semantics
 import qualified Analyzer.Semantics as Semantics
 import Analyzer.Serializer (sameEvidence)
@@ -183,11 +185,14 @@ patterns =
 checkRecurrences :: IO ()
 checkRecurrences = forM_ patterns $ \(label,body,reservations) -> do
   (initial,decoded) <- fixture body
-  forM_ [False,True] $ \tdm -> do
+  fractional <- either fail pure (mkLRContract (1 % 3) (2 % 3))
+  fast <- either fail pure (mkLRContract 0 2)
+  forM_ [(False,defaultLRContract),(False,fractional),(False,fast),(True,defaultLRContract)] $ \(tdm,contract) -> do
     writeIORef lrServerOff tdm
+    writeIORef lrServiceContract contract
     forM_ (subsequences [0,1,2,3]) $ \promises -> do
       let input = withCache (promises ++ [4..7]) initial
-          name = label ++ ", TDM=" ++ show tdm ++ ", promises=" ++ show promises
+          name = label ++ ", TDM=" ++ show tdm ++ ", contract=" ++ show contract ++ ", promises=" ++ show promises
       (rounds,live,events,snapshots) <- traceOrdinary decoded input
       ordinary <- simulateAlternatives (relation (take 6 decoded)) [input]
       result <- case ordinary of
@@ -212,11 +217,13 @@ checkRecurrences = forM_ patterns $ \(label,body,reservations) -> do
       unless tdm $ do
         let misses = length [() | Event Issue _ _ True <- events]
         check (name ++ ": fixed-service clock differs from rounds plus miss service")
-          (simtime (endpoint live) == rounds + 2*misses)
+          (toInteger (simtime (endpoint live)) == toInteger rounds +
+            (lrBlockingDelay contract - 1)*toInteger misses)
 
 checkIncrementWitness :: IO ()
 checkIncrementWitness = do
   writeIORef lrServerOff False
+  writeIORef lrServiceContract defaultLRContract
   (initial,decoded) <- fixture ["mov r" ++ show r ++ ", #1" | r <- [0..3 :: Int]]
   strong <- simulateAlternatives (relation decoded) [withCache [0,1,2,3] initial]
   weak <- simulateAlternatives (relation decoded) [withCache [0,1,3] initial]
@@ -237,6 +244,7 @@ checkIncrementWitness = do
 checkControlReset :: IO ()
 checkControlReset = do
   writeIORef lrServerOff False
+  contract <- readIORef lrServiceContract
   forM_ [0,1 :: Int] $ \branchIndex -> do
     let ordinaryPrefix = ["mov r8, #8" | branchIndex == 1]
         following = ["mov r" ++ show r ++ ", #1" | r <- [0..7 :: Int]]
@@ -309,7 +317,8 @@ checkControlReset = do
         check (name ++ ": resumed recurrence differs at " ++ show (kind,index)) (actual == expected)
       let misses = length [() | Event Issue _ _ True <- events]
       check (name ++ ": resumed fixed-service clock differs from the recurrence")
-        (simtime (endpoint live)-startClock == rounds+2*misses)
+        (toInteger (simtime (endpoint live)-startClock) == toInteger rounds +
+          (lrBlockingDelay contract - 1)*toInteger misses)
   where
     whenHasPrefix name branchIndex cpu = unless (branchIndex == 0) $
       check (name ++ ": preceding ordinary instruction did not issue through branch+1")
@@ -317,8 +326,12 @@ checkControlReset = do
          sort [occurrenceAddress o | (_,o) <- ownedSlots (endpoint cpu)] == [0,4,8])
 
 runTimingRecurrenceTests :: IO ()
-runTimingRecurrenceTests = bracket (readIORef lrServerOff) (writeIORef lrServerOff) $ \_ -> do
+runTimingRecurrenceTests = bracket (readIORef lrServerOff) (writeIORef lrServerOff) $ \_ ->
+  bracket (readIORef lrServiceContract) (writeIORef lrServiceContract) $ \_ -> do
   checkRecurrences
   checkIncrementWitness
-  checkControlReset
+  fractional <- either fail pure (mkLRContract (1 % 3) (2 % 3))
+  forM_ [defaultLRContract,fractional] $ \contract -> do
+    writeIORef lrServiceContract contract
+    checkControlReset
   putStrLn "Timing recurrence checks passed (ordinary rounds, issued prefixes, fixed-service clocks, control reset and increment witness)."

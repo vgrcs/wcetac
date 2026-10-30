@@ -33,7 +33,8 @@ import Analyzer.Interpreter (transfFrontierAlternativesBounded, FrontierTransfer
 import qualified Analyzer.IR as IR
 import Analyzer.Label
 import Analyzer.Lattice
-import Analyzer.PipelineModel (WCET)
+import Analyzer.PipelineModel (WCET, configuredTimingModel)
+import Analyzer.TimingModel (TimingModel)
 import Analyzer.Semantics
 import Analyzer.ProgramFlow (Forkable(compl))
 import Analyzer.Serializer (sameEvidence)
@@ -78,30 +79,30 @@ compile graph = do
       return loop
     build _ _ = State.lift (Left "LOCAL CERTIFICATE UNKNOWN: recursive procedures or concurrent CFG")
 
-prepare :: String -> IO (Program, LocalAnnotation (CPU WCET))
-prepare source = do
+prepare :: TimingModel -> String -> IO (Program, LocalAnnotation (CPU WCET))
+prepare model source = do
   (cpu, relations) <- prepareAnalysis source
   (_, _, _, graph, initialState, _, _) <- defaultCFGBounded 10000 Nothing cpu relations
   (location, program) <- checked (compile graph)
   node <- checked $ maybe (Left "LOCAL CERTIFICATE: missing initial state") Right
     (Map.lookup (ipoint (labelSt initialState)) (invs initialState))
-  normalized <- checked (normalizeState node)
+  normalized <- checked (normalizeStateFor model node)
   return (program, LocalAnnotation location (labelSt initialState) normalized)
 
 -- A local successor includes its actual machine edge and conservative charge.
 -- Control-only obligations have no machine counter and zero charge.
 type Successor = (LocalAnnotation (CPU WCET), Maybe (Integer,Integer), Integer)
-successors :: Program -> LocalAnnotation (CPU WCET) -> IO [Maybe Successor]
-successors program annotation@LocalAnnotation{annotationLocation,annotationLabel,annotationState} = do
+successors :: TimingModel -> Program -> LocalAnnotation (CPU WCET) -> IO [Maybe Successor]
+successors model program annotation@LocalAnnotation{annotationLocation,annotationLabel,annotationState} = do
   checked $ require (inRange (bounds program) annotationLocation) "unknown control location"
-  normalized <- checked (normalizeState annotationState)
+  normalized <- checked (normalizeStateFor model annotationState)
   checked $ require (sameEvidence normalized annotationState) "noncanonical annotation state"
-  live <- checked (materializeState normalized)
+  live <- checked (materializeStateFor model normalized)
   let s = St { labelSt = annotationLabel,
                invs = Map.singleton (ipoint annotationLabel) live,
                edges = Map.empty, activeSt = active (value live) }
       at location label node = do
-        n <- checked (normalizeState node)
+        n <- checked (normalizeStateFor model node)
         return (LocalAnnotation location label n)
   case program ! annotationLocation of
     Halt -> do
@@ -161,8 +162,9 @@ produceInvariantEvidence limit source = fst <$> discoverInvariantEvidence limit 
 discoverInvariantEvidence :: Int -> String -> IO (InvariantEvidence (CPU WCET), CountGraph)
 discoverInvariantEvidence limit source = do
   checked $ require (limit > 0) "producer budget must be positive"
-  (program, initial) <- prepare source
-  (annotations, rawCoverage) <- discover program (Map.singleton (annotationKey initial) 0)
+  model <- configuredTimingModel
+  (program, initial) <- prepare model source
+  (annotations, rawCoverage) <- discover model program (Map.singleton (annotationKey initial) 0)
     (IntMap.singleton 0 initial) IntMap.empty (Seq.singleton 0) 1 0
   let anns = vector (IntMap.elems annotations)
       raw = IntMap.elems rawCoverage
@@ -173,14 +175,14 @@ discoverInvariantEvidence limit source = do
       graph = countGraph program 0 anns coverage (length pairs)
   return (InvariantEvidence 0 anns coverage (vector pairs),graph)
   where
-    discover program seen annotations coverage queue next used = case Seq.viewl queue of
+    discover model program seen annotations coverage queue next used = case Seq.viewl queue of
       Seq.EmptyL -> return (annotations, coverage)
       index Seq.:< pending -> do
         checked $ require (used < limit) "INVARIANT UNKNOWN: producer fixed-point budget exhausted"
-        outputs <- successors program (annotations IntMap.! index)
+        outputs <- successors model program (annotations IntMap.! index)
         (seen', annotations', pending', next', links) <- foldM add
           (seen,annotations,pending,next,[]) outputs
-        discover program seen' annotations' (IntMap.insert index (reverse links) coverage)
+        discover model program seen' annotations' (IntMap.insert index (reverse links) coverage)
           pending' next' (used + 1)
     add (seen,annotations,queue,next,links) Nothing =
       return (seen,annotations,queue,next,Nothing:links)
@@ -227,7 +229,8 @@ checkInvariantEvidence source evidence = catch (checkInvariant source evidence) 
 checkInvariant :: String -> InvariantEvidence (CPU WCET)
                -> IO (Either String (CountGraph, LocalCheckStats))
 checkInvariant source evidence = do
-  (program, initial) <- prepare source
+  model <- configuredTimingModel
+  (program, initial) <- prepare model source
   let annotations = invariantAnnotations evidence
       coverage = invariantCoverage evidence
       dimensions = invariantCountEdges evidence
@@ -247,10 +250,10 @@ checkInvariant source evidence = do
       (inRange (bounds program) (annotationLocation a)) "unknown annotation location"
     require (annotationLocation initial == annotationLocation (annotations ! entry) &&
              sameEvidence (annotationLabel initial) (annotationLabel (annotations ! entry)) &&
-             stateIncluded (annotationState initial) (annotationState (annotations ! entry)))
+             stateIncludedFor model (annotationState initial) (annotationState (annotations ! entry)))
       "initial state is not covered"
   measurements <- forM (assocs annotations) $ \(i,a) -> do
-    outputs <- successors program a
+    outputs <- successors model program a
     let supplied = coverage ! i
     checked $ require (length outputs == length supplied) "missing or extra outgoing obligation"
     forM_ (zip outputs supplied) $ \pair -> case pair of
@@ -263,7 +266,7 @@ checkInvariant source evidence = do
         require (annotationLocation next == annotationLocation upper &&
                  sameEvidence (annotationLabel next) (annotationLabel upper))
           "coverage reference changes control location or calling continuation"
-        require (stateIncluded (annotationState next) (annotationState upper))
+        require (stateIncludedFor model (annotationState next) (annotationState upper))
           "successor is not included in supplied invariant"
         require (arcCharge arc >= cost && arcCharge arc >= 0) "understated timing charge"
         case (edge,arcCounter arc) of

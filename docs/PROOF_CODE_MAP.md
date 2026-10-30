@@ -64,6 +64,15 @@ replay remains available. Table rows describing that route retain their
 historical and reference-specific scope; the v14 rows identify the new route.
 Earlier validation records do not establish v14 validation.
 
+Model v21 implements the agreed LR soundness milestone for the declared
+blocking local pipeline. [LRService](../src/Analyzer/LRService.hs) provides
+exact parameterized service calculations; `certificateService` binds their
+identity, and model-aware normalization removes LR's former TDM phase
+restriction. The [joint envelope/clock argument](LR_COMPOSITION_ARGUMENT.md)
+connects the supplied absolute LR guarantee to the scheduler/cache calculation
+and existing certificate theorem. Historical version-labelled findings below
+retain their original scope; they are not new unresolved claims about v21.
+
 The mathematical target is conditional: sound abstract transitions and an
 invariant containing the initial states and closed under every transition imply
 that the invariant covers every reachable concrete state. A least invariant is
@@ -93,7 +102,7 @@ verified.
 | **5c. Register identity and operand import.** T §6.6.4.1, p.102; §6.8, pp.133–134: instruction transformer and fetch/decode buffer. | [RegisterName.hs](../src/Arm/RegisterName.hs): `canonicalRegister`, `Eq`, `Ord`; [Register.hs](../src/Arm/Register.hs): register/stub access; [PipelineModel.hs](../src/Analyzer/PipelineModel.hs): `occurrencePc`, `decodeOperands`. | **Derivation/checked:** v10 makes register read/write, map identity, projection forgetting, encoding and hazard bits invariant under alias substitution. PC operands follow the thesis's occurrence-address-plus-four fetch rule on fresh decode and retries; ordinary operands read current registers. The [local argument](ANALYZER_SOUNDNESS.md#register-identity-and-pc-operands-model-v10) composes those input rules with existing transformer containment. The old stage witness wrote zero for `mov r0, pc` at address zero, not the specified four; it was not an accepted WCET underbound. PC comparisons now give explicit Unknown. Register laws, alias/projection cases, PC operand stages/groupings, supported source spellings and malformed boundaries pass, as does the full v10 suite with certificate generation/replay. **Open:** full instruction dispatch, flags, initialization and source-CFG correspondence. |
 | **6. Fixed-point stabilization and execution counts.** T §§3.7, 6.4, 6.6.5, pp.38, 81–87, 113–119; A §4, p.517. | Reference route: [Frontier.hs](../src/Analyzer/Frontier.hs): `explore`, `walk`, `advance`, `record`; [Interpreter.hs](../src/Analyzer/Interpreter.hs): `transfFrontier`; [Analysis.hs](../src/Analyzer/Analysis.hs): `analysisWithLimit`. Historical path: [Chaotic.hs](../src/Analyzer/Chaotic.hs) and [ProgramFlow.hs](../src/Analyzer/ProgramFlow.hs). | **Derivation:** post-fixed-point closure establishes reachability coverage, not a traversal bound. The [count contract](LOOP_COUNT_CONTRACT.md) gives a conditional prefix-simulation argument for the new traversal: separate active paths from invariant history, count feasible transfers, retain all continuations and maximize completed-path counts only after complete exploration. Budget exhaustion or unsupported/unfinished continuations return unknown before LP construction. **Historical mismatch/checked:** the immutable [loop-bound audit](LOOP_BOUND_AUDIT.md) records body/exit counts `1/0` for `indirect5` and `memory5`, versus concrete `5/1`; the old CLI rejected both as LP-infeasible, so no accepted unsafe-WCET witness was shown. **Open:** general soundness of the reused machine transformers and CFG mapping; fixture agreement does not discharge those premises. |
 | **7. Dependency-graph reduction.** T §7.1, pp.142–145; A §5.1, pp.520–521. | [IR.hs](../src/Analyzer/IR.hs): `transform`; [MOP.hs](../src/Analyzer/MOP.hs): conditional-loop construction; [Analysis.hs](../src/Analyzer/Analysis.hs): `accAnalysis`, `transformACC`. | **Derivation/implemented:** v9 requires graph and physical-address adjacency, checks every instruction for control transfer, and retains branch/call/PC-return boundaries in addition to source-edge count checks. The frontend represents conditional self-targeting branches by loops with empty bodies. Straight-line contraction composes the same per-instruction transformers. **Open:** full entry/exit and source-CFG preservation, including general cycle reconstruction. Reduced mode reruns analysis. Different estimates alone prove neither unsoundness nor improvement. `transformACC` removes recursive subgraphs in the legacy consumer; public replay does not use that consumer path. |
-| **8. LR abstraction and arbitration.** T §§8.1, 8.4–5, pp.167–168, 175–177; A §§6.1–2, pp.527–529, (19)–(27). | [PipelineModel.hs](../src/Analyzer/PipelineModel.hs): `WCET`, `sharedAccess`, `timeToContext`; [Analysis.hs](../src/Analyzer/Analysis.hs): `defaultCFG` sets `noConc = True`. | **Derivation/checked:** with unit requests, latency `1`, rate `1/2` and previous finish no later than arrival, the LR delay is `3`; TDM uses the configured two-slot service. The request boundary checks blocking, slot and exact clock domains, and timing increments reject overflow. Independent control-flow analysis is intentional under the private-data/service assumptions. **Historical mismatch:** the general busy recurrence differed from the displayed formula; overlapping requests now fail explicitly. **Open:** full scheduler/hardware correspondence, initial TDM phase scope and the manuscripts' state/order formalization. |
+| **8. LR abstraction and arbitration.** T §§8.1, 8.4–5, pp.167–168, 175–177; A §§6.1–2, pp.527–529, (19)–(27). | [LRService.hs](../src/Analyzer/LRService.hs): `mkLRContract`, `lrCompletion`, `lrBlockingCompletion`; [PipelineModel.hs](../src/Analyzer/PipelineModel.hs): `sharedAccess`, `timeToContext`; [TimingModel.hs](../src/Analyzer/TimingModel.hs); [Serializer.hs](../src/Analyzer/Serializer.hs): `certificateService`. | **Derivation/implemented, v21:** exact rational parameters and outward rounding give the blocking calculated finish. The [joint envelope/clock induction](LR_COMPOSITION_ARGUMENT.md) composes the supplied absolute LR guarantee with the scheduler and common cache-access prefix, including extra abstract misses and actual responses longer than the calculated increment. Contract identity is checked independently; LR requestors and normalization no longer depend on TDM slots/phase. The [reassessment](LR_ABSTRACTION_REASSESSMENT.md) separates service calculation from supplied-bound representation. Soundness requires containment; completeness and abstract-flow equality remain optional stronger claims. **Scope:** unit blocking requests and the stated pipeline; general overlapping local requests require new waiting semantics. Optional TDM whole-pipeline composition remains separate. No controller or additional hardware objective is required. |
 | **9. Flow/timing abstraction into LP and integrality.** T §7.2.2–3, pp.147–151; A §5.2, pp.521–523. | [Interpreter.hs](../src/Analyzer/Interpreter.hs): `chargeCompletions`; [Frontier.hs](../src/Analyzer/Frontier.hs): `exploreAlternativesWithTiming`; [TimingLP.hs](../src/Analyzer/TimingLP.hs): `timingProgram`. Legacy PC/node mapping remains in [ILP.hs](../src/Analyzer/ILP.hs) for diagnostics. | **Derivation/checked:** the [v6 composition contract](TIMING_COMPOSITION_CONTRACT.md) connects completed represented paths to nonnegative dynamic-edge flows and direct transfer costs, using the actual entry and return destinations. Clock differences telescope under retirement charges; edge maxima bound every occurrence. The incidence matrix with unit bound rows supports integral vertices, but upper-bound checking does not require TU or integral witnesses. **Historical mismatch repaired:** the fixed `d0 = 1` excluded helper-before-main traces; missing return flow additionally produced accepted bound 135 below terminal clocks 408/414. Both layouts now have explicit dynamic flow. **Open:** source/CFG and concrete machine-timing correspondence; source calls now require supplied bodies rather than library summaries; arbitrary extra coupled constraints need their own integrality argument. |
 | **10. LP certificate checking and solver boundary.** T §7.2.4, pp.151–152; A §5.2. | [TimingLP.hs](../src/Analyzer/TimingLP.hs): `calculationTimed`; [ILP.hs](../src/Analyzer/ILP.hs): `checkerProblem`; [LPChecker.hs](../src/Analyzer/LPChecker.hs): `checkCertificate`, `certifySolverResult`; [GLPK/Solver.hs](../src/Data/LinearProgram/GLPK/Solver.hs): `glpSolveVars`. | **Derivation/checked:** exact rational feasibility, proper dual signs, `A^T y = c` for free columns, and equal primal/dual/claimed objectives certify the generated continuous LP. Nonnegativity is encoded as explicit rows. `LPCheckerTests` and `TimingLPTests` exercise valid/invalid witnesses, dynamic-flow feasibility and native statuses. Supplier reconstruction must pass the same exact checker; consumer acceptance never rounds. Successful solver termination alone is insufficient: optimal status is required. This proves LP optimality, conditional on row/column extraction and upstream model soundness. |
 | **11. Published invariant checker versus recovery replay.** T §7.2.5, p.154; A §5, pp.520–525. | [ACC.hs](../src/Analyzer/ACC.hs): `receiver`, `senderTo`; [Analysis.hs](../src/Analyzer/Analysis.hs): `analysisWithTimingLimit`; [Chaotic.hs](../src/Analyzer/Chaotic.hs): `chaotic Consumer`, `cpuCoveredBy`. | **Reference-route mismatch by design/checked:** replay recomputes the source analysis, compares complete invariant/count/timing-ledger evidence, then checks the witness against regenerated costs and bounds without optimization. It does not implement the published one-pass proof-checking algorithm or establish its performance claim. Legacy local checking now rejects uncovered successors instead of repairing the supplied evidence; its complete traversal/closure proof remains **open**. Producer and replay share the analyzer. |
@@ -129,14 +138,20 @@ executed source version.
 | Concrete entry coverage (v16) | [Loader.hs](../src/Arm/Loader.hs): `entryRegisters`, `loadProgram`, `constantBytes`, `loadConstant` | The [entry contract](INITIALIZATION_CONTRACT.md) specifies `InitialProgram(P)` independently and derives coverage by ordered register assignments and singleton memory writes. Entry bindings, layouts and byte representations are checked. Source-directive/Program correspondence and general hardware startup states remain separate. |
 | Local instruction and frame correspondence (v16) | [ARM5StagePipeline.hs](../src/Analyzer/ARM5StagePipeline.hs): `executeInstr_`, `writtenRegisters`, `commitBufferedWrites`, `memoryInstr_` | The [instruction contract](INSTRUCTION_TRANSFORMER_CONTRACT.md) connects scalar containment, dispatch, backward guards and memory effects. Retirement commits only writes and forgets stale buffered provenance. Source-only operands cannot restore old metadata. Selected branches require the established guard/occurrence protocol; SWI has no supplied handler contract and yields Unknown. Complete scheduling, source/CFG and physical ISA correspondence remain open. |
 | Collecting reachability and product inclusion | [InvariantDomain.hs](../src/Analyzer/InvariantDomain.hs), [InvariantState.hs](../src/Analyzer/InvariantState.hs), [OnePass.hs](../src/Analyzer/OnePass.hs): `produceLocalCertificate`, `checkLocalCertificate` | The underlying powerset is complete; finite representations use empty set and union. Producer closure is separate from read-only local initial/successor coverage. Canonical states retain full resources, contexts and pipeline configurations. The consumer accepts sound nonleast annotations. Legacy componentwise `Control.join` is not the invariant union operation; complete legacy product-lattice laws remain open. |
-| Relative state representation | [InvariantState.hs](../src/Analyzer/InvariantState.hs): `normalizeState`, `materializeState`, `stateIncluded` | Common clock shifts by multiples of the two-cycle TDM period preserve phase, differences and admitted timing operations. Order-rank renaming preserves issue identity/order and immutable addresses; at most three target entries bound renaming work. Statistical `busyPeriods` are projected away. Exact numeric conversions and bounded local evaluation reject unsupported representatives as Unknown. Complete machine/normalization correspondence remains a premise. |
+| Relative state representation | [InvariantState.hs](../src/Analyzer/InvariantState.hs): `normalizeStateFor`, `materializeStateFor`, `stateIncludedFor`; [TimingModel.hs](../src/Analyzer/TimingModel.hs): `clockPeriod` | Model v21 admits every common integer clock shift for LR and preserves the two-cycle phase only for the optional TDM comparator. The recurrence and outward rounding commute with those shifts. Order-rank renaming preserves issue identity/order and immutable addresses; at most three target entries bound renaming work. Statistical `busyPeriods` are projected away. Exact numeric conversions and bounded local evaluation report unsupported representatives as Unknown. `OnePass` passes the independently selected model explicitly throughout checking. |
 | Admitted value and resource carrier (v15) | [Register.hs](../src/Arm/Register.hs): `canonicalRegisters`, `canonicalControl`, `canonicalStubs`; [InvariantState.hs](../src/Analyzer/InvariantState.hs): `normalizeState` | Every annotation, including an unreferenced terminal, validates register positions, projections, intervals, load provenance and memory/cache shape across all saved resources. The [domain contract](INVARIANT_DOMAIN_CONTRACT.md) derives sufficient same-tag and product inclusion, distinguishes positional Bottom meanings, and composes coverage with fixed-point induction. This closes a malformed-evidence admission gap without asserting a previously unsafe WCET or complete transformer correspondence. |
 | Traversal counts independent of invariant stabilization | [CountCertificate.hs](../src/Analyzer/CountCertificate.hs): `produceCountCertificate`, `checkCountCertificate` | The affine assertion `c_i <= B_i(v)` is initialized at zero, preserved by every checked increment, and bounded at every node by `U_i`. All-prefix induction supplies capacities. The producer supports DAGs, potentially obtained through loop state partitions; cycles yield Unknown. Count bounds alone do not exclude epsilon divergence; the admitted compiled control grammar supplies progress. |
 | Bounded local closure obligations | [OnePass.hs](../src/Analyzer/OnePass.hs): local successor checking; [Interpreter.hs](../src/Analyzer/Interpreter.hs): `transfFrontierBounded` | The source graph determines every required successor and actual counter identity. At most two obligations occur per annotation. Each instruction has a 256-microstep evaluation limit; exhaustion is Unknown and cannot justify infeasibility. The consumer never invokes discovery or count production. Cost remains proportional to explicit annotation/obligation size plus semantic evaluation and arithmetic costs. |
 | Direct network LP checking | [FlowCertificate.hs](../src/Analyzer/FlowCertificate.hs): `makeFlowLayout`, `checkFlowCertificate` | A supplied dense layout is checked against actual dynamic edge identities and a bijection of solver columns. Exact primal balances/capacities and signed dual equalities certify the objective directly, without reconstructing or optimizing a generic LP in the consumer. Arithmetic work is linear in the explicit network and witness entries; rational bit costs are additional. Checked upstream costs, capacities, trace feasibility and machine semantics remain premises. |
 | Certification scope | [LocalCertificate.hs](../src/Analyzer/LocalCertificate.hs), [Serializer.hs](../src/Analyzer/Serializer.hs), [OnePass.hs](../src/Analyzer/OnePass.hs) | The new payload carries full contextual annotations, successor references, affine counts and local charges. Shared machine transformers remain in the trusted semantic boundary. Full local evidence does not reproduce the manuscript's compressed certificate or its measured checking-time claim. |
 
-## LR correspondence and proposed clarification
+## LR correspondence and revised scope
+
+The [2026-10-29 reassessment](LR_ABSTRACTION_REASSESSMENT.md) confirms the
+published architecture: each core is analyzed locally under an LR service
+contract. Its guarantee abstracts permitted competing traffic; no other-core
+instruction interleavings or specialized TDM controller are required. The
+optional TDM comparator's separate timing obligations do not block this route.
 
 The displayed recurrence is
 
@@ -159,24 +174,29 @@ branch irrelevant to those measurements. The current repair explicitly requires
 [whole-analyzer argument](ANALYZER_SOUNDNESS.md#blocking-bus-delay-argument-and-executable-gates)
 states that restriction and its scheduler premise.
 
-**Historical proposed formulation, deferred from the current work:** use a concrete
-state containing request identity, arrival time, prior service history and the
-relevant pipeline/cache state. For each scalar timing projection, use an
-upper-bound domain with numerical order, bottom and infinity, with
-`alpha(X) = sup X` and `gamma(u) = {t | t <= u}`. Treat the LR recurrence as an
-abstract transformer on arrival/previous-finish bounds and explicit server
-parameters (`rho > 0`, `Theta >= 0`, nonnegative request sizes). It is monotone
-in those two bounds. Then prove that the concrete
-resource satisfies the service premise and connect the pipeline implementation
-to the thesis's corresponding derived transformer.
+**Scoped calculational clarification:** the LR calculation uses arrival, prior
+finish envelope, request size and parameters. Its already supplied bound is
+the input to the representation function `beta:B->A`; representation does
+not need those inputs again. The standard construction in thesis §3.4,
+`alpha(X)=join beta[X]`, `gamma(a)={b | beta(b)<=a}`, gives the exact
+adjunction. Singleton embedding with union is a legitimate powerset instance.
+The [reassessment](LR_ABSTRACTION_REASSESSMENT.md) corrects the earlier
+conflation of service calculation and representation.
 
-This separates a numerical upper bound from singleton-set inclusion and gives
-the recurrence the history it needs. The manuscripts' alternative construction
-`alpha(X) = union {beta(x) | x in X}` with
-`gamma(A) = {x | beta(x) subset A}` is a legitimate Galois connection after
-repairing its types, but its closure laws alone do not establish that `beta`
-numerically upper-bounds execution time. The LR service theorem and the
-pipeline correspondence supply that additional meaning.
+The [milestone agreed on 2026-10-30](LR_ABSTRACTION_REASSESSMENT.md#agreed-milestone-soundness)
+requires soundness: `alpha . F . gamma <= F#`, with each approximation justified
+under the declared concretization. Equality gives the best local transformer
+but is not an acceptance requirement. The manuscript's equality of maximum
+LR-abstract timing between architectural and local flow analysis is a separate,
+stronger claim; it has not been completed or refuted by the current review.
+Model v21 implements this milestone for blocking unit requests. The
+[LR composition argument](LR_COMPOSITION_ARGUMENT.md) extends the scheduler
+calculation by a joint induction over actual clocks and absolute LR envelopes.
+It needs no fixed actual-response bound and accounts for extra abstract misses.
+`LRService` uses exact rational parameters, `Serializer` binds them to evidence,
+and the local invariant quotient permits arbitrary common integer LR shifts.
+General overlapping local requests and exact architectural/local abstract-flow
+equality remain outside this soundness result.
 
 ## Prioritized proof obligations
 
@@ -200,11 +220,13 @@ pipeline correspondence supply that additional meaning.
    join or another derived approximation preserving state and timing coverage;
    cost ordering alone is insufficient. Reconcile reduced/unreduced differences
    against that argument, rather than selecting whichever estimate is smaller.
-4. **Deferred LR work:** reconcile state/context and numeric ordering with the
-   existing manuscript specification, and connect the checked
-   blocking request rule to the scheduler and resource guarantee. General
-   asynchronous LR remains unsupported. Retain the explicit service,
-   architecture and initial-phase assumptions.
+4. **LR soundness milestone, implemented in v21:** the scoped
+   [argument](LR_COMPOSITION_ARGUMENT.md) composes the parameterized absolute
+   finish guarantee through the blocking pipeline and binds the contract to
+   certificate identity. LR has no TDM slot/phase dependency. General
+   asynchronous requests remain an extension requiring finish-envelope and
+   waiting semantics; the supplied service guarantee remains an explicit
+   premise. Initial TDM phase belongs only to the optional comparator.
 5. Complete correspondence of the v14 local checker with its explicit initial,
    successor, counter, progress and flow obligations. Keep replay as a reference.
    Extending the count domain beyond DAG state partitions and compressing local
@@ -212,10 +234,14 @@ pipeline correspondence supply that additional meaning.
    sharing must retain complete evidence and does not discharge the semantic
    obligations.
 
-The completed endpoint is a chain from the declared concrete machine and initial
-states to invariant coverage, flow/time bounds and the checked optimization
-upper bound. The current recovery establishes specific links and exposes others;
-it does not yet establish that chain for arbitrary supported programs.
+The current assembled chain runs from the admitted concrete entry and machine
+subset through invariant coverage, independent flow/count bounds, local timing
+and exact LP checking. The v21 LR induction supplies its service-composition
+link under the input guarantee. This conditional derivation does not imply
+support for arbitrary programs, a completed TDM argument, or machine-checked
+verification of the Haskell implementation. Historical priorities above refer
+to their identified revisions; [ANALYZER_SOUNDNESS.md](ANALYZER_SOUNDNESS.md)
+records the current admitted scope.
 
 ## Source boundary, model v17
 
@@ -335,5 +361,12 @@ separate recurrence evaluator against actual issue/decode/WB events, comparing
 the complete result with the ordinary interpreter. This supports the written
 induction; it is not its foundation. The proof applies to the stated
 three-slot, unit-stage, in-order model and configured phase-independent
-service. Optional TDM composition and general LR-server construction are
-outside it. Neither machine semantics nor certificate identity changes.
+service, allowing reference responses to finish earlier than their per-event
+bound. At v20 the configured blocking LR calculation used such a fixed delay,
+while composition of general LR finish guarantees still required an envelope
+induction. Model v21 now provides that induction in
+[LR_COMPOSITION_ARGUMENT.md](LR_COMPOSITION_ARGUMENT.md), parameterizes the
+contract and removes LR's TDM coupling. Its certificate identity changes and
+v20 evidence requires regeneration. Optional TDM composition and general
+overlapping-request construction remain outside this proof; a TDM controller
+is not required for the LR certificate route.

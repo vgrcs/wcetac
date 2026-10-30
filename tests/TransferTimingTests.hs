@@ -12,11 +12,11 @@ import System.Timeout (timeout)
 import Analyzer.ARM5StagePipeline ()
 import Analyzer.Certificate (Node(..), InLoop(No))
 import Analyzer.Interpreter (PipelineExecution (..), PipelineHistory (..), simulateAlternatives)
-import Analyzer.InvariantState (normalizeState)
+import Analyzer.InvariantState (normalizeStateFor)
 import Analyzer.Label
 import Analyzer.Lattice (Lattice (bottom))
 import Analyzer.LRU (L1Box(..))
-import Analyzer.PipelineModel (WCET, importResources, isDone, lrServerOff)
+import Analyzer.PipelineModel (WCET, importResources, isDone, lrServerOff, configuredTimingModel)
 import Analyzer.Semantics
 import qualified Analyzer.Semantics as Semantics
 import Analyzer.Serializer (sameEvidence)
@@ -273,7 +273,6 @@ testRetirementCacheBoundary = do
         [(address,index) | (index,line) <- zip [0 :: Int ..] (toList entries),
                           (address,_) <- line]
       node cpu = Node cpu False [] False No [] Nothing False
-      normalize = either fail pure . normalizeState
       -- Use the actual retirement/export/import functions on either quotient
       -- representative, rather than duplicating the cache join in the test.
       boundary annotation = do
@@ -288,6 +287,8 @@ testRetirementCacheBoundary = do
           (snd (active exported)) (multi exported)}}
   forM_ [False,True] $ \tdm -> do
     writeIORef lrServerOff tdm
+    model <- configuredTimingModel
+    let normalize = either fail pure . normalizeStateFor model
     result <- one transfer initial
     let live = executionLive result
     before <- endpoint live

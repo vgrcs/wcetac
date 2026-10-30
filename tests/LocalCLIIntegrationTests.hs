@@ -8,6 +8,7 @@ import Data.Binary (encode)
 import qualified Data.ByteString.Lazy as BS
 import qualified Codec.Compression.GZip as GZip
 import Data.List (isInfixOf)
+import Data.Ratio ((%))
 import qualified Data.Map.Strict as Map
 import Data.Word (Word8, Word16)
 import qualified Language.Haskell.TH.Syntax as TH
@@ -22,7 +23,9 @@ import System.Timeout (timeout)
 import Analyzer.Certificate (Cert(..))
 import Analyzer.CountCertificate (CountWitness(..))
 import Analyzer.LocalCertificate
+import Analyzer.LRService
 import Analyzer.Serializer
+import Analyzer.TimingModel
 
 directFixture :: String
 directFixture = $(do
@@ -72,6 +75,50 @@ unknown directory label base name diagnostic = do
 runLocalCLIIntegrationTests :: IO ()
 runLocalCLIIntegrationTests = bracket temporaryWorkspace removePathForcibly $ \directory -> do
   writeFile (directory </> "direct5.s") directFixture
+  let lrBase = ["--datadir",directory,"--one-pass"]
+      fractionalFlags = ["--lr-latency","1/3","--lr-rate","2/3"]
+      fractionalPath = directory </> "fractional-lr.bin"
+  fractional <- either fail pure (mkLRContract (1 % 3) (2 % 3))
+  sameRoundedDelay <- either fail pure (mkLRContract (1 % 2) (2 % 3))
+  check "changed-contract witness does not retain the same rounded service" $
+    fractional /= sameRoundedDelay &&
+    lrBlockingDelay fractional == lrBlockingDelay sameRoundedDelay
+  forM_ [("default-lr",[],defaultTimingModel),
+         ("fractional-lr",fractionalFlags,LRService fractional)] $
+    \(name,flags,expectedModel) -> do
+      let path = directory </> (name ++ ".bin")
+          options = lrBase ++ flags
+      (status,output,errors) <- run directory
+        (options ++ ["--certificate",path,"direct5"])
+      check (name ++ " generation failed: " ++ output ++ errors)
+        (status == ExitSuccess && "WCET=" `isInfixOf` output)
+      packet <- readCertificateFile path >>= either fail pure
+      check (name ++ " certificate has wrong service contract")
+        (certificateService packet == expectedModel && not (certificateReduced packet))
+      check (name ++ " certificate has no local evidence") $ case packet of
+        LocalCertificateFile {} -> True
+        _ -> False
+      (accepted,acceptance,acceptanceErrors) <- run directory
+        (options ++ ["--flow-budget","1","--verify",path,"direct5"])
+      check (name ++ " independent local verification failed: " ++ acceptance ++ acceptanceErrors)
+        (accepted == ExitSuccess &&
+         "CERTIFICATE VALIDATION: OK (one-pass local obligations)" `isInfixOf` acceptance &&
+         not ("reference replay" `isInfixOf` acceptance))
+  (equivalent,equivalentOutput,equivalentErrors) <- run directory
+    (lrBase ++ ["--lr-latency","2/6","--lr-rate","4/6","--flow-budget","1",
+                "--verify",fractionalPath,"direct5"])
+  check ("equivalent rational parameter spellings differ: " ++ equivalentOutput ++ equivalentErrors)
+    (equivalent == ExitSuccess &&
+     "CERTIFICATE VALIDATION: OK (one-pass local obligations)" `isInfixOf` equivalentOutput)
+  reject directory "same rounded service, different LR contract" "certificate service contract differs"
+    (lrBase ++ ["--lr-latency","1/2","--lr-rate","2/3","--flow-budget","1",
+                "--verify",fractionalPath,"direct5"])
+  forM_ [("negative-latency",["--lr-latency=-1"]),
+         ("zero-rate",["--lr-rate","0"]),
+         ("negative-rate",["--lr-rate=-1/2"]),
+         ("zero-denominator",["--lr-rate","1/0"]),
+         ("malformed-fraction",["--lr-latency","1/2/3"])] $ \(label,flags) ->
+    unknown directory label (lrBase ++ flags) "direct5" "TIMING UNKNOWN"
   let base = ["--datadir",directory,"--one-pass","--tdm"]
       original = directory </> "local-valid.bin"
       verify path = base ++ ["--flow-budget","1","--verify",path,"direct5"]
@@ -131,8 +178,8 @@ runLocalCLIIntegrationTests = bracket temporaryWorkspace removePathForcibly $ \d
            {dual = Map.map (const 0) (dual payload)}}),
          ("source","certificate source differs",envelope
            {certificateSource = certificateSource envelope ++ "\n"}),
-         ("arbiter","certificate arbiter differs",envelope
-           {certificateTDM = not (certificateTDM envelope)})]
+         ("service","certificate service contract differs",envelope
+           {certificateService = defaultTimingModel})]
   forM_ mutations $ \(name,diagnostic,packet) -> do
     check ("mutation had no effect: " ++ name) (not (sameEvidence envelope packet))
     let path = directory </> (name ++ ".bin")
@@ -188,6 +235,17 @@ runLocalCLIIntegrationTests = bracket temporaryWorkspace removePathForcibly $ \d
          encode False,encode True,encode payload,encode evidence]
   BS.writeFile v17Path (GZip.compress v17)
   reject directory "v17 control-fetch model" "certificate timing model does not match" (verify v17Path)
+
+  -- v20 has the old boolean arbiter field and even-only normalization. The
+  -- model header must fail before its service payload is interpreted as v21.
+  let v20Path = directory </> "v20.bin"
+      v20 = BS.concat
+        [encode ("WCETAC-CERT" :: String),encode (2 :: Word16),
+         encode ("wcetac-v20:must-cache2:coordinated-fetch1:control-fetch1:source-correspondence1:initialization1:instruction-effects1:domain-admission1:local-closure1:relative-clock1:counter-witness1:sparse-lp1:cfg-continuations1:guard-projections1:alu-forms1:register-alias1:pc-operands1:occurrences1:control-boundary1:resource-sync1:source-calls1:frontier2:word-memory1:word-semantics1:registers1:pipeline2:transfer-time1:dynamic-flow1:blocking-time1:arm5:lru1024:l2=0:tdm2:slot1:lr=1,0.5" :: String),
+         encode (1 :: Word8),encode (certificateSource envelope),
+         encode False,encode True,encode payload,encode evidence]
+  BS.writeFile v20Path (GZip.compress v20)
+  reject directory "v20 LR model" "certificate timing model does not match" (verify v20Path)
 
   writeFile (directory </> "missing-library.s") (source ["bl __divsi3"])
   writeFile (directory </> "nonterminating.s") nonterminatingFixture

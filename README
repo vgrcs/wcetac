@@ -13,13 +13,18 @@ To generate and check in independent processes:
     cabal run wcetac -- direct5 --datadir benchmarks/proof-audit/loop-bound --certificate direct5.cert
     cabal run wcetac -- direct5 --datadir benchmarks/proof-audit/loop-bound --verify direct5.cert
 
-Use the same --tdm and --noreduce options when generating and checking.
+Use the same service contract and --noreduce option when generating and checking.
 The default model is the LR abstraction and the reduced dependency graph.
+LR latency and rate are exact rational parameters: --lr-latency 1 and
+--lr-rate 1/2 are the defaults. Each request is one blocking instruction fetch.
+For example, --lr-latency 1/3 --lr-rate 2/3 uses an outward-rounded service
+increment of two cycles. The certificate binds the exact parameters, even
+when another contract happens to have the same rounded increment.
 
-Model v20 retains the opt-in local invariant checker introduced in v14:
+Model v21 retains the opt-in local invariant checker introduced in v14:
 
-    cabal run wcetac -- direct5 --datadir benchmarks/proof-audit/loop-bound --one-pass --tdm --certificate direct5.local
-    cabal run wcetac -- direct5 --datadir benchmarks/proof-audit/loop-bound --one-pass --tdm --flow-budget 1 --verify direct5.local
+    cabal run wcetac -- direct5 --datadir benchmarks/proof-audit/loop-bound --one-pass --certificate direct5.local
+    cabal run wcetac -- direct5 --datadir benchmarks/proof-audit/loop-bound --one-pass --flow-budget 1 --verify direct5.local
 
 The producer discovers collecting invariants. The consumer checks initial
 inclusion and every local successor against immutable supplied annotations,
@@ -36,10 +41,11 @@ separate APIs without count inference or optimization. Unsupported analyses give
 Unknown. See docs/ONE_PASS_CERTIFICATE_CONTRACT.md for the domain, induction,
 timing, counter and duality arguments and their implementation limits.
 
-Reference replay remains the default while the remaining machine-transformer
-correspondence obligations are audited. Both modes share these semantic
-obligations. Physical-hardware applicability is outside this work's objectives.
-Passing tests does not reproduce the publication's checking-time measurements. Regenerate all certificates from v19 or earlier.
+Reference replay remains the development default; the one-pass consumer is
+selected explicitly. Both modes share the declared semantic contracts.
+Physical-hardware applicability is outside this work's objectives.
+Passing tests does not reproduce the publication's checking-time measurements.
+Regenerate all certificates from v20 or earlier.
 
 Model v20 follows the thesis's coordinated must-cache calculation. A guaranteed
 hit uses hit timing; an access without that guarantee uses the conservative
@@ -55,8 +61,14 @@ The phase-independent blocking-service timing argument is documented in
 docs/FETCH_TIMING_ARGUMENT.md. It derives issue/decode/retirement recurrences,
 fixed cache-access prefixes and a whole-execution bound, then connects that
 bound to invariant coverage, charges, traversal counts and LP duality.
-The optional phase-dependent TDM mode needs a separate whole-pipeline timing
-argument. This audit changes documentation and tests, not v20 semantics.
+Model v21 extends this to LR completion envelopes in
+docs/LR_COMPOSITION_ARGUMENT.md. A joint envelope/clock induction allows
+actual responses longer than the calculated service increment and accounts
+for extra abstract cache misses. The target is soundness; exact equality or
+whole-analysis completeness is not required. LR normalization removes all
+common integer clock shifts and does not constrain requestors to TDM slots.
+The optional --tdm comparator retains its phase and separate whole-pipeline
+timing obligation. Its scheduler is not part of the LR proof.
 
 Model v18 prevents issuing a control continuation before its PC is retired.
 The pipeline audit distinguishes state-dependent timing observations from the

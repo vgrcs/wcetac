@@ -6,8 +6,19 @@ configuration. It covers the admitted instruction subset, three pipeline
 slots, unit decode/execute/commit stages and the existing control-flush rule.
 The configured service bound is `d = 3`; the calculation below holds for a
 fixed integer `d >= 1`. This is a service-event bound, not a constant cost
-assigned to each instruction. General LR-server construction is outside this
-argument. The optional phase-dependent TDM mode is outside this theorem.
+assigned to each instruction. This includes the current blocking LR
+instantiation: its calculated previous finish is no later than the next
+arrival, so the calculated recurrence gives `d = Theta + 1/rho = 3` for unit
+requests. The reference service may finish earlier than its per-event bound.
+A general LR contract instead gives absolute finish envelopes. The separate
+[LR composition argument](LR_COMPOSITION_ARGUMENT.md) extends this scheduler
+calculation to those histories using a joint envelope/proof-clock induction;
+concrete blocking alone does not imply a per-event response bound of
+`Theta + 1/rho`. That extension is implemented with exact rational service
+parameters and outward integer rounding in model v21.
+General overlapping-request LR construction is also outside this argument. The
+optional phase-dependent TDM comparator is outside this theorem and is not
+required for the LR route.
 
 The thesis specifies must-only instruction-cache analysis on pp.122–124 and
 the hit/otherwise-miss fetch rule on pp.133–134. It requires retaining every

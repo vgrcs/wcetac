@@ -2,15 +2,15 @@
 
 This document connects the implemented pipeline to the thesis's calculated
 abstract semantics. Its scope is the declared sequential, in-order five-stage
-model and the supported instruction subset. Model v20 restores the thesis's
+model and the supported instruction subset. Model v20 restored the thesis's
 coordinated must-cache calculation and collecting treatment of incoming
 pipeline alternatives. It removes the experimental v19 may-residency domain
 and systematic hit/miss splitting. The publication's timing-compositionality
-premise remains explicit; extending the LR server is outside this iteration.
-The [fetch-timing calculation](FETCH_TIMING_ARGUMENT.md) establishes the
-required composition property for the implemented phase-independent blocking
-service and admitted pipeline subset. The optional TDM mode retains a separate
-whole-pipeline timing obligation.
+premise is made explicit by the [scheduler calculation](FETCH_TIMING_ARGUMENT.md).
+Model v21 supplies the [absolute LR envelope induction](LR_COMPOSITION_ARGUMENT.md)
+for its explicit service contract and admitted blocking pipeline. It does not
+assume each actual response is bounded by the calculated fixed increment.
+The optional TDM mode retains a separate whole-pipeline timing obligation.
 
 The primary sources are thesis §§6.7–6.8, pp.122–139, especially equations
 (6.29)–(6.40), and *Certifying execution time in multicores*, Science of
@@ -76,8 +76,9 @@ The resource component of `Gamma(a)` uses the must-cache age promises below.
 Task snapshots are interpreted at their declared ownership points; they are
 not all identified with the current architectural file. Instruction
 occurrences, reservations and pending effects remain part of the coordinated
-state. Clock normalization identifies common even translations, preserving
-relative clocks and any configured arbitration phase.
+state. Clock normalization identifies every common integer translation in LR
+mode, preserving relative clocks. The optional TDM comparator uses even
+translations to preserve its separate arbitration phase.
 
 The timing component is the publication's conservative timing calculation;
 it is not defined here as equality with every represented execution's concrete
@@ -85,9 +86,10 @@ clock. In particular, an absent must guarantee does not prove a concrete miss.
 Treating that lookup with the calculated miss penalty must be justified by
 the coordinated timing abstraction under its stated composition premises.
 Resource containment alone does not establish that additional argument.
-The [scheduler recurrence](FETCH_TIMING_ARGUMENT.md) supplies it for coherent
-covered histories in the phase-independent service mode, including transport
-through normalized annotations. It does not assert it for arbitrary serialized
+The [scheduler recurrence](FETCH_TIMING_ARGUMENT.md) and
+[joint LR envelope/clock induction](LR_COMPOSITION_ARGUMENT.md) supply it for
+coherent covered histories in the blocking LR mode, including transport
+through normalized annotations. They do not assert it for arbitrary serialized
 task vectors or for the optional TDM mode.
 
 For an admitted instruction `i`, its calculated scalar transformer has the
@@ -436,6 +438,22 @@ prerequisite for this repair or for separate traversal-count certification.
 
 ## Finite service and clock normalization
 
+The main LR route uses [`LRService`](../src/Analyzer/LRService.hs).
+`mkLRContract` admits exact rational `Theta >= 0` and `rho > 0`;
+`lrCompletion` calculates `max(a+Theta,v)+s/rho`. For the supported unit request
+and calculated `V <= A`, `lrBlockingCompletion` rounds the finish outward to
+`A + ceiling(Theta+1/rho)`. This is finite, positive and equivariant under
+every common integer clock shift. Requestor identifiers need only be positive;
+they are not TDM slots. Clock conversion and overlap failures produce Unknown.
+The [composition argument](LR_COMPOSITION_ARGUMENT.md) connects this calculated
+increment to whole execution under the supplied LR envelope guarantee, even
+when a represented request's actual response exceeds that increment.
+
+`TimingModel.clockPeriod` selects one for LR and two for the optional
+comparator. `normalizeStateFor`, `materializeStateFor` and `stateIncludedFor`
+receive this model explicitly. The service configuration is constant during
+a run and is bound to `certificateService`, checked against consumer inputs.
+
 For the supported two-slot TDM mode, core `c` is 1 or 2 and its eligible start
 times have phase `c-1` modulo two. For integral arrival `a`, define
 
@@ -474,16 +492,12 @@ charge. Renaming occurrence serials by relative rank likewise preserves the
 equality and ordering used by selection and arbitration. A new rule depending
 on an absolute epoch or serial magnitude would require another calculation.
 
-The configured fixed LR mode uses the declared integral delay three; finite
-service and the same common-translation property follow directly from addition
-of that constant. This is a statement about the implemented configured mode,
-not a general derivation for LR servers.
-
 Completion monotonicity of this optional TDM arbiter does not by itself prove
 monotonicity of an entire pipeline under a changed cache classification.
 Conversely, a completion-clock reversal in this TDM mode is not a refutation
 of the LR abstraction or the publication's composition argument. These are
-different service calculations; no LR-server generalization is supplied here.
+different service calculations. The LR argument uses its supplied contract
+instead of this comparator's phase-sensitive request rule.
 
 ## Progress of a selected occurrence
 
@@ -623,7 +637,8 @@ Post(Gamma(I)) subset Gamma(I).
 Fixed-point induction gives containment of all reachable states. Leastness of
 the supplied invariant is unnecessary. The consumer does not repeat the
 producer's convergence search; it performs each explicit local obligation
-once. Normalization preserves relative timing, TDM phase and occurrence order
+once. Normalization preserves relative timing, occurrence order and, only for
+the optional comparator, TDM phase
 as documented in the one-pass contract. Traversal counts are separate
 instrumented-semantic evidence and never inferred from invariant stabilization.
 Each complete alternative traversing a machine edge increments that edge's
@@ -641,9 +656,12 @@ analysis. A standalone core with exclusive memory access needs its own service
 configuration; the two-core slot allocation is not intrinsic to that setting.
 
 The LR-server abstraction accounts for shared-resource interference without
-explicitly enumerating the other core's instruction interleavings. The current
-prototype's configured three-cycle service is not a fresh derivation of that
-general LR construction. Generalizing the implemented service remains deferred.
+explicitly enumerating the other core's instruction interleavings. Model v21
+accepts an exact rational service contract with unit blocking fetch requests.
+The default calculation retains its three-cycle increment. The LR service
+theorem supplies absolute completion envelopes; the local
+[causal induction](LR_COMPOSITION_ARGUMENT.md) composes those envelopes through
+this pipeline. General overlapping local requests remain unsupported.
 The optional TDM mode and its phase calculation must not be used to redefine
 the LR argument or to introduce other-core program states into this analysis.
 
@@ -664,8 +682,10 @@ boundary, clock telescoping and subsequent fixed-point/duality reasoning above
 are mathematical implications. They are not conclusions obtained from passing
 benchmarks. Initial inclusion, scalar operations, memory effects and sufficient
 invariant inclusion have the linked component calculations. The reservation
-induction supplies numeric operand stability, and the TDM calculation supplies
-finite request service and the time-translation rule.
+induction supplies numeric operand stability. Exact LR arithmetic supplies
+finite calculated service and the integer time-translation rule; the joint
+envelope induction supplies whole-history containment under its contract.
+The TDM calculation supplies only its separate request/translation facts.
 
 Model v20 withdraws the v19 claim that a may-residency extension and explicit
 hit/miss exploration were necessary to close the timing argument. It restores
@@ -681,7 +701,7 @@ annotations instead. Normalization preserves timing differences and issue
 order and does not widen cache information. Numeric widening preserves the
 exact scheduling structure, while resource joins preserve concrete cache
 coverage at the same issued prefix. Those are the correspondence premises
-used by the fixed-service calculation. The separate phase-dependent timing
+used by the scheduler and LR composition calculations. The separate phase-dependent timing
 obligation does not make loop unfolding necessary for invariant checking or
 turn fixed-point iterations into traversal counts.
 
@@ -693,11 +713,11 @@ operations or budget exhaustion produce Unknown.
 
 The linked initialization, scalar, guard, memory, source/CFG, invariant, count
 and exact LP contracts provide the other components of the conditional
-end-to-end implication. The fixed-service calculation closes the identified
-timing link for its stated subset; it does not supply machine-checked
-verification of the Haskell program or generalize to every timing mode. It
-establishes neither a defect in the thesis's LR abstraction nor a new result
-about a general LR server.
+end-to-end implication. The scheduler calculation and model-v21 joint LR
+envelope induction close the identified timing link for the stated blocking
+subset under its supplied service guarantee. They do not supply machine-checked
+verification of the Haskell program or generalize to every timing mode. No
+exact equality with architectural-interleaving analysis is asserted or needed.
 
 Regression tests preserve concrete implementation witnesses and compare
 grouped/separate execution, pipeline resource ownership, occurrence identity,

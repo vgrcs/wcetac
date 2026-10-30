@@ -9,7 +9,7 @@ obligations independently of count inference or optimization.
 flow layout; `checkLocalCertificate` composes local closure with count checking.
 Invariant stabilization never supplies a traversal count.
 
-Introduced in v14, this route remains opt-in in v20 through `--one-pass`. It uses
+Introduced in v14, this route remains opt-in in v21 through `--one-pass`. It uses
 the original structured CFG and a distinct local certificate payload. The
 existing frontier/reference-replay route remains available; its historical
 validation records are not evidence that the new local checker has been run.
@@ -19,8 +19,9 @@ transformers and fixed-point theory. The construction below explains the
 implemented representation and composition. It is conditional on the existing
 initialization, source/CFG and machine-transformer correspondence obligations;
 the v20 pipeline contract restores the thesis's coordinated must-cache fetch
-rule. The [fixed-service timing argument](FETCH_TIMING_ARGUMENT.md) supplies
-the remaining whole-execution link for the phase-independent service subset;
+rule. The [scheduler argument](FETCH_TIMING_ARGUMENT.md) and
+[LR envelope induction](LR_COMPOSITION_ARGUMENT.md) supply the whole-execution
+link for the supported blocking pipeline under the supplied LR contract;
 the optional TDM mode retains a separate composition obligation.
 This is not a claim that every end-to-end premise is discharged or a
 machine-checked verification of the implementation.
@@ -100,28 +101,32 @@ bookkeeping names while retaining the state needed for future execution.
 For a pipeline clock `t`, normalization translates every absolute clock by
 
 ```text
-delta = -2 * floor(t / 2).
+delta = -period * floor(t / period),
+period = 1 for LR, 2 for the optional TDM comparator.
 ```
 
 The translated fields are the pipeline clock, previous busy/request completion
 clock, and every stored task arrival and finish. Durations and stage costs are
 unchanged. The common translation preserves time differences, ordering,
-addition of durations and maxima. Because `delta` is a multiple of two, it
-also preserves the configured two-slot TDM phase. The blocking-LR mode uses
-the same normalization; this does not change its existing service assumptions.
+addition of durations and maxima. LR's absolute finish recurrence commutes
+with every common integer translation, including its outward rounding. Only
+the optional comparator preserves a two-slot TDM phase. `OnePass` snapshots
+the independently supplied `TimingModel` and passes it to
+`normalizeStateFor`, `materializeStateFor` and `stateIncludedFor` throughout
+discovery and checking; pure inclusion does not read mutable configuration.
 
 Normalized old arrival/finish clocks may be negative relative to the current
-epoch. Before executing a local transformer, `materializeState` translates
-all clocks by a common nonnegative multiple of two large enough to give a
+epoch. Before executing a local transformer, `materializeStateFor` translates
+all clocks by a common nonnegative multiple of the selected period large enough to give a
 nonnegative representative. Negative relative ages never enter the existing
 machine transformer as negative absolute clocks. Conversions must be integral
 and exact in the implementation's `Int`/`Double` representation; unsupported
 values produce Unknown.
 
 These transformations require the admitted timing rules to depend on relative
-clock relationships and the preserved TDM phase, rather than an unrecorded
-absolute epoch. The current blocking transition rules use the stated
-comparisons, additions, maxima and phase calculation. Extending arbitration or
+clock relationships and, only for TDM, the preserved phase, rather than an
+unrecorded absolute epoch. The blocking LR transition uses comparisons,
+additions, maxima and exact outward rounding. Extending arbitration or
 adding an absolute-time predicate would require revisiting this argument.
 The loader's `Cost.start` uses the absolute origin zero before normalization;
 it is not called by the admitted sequential resume path. Moving initialization
@@ -219,7 +224,7 @@ coverage even when no finite traversal bound is available. It does not claim
 termination or a finite WCET. The full check subsequently validates a supplied
 counter witness against that graph, then the separately supplied LP evidence.
 
-## Coordinated local transfers, model v20
+## Coordinated local transfers, models v20–v21
 
 The instruction-memory domain contains the thesis's must-residency and age
 guarantees. All saved copies are admitted and normalized; sufficient state
@@ -259,7 +264,10 @@ with a definite concrete miss. The [fetch-timing calculation](FETCH_TIMING_ARGUM
 establishes whole-execution domination for the phase-independent blocking
 service: the three-slot scheduling recurrence fixes issued access prefixes,
 must containment makes fetch choices conservative, and maxima/addition
-preserve the timing bound. Exact scheduling coverage and normalization carry
+preserve the timing bound. For the supplied LR contract, the
+[joint envelope/clock induction](LR_COMPOSITION_ARGUMENT.md) supplies the
+service premise without asserting a fixed bound on each actual response.
+Exact scheduling coverage and normalization carry
 this coherent history through supplied annotations. Checking local closure
 uses these established transformer premises; it does not prove them afresh
 on every certificate run. The optional phase-dependent TDM mode remains
@@ -476,9 +484,14 @@ initial-state coverage and source/CFG correspondence
 
 This restores a separation between finding invariants and checking their
 inductiveness. It also gives the count component an explicit meaning that does
-not rely on the number of fixed-point iterations. It does not discharge every
-premise: the accepted instruction/initialization audit, full source/CFG
-correspondence, pipeline/cache correspondence and the deferred LR obligations
-remain as described in [ANALYZER_SOUNDNESS.md](ANALYZER_SOUNDNESS.md). Tests check
-specific implementation correspondences and preserve counterexamples; they do
-not replace those mathematical obligations.
+not rely on the number of fixed-point iterations. The linked initialization,
+instruction, source/CFG, coordinated cache/pipeline and LR arguments establish
+the semantic chain for their declared admitted subset, conditional on the
+supplied service guarantee. Model v21 binds its exact parameters and unit
+request interpretation in `certificateService`; a changed contract requires
+matching independently supplied consumer inputs. General overlapping requests,
+optional TDM timing composition and broader instruction/entry conventions are
+outside that result. The current scope is recorded in
+[ANALYZER_SOUNDNESS.md](ANALYZER_SOUNDNESS.md). Tests check implementation
+correspondence and preserve counterexamples; they do not replace the
+mathematical arguments or constitute machine-checked source verification.

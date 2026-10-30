@@ -1,0 +1,6 @@
+
+READING ASSEMBLER /home/victorr/Workspace/WcetAI/wcetac/benchmarks/proof-audit/loop-bound/direct5.s
+
+USING THE LR-SERVER ABSTRACTION: LRContract (1 % 1) (1 % 2); unit blocking fetch requests
+WCET= 257.0
+
