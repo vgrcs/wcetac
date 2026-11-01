@@ -1103,3 +1103,41 @@ structured CFG coverage independently of the certificate. Unsupported source
 layouts give Unknown. The v20 pipeline contract connects this source argument
 to the coordinated must-cache/pipeline calculation; physical-hardware applicability is not
 an objective.
+
+## Mechanized proof status: selected prefixes and retirement
+
+The written model-v21 argument above is distinct from the ongoing Rocq
+implementation proof. The extracted component route still reports that
+machine-semantic instantiation remains open; it does not certify a whole
+source execution merely because count and LP checks succeeded.
+
+The latest extension proves three additional connections:
+
+- A selected control's phase and remaining scheduling rounds are derived from
+  finite past observations. Updating before discarding younger work preserves
+  the selected scheduling observation, emitted cache events, global cache and
+  selected snapshot. Its local drain emits one final synchronization, without
+  hypothetical completion of younger work or loss of previously issued effects.
+- Pending LR completion now applies to growing arrival streams without a fixed
+  finite global catalogue. FIFO and positive sizes turn sufficient completed
+  owner service into a departure witness; the explicit pending-service contract
+  supplies that service. The owner-prefix deadline still needs its work field
+  identified with the existing recurrence block.
+- Numeric and B/BL retirement includes the mandatory architectural PC update
+  and identical computed task target. One immutable typed image supplies the
+  instruction and its effects. Expected continuation equality only filters the
+  calculated result; it does not establish CFG alignment, image membership or
+  a correct call stack.
+
+The complete machine transition and preservation proofs, task/typed-image/CFG
+correspondence, actual/calculated prefix timing composition, coordinated
+normalization, and machine-to-count/charge/flow interpretation remain open.
+The stored sequential task target must be related to the immutable occurrence
+address plus four. The paper's maximal-period relation is separate from the
+explicit pending-service model condition. The format-3 consumer and final
+arbitrary-certificate acceptance theorem are not yet instantiated.
+
+The [formal proof map](../formal/README.md) and
+[selected-prefix audit](../audit/2026-11-01/lr-selected-prefix/status.json) record
+the exact declarations, assumptions and validation evidence. The producer,
+optimizer and default consumer behavior are unchanged by these proofs.

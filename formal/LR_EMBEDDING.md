@@ -231,3 +231,43 @@ that coverage from the segment entry, LR service and compatible operational
 schedules; it does not require a bound on each suffix separately. Its ideal
 flush-before-drain projection still needs the source correspondence described
 in [the machine-event proof boundary](LR_MACHINE_EVENTS.md#proof-boundary).
+
+## Pending completion over growing streams
+
+`LRPendingStreams` replaces the finite global request catalogue with a finite
+arrival observation at every rational time. Prefix coherence permits
+arbitrarily many later arrivals; request records still contain no finish.
+Owner labels are computed by the arrival-only partition and remain stable as
+the prefix extends. Service at an observation counts only completed requests
+of the computed owner in that observation's catalogue.
+
+The work-to-completion proof uses one finite common observation at the maximum
+of the selected arrival time and the service observation. FIFO and positive
+sizes imply that enough completed owner work includes completion of the
+selected request. Later requests of that owner contribute no service while it
+remains pending. Composing this implication with the explicit pending-service
+contract yields an actual departure event by the owner-prefix deadline.
+Neither a globally finite trace nor a future completion time is assumed.
+
+Additional lemmas derive stable identities, monotone service and rational-time
+equivalence. Causal departures, unique IDs and arrival visibility show that
+examining a larger prefix does not alter service at an earlier time. Regression
+witnesses include a coherent, positive, unique-ID arrival stream that cannot
+fit in any finite global catalogue. Even unbounded later arrivals cannot make
+an eternally empty departure stream satisfy the pending-service contract.
+
+The deadline in this extension uses the computed owner's base and its filtered
+prefix work. Identifying that work with the existing partition block's work
+is a separate recurrence adapter unless explicitly proved. Ordered machine
+arrivals, event coherence/FIFO and the admitted service model must also be
+connected to the executable machine. The precise maximal-period correspondence
+with the paper remains separate: these theorems do not infer pending service
+from a completed-period-only definition. No new assumption about the producer
+or the optimizer is introduced.
+
+The next work-field adapter is structural: unique request IDs should make the
+current period's owner distinct from every closed period's owner. Filtering
+the partition catalogue by that owner then retains exactly the current period;
+owner annotation preserves request sizes. This is the remaining proof route,
+not an additional service premise or an already mechanized equality. Arrival
+ordering, FIFO and rate positivity are not needed for this list identity.

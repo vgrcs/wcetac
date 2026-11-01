@@ -27,7 +27,8 @@
         "NumericalBridge",
         "MachineOwnership.frame_admitted_spec / normalize_frame_wf",
         "MachineInstructions.machine_numeric_instruction_contains",
-        "MachineGuards signed backward comparison containment"
+        "MachineGuards signed backward comparison containment",
+        "MachineRetirement.retirement_execution_contains / retirement_same_image_effects"
       ]
     },
     {
@@ -105,7 +106,7 @@
         "busy-period cumulative service lower bound through the last actual completion",
         "arrival-demand condition and gaps between busy periods"
       ],
-      "hypotheses": "Nonnegative latency, positive rate, positive request sizes, ordered arrivals/completions and lower service for the whole owning busy period. Prefix required work is compared with that whole-period service, using FIFO. Finite-history proofs assume existing finishes; LRCompletion uses a separate pending-service contract and work-to-completion implication. The independent pending-event model explicitly requires service while requests remain pending; equivalence to the paper is not claimed. FIFO and positive sizes now discharge work-to-completion for a finite arrival catalogue with separate departure events.",
+      "hypotheses": "Nonnegative latency, positive rate, positive request sizes, ordered arrivals/completions and lower service for the whole owning busy period. Prefix required work is compared with that whole-period service, using FIFO. Finite-history proofs assume existing finishes; LRCompletion uses a separate pending-service contract and work-to-completion implication. The independent pending-event model explicitly requires service while requests remain pending; equivalence to the paper is not claimed. FIFO and positive sizes now discharge work-to-completion for a finite arrival catalogue with separate departure events. LRPendingStreams extends completion to growing finite observations with no fixed global catalogue, under coherent arrivals, positive sizes, FIFO and explicit pending service. Arrival/departure causality, visibility and unique IDs support the separate observation-stability theorems.",
       "adapters": [
         "LRService.lr_server_implies_finish",
         "LRService.lr_busy_extend_deadline",
@@ -137,9 +138,17 @@
         "LRPendingOwnership.lr_pending_catalogue_extension",
         "LRPendingOwnership.lr_pending_computed_owner_completion",
         "PipelineObserved.observed_partial_guard_is_schedule_guard",
-        "LRPrefixProduct.lr_prefix_product_run_fresh"
+        "LRPrefixProduct.lr_prefix_product_run_fresh",
+        "PipelineSelectedPrefix.selected_prefix_completes_computed",
+        "PipelineSelectedPrefix.selected_update_before_isolate",
+        "LRPrefixControl.lr_selected_round_isolated_observation",
+        "LRPrefixControl.lr_selected_prefix_completion",
+        "LRPrefixControl.lr_selected_suffix_keeps_history",
+        "LRPendingStreams.lr_stream_prefix_work_completion",
+        "LRPendingStreams.lr_stream_pending_departure_witness",
+        "LRPendingStreams.lr_stream_service_larger_observation"
       ],
-      "remaining": "Connect the prefix-native calculated product to admitted actual machine/task/ISA transitions and total control timing. Prove first update-before-flush correspondence and full coordinated normalization. Instantiate FIFO, coherent causal event prefixes and catalogue coverage from the machine. The pending-service assumption is explicit; paper maximal-period correspondence is separate. Complete unified invariant, count/flow and extracted-consumer instantiation. No producer or optimizer correctness premise is added."
+      "remaining": "Connect causal prefixes and the proved selected scheduling/cache observations to actual three-slot/ISA transitions and to total actual/calculated timing. Prove coordinated normalization, typed-image/CFG correspondence and source stored taskNextPc invariants. Instantiate coherent ordered arrivals, causal departures and FIFO from the machine; connect filtered owner-prefix work to the recurrence block. Pending service is an explicit independent model condition; paper maximal-period correspondence remains separate. Complete invariant/count/flow and extracted-consumer instantiation without a producer or optimizer correctness premise."
     },
     {
       "project": "Verasco",

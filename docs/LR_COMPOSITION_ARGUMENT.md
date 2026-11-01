@@ -406,3 +406,21 @@ parameters during execution, and arbitrary initial outstanding requests are
 extensions requiring new premises or transformers. The optional
 phase-dependent TDM comparator has a different whole-pipeline timing
 obligation; it is not required for this LR certificate route.
+
+The pending-completion mechanization now includes growing arrival streams
+(`LRPendingStreams`). Its finite observations need no global finite catalogue
+and give no request a preassigned finishing time. Computed owner-prefix work,
+positive sizes and FIFO establish that sufficient completed owner service
+includes the selected request. The independent pending-service contract then
+yields an actual departure witness by the owner-prefix deadline. Equality of
+that work with the partition recurrence's accumulated-work field is still a
+separate adapter; so are the admitted machine event interpretation and the
+paper's maximal-period correspondence. This result must not be read as proving
+pending service from the paper's completed-period formulation.
+
+The causal control-prefix proof also establishes that the gated drain emits
+only its remaining idle rounds and the selected synchronization. It preserves
+the entire LR block and previously published cache effects. The source task
+transition and the full actual/calculated prefix timing composition remain
+open; neither producer correctness nor a per-response bound is substituted for
+them. See [the current formal boundary](../formal/LR_EMBEDDING.md#pending-completion-over-growing-streams).

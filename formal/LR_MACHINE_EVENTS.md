@@ -371,3 +371,44 @@ The source/ISA instance, all-round structural preservation, and correspondence
 between the source's first update-before-flush round and isolated projection
 are still required. The new structural predicates are not substituted for
 those proofs. No verified WCET profile is promoted by this extension.
+
+## Selected control from finite prefixes
+
+`PipelineSelectedPrefix.selected_status_at` reads only observed issue, decode
+and retirement events. For the oldest live occurrence, well-formedness and the
+separate pending-tail property derive its FI/DI/EX/MEM phase. A gated round
+advances that phase exactly once. Younger work may decode in the same round,
+but cannot change the selected projection or retire first.
+`selected_update_before_isolate` proves equality of the selected scheduling
+observation before and after isolation, including its elapsed round.
+`selected_prefix_completes_computed` derives the complete local driver with a
+rank computed from that observation. No future completion of flushed work or
+supplied phase is required. A general admitted prefix can still select FI;
+excluding FI for a later control requires the stronger preceding-retirement
+boundary conditions of the older complete-schedule theorem.
+
+`LRPrefixControl.lr_selected_round_isolated_observation` combines this result
+with the cache operation. Expanding the gated round before discarding younger
+snapshot ownership emits the same events and leaves the same global cache and
+retained lookups as discarding before expansion. Equality concerns these
+observations, not unused idle buffers. The initial-control case is separate:
+its sole first issue publishes the post-access cache and saves that same
+snapshot before discard. Missing selected snapshots still fail expansion.
+
+`lr_selected_prefix_completion` derives an exact suffix: the computed number of
+idle rounds followed by one control synchronization using the selected saved
+snapshot. The final ownership table is empty. Previously issued younger
+accesses remain in the incoming global cache; the synchronization joins that
+cache with the selected snapshot instead of rolling back younger accesses.
+`lr_selected_suffix_keeps_history` proves that an actual service/cache run over
+this suffix retains the entire LR block and concrete cache, and advances its
+clock by the explicit idle-round count. There is no hidden request or history
+restart. The rank is a logical-stage count; it supplies neither a uniform
+request-response bound nor an ordering of actual/calculated suffix lengths.
+
+These results remove the hypothetical ordinary future from the selected local
+driver and publication argument. The older total actual/calculated timing
+theorem still needs an adapter from these independently generated finite
+prefixes. The concrete three-slot transition, source publication/commit order,
+resource masks and initial task correspondence also remain to be established.
+They are not premises silently discharged by the scheduling projection.

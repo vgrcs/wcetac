@@ -55,6 +55,8 @@ extra-source-files: docs/manual.pdf docs/REPRODUCIBILITY.md docs/RECOVERY_RESULT
                     audit/2026-11-01/lr-control-timing/*.log
                     audit/2026-11-01/lr-pending-prefix/*.json
                     audit/2026-11-01/lr-pending-prefix/*.log
+                    audit/2026-11-01/lr-selected-prefix/*.json
+                    audit/2026-11-01/lr-selected-prefix/*.log
                     audit/2026-10-30/calculational-pipeline/*.md
                     audit/2026-10-30/calculational-pipeline/*.json
                     audit/2026-10-30/calculational-pipeline/*.log

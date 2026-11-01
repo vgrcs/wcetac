@@ -316,3 +316,14 @@ equation cannot use a constant `d-1`. Monotone completion of an individual
 TDM request does not establish this whole-pipeline property. General timing
 composition for that optional mode remains a separate obligation; a timing
 reversal alone would still not demonstrate an unsafe accepted WCET bound.
+
+The current Rocq extension now derives a selected control's phase and drain
+from finite observed prefixes in `PipelineSelectedPrefix`, without requiring
+future retirement of flushed younger instructions. `LRPrefixControl` proves
+the matching cache publication/discard observation and preserves the LR block
+through the resulting idle/control event suffix. The computed rank measures
+logical remaining stages; it is not an instruction cost and does not imply
+that independently timed actual/calculated suffixes are ordered. Connecting
+these causal prefixes to the total timing theorem and to the complete source
+task transition remains part of the
+[mechanization boundary](../formal/LR_MACHINE_EVENTS.md#selected-control-from-finite-prefixes).
