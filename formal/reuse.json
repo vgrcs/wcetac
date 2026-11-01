@@ -114,9 +114,18 @@
         "LRAbstraction.lr_embedding_transformer_sound",
         "LRScheduledEmbedding.lr_scheduled_computed_bound",
         "LRFetchSemantics.lr_fetch_run_service_projection",
-        "LRFetchLRU.lr_lru_rounded_retimed_run_sound"
+        "LRFetchLRU.lr_lru_rounded_retimed_run_sound",
+        "PipelineEmission.pipeline_emission_coherent",
+        "PipelineEmissionPrefix.pipeline_emission_restrict",
+        "PipelineSnapshotAdmission.pipeline_emission_snapshots_exist",
+        "LRObservedCoverage.lr_observed_actual_ids_match",
+        "LRPipelineObserved.lr_lru_observed_pipeline_timing_sound",
+        "PipelineControlTasks.control_driver_stops_done",
+        "LRControlSnapshots.lr_control_restart",
+        "LRControlBoundary.lr_control_driver_retirement",
+        "LRControlBoundary.lr_lru_control_boundary_continuation"
       ],
-      "remaining": "The operational cache/service product now derives actual requests and preserves history; ordinary logical scheduling and coordinated must-cache adapters are separate project proofs. Complete the admitted machine task/control event correspondence, operational pending-service/completion premises, and the paper maximal-interval equivalence. These semantic proofs are independent of producer and checker correctness."
+      "remaining": "Ordinary local emission and control metadata/snapshot synchronization are mechanized. Complete reachable ordinary task/slot/resource-mask invariants, stage/ISA correspondence, the first selection round and differing actual/calculated gated-round timing, operational pending-service/completion premises, and paper maximal-interval equivalence. Control boundary composition retains the entire LR state and requires coverage after the elapsed control rounds. These semantic results are independent of producer and checker correctness."
     },
     {
       "project": "Verasco",

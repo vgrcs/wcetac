@@ -1,0 +1,77 @@
+{
+  "scope": "Finite ordinary-segment LR/cache/scheduling domination derived from local round emissions and cache decisions",
+  "new_modules": [
+    "PipelineEventOrder",
+    "PipelineEmission",
+    "PipelineEmissionPrefix",
+    "PipelineSnapshotAdmission",
+    "LRFetchClassification",
+    "LRObservedCoverage",
+    "LRPipelineObserved"
+  ],
+  "key_theorems": [
+    "WcetProof.PipelineEmission.pipeline_emission_coherent",
+    "WcetProof.PipelineEmissionPrefix.pipeline_emission_restrict",
+    "WcetProof.PipelineEmission.pipeline_emitted_fetch_ids_exact",
+    "WcetProof.PipelineSnapshotAdmission.pipeline_emission_snapshots_exist",
+    "WcetProof.LRObservedCoverage.lr_observed_actual_ids_match",
+    "WcetProof.LRObservedCoverage.lr_observed_must_ids_match",
+    "WcetProof.LRPipelineObserved.lr_observed_actual_admission",
+    "WcetProof.LRPipelineObserved.lr_observed_must_admission",
+    "WcetProof.LRPipelineObserved.lr_observed_pipeline_timing_sound",
+    "WcetProof.LRPipelineObserved.lr_lru_observed_pipeline_timing_sound"
+  ],
+  "derived": [
+    "Local issue/retirement timestamp rules derive the complete chronological event word",
+    "The exact fetched occurrence prefix provides coverage and label identity without supplied global bit lists",
+    "Restriction to the observed issued prefix preserves events and does not constrain unobserved future cache labels",
+    "Operational lifetimes imply fresh issue IDs and available retirement snapshots; expansion is total",
+    "Actual and must-cache decisions compute miss labels and the corresponding scheduler programs",
+    "Local observation instrumentation preserves every existing finite service/cache execution over the emitted word",
+    "The observed ordinary-segment theorem derives global coherence, classifications and clock/envelope domination",
+    "The exact LRU corollary discharges generic cache laws and rounding premises"
+  ],
+  "semantic_premises": [
+    "Nonnegative latency, positive rate and bounded fixed-size requests under existing LR service/completion semantics",
+    "Finite ordinary operational scheduler traces for the locally derived classifications and common instruction resources",
+    "Each round emits exactly its timestamped issue and retirement observations",
+    "A common immutable occurrence-to-address interpretation and compatible empty initial snapshot table",
+    "Initial cache/clock/envelope containment and the local actual and must observation relations"
+  ],
+  "remaining": [
+    "Reachable Haskell task/slot/hazard representations must satisfy the declared local scheduler/emission semantics",
+    "Control selection gate, flush/restart, retained younger cache effects and occurrence renaming",
+    "Immutable image/resource admission and full instruction/CFG correspondence",
+    "Precise paper maximal-busy-interval correspondence",
+    "Operational pending-service/completion argument for potentially unfinished traces",
+    "Whole-machine verified certificate acceptance theorem"
+  ],
+  "runtime_change": "No producer algorithm, checker implementation, certificate format or default-profile change; the semantic scanning emitter is not a linear consumer implementation.",
+  "validation": {
+    "kernel_checked_modules": 101,
+    "project_statements": 971,
+    "vendor_statements": 357,
+    "new_statements_closed_under_global_context": 103,
+    "new_logical_assumptions": [],
+    "runtime_packet_tests": 30,
+    "authored_source_whitespace": "Passed; raw Rocq audit logs and retained third-party material are preserved verbatim.",
+    "extracted_source_unchanged_from_lr_machine_events_audit": {
+      "kernel.ml": true,
+      "kernel.mli": true,
+      "driver.ml": true
+    },
+    "haskell_regression": "Not rerun for this proof-only milestone; prior run is recorded in ../lr-embedding/status.json.",
+    "cabal_check": "Passed with no errors or warnings.",
+    "source_distribution": "All 101 checked proof/test/vendor modules included with matching SHA-256; unchanged extracted runtime sources included.",
+    "new_regression_examples_compiled_and_kernel_checked": 102
+  },
+  "documentation_sha256": {
+    "formal/LR_MACHINE_EVENTS.md": "d9ccf4f044c3961f80983208cbd3e74a8a73af910a8a4846734cc30bd54de2e1",
+    "formal/LR_EMBEDDING.md": "df41c9a79b0da3ba84e597a085bd7cd2e2148871b73fac98e9de4d3c93abee60",
+    "formal/README.md": "26b4fdda4d4a8b238e3867d690519862097c85996d3fbc73cc097c7ad854a0d9",
+    "docs/ANALYZER_SOUNDNESS.md": "4b5d2181569e1b800da4f84415aa90f969ea8bac67eea0c962ad49022cdfab39",
+    "docs/FETCH_TIMING_ARGUMENT.md": "9ba7ad7354f441970edb7fe602d922ed1d1ff3d0343bc31f83152731e6f057cb",
+    "docs/LR_COMPOSITION_ARGUMENT.md": "2a21c0b8ba0d5834fe2a99711da3cf405dbf2a2e726b9c555e20265c33d1f928",
+    "formal/reuse.json": "05448df21122aad6266e355fa0ad274cd4866b50b3db0ee8946efb741152b05f"
+  }
+}

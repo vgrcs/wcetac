@@ -4,9 +4,30 @@ The [Rocq machine-event development](../formal/LR_MACHINE_EVENTS.md) now derives
 the ordinary-segment scheduling equations and common ordered fetch/retirement
 prefix from operational occupancy, arbitration and reservation rules. Its
 cache/service product and retiming theorems mechanize the corresponding LR
-clock argument. The complete Haskell task-state connection and control
-selection/flush/restart adapter remain separate obligations; the operational
-theorems do not quantify over arbitrary serialized pipeline vectors.
+clock argument. The local-emission proof now identifies each round's issued
+and retired occurrences with the timestamp observation word. Live-snapshot
+support derives successful expansion, and concrete/must cache lookups derive
+the respective fetch-delay bits. The observed ordinary-segment theorem
+composes them into a clock/envelope bound without separate whole-word,
+classification-equality or snapshot-success premises. Its trace uses only the
+issued prefix; the proved restriction preserves every emitted observation
+without requiring future fetch classifications. Instrumentation
+preserves existing finite runs over the derived events; it does not prove
+pending-service completion or existence of a cache-consistent schedule.
+
+The control metadata projection now proves fresh-fetch gating, flush
+isolation and stopping at selected completion. Snapshot ownership distinguishes
+old Done slots from the selected completion awaiting synchronization. Flush
+discards ownership without undoing earlier fetch effects. The selected join
+and subsequent continuation preserve the complete LR service state. Gated
+rounds rebase Ready/old-Done cache copies to the current cache while preserving
+live snapshot ownership. These facts require no producer-correctness premise.
+The remaining task/resource-mask
+and ISA correspondence must connect reachable execution to the local rules;
+the actual and calculated control-round counts must still be aligned. The
+isolated stage rank 4/3/2/1 is a logical-step bound, not a physical instruction
+cost. Driver/retirement composition assumes coverage after those elapsed
+rounds. Arbitrary serialized pipeline vectors are not implicitly admitted.
 
 This argument connects the coordinated must-cache calculation to a complete
 execution-time bound for the current **phase-independent, blocking service**

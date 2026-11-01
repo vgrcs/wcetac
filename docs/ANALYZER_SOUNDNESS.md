@@ -47,9 +47,32 @@ remain distinct from those theorems.
 The [machine-event extension](../formal/LR_MACHINE_EVENTS.md) now mechanizes
 cache-derived requests, the exact-LRU/must-cache product and retimed clock
 containment. Its operational scheduler derives ordinary-segment recurrences
-and the common ordered fetch prefix. This is a semantic development independent
-of producer correctness; source task-state integration and control boundaries
-remain explicit obligations.
+and the common ordered fetch prefix. Local emission now derives the complete
+observation word, live-snapshot support proves successful expansion, and cache
+transitions derive the fetch classifications. The observed ordinary-segment
+theorem composes these local facts into clock/envelope containment; its LRU
+corollary discharges cache laws and rounding. Restriction to the issued prefix
+preserves the observations without classifying unobserved future fetches.
+Adding the observations preserves existing finite runs over the derived events;
+it does not establish pending-service completion.
+
+The control extension proves the gate/flush metadata projection, selected
+snapshot ownership and stop-on-completion. A retained old Done slot owns no
+live snapshot; the selected Done retains ownership until synchronization.
+Discarding younger ownership preserves already committed cache effects.
+Gated idle slots import the current cache; only live snapshot ownership,
+not every inert slot copy, remains unchanged during the driver.
+The boundary derives its join operand and retains the entire concrete LR state
+for continuation. Driver/retirement composition requires cache and timing
+coverage at the end of the elapsed driver rounds. Its isolated 4/3/2/1 stage
+rank counts logical transitions, not physical time or constant instruction
+cost. The [control audit](../audit/2026-11-01/lr-control-boundary/status.json)
+records this component boundary and its regressions.
+
+This semantic development is independent of producer correctness. Reachable
+task/resource-mask invariants, actual stage/ISA correspondence,
+cache-consistent schedule existence, and alignment of different
+actual/calculated control-round counts remain explicit obligations.
 It describes the [model-v21 implementation](../src/Analyzer/Serializer.hs),
 including the frontier/reference route and the opt-in `--one-pass` local
 certificate route. Their different discovery and checking obligations are

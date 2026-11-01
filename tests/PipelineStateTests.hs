@@ -335,15 +335,31 @@ controlFetchChecks = do
       targetIsCold pipeline = do
         (classification,_,_) <- readMemInstrWord (mem pipeline) 32
         pure (fst classification /= HR1)
+      withHistory pipeline = pipeline
+        { simtime = 20, busytime = 19,
+          coords = Coord (Vec.fromList
+            [slot {property = (property slot) {finish = Just previous}} |
+             (slot,previous) <- zip (case coords pipeline of Coord slots -> Vec.toList slots)
+               [19,17,13]]) }
+      history pipeline = case coords pipeline of
+        Coord slots -> map (finish . property) (Vec.toList slots)
+      idleOthers pipeline = case coords pipeline of
+        Coord slots -> length [() | AbsTaskState {stage = FI, task = Ready pending} <- Vec.toList slots,
+                                   taskOccurrence pending == Nothing] == 2
   forM_ [B (Rel 32), Bl (Rel 32), Mov (Reg PC) (Con 32),
          Ldr (Reg PC) (Ind R2), Ldmfd (Reg R2) (Mrg [PC])] $ \instruction -> do
-    decoded <- step at identity instruction (initial instruction)
+    decoded <- step at identity instruction (withHistory (initial instruction))
     executed <- step at identity instruction decoded
     forM_ [decoded,executed] $ \pending -> do
       cold <- targetIsCold pending
       check (show instruction ++ ": unresolved control cannot warm its target") cold
       check (show instruction ++ ": unresolved control cannot redirect fetch") (nextpc pending == 4)
+      check (show instruction ++ ": the control gate idles both Ready and old Done slots")
+        (nextIssue pending == 2 && idleOthers pending)
     retired <- step at identity instruction executed
+    forM_ [decoded,executed,retired] $ \boundary ->
+      check (show instruction ++ ": gating and flushing retain every request-finish history")
+        (history boundary == map Just [19,17,13] && busytime boundary == 19)
     cold <- targetIsCold retired
     check (show instruction ++ ": retirement does not also fetch its destination") cold
     check (show instruction ++ ": fetch uses the computed PC after retirement")
@@ -368,8 +384,14 @@ controlFetchChecks = do
           taskMemory = afterAccess, taskNextPc = 8})
         (Map.singleton R15 (StdVal 8)))
       inFlight = (initial instruction)
-        { mem = afterAccess, nextpc = 8, nextIssue = 3,
-          coords = Coord (Vec.fromList [selected,outstanding,idle]) }
+        { mem = afterAccess, nextpc = 8, nextIssue = 3, simtime = 22, busytime = 21,
+          coords = Coord (Vec.fromList
+            [selected {property = cost {finish = Just 13}},
+             outstanding {property = cost {finish = Just 21}},
+             idle {property = cost {finish = Just 7}}]) }
   flushed <- step at identity instruction inFlight
   check "control flushing preserves cache effects of an already issued access"
     (mem flushed == afterAccess)
+  check "flushing a completed younger access preserves its service history"
+    (history flushed == map Just [13,21,7] && busytime flushed == 21 &&
+     nextIssue flushed == 3 && idleOthers flushed)

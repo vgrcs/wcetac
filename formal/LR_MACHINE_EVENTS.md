@@ -118,6 +118,23 @@ join on a shared round. The finite sorting definition specifies the semantic
 observation word and retains every event; it adds no sorting work to the
 certificate consumer.
 
+`PipelineEventOrder` proves that this observation is ordered by logical round,
+with fetch before retirement on ties. On valid operational traces, the order
+is antisymmetric and a sorted permutation is unique. `PipelineEmission` uses
+local round clauses: emit the occurrence issued at that round, then the
+occurrence retiring at that round, with no duplicate retirements. It proves
+that their concatenation equals the timestamp-sorted completed word. The
+whole-word equality is therefore derived from local emission, not supplied as
+a coherence premise. A finite emitter witnesses these clauses for every
+operational timing trace. Its index scans are a semantic construction; no
+linear-time consumer or emitter complexity claim follows from them.
+
+`PipelineEmissionPrefix` restricts a completion observation to
+`min(count, endpoint+3)` occurrences. The same locally emitted rounds remain
+valid, the operational trace restricts, and the completed event word is
+unchanged. The public observed timing theorem uses this issued prefix, so it
+requires no classification of unobserved future fetches.
+
 `LRFetchSnapshots` computes join operands from that occurrence-tagged word.
 Issue saves the post-access must cache; retirement looks up that snapshot,
 joins it into the current cache and removes its live identity. Duplicate live
@@ -127,24 +144,115 @@ failure. Thus a common tagged word and initial snapshot state yield the same
 ordered cache operations, including equal computed join operands. Repeated
 instruction addresses are allowed because the table uses occurrence identities.
 
+`PipelineSnapshotAdmission` derives successful expansion from local emission
+and the operational trace, starting with an empty snapshot table. Immediately
+before round `r`, a snapshot exists exactly for valid occurrences satisfying
+`I_i < r <= W_i`. Issue is consequently fresh; retirement finds its saved
+post-access cache; younger pending snapshots survive. The more general
+sequence theorem accepts any initial table with that exact live support.
+Success is not a new admission test that removes a difficult execution.
+
+`LRFetchClassification` labels each fetch using the current concrete or must
+cache and derives the corresponding scheduler delay bits. The actual side
+continues to make requests from its concrete cache. Each existing service/cache
+run admits these labels, and the must calculation has a deterministic labeled
+run. `LRPipelineObserved` combines labeling with computed snapshots in local
+transition rules. Its projection and existence theorems preserve the original
+finite execution; they do not establish existence of a completing service run
+or a schedule consistent with cache-generated delay bits.
+`LRObservedCoverage` proves that classified occurrence identities match the
+emitted identities and that the selected endpoint is present in each computed
+hit list. Its length checks are consequences of local emission and snapshot
+expansion, not additional supplied classification evidence.
+
 `lr_fetch_each_retimed_delay_covered` proves the per-occurrence fetch-delay
 order from cache containment and the resulting common resource word. A total
 miss-count inequality alone would not establish the scheduler's premise.
 
-`LRPipelineTiming.lr_lru_pipeline_rounded_timing_sound` composes these results
-for a finite ordinary segment. Each execution separately supplies its
-operational schedule, occurrence interpretation, round/event coherence and
-agreement of fetch-delay bits with its own cache classifications. From these
-premises, the proof derives the common ordered word and join operands, fetch
-delay order, retirement-round order and final clock/envelope containment. The
-LRU corollary discharges the cache laws and calculates the outward-rounded
-charge. It has no producer-correctness or certificate-checking premise.
+`LRPipelineObserved.lr_observed_pipeline_timing_sound` composes these results
+for a finite ordinary segment. Its premises are the two local observed runs,
+operational schedules for their cache-derived delay bits on the issued prefix,
+local round emission, a valid endpoint, initial coverage and the LR service
+parameters. It derives
+whole-word coherence, classification agreement, successful snapshot expansion,
+endpoint coverage, the common join operands and the final clock/envelope
+bound. No separate resource-equality callback is needed: both schedules use
+the same instruction-resource function.
+
+`lr_lru_observed_pipeline_timing_sound` discharges the cache laws with the LRU
+model and calculates the outward-rounded charge. Neither theorem has a
+producer-correctness, certificate-checking or final-time-bound premise.
+`lr_observed_actual_admission` lifts every service/cache run over the derived
+events into the observed product; `lr_observed_must_admission` constructs the
+must product. Snapshot success is derived for both. These are finite-execution
+instrumentation results, not pending-service or schedule-existence theorems.
 
 An instantiated operational witness has three actual cache hits and one
 conservatively charged miss. Actual retirement occurs after four rounds;
 the calculated retirement requires five rounds and a clock bound of six.
 This exercises the composition with different schedules and
 request classifications, rather than an identical-state special case.
+
+## Control ownership, completion and continuation
+
+`PipelineControlTasks` defines the metadata projection of the control gate and
+flush: Ready slots, pending FI/DI/EX/MEM tasks, and Done tasks with occurrence
+identities, snapshots, targets and opaque request-finish/service projections.
+A selected pending task suppresses fresh fetches from Ready and Done slots. Flush keeps
+the selected task, changes other active tasks to Ready, and preserves every
+slot's snapshot value and request-finish projection. The gate separately
+rebuilds reusable slots with the current global cache and their retained
+request-finish projection. Their inert cache copies need not remain unchanged
+across a gated round. Neither statement preserves the whole mutable cost
+record; stage advancement may update the computed target and timing metadata.
+
+Snapshot ownership depends on the driver's completion phase. An old Done slot
+whose retirement has already synchronized does not own a live snapshot. A
+selected Done slot still owns its snapshot until the current synchronization.
+`control_owned_lookup` makes this distinction explicit. After flush, only the
+selected occurrence retains ownership; the discarded tasks' cache values and
+their previously committed accesses have not been erased.
+
+The isolated driver starts after the first selection round's stage, cache/time
+updates and flush. It checks selected completion before taking another round.
+This is necessary because a Done task alone does not keep the fetch gate active.
+`control_driver_stops_done` excludes an extra fetch after completion. From an
+isolated selected task, the projected FI/DI/EX/MEM progression takes exactly
+4/3/2/1 logical steps and preserves snapshot identity. Its metadata update is
+arbitrary, permitting EX/MEM to compute the final PC and stages to change local
+finish fields. This rank proves termination of the small stage projection;
+it is not a physical-time bound or a constant instruction cost. Redirect uses
+the selected Done task's target, with no supplied CFG target argument.
+
+`LRControlSnapshots` discards unselected snapshot ownership while leaving the
+current must cache unchanged. Under the oldest-live premise, discarded live
+identities are younger. Selected retirement computes the existing snapshot
+join and empties the table. It can occur only once, and a subsequent issue is
+fresh. The restart and offset lemmas preserve already performed cache effects
+and support rebased occurrence identities, including repeated instruction
+addresses. The supplied next serial exceeds the formerly live owners; freshness
+against every historical retirement still requires the machine's monotone
+issue-counter invariant.
+
+`LRControlBoundary.lr_control_task_flush_agrees` derives agreement between the
+flushed task projection and the discarded snapshot table from their incoming
+agreement. The isolated driver preserves that ownership relation. The boundary
+then derives the selected join operand, cache agreement and clock/envelope
+coverage. The concrete cache and the entire concrete LR service state are
+unchanged by this synchronization. `lr_control_boundary_continuation` starts
+the following cache/service run from that retained state; no busy-period prefix
+or envelope is reset. All elapsed control rounds precede this zero-time
+bookkeeping step and must be accounted for separately.
+
+`lr_control_driver_retirement` composes the selected-task driver and ownership
+proof with this synchronization. Its cache agreement and clock/envelope
+coverage premises refer to the **end of the elapsed driver rounds**. It does
+not derive that coverage from the entry state or stage rank. The LRU boundary
+and continuation corollaries discharge the generic cache-operation laws.
+
+These are semantic adapters with explicit incoming ownership, cache and timing
+premises. They do not prove that arbitrary Haskell task vectors satisfy those
+premises, or align differently timed actual and calculated control executions.
 
 ## Proof boundary
 
@@ -157,13 +265,18 @@ admitted as reachable pipeline states.
 
 The ordinary scheduler treats immutable resource sets as semantic inputs.
 The accepted ISA's resource extraction must still be connected to those sets.
-Likewise, the timestamp-sorted word specifies the scheduler's observations;
-the proof that actual per-round machine emission realizes that specification
-remains an adapter. Permutation of the sorted events alone is not that proof.
-The snapshot adapter likewise needs the reachable machine's occurrence
-bookkeeping, initial pending snapshots, flushes and renaming to agree with its
-table operations. Control synchronization preserves cache/service history,
-but this alone does not prove the control-selection gate or its restart timing.
+Its timing traces must also use the cache-derived delay bits on the issued
+prefix: the observation-existence lemmas do not construct that compatible
+schedule or identify it with reachable task transitions.
+The local-emission theorem connects round observations to the timestamp word,
+including order and completeness. The remaining ordinary task invariant must
+relate reachable slots and resource masks to those operational guards and local
+clauses. ISA/resource extraction, initial pending ownership and actual stage
+updates also require correspondence. The control adapters above establish
+metadata isolation, ownership, stopping and history-preserving continuation;
+the different actual/shadow control-round counts and their alignment with the
+ordinary segment comparison remain open. No complete control timing theorem
+or Haskell implementation verification is claimed.
 
 Two LR obligations also remain separate: the precise correspondence between
 the computed busy-period partition and the paper's maximal-period definition;
@@ -172,9 +285,9 @@ has not yet finished. A theorem about a finite run with existing completions
 does not by itself establish termination.
 
 The executable checker, certificate format and producer are unchanged by
-this proof development. No claim of a fully instantiated verified WCET result
-is added.
+this proof development; its source regressions add witnesses without changing
+runtime behavior. No fully instantiated verified WCET result is added.
 
-The [audit manifest](../audit/2026-11-01/lr-machine-events/status.json) records
+The [audit manifest](../audit/2026-11-01/lr-control-boundary/status.json) records
 the kernel-checked source snapshot, individual theorem assumptions and the
 remaining semantic premises.

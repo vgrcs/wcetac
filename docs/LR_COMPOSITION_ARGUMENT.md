@@ -305,11 +305,38 @@ complexity.
 The [Rocq machine-event development](../formal/LR_MACHINE_EVENTS.md) mechanizes
 the cache/service product, joint clock/envelope induction, per-occurrence
 fetch-delay order and retiming comparison. Its ordinary scheduler derives the
-max/add equations and ordered observation prefix. Snapshot expansion computes
-the retirement-join operands from occurrence identities. The admitted machine's
-actual round emission must still be connected to those observations, including
-control selection, flushing and restart. This semantic work requires no proof
-of producer search or optimization.
+max/add equations and ordered observation prefix. Local issue/retire clauses
+now derive the timestamp-sorted word. A live-support invariant proves that
+snapshot expansion succeeds and computes every retirement-join operand;
+concrete and must cache lookups derive their respective delay-bit lists.
+`lr_lru_observed_pipeline_timing_sound` composes these local premises into
+clock/envelope containment, discharging cache laws and outward rounding. Its
+schedule is restricted to the issued prefix, with unchanged local emissions
+and no requirement to classify future fetches.
+Projection and admission theorems preserve existing finite runs over the
+derived events when adding this bookkeeping. They do not prove that a pending
+request completes or that a cache-consistent operational schedule exists.
+
+`PipelineControlTasks` now proves a metadata projection of gating, flushing,
+selected completion and redirect. Only the selected pending/Done task keeps
+snapshot ownership after flush. An old Done slot from an earlier synchronized
+retirement is not an owner. The slot's cache value and prior fetch effects
+survive the flush's ownership removal. Gated rounds rebuild inert Ready/Done
+copies from the current cache while preserving live ownership. The driver
+starts after the first selection round and flush, and stops at selected Done before another
+round can issue a fresh fetch; its isolated stage rank counts logical steps
+and does not assign an instruction cost.
+
+`LRControlSnapshots` and `LRControlBoundary` compute the selected retirement
+join, derive table/slot agreement after flush, and retain the entire concrete
+LR service state. The continuation theorem starts from that retained history.
+The driver/retirement theorem requires clock/envelope coverage at the end of
+the counted control rounds; it does not infer it from the stage rank. The LRU
+corollaries discharge the generic cache laws. Reachable ordinary task/resource
+invariants, actual stage/ISA correspondence and alignment of different
+actual/calculated gated round counts remain open. This semantic work requires
+no proof of producer search or optimization and makes no whole-control timing
+claim.
 
 Model v21 maps this argument to the following interfaces:
 

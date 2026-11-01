@@ -1,7 +1,7 @@
 module TimingRecurrenceTests (runTimingRecurrenceTests) where
 
 import Control.Exception (bracket)
-import Control.Monad (forM_, unless)
+import Control.Monad (forM_, unless, when)
 import Control.Monad.State (evalStateT)
 import qualified Data.Array as Array
 import Data.IORef (readIORef, writeIORef)
@@ -28,7 +28,7 @@ import Arm.Assembler (asmString)
 import Arm.CPU
 import Arm.Instruction (Instruction)
 import Arm.Loader (loadProgram)
-import Arm.Memory (Memory(..))
+import Arm.Memory (Memory(..), Classification(..), readMemInstrWord)
 import Arm.Pipeline
 import Arm.Program (instructions)
 
@@ -283,6 +283,10 @@ checkControlReset = do
       ordinary <- simulateAlternatives transfer [beforeControl]
       check (name ++ ": control tracing changed the interpreter result")
         (case ordinary of [result] -> sameEvidence afterControl (executionLive result); _ -> False)
+      check (name ++ ": the driver emits exactly one completed control boundary")
+        (case ordinary of
+           [result] -> length (pipelineSnapshots (executionHistory result)) == 1
+           _ -> False)
       let end = endpoint afterControl
           Coord slots = coords end
           emptyOthers = [slot | slot <- Vec.toList slots,
@@ -294,6 +298,10 @@ checkControlReset = do
         (nextIssue end == if branchIndex == 0 then 1 else 3)
       check (name ++ ": control did not reset the other two slots")
         (length emptyOthers == 2 && all ready emptyOthers && nextpc end == destination)
+      when (null promises) $ do
+        (targetClass,_,_) <- readMemInstrWord (mem end) destination
+        check (name ++ ": the driver stops before fetching the completed control's target")
+          (fst targetClass /= HR1)
 
       -- A control boundary starts the next ordinary segment with the current
       -- cache, elapsed clock and fresh occurrence identities. Its round

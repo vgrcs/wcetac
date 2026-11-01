@@ -143,8 +143,18 @@ The remaining connections are:
   [machine-event development](LR_MACHINE_EVENTS.md) now proves the operational
   cache/service product, concrete LRU/must instantiation and comparison of
   differently timed cache-event sequences. It also derives ordinary-segment
-  scheduling recurrences and fetch prefixes. Reachable task/ISA integration
-  and control selection/flush/restart still require their adapters.
+  scheduling recurrences and fetch prefixes. Local round emission now derives
+  the timestamp observation word; restriction to the issued prefix preserves
+  those rounds and avoids any unobserved future classification; live-snapshot
+  induction derives successful expansion; cache transitions derive fetch
+  labels and delay-bit agreement.
+  Their existence lemmas preserve existing finite runs instead of restricting
+  them to executions with convenient observations. The control metadata
+  projection now proves gating, flush ownership and stop-on-completion;
+  snapshot retirement and continuation preserve prior cache effects and the
+  whole LR state. Reachable task/resource-mask and ISA integration,
+  cache-consistent schedule existence, and alignment of different
+  actual/calculated control-round counts remain separate obligations.
 - Connect potentially pending requests to the pending-service/completion
   argument before deriving termination. The finite-history request records
   already contain finishes; bounding those finishes alone does not prove
@@ -179,7 +189,27 @@ rules while leaving certificate generation untrusted.
 | Collecting finite representation correspondence | `LRAbstraction.lr_abstract_event_collect` |
 | Outward-rounded shared clock/envelope bound | `LRAbstraction.lr_embedding_rounded_request` |
 | Common clock-origin translation | `LRStateDomain.lr_pair_shift_order`, `lr_pair_request_shift` |
+| Derive timestamp observations from local round emission | `PipelineEmission.pipeline_emitted_word_is_completed`, `pipeline_emission_coherent` |
+| Restrict observations without classifying future fetches | `PipelineEmissionPrefix.pipeline_emission_restrict`, `pipeline_observed_trace`, `pipeline_completed_word_restrict` |
+| Derive successful snapshot expansion | `PipelineSnapshotAdmission.pipeline_emission_snapshots_exist` |
+| Derive cache classifications and preserve existing runs | `LRFetchClassification.lr_classified_actual_hits`, `lr_classified_must_hits`, `LRPipelineObserved.lr_observed_actual_exists`, `lr_observed_must_exists` |
+| Establish classification occurrence IDs and endpoint coverage | `LRObservedCoverage.lr_observed_actual_ids_match`, `lr_observed_must_ids_match`, `lr_observed_actual_endpoint_covered`, `lr_observed_must_endpoint_covered` |
+| Admit local observations without a snapshot-success premise | `LRPipelineObserved.lr_observed_actual_admission`, `lr_observed_must_admission` |
+| Compose ordinary local observations into a timing bound | `LRPipelineObserved.lr_observed_pipeline_timing_sound`, `lr_lru_observed_pipeline_timing_sound` |
+| Gate fresh fetches and stop at selected completion | `PipelineControlTasks.control_gate_active_no_issue`, `control_driver_stops_done` |
+| Isolate selected ownership while retaining cache values and request-finish projections during flush | `PipelineControlTasks.control_flush_unique_layout`, `control_flush_snapshots`, `control_flush_histories`, `control_flush_selected_owned_lookup`, `control_flush_other_owned_lookup` |
+| Rebase gated idle slots without changing live snapshot ownership | `PipelineControlTasks.control_gate_active_rebases`, `control_round_owned_lookup`, `control_driver_owned_lookup` |
+| Complete the isolated stage projection with mutable target/timing metadata | `PipelineControlTasks.control_flushed_pending_completes`, `control_done_context_redirect` |
+| Derive the flush/table correspondence and preserve it during the driver | `LRControlBoundary.lr_control_task_flush_agrees`, `lr_control_driver_tasks_agree` |
+| Retire the selected snapshot once and admit fresh issue | `LRControlSnapshots.lr_control_discard_retire`, `lr_control_retirement_once`, `lr_control_restart` |
+| Retain LR history through synchronization and continuation | `LRControlBoundary.lr_control_boundary_actual_step`, `lr_control_boundary_admitted`, `lr_control_boundary_continuation` |
+| Compose selected completion with boundary validation | `LRControlBoundary.lr_control_driver_retirement` |
+| Discharge control-boundary cache laws using LRU | `LRControlBoundary.lr_lru_control_boundary_admitted`, `lr_lru_control_boundary_continuation` |
 
 These declarations are kernel-checked and included in the build's per-theorem
 assumptions report. Their LR proofs use no project axioms and do not depend on
 the primitive-array runtime assumptions used by the separate checker modules.
+The isolated 4/3/2/1 stage rank counts logical transitions only. It does not
+assign an instruction cost or establish the elapsed control-time comparison.
+The driver/retirement composition requires cache and timing coverage after
+the counted rounds; entry coverage alone is not its timing premise.
