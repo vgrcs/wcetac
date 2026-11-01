@@ -18,7 +18,38 @@ and cache-prefix calculation. The [LR composition argument](LR_COMPOSITION_ARGUM
 extends it to all blocking response histories admitted by the supplied LR
 finish-envelope guarantee, without a fixed individual-response premise.
 Neither argument covers the optional phase-dependent TDM mode.
+The [v21 calculational audit](CALCULATIONAL_PIPELINE_AUDIT.md) makes their
+resource-event and completion-observation interfaces explicit, derives
+coherence preservation under supplied numeric widening, and records the
+proof-to-code assessment. It identifies documentation clarifications without
+an executable or certificate-model change.
 This document complements the [proof-to-code map](PROOF_CODE_MAP.md).
+The [Rocq development](../formal/README.md) now mechanizes generic invariant
+closure and its immutable array refinement, count/progress bounds, checked
+count-to-flow projection, exact sparse flow checking, LR service/history
+arguments and network-matrix TU, including existence of an integer flow
+attaining the objective accepted by the exact sparse checker. The optional
+`--formal-components` route executes its extracted numerical checks alongside
+the v21 consumer. It is not yet a mechanized whole-machine acceptance theorem:
+source/ISA/cache/pipeline instantiation and the full format-3 interface remain
+open. The proof project's completion table and generated assumptions report
+distinguish proved components from those outstanding connections.
+The [2026-11-01 consumer audit](../audit/2026-11-01/pcc-consumer/status.json)
+records the arbitrary-certificate trust boundary and the new projection,
+invariant-array and local LR-envelope checks.
+The separate [LR embedding development](../formal/LR_EMBEDDING.md) proves
+representation adjunctions, service-derived local transformer containment and
+fixed-point coverage without a checker premise. It connects finite FIFO
+histories to the admitted local service relation and composes whole finite
+blocking schedules under explicit arrival/idle alignment. This establishes an
+LR semantic component; pipeline/cache correspondence and operational completion
+remain distinct from those theorems.
+The [machine-event extension](../formal/LR_MACHINE_EVENTS.md) now mechanizes
+cache-derived requests, the exact-LRU/must-cache product and retimed clock
+containment. Its operational scheduler derives ordinary-segment recurrences
+and the common ordered fetch prefix. This is a semantic development independent
+of producer correctness; source task-state integration and control boundaries
+remain explicit obligations.
 It describes the [model-v21 implementation](../src/Analyzer/Serializer.hs),
 including the frontier/reference route and the opt-in `--one-pass` local
 certificate route. Their different discovery and checking obligations are
@@ -55,10 +86,25 @@ service guarantee and the clock origin. The LR route does not need an arbiter
 implementation. Physical-hardware applicability is outside this work's objectives.
 The target is the specified machine model.
 
-The desired result is:
+For the proof-carrying route, the desired result quantifies over every supplied
+certificate `C`, independently of how it was constructed:
 
-> If the analyzer and certificate checker accept with bound `B`, every execution
-> of `P` from `I` allowed by `M` terminates, and its elapsed time is at most `B`.
+> If `check(P, M, C)` accepts with bound `B`, every execution of `P` from `I`
+> allowed by `M` terminates, and its elapsed time is at most `B`.
+
+There is no producer-correctness premise. The Haskell fixed-point solver, LR
+analysis and optimizer may all be untrusted. The proof obligations concern the
+consumer's initial-state, transition, timing, count and optimization checks and
+the semantic lemmas that justify their composition. A local transformer used
+by both producer and consumer belongs to this proof because the consumer uses
+it. A producer-only discovery heuristic does not. LR service soundness connects
+accepted timing evidence to the independently specified model; it does not
+require proving that a particular producer computes that evidence correctly.
+
+The current extracted component kernel has not yet replaced the Haskell
+source/CFG and machine-semantic checks. Those consumer operations remain part
+of the current trust boundary until the final acceptance theorem is
+instantiated. See the [formal project's trust boundary](../formal/README.md).
 
 For a complete concrete execution `tau`, let `d(tau)` count actual transfer
 occurrences. A sufficient proof chain for the reference route's edge-variable

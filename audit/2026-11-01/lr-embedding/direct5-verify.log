@@ -1,0 +1,10 @@
+
+READING ASSEMBLER /home/victorr/Workspace/WcetAI/wcetac/benchmarks/proof-audit/loop-bound/direct5.s
+
+USING THE LR-SERVER ABSTRACTION: LRContract (1 % 1) (1 % 2); unit blocking fetch requests
+ROCQ LOCAL WORK: COUNT_VISITS=1014 CONTROL_VISITS=38 COUNT_FLOW_VISITS=78 FLOW_EDGE_VISITS=13
+ROCQ COMPONENTS: count, control progress, count-to-flow, flow and LR parameters OK; machine-semantic instantiation remains open
+INVARIANT CLOSURE: OK; COUNT WITNESS: OK; TIMING CHARGES: OK; LP WITNESS: OK
+LOCAL CHECK WORK: LocalCheckStats {checkedAnnotations = 39, checkedObligations = 44, checkedTransfers = 32, checkedCounterInequalities = 1534, checkedLPEntries = 52}
+CERTIFICATE VALIDATION: OK (one-pass local obligations)
+

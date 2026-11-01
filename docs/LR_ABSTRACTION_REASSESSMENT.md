@@ -89,6 +89,13 @@ The printed notation combines the two stages; it needs explicit types and
 context conventions, not necessarily new semantic state or implementation
 fields.
 
+The [mechanized embedding](../formal/LR_EMBEDDING.md) now exposes that
+separation directly: `lr_bound_beta` represents a supplied rational bound,
+while `lr_context_beta` composes the LR calculation with it. Both adjunctions
+and their factorization are proved. The separate state-level theorem derives
+transformer containment from service premises and composes it by fixed-point
+induction; it has no certificate-checker premise.
+
 Thesis §3.4, p.36, equations (3.23)–(3.24), already gives the standard
 representation construction, citing Nielson, Nielson and Hankin,
 *Principles of Program Analysis* (1999), §4.3. Let `B` contain supplied LR

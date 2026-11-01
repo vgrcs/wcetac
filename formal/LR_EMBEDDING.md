@@ -1,0 +1,185 @@
+# LR abstract-interpretation embedding
+
+This development establishes an LR semantic result independently of the
+certificate consumer. No producer, optimizer, certificate, checker result or
+inclusion callback is a premise. The target is soundness under the declared
+LR service contract. Equality with an interleaving analysis is not required.
+
+## Representation and calculation
+
+The two stages are explicit:
+
+\[
+(a,v,s,\Theta,\rho)\xrightarrow{\Phi}b
+\xrightarrow{\beta}\mathord\downarrow b,
+\qquad
+\Phi(a,v,s)=\max(a+\Theta,v)+s/\rho.
+\]
+
+`LRBoundDomain.lr_bound_beta` represents a **supplied rational bound**.
+`lr_context_beta` composes that representation with the calculation.
+The corresponding alpha/gamma constructions and their factorization are
+proved separately. This follows the representation construction in thesis
+section 3.4: the representation need not receive request history merely to
+represent a bound that has already been calculated.
+
+The numerical semantic domain consists of rational lower sets, ordered by
+inclusion. Arbitrary unions and intersections supply the joins and meets.
+This is a complete preorder and a complete lattice modulo extensional
+equivalence. Principal finite bounds retain their numerical meaning, and
+finite joins of such bounds are maxima. Nonprincipal lower sets and top are
+semantic elements; finite rational certificate encodings are not claimed to
+represent every element. This completion is explicitly chosen here, not
+attributed to the printed manuscript.
+
+## Service semantics and retained history
+
+`LRSemantics` defines a local state containing the actual round clock and the
+virtual busy-period prefix. Its derived observation is
+
+\[
+\operatorname{obs}(s)=(\operatorname{clock}(s),
+                       \operatorname{deadline}(\operatorname{prefix}(s))).
+\]
+
+Idle advances the clock by one and preserves the prefix. A request extends
+the prefix at the current clock, and advances the clock to
+`max(oldClock + 1, actualFinish)`. Its premises concern cumulative service of
+the whole owning period and FIFO prefix completion. They do **not** assume
+`actualFinish <= Phi`; that inequality is derived by `LRService`.
+
+The empty-prefix sentinel has zero work and deadline zero. Nonnegative work
+is preserved. The virtual deadline update equals the LR recurrence, even
+when the actual completion is earlier than its bound. Therefore retaining
+the deadline is sufficient for this local recurrence; actual completion
+does not overwrite service history.
+
+Each local transition allows a service witness satisfying these premises.
+The local relation may admit more combinations of witnesses than one
+coherent service stream. This is an overapproximation, not an assertion of
+stream equivalence. `LRHistoryEmbedding` derives the local request rule from
+the existing positive-size FIFO finite-history model and its service
+contract for each computed owning period. Ownership and prefix completion
+are obtained from `LRHistory`, not supplied as conclusions by an analyzer.
+
+`LRScheduledEmbedding` composes these requests using one fixed complete
+history. Each arrival must equal the preceding post-clock plus its natural
+number of idle rounds; the first boundary starts at zero. The proof retains
+the computed prefix across all boundaries and transports its envelope by
+exact rational equivalence. Thus arrivals are connected to the preceding
+execution, rather than independently substituted at every request.
+`lr_scheduled_computed_bound` bounds both the final actual clock and history
+envelope by the calculated run. Its principal-result inclusion is proved,
+not assumed. The expanded event sequence is a semantic run description;
+it adds no replay or loop unfolding to the consumer.
+The schedule's endpoint is the last request's post-clock (or zero for an
+empty schedule). A request-free suffix uses the separate generic idle/run
+composition theorem; this endpoint is not identified with program completion
+until the machine-event correspondence supplies that connection.
+
+## Calculated abstraction
+
+`LRStateDomain` uses lower sets of pairs of rational clock/envelope bounds.
+Their pointwise order is
+
+\[
+(a,v)\preceq(A,V)\quad\Longleftrightarrow\quad a\le A\ \land\ v\le V.
+\]
+
+Join is union of lower sets. Thus collecting alternatives retain their
+clock/envelope correlation. Finite lists of principal pairs have a proved
+image/collecting correspondence. A larger elapsed clock does not by itself
+subsume another pair with a later envelope.
+
+The state representation sends `s` to the principal lower set of `obs(s)`.
+`lr_embedding_adjunction` and `lr_embedding_alpha_best` establish its
+adjunction and best-abstraction property. This state abstraction is distinct
+from `lr_bound_beta`, whose input is simply a supplied numerical bound.
+
+The abstract request operation on a pair is
+
+\[
+E'=\Phi(A,V,s),\qquad (A,V)\longmapsto(\max(A+1,E'),E').
+\]
+
+The abstract idle operation is `(A,V) -> (A+1,V)`. Both are lifted by image
+and downward closure, using domain operations. Their monotonicity, behavior
+on finite collecting representations, and initial inclusion are proved.
+
+`LRAbstraction.lr_embedding_transformer_sound` composes the service theorem
+and the adjunction:
+
+\[
+\alpha_{\mathrm{state}}\circ F_e\circ\gamma_{\mathrm{state}}
+\sqsubseteq F_e^\#.
+\]
+
+`lr_embedding_initial_run_sound` covers finite sequences of admitted local
+events. `lr_embedding_fixpoint_sound` establishes coverage of the collecting
+least fixed point by any abstract prefixed point containing initialization.
+The concrete and abstract post operators are monotone; reachability is
+proved to be the least closed set. Leastness of the supplied invariant is
+not required. These theorems perform no invariant convergence or checking.
+
+`lr_embedding_rounded_request` proves the further diagonal abstraction used
+by the blocking model. From `a <= U` and `v <= U`, the new pair is bounded by
+`(U+d,U+d)`, for `d=max(1,ceil(Theta+upperSize/rho))`. This is a joint
+clock/envelope argument. It does not assert that each actual response is at
+most `d`, or assign a fixed cost to every instruction.
+
+## Scope and remaining connections
+
+The new theorem establishes the **local LR service embedding**. Its admitted
+service relation and chosen semantic domains are visible in its statement
+and dependencies. It does not establish the whole-machine WCET theorem.
+
+The remaining connections are:
+
+- Consolidate the existing finite busy-period conditions into the precise
+  maximal-interval interpretation used in the cited LR definition.
+- Instantiate event generation and history preservation with the supported
+  machine's cache/pipeline/control semantics, including coordinated cache
+  observations and timing composition. The separate
+  [machine-event development](LR_MACHINE_EVENTS.md) now proves the operational
+  cache/service product, concrete LRU/must instantiation and comparison of
+  differently timed cache-event sequences. It also derives ordinary-segment
+  scheduling recurrences and fetch prefixes. Reachable task/ISA integration
+  and control selection/flush/restart still require their adapters.
+- Connect potentially pending requests to the pending-service/completion
+  argument before deriving termination. The finite-history request records
+  already contain finishes; bounding those finishes alone does not prove
+  their existence for an arbitrary infinite operational trace.
+
+Absolute clocks in this semantic proof are instruments for establishing
+containment. This work does not change the prototype's normalized invariant
+representation or require accumulated clocks to stabilize in a producer.
+An invariant for unbounded idle prefixes is included as a regression: closure
+alone supplies neither a traversal-count bound nor termination.
+
+The executable checker and certificate format are unchanged by this proof
+milestone. The same semantic theorems can subsequently justify its local
+rules while leaving certificate generation untrusted.
+
+## Proof map
+
+| Obligation | Mechanized result |
+|---|---|
+| Supplied-bound adjunction and best abstraction | `LRBoundDomain.lr_bound_adjunction`, `lr_bound_alpha_best` |
+| Separate calculation and representation | `LRBoundDomain.lr_context_beta_factor`, `lr_context_alpha_factor` |
+| Complete collecting pair domain | `LRStateDomain.lr_pair_join_upper/least`, `lr_pair_meet_lower/greatest` |
+| State representation adjunction | `LRAbstraction.lr_embedding_adjunction` |
+| Derive observation containment from service | `LRSemantics.lr_service_step_observation` |
+| Derive local premises from a coherent finite history | `LRHistoryEmbedding.lr_history_request_service_step` |
+| Preserve the computed history envelope | `LRHistoryEmbedding.lr_history_request_after_envelope` |
+| Compose an aligned finite history without resetting its envelope | `LRScheduledEmbedding.lr_scheduled_embedding_initial` |
+| Bound its actual final clock using the calculated run | `LRScheduledEmbedding.lr_scheduled_computed_bound` |
+| Calculated transformer containment | `LRAbstraction.lr_embedding_transformer_sound` |
+| Finite composition | `LRAbstraction.lr_embedding_initial_run_sound` |
+| Least concrete reachability and abstract invariant coverage | `LRAbstraction.lr_embedding_reachable_least`, `lr_embedding_fixpoint_sound` |
+| Collecting finite representation correspondence | `LRAbstraction.lr_abstract_event_collect` |
+| Outward-rounded shared clock/envelope bound | `LRAbstraction.lr_embedding_rounded_request` |
+| Common clock-origin translation | `LRStateDomain.lr_pair_shift_order`, `lr_pair_request_shift` |
+
+These declarations are kernel-checked and included in the build's per-theorem
+assumptions report. Their LR proofs use no project axioms and do not depend on
+the primitive-array runtime assumptions used by the separate checker modules.

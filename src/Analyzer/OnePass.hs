@@ -4,7 +4,8 @@
 -- count producer, and never decides coverage by replaying a supplied path.
 module Analyzer.OnePass
   ( produceInvariantEvidence, checkInvariantEvidence,
-    produceLocalCertificate, checkLocalCertificate, localSummary, localCostVector ) where
+    produceLocalCertificate, checkLocalCertificate, checkLocalCertificateWithGraph,
+    localSummary, localCostVector ) where
 
 import Control.Monad (foldM, forM, forM_, unless, when)
 import Control.Monad.State.Strict (StateT, get, put, runStateT)
@@ -207,17 +208,25 @@ countGraph program entry annotations coverage dimensions = CountGraph
 -- their correctness is established by the domain inclusion check itself.
 checkLocalCertificate :: String -> LocalCertificate (CPU WCET)
                       -> IO (Either String (EdgeCount, TimingEvidence, LocalCheckStats))
-checkLocalCertificate source certificate = catch (checkLocal source certificate) failed
-  where failed :: SomeException -> IO (Either String (EdgeCount, TimingEvidence, LocalCheckStats))
+checkLocalCertificate source certificate = do
+  result <- checkLocalCertificateWithGraph source certificate
+  return (fmap (\(_,capacities,timing,stats) -> (capacities,timing,stats)) result)
+
+-- Expose the independently checked obligation graph without repeating local
+-- machine transfers when a second, extracted component checker is requested.
+checkLocalCertificateWithGraph :: String -> LocalCertificate (CPU WCET)
+  -> IO (Either String (CountGraph, EdgeCount, TimingEvidence, LocalCheckStats))
+checkLocalCertificateWithGraph source certificate = catch (checkLocal source certificate) failed
+  where failed :: SomeException -> IO (Either String (CountGraph, EdgeCount, TimingEvidence, LocalCheckStats))
         failed err = return (Left (displayException err))
 
 checkLocal :: String -> LocalCertificate (CPU WCET)
-           -> IO (Either String (EdgeCount, TimingEvidence, LocalCheckStats))
+           -> IO (Either String (CountGraph, EdgeCount, TimingEvidence, LocalCheckStats))
 checkLocal source certificate = do
   (graph,stats) <- checkInvariantEvidence source (invariantEvidence certificate) >>= checked
   countStats <- checked (checkCountCertificate graph (localCounts certificate))
   (capacities,timing) <- checked (localSummary certificate)
-  return (Right (capacities,timing,
+  return (Right (graph,capacities,timing,
     stats {checkedCounterInequalities = checkedCountScalars countStats}))
 
 checkInvariantEvidence :: String -> InvariantEvidence (CPU WCET)

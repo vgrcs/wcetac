@@ -1,0 +1,26 @@
+{
+  "scope": "PCC consumer components; no end-to-end verified WCET acceptance yet",
+  "target": "For arbitrary supplied C, check(P,M,C)=Accepted(B) implies every admitted execution terminates within B. No producer-correctness premise.",
+  "new_components": [
+    "Checked array-indexed count-to-flow node projection, entries, epsilon transitions and counted-edge identities",
+    "Count-prefix projection and completed-count-path bound composed with exact sparse LP acceptance",
+    "Immutable array refinement of generic invariant closure checking, with bounded references and exact annotation/coverage visits",
+    "Explicit local LR-envelope checking against independent model/input bounds, with nonleast envelopes, service/completion corollaries and clock translation",
+    "Cached flow edge count during column validation, removing a repeated edge-list scan"
+  ],
+  "executable_integration": "Component transport v2 includes COUNT_FLOW and its visit count. Generic invariant and LR-envelope helpers are extracted but their machine instantiations are not part of the component CLI.",
+  "remaining_required": [
+    "Verified source/model/certificate identity, grammar, loader, initialization and CFG construction",
+    "Full state admission/inclusion/normalization and accepted instruction, guard and pipeline semantic instantiation",
+    "Program-derived successor obligations inside the extracted kernel",
+    "Operational local-transfer termination and machine-to-count-graph and terminal correspondence",
+    "Operational LR pending-service/completion premises and maximal busy-period correspondence",
+    "Pipeline/cache/request history alignment and execution-to-charge domination",
+    "Final arbitrary-certificate acceptance-implies-termination-and-WCET theorem",
+    "Full format 3 and independent verified-LR model/profile interface",
+    "End-to-end decoding/domain-operation/arithmetic complexity theorem"
+  ],
+  "count_representation_limit": "Constant per-node counter rows and decreasing epsilon ranks still require acyclic expanded count evidence; compact cyclic certificates require a richer checker language.",
+  "trust_boundary": "Producer, optimizer and serializers may be untrusted. Current Haskell source/CFG/machine-semantic consumer checks remain outside the extracted proof boundary. Rocq logical primitives, extraction bindings and OCaml/Zarith/runtime/I/O assumptions remain documented in formal/README.md.",
+  "reference_profile": "v21 preserved; no verified WCET result authorized by component success"
+}

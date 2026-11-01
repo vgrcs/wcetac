@@ -15,6 +15,7 @@ import qualified Language.Haskell.TH.Syntax as TH
 import System.Directory (createDirectory, doesFileExist, getTemporaryDirectory,
                          removeFile, removePathForcibly)
 import System.Exit (ExitCode(..))
+import System.Environment (lookupEnv)
 import System.FilePath ((</>))
 import System.IO (hClose, openBinaryTempFile)
 import System.Process (CreateProcess(..), proc, readCreateProcessWithExitCode)
@@ -104,6 +105,24 @@ runLocalCLIIntegrationTests = bracket temporaryWorkspace removePathForcibly $ \d
         (accepted == ExitSuccess &&
          "CERTIFICATE VALIDATION: OK (one-pass local obligations)" `isInfixOf` acceptance &&
          not ("reference replay" `isInfixOf` acceptance))
+      formalKernel <- lookupEnv "WCETAC_FORMAL_KERNEL"
+      case formalKernel of
+        Nothing -> return ()
+        Just _ -> do
+          (formalStatus,formalOutput,formalErrors) <- run directory
+            (options ++ ["--formal-components","--flow-budget","1","--verify",path,"direct5"])
+          check (name ++ " extracted checking failed: " ++ formalOutput ++ formalErrors)
+            (formalStatus == ExitSuccess &&
+             "ROCQ COMPONENTS: count, control progress, count-to-flow, flow and LR parameters OK" `isInfixOf` formalOutput &&
+             "machine-semantic instantiation remains open" `isInfixOf` formalOutput &&
+             "ROCQ LOCAL WORK: COUNT_VISITS=" `isInfixOf` formalOutput &&
+             "CERTIFICATE VALIDATION: OK (one-pass local obligations)" `isInfixOf` formalOutput)
+          (generatedFormal,generatedOutput,generatedErrors) <- run directory
+            (options ++ ["--formal-components","--certificate",directory </> (name ++ "-formal.bin"),"direct5"])
+          check (name ++ " formal flag silently skipped checking: " ++ generatedOutput ++ generatedErrors)
+            (generatedFormal == ExitSuccess &&
+             "ROCQ COMPONENTS:" `isInfixOf` generatedOutput &&
+             "CERTIFICATE VALIDATION: OK (one-pass local obligations)" `isInfixOf` generatedOutput)
   (equivalent,equivalentOutput,equivalentErrors) <- run directory
     (lrBase ++ ["--lr-latency","2/6","--lr-rate","4/6","--flow-budget","1",
                 "--verify",fractionalPath,"direct5"])

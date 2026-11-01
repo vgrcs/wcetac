@@ -41,9 +41,11 @@ The following distinctions are necessary to read both the thesis and the code.
    (6.35)–(6.40) define a stage-vector update, context synchronization, and
    repeated application until the selected instruction completes. Equation
    (6.38) lifts that operation pointwise to a set of hybrid pipeline states.
-   Soundness of composition follows from containment of the constituent
-   transformers; ordinary functional associativity introduces no additional
-   timing assumption.
+   Resource-transformer composition follows from containment at matching
+   ownership interfaces. Ordinary functional associativity introduces no
+   additional timing assumption. Relating actual and calculated completion
+   times additionally uses the scheduler/LR calculation below; this is not a
+   claim of identical actual and calculated stages after each vector update.
 2. **The architecture is assumed timing-compositional.** Article p.519 states
    this premise for the modeled ARM9 architecture. It also explicitly requires
    collecting all hybrid states arriving at a control-flow join. Thesis p.138
@@ -65,32 +67,30 @@ coefficient is used to choose which pipeline state continues.
 
 ## Semantic statement and calculation
 
-Write `gamma_R`, `gamma_D` and `gamma_C` for the declared resource
-concretizations and `Gamma` for their coordinated interpretation in a hybrid
-pipeline state. A pending task includes its immutable instruction occurrence,
-stage, operand buffer and outstanding effects; these are not discarded when
-interpreting the architectural resources. Reachable realizations satisfy the
-ownership and dependency conditions below.
+The [calculational audit](CALCULATIONAL_PIPELINE_AUDIT.md#carriers-observations-and-the-formerly-untyped-containment-statement)
+types the resource operations, calculated pipeline operations and completion
+observations separately. Write `Gamma_res` for the coordinated resource meaning
+of a complete alternative: the declared register, data-memory and must-cache
+concretizations, interpreted at their ownership points and constrained by the
+ownership/dependency conditions below. Historical task snapshots need not equal
+the current architectural resources. Pending operands, occurrences and effects
+remain represented; stored stages and clocks describe the calculation.
 
-The resource component of `Gamma(a)` uses the must-cache age promises below.
-Task snapshots are interpreted at their declared ownership points; they are
-not all identified with the current architectural file. Instruction
-occurrences, reservations and pending effects remain part of the coordinated
-state. Clock normalization identifies every common integer translation in LR
-mode, preserving relative clocks. The optional TDM comparator uses even
-translations to preserve its separate arbitration phase.
+For a resource event `e`, let `X_e` be its concrete owner valuations, `A_e` its
+existing abstract resource products and `gamma_e : A_e -> P(X_e)` their meaning.
+The well-typed local claim is
 
-The timing component is the publication's conservative timing calculation;
-it is not defined here as equality with every represented execution's concrete
-clock. In particular, an absent must guarantee does not prove a concrete miss.
-Treating that lookup with the calculated miss penalty must be justified by
-the coordinated timing abstraction under its stated composition premises.
-Resource containment alone does not establish that additional argument.
-The [scheduler recurrence](FETCH_TIMING_ARGUMENT.md) and
-[joint LR envelope/clock induction](LR_COMPOSITION_ARGUMENT.md) supply it for
-coherent covered histories in the blocking LR mode, including transport
-through normalized annotations. They do not assert it for arbitrary serialized
-task vectors or for the optional TDM mode.
+```text
+T_e  : P(X_e) -> P(X_e')
+T_e# : A_e -> P_fin(A_e') + Unknown
+
+T_e(gamma_e(a)) subset union { gamma_e'(b) | b in T_e#(a) }.
+```
+
+It applies to a successful resource operation at a matching ownership event,
+such as access, operand import or commit. `Unknown` does not discharge a closure
+obligation and is not an empty semantic result. A genuinely infeasible guard
+uses its separate containment argument.
 
 For an admitted instruction `i`, its calculated scalar transformer has the
 usual obligation
@@ -104,36 +104,41 @@ environment required by this calculation. A resource-domain Galois connection
 does not supply a different instruction semantics: the implemented wrapper
 must realize the import, effect and export functions used in the calculation.
 
-For a stage operator `T`, let `T#` return a set of hybrid states. Its local
-containment statement is
+When resource interfaces match, containment composes directly:
 
 ```text
-T(Gamma(a)) subset union { Gamma(b) | b in T#(a) }.
-```
-
-For completion of occurrence `o` from `a`, the model produces an endpoint `b`
-with an elapsed model time and a charge `q(o,a,b)`. The charge depends on the
-incoming pipeline, cache, operands, delays and configured service. It is not
-an opcode constant. The ledger below bounds the generated model clock;
-relating that clock to all executions represented by `a` is the coordinated
-timing-transformer obligation, not a consequence of the ledger inequality.
-
-Containment of `U#` and `T#` gives composition directly:
-
-```text
-U(T(Gamma(a)))
-  subset union { U(Gamma(b)) | b in T#(a) }
-  subset union { Gamma(c) | b in T#(a), c in U#(b) }.
+U_e'(T_e(gamma_e(a)))
+  subset union { U_e'(gamma_e'(b)) | b in T_e#(a) }
+  subset union { gamma_e''(c) | b in T_e#(a), c in U_e'#(b) }.
 ```
 
 This is the calculational abstract-interpretation argument. It does not
 replace the thesis's fixed-point foundation with a separate simulation theory.
-Once the local containment premises hold, finite induction extends it through
-the stages until the selected writeback.
-Collecting lifting then gives
+Ownership-preserving stage calculations extend resource containment until the
+selected writeback. They do not require a concrete hit and a calculated miss
+to occupy identical internal stages. The earlier unqualified phrase "for a
+stage operator T" must not be read as that stronger, lockstep timed claim.
+
+For completion of occurrence `o` from `a`, the calculation returns an endpoint,
+elapsed time and charge `q(o,a,b)`. These depend on the incoming pipeline,
+cache, operands, delays and service, not an opcode constant. For each admitted
+execution prefix ending at a selected completion, initial coverage and the
+resource calculations construct a covering calculated prefix. The
+[scheduler recurrence](FETCH_TIMING_ARGUMENT.md) and
+[joint LR envelope/clock induction](LR_COMPOSITION_ARGUMENT.md) prove that its
+**cumulative completion time** bounds the actual time. This is the timing
+component of the completion-observation interpretation `Gamma_obs` in the
+audit. It is a derived inequality, not assumed in `Gamma_res`, nor a
+consequence of cache containment or the charge ledger alone.
+
+The continuation retains all pending work. Clocks may be translated together
+and occurrence names renamed in relative order, as proved below. A completion
+observation consisting only of resources and a scalar upper time bound is not
+sufficient state for resuming execution. Collecting lifting retains the full
+alternatives:
 
 ```text
-Gamma(S) = union { Gamma(a) | a in S }
+Gamma_res(S) = union { Gamma_res(a) | a in S }
 F_i#(S)  = union { completion_i#(a) | a in S }.
 ```
 
@@ -344,7 +349,7 @@ images. That premise is established by induction for the covered computation:
    import, export, flushing and retirement preserve the common image. The
    generic instruction-memory write API is outside the admitted runtime ISA.
 3. Normalization changes clocks, occurrence names and statistical metadata;
-   it does not change any instruction image. `stateIncluded` compares the
+   it does not change any instruction image. `stateIncludedFor` compares the
    core, endpoint and task instruction memories exactly, even when numeric
    register/data components are widened.
 4. `checkInvariant` checks initial coverage and every program-derived
@@ -627,15 +632,28 @@ the must-cache representation and pending-task fields and permits only the
 documented value widening. Every program-derived successor requires coverage;
 evidence cannot omit an incoming path's coordinated continuation.
 
-Together with the local transformer calculations, these checks give
+For the fixed-point statement, let `Q_arch` contain the source control location,
+calling context, architectural words and concrete guard state at an instruction
+boundary. Let `gamma_arch(a)` project coherent resource realizations to those
+coordinates, and let `Post_arch : P(Q_arch) -> P(Q_arch)` lift the program's
+admitted instruction/guard/control semantics. The local resource calculations
+and checked coverage give
 
 ```text
-Initial subset Gamma(I),
-Post(Gamma(I)) subset Gamma(I).
+Gamma_arch(I) = union { gamma_arch(a) | a in I },
+Initial_arch subset Gamma_arch(I),
+Post_arch(Gamma_arch(I)) subset Gamma_arch(I).
 ```
 
-Fixed-point induction gives containment of all reachable states. Leastness of
-the supplied invariant is unnecessary. The consumer does not repeat the
+This is a projection used to state architectural reachability, not an analysis
+that discards caches or pending tasks. The simultaneous
+[coherent-witness induction](INVARIANT_DOMAIN_CONTRACT.md#inclusion-preserves-a-coherent-realization)
+preserves an already-covered realization and its complete calculated
+continuation through local transfer, numeric inclusion and normalization.
+Fixed-point induction supplies architectural coverage; the scheduler/LR
+calculation on those retained continuations separately supplies the
+completion-time bound for those executions. Leastness of the supplied
+invariant is unnecessary. The consumer does not repeat the
 producer's convergence search; it performs each explicit local obligation
 once. Normalization preserves relative timing, occurrence order and, only for
 the optional comparator, TDM phase

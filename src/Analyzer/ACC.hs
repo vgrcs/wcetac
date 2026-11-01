@@ -15,7 +15,7 @@
 {-# LANGUAGE FlexibleContexts #-}
 {-# LANGUAGE NamedFieldPuns #-}
 module Analyzer.ACC ( timeStamp, receiver, receiverWithLimit, sender, senderTo,
-                      senderLocalToWithLimit, receiverLocal,
+                      senderLocalToWithLimit, receiverLocal, receiverLocalWithFormal,
                       senderToWithLimit, defensive
 
 ) where
@@ -61,6 +61,7 @@ import Analyzer.LocalCertificate
 import qualified Analyzer.LPChecker as LocalLP
 import Analyzer.CountCertificate (countUpperBounds)
 import Analyzer.FlowCertificate (checkFlowCertificate)
+import Analyzer.FormalKernel (checkFormalComponents)
 import Analyzer.Interpreter
 import Analyzer.LPModel
 import AMPL.AMPL hiding (var)
@@ -147,7 +148,11 @@ senderLocalToWithLimit limit certificatePath fileName verbosity = do
 -- and no optimizer. Compatibility maps in the envelope must agree with the
 -- independently checked local certificate; they are not trusted inputs.
 receiverLocal :: String -> CertificateFile -> Bool -> IO (Either String LocalCheckStats)
-receiverLocal source envelope verbosity = catch validate failed
+receiverLocal = receiverLocalWithFormal Nothing
+
+receiverLocalWithFormal :: Maybe FilePath -> String -> CertificateFile -> Bool
+                       -> IO (Either String LocalCheckStats)
+receiverLocalWithFormal formalExecutable source envelope verbosity = catch validate failed
   where
     failed :: SomeException -> IO (Either String LocalCheckStats)
     failed err = return (Left (displayException err))
@@ -159,10 +164,10 @@ receiverLocal source envelope verbosity = catch validate failed
                 certificateService envelope == model) $
           ioError (userError "certificate source, graph or service contract differs from the requested model")
         result <- timeStamp verbosity "LOCAL INVARIANT/COUNT/TIMING CHECK= " $
-          checkLocalCertificate source evidence
+          checkLocalCertificateWithGraph source evidence
         case result of
           Left message -> return (Left message)
-          Right (capacities,timing,stats) -> do
+          Right (graph,capacities,timing,stats) -> do
             unless (Map.null (invariants payload) &&
                     sameEvidence capacities (iterations payload) &&
                     sameEvidence capacities (edgeCount payload) &&
@@ -173,6 +178,13 @@ receiverLocal source envelope verbosity = catch validate failed
                    (localFlowLayout evidence) (wcet payload,primal payload,dual payload) of
               Left message -> return (Left message)
               Right work -> do
+                case formalExecutable of
+                  Nothing -> return ()
+                  Just executable -> do
+                    formal <- checkFormalComponents executable model graph evidence
+                      (wcet payload,primal payload,dual payload)
+                    either (ioError . userError) return formal
+                    putStrLn "ROCQ COMPONENTS: count, control progress, count-to-flow, flow and LR parameters OK; machine-semantic instantiation remains open"
                 putStrLn "INVARIANT CLOSURE: OK; COUNT WITNESS: OK; TIMING CHARGES: OK; LP WITNESS: OK"
                 return (Right stats {checkedLPEntries = fromInteger (LocalLP.checkedCoefficients work)})
 

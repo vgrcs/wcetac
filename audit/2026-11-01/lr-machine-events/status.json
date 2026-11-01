@@ -1,0 +1,73 @@
+{
+  "scope": "Independent finite ordinary-segment LR/cache/scheduling soundness under explicit per-execution semantic coherence",
+  "new_modules": [
+    "LRFetchSemantics",
+    "LRFetchAlignment",
+    "LRFetchLRU",
+    "LRFetchSnapshots",
+    "PipelineSchedule",
+    "PipelinePrefix",
+    "LRPipelineTiming"
+  ],
+  "key_theorems": [
+    "WcetProof.LRFetchSemantics.lr_fetch_run_service_projection",
+    "WcetProof.LRFetchAlignment.lr_fetch_each_retimed_delay_covered",
+    "WcetProof.LRFetchSnapshots.lr_snapshot_common_word_success",
+    "WcetProof.PipelineSchedule.pipeline_same_resources_monotone",
+    "WcetProof.PipelinePrefix.pipeline_completed_word_independent",
+    "WcetProof.LRPipelineTiming.lr_pipeline_ordinary_timing_sound",
+    "WcetProof.LRPipelineTiming.lr_lru_pipeline_rounded_timing_sound"
+  ],
+  "derived": [
+    "Concrete cache accesses determine actual LR requests; complete service history is retained",
+    "Exact LRU and coordinated must operations discharge the generic cache-soundness premises",
+    "Operational readiness/occupancy/reservation guards derive scheduling recurrences and absolute-time monotonicity",
+    "Ordinary timestamp observations have an ordered prefix independent of hit classifications",
+    "Saved post-fetch snapshots determine retirement join operands independently of idle placement",
+    "Per-occurrence fetch-delay order and completion-round domination follow from cache containment",
+    "Clock and envelope domination follow without equal actual/calculated LR request lists or a uniform individual response bound"
+  ],
+  "semantic_premises": [
+    "Nonnegative latency, positive rate and bounded fixed-size requests under the existing LR service/completion semantics",
+    "Finite ordinary operational scheduler traces with three slots, oldest-ready decode, fixed resources and unit tail stages",
+    "Individual round emissions agree with each timestamp observation word and completion round",
+    "Individual fetch-delay bits agree with concrete or must-cache classifications",
+    "A common immutable occurrence-to-address interpretation and compatible empty initial snapshot table",
+    "Successful snapshot expansion and initial cache/clock/envelope containment"
+  ],
+  "remaining": [
+    "Derive per-execution event/bit coherence from reachable admitted machine task states and instruction effects",
+    "Connect actual round emission to the timestamp-sorted observation specification",
+    "Control selection gate, flush/restart, retained younger cache effects and occurrence renaming",
+    "Immutable image/resource admission and full Haskell representation correspondence",
+    "Precise paper maximal-busy-interval correspondence",
+    "Operational pending-service/completion argument for potentially unfinished traces",
+    "Whole-machine verified certificate acceptance theorem"
+  ],
+  "runtime_change": "No producer algorithm, checker implementation, certificate format or default-profile change; semantic sorting is not consumer execution.",
+  "validation": {
+    "kernel_checked_modules": 87,
+    "project_statements": 868,
+    "vendor_statements": 357,
+    "new_statements_closed_under_global_context": 133,
+    "new_logical_assumptions": [],
+    "runtime_packet_tests": 30,
+    "extracted_source_unchanged_from_lr_embedding_audit": {
+      "kernel.ml": true,
+      "kernel.mli": true,
+      "driver.ml": true
+    },
+    "haskell_regression": "Not rerun for this proof-only milestone; prior run is recorded in ../lr-embedding/status.json.",
+    "cabal_check": "passed",
+    "whitespace_check": "passed for tracked changes and all new proof/document files"
+  },
+  "documentation_sha256": {
+    "formal/LR_MACHINE_EVENTS.md": "24932dcba7637fec260d87e55e88c698e641357865e361acac430eb5b07575c1",
+    "formal/LR_EMBEDDING.md": "2efa6df2539120cdaead100a35fabc60131f056f74475fd02093a64b6522de85",
+    "formal/README.md": "d187efd08673179e7ab7874a55b35b9334130d1e7e635d9416051ec1815c191a",
+    "docs/ANALYZER_SOUNDNESS.md": "40001568cd07aa16f438d52815213b66a4663c29766daedc088c31f7a94c7a9a",
+    "docs/FETCH_TIMING_ARGUMENT.md": "090bb491a5c01795f627667748cc4b5c49d38b51f4bb5f3f65314934f306792b",
+    "docs/LR_COMPOSITION_ARGUMENT.md": "e1b32d864b68d290ac339da25ebb9da941a1f07821dd45e65b4c99b2b4f672aa",
+    "formal/reuse.json": "a5d81e6539b9cc4c5fd406c5ae119aefa3935aa4ea3ca2bcdc1109e77ab22e0c"
+  }
+}

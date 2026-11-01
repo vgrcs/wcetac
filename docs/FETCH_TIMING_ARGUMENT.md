@@ -1,5 +1,13 @@
 # Conservative fetch timing in the sequential model
 
+The [Rocq machine-event development](../formal/LR_MACHINE_EVENTS.md) now derives
+the ordinary-segment scheduling equations and common ordered fetch/retirement
+prefix from operational occupancy, arbitration and reservation rules. Its
+cache/service product and retiming theorems mechanize the corresponding LR
+clock argument. The complete Haskell task-state connection and control
+selection/flush/restart adapter remain separate obligations; the operational
+theorems do not quantify over arbitrary serialized pipeline vectors.
+
 This argument connects the coordinated must-cache calculation to a complete
 execution-time bound for the current **phase-independent, blocking service**
 configuration. It covers the admitted instruction subset, three pipeline
@@ -42,6 +50,15 @@ A logical round is one application of `stepAlternatives`. It advances each
 coordinate once; its elapsed model time can exceed one cycle when a new
 instruction fetch requires service. Logical rounds are proof indices, not
 new state fields or traversal counters.
+
+The timed comparison below observes corresponding instruction completions,
+with each execution using its own logical rounds. A concrete hit and a
+calculated miss can occupy different internal stages after a primitive
+update. The recurrence relates their completion observations; it does not
+require equal stage labels after each update. The
+[semantic interface](CALCULATIONAL_PIPELINE_AUDIT.md) distinguishes these
+observations from primitive resource-transformer containment and states the
+coherence used when continuing through annotations.
 
 First consider an ordinary sequential segment starting with empty slots, and
 number its issued instructions `i = 0,1,...`. Define:
@@ -201,7 +218,7 @@ is not a characterization of arbitrary serialized task vectors. Steps,
 ordered retirement, resource import and control flush preserve that history.
 `prepareBranch` refreshes operands/projections without changing the selected
 task's stage or timing property. Numeric widening may add feasible value
-outcomes, but the sufficient `stateIncluded` check retains the exact cache,
+outcomes, but the sufficient `stateIncludedFor` check retains the exact cache,
 scheduling, reservation and pending-task structure.
 
 Initial inclusion and every program-derived edge's closure therefore allow
@@ -210,6 +227,10 @@ only the origin of clocks, ranks of occurrence names and irrelevant
 metadata. The existing translation and renaming laws let successive local
 representatives be lifted to one continuous timing history. No local
 iteration or new certificate field is needed for this induction.
+This uses coverage of a coherent continuation by the supplied annotation;
+representation admission alone does not assert that every annotation is
+reachable. The [semantic interface](CALCULATIONAL_PIPELINE_AUDIT.md) spells
+out this distinction and the permitted numeric widening.
 
 Compare **complete elapsed times**, rather than subtracting unrelated
 concrete and abstract endpoint bounds. For example, an existing four-MOV

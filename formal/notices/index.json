@@ -1,0 +1,262 @@
+[
+  {
+    "package": "atd.4.2.0",
+    "notice": "atd.4.2.0--LICENSE.md.txt",
+    "sha256": "6daeba09730bc46569c9497fbc74481e47894b351752bbd1a005a5d9603dab56"
+  },
+  {
+    "package": "atdgen-runtime.4.2.0",
+    "notice": "atdgen-runtime.4.2.0--LICENSE.md.txt",
+    "sha256": "6daeba09730bc46569c9497fbc74481e47894b351752bbd1a005a5d9603dab56"
+  },
+  {
+    "package": "atdgen.4.2.0",
+    "notice": "atdgen.4.2.0--LICENSE.md.txt",
+    "sha256": "6daeba09730bc46569c9497fbc74481e47894b351752bbd1a005a5d9603dab56"
+  },
+  {
+    "package": "atdts.4.2.0",
+    "notice": "atdts.4.2.0--LICENSE.md.txt",
+    "sha256": "6daeba09730bc46569c9497fbc74481e47894b351752bbd1a005a5d9603dab56"
+  },
+  {
+    "package": "base.v0.16.5",
+    "notice": "base.v0.16.5--LICENSE.md.txt",
+    "sha256": "44cc53411ba92b1a15592dd440fdd997d805022704cc155a0a71265d93d0e3af"
+  },
+  {
+    "package": "biniou.1.2.2",
+    "notice": "biniou.1.2.2--LICENSE.txt",
+    "sha256": "0d562239a1a2b211fc544943b22a19189a7c4dcaa80ab6872b821ea89a77f5b6"
+  },
+  {
+    "package": "camlp-streams.5.0.1",
+    "notice": "camlp-streams.5.0.1--LICENSE.txt",
+    "sha256": "6a89476846b491b0a2d1333dac0054c9753bc4be0c8184394df58c62bdf9de76"
+  },
+  {
+    "package": "cmdliner.2.1.1",
+    "notice": "cmdliner.2.1.1--LICENSE.md.txt",
+    "sha256": "deb8445a08c3a4fe46462e3b58f863782476d45bc762ca386a4c74bc01ef02c8"
+  },
+  {
+    "package": "cppo.1.8.0",
+    "notice": "cppo.1.8.0--LICENSE.md.txt",
+    "sha256": "da46bd84156a154383c783b8decaf6da6c943492a151e57683414e2912f64d34"
+  },
+  {
+    "package": "csexp.1.5.2",
+    "notice": "csexp.1.5.2--LICENSE.md.txt",
+    "sha256": "7a9971a9f7b19a18568a7a2758573a989830947969506f5a59b657bbfc17abca"
+  },
+  {
+    "package": "dune-configurator.3.23.1",
+    "notice": "dune-configurator.3.23.1--LICENSE.md.txt",
+    "sha256": "7a9971a9f7b19a18568a7a2758573a989830947969506f5a59b657bbfc17abca"
+  },
+  {
+    "package": "dune.3.23.1",
+    "notice": "dune.3.23.1--LICENSE.md.txt",
+    "sha256": "7a9971a9f7b19a18568a7a2758573a989830947969506f5a59b657bbfc17abca"
+  },
+  {
+    "package": "easy-format.1.3.4",
+    "notice": "easy-format.1.3.4--LICENSE.txt",
+    "sha256": "49a624b621b51f03fa2d2f0676ebf787b5f9c267c32b8e3c5165f4f4ea04ead3"
+  },
+  {
+    "package": "elpi.3.7.3",
+    "notice": "elpi.3.7.3--LICENSE.txt",
+    "sha256": "1bfeed51073f60ff2c38d3a764134c16f53014c3812788c42f08f57fea7ee448"
+  },
+  {
+    "package": "elpi.3.7.3",
+    "notice": "elpi.3.7.3--AUTHORS.md.txt",
+    "sha256": "66c8c9ffd6884d99144a2d55121747d592fd7cc22aec6293ee74ad05df5bf0d8"
+  },
+  {
+    "package": "menhir.20260209",
+    "notice": "menhir.20260209--LICENSE.txt",
+    "sha256": "9c97527b92b577647880abd2a5eaf5bf0f3b3df1bd09d9f93fc4e103eb1d30d5"
+  },
+  {
+    "package": "menhirCST.20260209",
+    "notice": "menhirCST.20260209--LICENSE.txt",
+    "sha256": "9c97527b92b577647880abd2a5eaf5bf0f3b3df1bd09d9f93fc4e103eb1d30d5"
+  },
+  {
+    "package": "menhirGLR.20260209",
+    "notice": "menhirGLR.20260209--LICENSE.txt",
+    "sha256": "9c97527b92b577647880abd2a5eaf5bf0f3b3df1bd09d9f93fc4e103eb1d30d5"
+  },
+  {
+    "package": "menhirLib.20260209",
+    "notice": "menhirLib.20260209--LICENSE.txt",
+    "sha256": "9c97527b92b577647880abd2a5eaf5bf0f3b3df1bd09d9f93fc4e103eb1d30d5"
+  },
+  {
+    "package": "menhirSdk.20260209",
+    "notice": "menhirSdk.20260209--LICENSE.txt",
+    "sha256": "9c97527b92b577647880abd2a5eaf5bf0f3b3df1bd09d9f93fc4e103eb1d30d5"
+  },
+  {
+    "package": "ocaml-base-compiler.4.14.2",
+    "notice": "ocaml-base-compiler.4.14.2--LICENSE.txt",
+    "sha256": "65f47d3bf5a921011ac7fa30f23d54f9dffbe7683921eeb116d5ce8dc26ff0c1"
+  },
+  {
+    "package": "ocaml-compiler-libs.v0.12.4",
+    "notice": "ocaml-compiler-libs.v0.12.4--LICENSE.md.txt",
+    "sha256": "f62fbca302efd7206e69632cc8d006ef42e36b72a4bd470696086cc20cf62e27"
+  },
+  {
+    "package": "ocaml.4.14.2",
+    "notice": "ocaml.4.14.2--LICENSE.txt",
+    "sha256": "65f47d3bf5a921011ac7fa30f23d54f9dffbe7683921eeb116d5ce8dc26ff0c1"
+  },
+  {
+    "package": "ocamlfind.1.9.8",
+    "notice": "ocamlfind.1.9.8--LICENSE.txt",
+    "sha256": "84ed50493d7ffd5627d1ebf5c225824e8c1b0c9cb40d97940316fbbce84c417c"
+  },
+  {
+    "package": "ppx_derivers.1.2.1",
+    "notice": "ppx_derivers.1.2.1--LICENSE.md.txt",
+    "sha256": "850abbe82faa2e528ee89a8f2cad8f41bd0ad18e6dd8186605961dfc2c5a7622"
+  },
+  {
+    "package": "ppx_deriving.6.0.3",
+    "notice": "ppx_deriving.6.0.3--LICENSE.txt.txt",
+    "sha256": "30692750dc39d5026a367f95c05f68853c58cf560051076c49e911438386fc48"
+  },
+  {
+    "package": "ppx_optcomp.v0.16.0",
+    "notice": "ppx_optcomp.v0.16.0--LICENSE.md.txt",
+    "sha256": "29c72d4914c2d55b4846f42fcc00b22595212ed14aec927ff2310eda047cb513"
+  },
+  {
+    "package": "ppxlib.0.35.0",
+    "notice": "ppxlib.0.35.0--LICENSE.md.txt",
+    "sha256": "10cb8606938a88b5c03f2d4c434d0bc63b62ef6618464bf6aa16b0ab9f63a90f"
+  },
+  {
+    "package": "re.1.14.0",
+    "notice": "re.1.14.0--LICENSE.md.txt",
+    "sha256": "cae2ae58e547a084c747a403deb40436d6cdfcb283d4038a10d51ab7d1c528cd"
+  },
+  {
+    "package": "rocq-core.9.1.1",
+    "notice": "rocq-core.9.1.1--LICENSE.txt",
+    "sha256": "d4594b82f4d50840df6a7e9d14132a8c0a3cc05d0ac46d15310a264a1f75447e"
+  },
+  {
+    "package": "rocq-elpi.3.5.1",
+    "notice": "rocq-elpi.3.5.1--LICENSE.txt",
+    "sha256": "9b872a8a070b8ad329c4bd380fb1bf0000f564c75023ec8e1e6803f15364b9e9"
+  },
+  {
+    "package": "rocq-hierarchy-builder.1.10.3",
+    "notice": "rocq-hierarchy-builder.1.10.3--LICENSE.txt",
+    "sha256": "f9c4c77baa3828004ee54b8a4f2db2e88ed44a6237a493965bf551fac0fcb62d"
+  },
+  {
+    "package": "rocq-hierarchy-builder.1.10.3",
+    "notice": "rocq-hierarchy-builder.1.10.3--AUTHORS.md.txt",
+    "sha256": "986f906214769ba5d2de59d71f214653ab1aa771b948c17dacc13cbe3b14ed90"
+  },
+  {
+    "package": "rocq-mathcomp-algebra.2.6.0",
+    "notice": "rocq-mathcomp-algebra.2.6.0--LICENCE.txt",
+    "sha256": "1c01c4cbd08c205a3a44f45f3a50ba43622a8f51291bd4e2312ac3b85e3a77a2"
+  },
+  {
+    "package": "rocq-mathcomp-algebra.2.6.0",
+    "notice": "rocq-mathcomp-algebra.2.6.0--AUTHORS.txt",
+    "sha256": "5b681d548a59caebf80d1d25b900d7e82e069e633de177e937e7755ba6a93e2f"
+  },
+  {
+    "package": "rocq-mathcomp-boot.2.6.0",
+    "notice": "rocq-mathcomp-boot.2.6.0--LICENCE.txt",
+    "sha256": "1c01c4cbd08c205a3a44f45f3a50ba43622a8f51291bd4e2312ac3b85e3a77a2"
+  },
+  {
+    "package": "rocq-mathcomp-boot.2.6.0",
+    "notice": "rocq-mathcomp-boot.2.6.0--AUTHORS.txt",
+    "sha256": "5b681d548a59caebf80d1d25b900d7e82e069e633de177e937e7755ba6a93e2f"
+  },
+  {
+    "package": "rocq-mathcomp-finite-group.2.6.0",
+    "notice": "rocq-mathcomp-finite-group.2.6.0--LICENCE.txt",
+    "sha256": "1c01c4cbd08c205a3a44f45f3a50ba43622a8f51291bd4e2312ac3b85e3a77a2"
+  },
+  {
+    "package": "rocq-mathcomp-finite-group.2.6.0",
+    "notice": "rocq-mathcomp-finite-group.2.6.0--AUTHORS.txt",
+    "sha256": "5b681d548a59caebf80d1d25b900d7e82e069e633de177e937e7755ba6a93e2f"
+  },
+  {
+    "package": "rocq-mathcomp-order.2.6.0",
+    "notice": "rocq-mathcomp-order.2.6.0--LICENCE.txt",
+    "sha256": "1c01c4cbd08c205a3a44f45f3a50ba43622a8f51291bd4e2312ac3b85e3a77a2"
+  },
+  {
+    "package": "rocq-mathcomp-order.2.6.0",
+    "notice": "rocq-mathcomp-order.2.6.0--AUTHORS.txt",
+    "sha256": "5b681d548a59caebf80d1d25b900d7e82e069e633de177e937e7755ba6a93e2f"
+  },
+  {
+    "package": "rocq-micromega-plugin.1.1.1",
+    "notice": "rocq-micromega-plugin.1.1.1--LICENSE.txt",
+    "sha256": "d4594b82f4d50840df6a7e9d14132a8c0a3cc05d0ac46d15310a264a1f75447e"
+  },
+  {
+    "package": "rocq-runtime.9.1.1",
+    "notice": "rocq-runtime.9.1.1--LICENSE.txt",
+    "sha256": "d4594b82f4d50840df6a7e9d14132a8c0a3cc05d0ac46d15310a264a1f75447e"
+  },
+  {
+    "package": "rocq-stdlib.9.0.0",
+    "notice": "rocq-stdlib.9.0.0--LICENSE.txt",
+    "sha256": "d4594b82f4d50840df6a7e9d14132a8c0a3cc05d0ac46d15310a264a1f75447e"
+  },
+  {
+    "package": "sexplib0.v0.16.0",
+    "notice": "sexplib0.v0.16.0--LICENSE.md.txt",
+    "sha256": "ab8bd98f4eeefffd727dd8d2073acff2c09bc1e7bea00e35c101873dfc36c059"
+  },
+  {
+    "package": "stdio.v0.16.0",
+    "notice": "stdio.v0.16.0--LICENSE.md.txt",
+    "sha256": "44cc53411ba92b1a15592dd440fdd997d805022704cc155a0a71265d93d0e3af"
+  },
+  {
+    "package": "stdlib-shims.0.3.0",
+    "notice": "stdlib-shims.0.3.0--LICENSE.txt",
+    "sha256": "65f47d3bf5a921011ac7fa30f23d54f9dffbe7683921eeb116d5ce8dc26ff0c1"
+  },
+  {
+    "package": "yojson.3.0.0",
+    "notice": "yojson.3.0.0--LICENSE.md.txt",
+    "sha256": "cc8efe2cc2af7b49bbf61f9ab99e15a7cfec5272367423e478da628cd9450ab7"
+  },
+  {
+    "package": "zarith.1.14",
+    "notice": "zarith.1.14--LICENSE.txt",
+    "sha256": "704f5718bc1e2a445e3a20b25444023829bbedc88a71ba29df913ba99134cbd8"
+  },
+  {
+    "package": "MathComp 2.6.0",
+    "notice": "mathcomp-2.6.0--LICENCE.txt",
+    "sha256": "1c01c4cbd08c205a3a44f45f3a50ba43622a8f51291bd4e2312ac3b85e3a77a2"
+  },
+  {
+    "package": "MathComp 2.6.0",
+    "notice": "mathcomp-2.6.0--AUTHORS.txt",
+    "sha256": "5b681d548a59caebf80d1d25b900d7e82e069e633de177e937e7755ba6a93e2f"
+  },
+  {
+    "package": "MathComp 2.6.0",
+    "notice": "mathcomp-2.6.0--INITIAL_AUTHORS.md.txt",
+    "sha256": "5b681d548a59caebf80d1d25b900d7e82e069e633de177e937e7755ba6a93e2f"
+  }
+]

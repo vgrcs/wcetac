@@ -1,0 +1,28 @@
+{
+  "scope": "Mechanized components; no end-to-end verified WCET acceptance yet",
+  "completed_components": [
+    "Generic immutable invariant checker and collecting least-fixed-point induction",
+    "All-prefix count bounds and uncounted-control progress; indexed checker refinements",
+    "Exact sparse primal/dual checker, column permutation and capacity linkage",
+    "Incidence TU, bound-row closure, integer bases, optimal-basis port and integral optimum for the actual sparse graph checker",
+    "Exact Stdlib/MathComp numerical bridges",
+    "LR finite-history service recurrence, pending-service deadline lemma, representation adjunction and bound-domain completion",
+    "Joint clock/envelope accounting, concrete must-cache operations and common-history miss domination",
+    "Register identity/PC operand, interval arithmetic, known bits/shifts and numeric word-store containment",
+    "Extracted numeric component decoder and OCaml checker, optional Haskell CLI integration"
+  ],
+  "remaining_required": [
+    "Verified source/model/certificate identity, grammar, loader, initialization and CFG construction",
+    "Full state admission/inclusion/normalization and accepted instruction, guard and pipeline semantic instantiation",
+    "Program-derived successor obligations inside extracted kernel",
+    "Operational local-transfer termination and count-transition projection to flow edges",
+    "Operational LR pending-service/completion premises and maximal busy-period correspondence",
+    "Pipeline/cache/request history alignment and execution-to-charge-to-flow composition",
+    "Final acceptance-implies-termination-and-WCET theorem",
+    "Full format 3 and independent verified-LR model/profile interface",
+    "End-to-end decoding/domain-operation/arithmetic complexity theorem"
+  ],
+  "count_representation_limit": "Constant per-node counter rows and decreasing epsilon ranks require acyclic expanded count evidence; compact cyclic certificates require a richer language/checker, not merely a producer optimization.",
+  "trust": "Rocq kernel; allowlisted primitive arrays/Uint63 logical specifications; extraction bindings, OCaml compiler/runtime, Zarith/GMP, persistent-array/native-index runtime and process/file I/O. See formal/README.md and generated logical-assumptions.json.",
+  "reference_profile": "v21 preserved; no verified WCET result authorized by component success"
+}

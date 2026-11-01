@@ -1,0 +1,171 @@
+{
+  "schema": 1,
+  "project_license": "BSD-3-Clause; dependencies retain their own licenses",
+  "lock": "dependencies.lock contains exact transitive versions, package metadata and source archive checksums",
+  "import_inventory": "The external build imported-references.json records every compiled reference, library/revision/license and adapter modules; imported theorem entries include Rocq-printed types and hypotheses. assumptions.log and logical-assumptions.json record theorem dependencies, enforced by assumptions.json.",
+  "items": [
+    {
+      "project": "Rocq and Stdlib",
+      "revision": "rocq-core/runtime 9.1.1; rocq-stdlib 9.0.0",
+      "reuse": "direct imports and extraction bindings",
+      "license": "LGPL-2.1; see retained notices and source headers",
+      "url": "https://rocq-prover.org/doc/V9.1.0/refman/addendum/extraction.html",
+      "used": [
+        "List induction and booleans",
+        "Z integer arithmetic",
+        "Q rational arithmetic and ordered-field lemmas",
+        "PArray get/set/length specifications",
+        "Uint63 range and conversion specifications",
+        "DecimalString parsing",
+        "OCaml extraction and Zarith numerical representations"
+      ],
+      "hypotheses": "Library theorem hypotheses are instantiated in checked proofs. Primitive-array and Uint63 specifications are explicit logical dependencies; extraction/runtime implementation correctness remains trusted.",
+      "adapters": [
+        "CountArray indexed refinements",
+        "FlowArray indexed soundness",
+        "Wire.read_q_exact",
+        "NumericalBridge"
+      ]
+    },
+    {
+      "project": "MathComp",
+      "revision": "mathcomp-2.6.0",
+      "source_sha256": "b2e8c5c93fdc9bb5ed9b8a06d1c028aa0096a45b1f3ac6c6509d7a6500c72253",
+      "reuse": "direct imports",
+      "license": "CECILL-B",
+      "url": "https://github.com/math-comp/math-comp/tree/mathcomp-2.6.0",
+      "used": [
+        "finite ordinals and injective minors",
+        "ordered algebraic structures",
+        "matrix determinants and cofactors",
+        "determinant singularity and row expansion",
+        "integer inverse of unimodular matrices and ring morphisms",
+        "binnums.ZintD/M/N/B/le/eq",
+        "binnums.QratD/M/N/B/V/le/eq",
+        "rat.divq_num_den"
+      ],
+      "hypotheses": "Network incidence columns have at most one +1 and one -1. TU closure holds for signed row copies and signed unit rows. Integral optimization requires integral capacities/balances and feasibility; the optimal-basis argument is supplied by the ported Coq-Polyhedra results.",
+      "adapters": [
+        "NetworkTU",
+        "NetworkIntegral.tu_integer_basis_solution",
+        "NetworkOptimal.tu_bounded_pointed_integral_minimum",
+        "NetworkFlowIntegral.bounded_network_integral_maximum",
+        "MathCompBridge: exact Stdlib Q/Z to MathComp rat/int roundtrips, arithmetic, order and integrality",
+        "FlowIntegral.checked_flow_has_integral_optimum",
+        "FlowArrayIntegral.checked_flow_indexed_has_integral_optimum"
+      ]
+    },
+    {
+      "project": "Coq-Polyhedra",
+      "revision": "f8b8ce8ebf2516ea1ee4aa6385435204c04d0b5a",
+      "reuse": "adapted proof subset imported under WcetPolyhedra; mathematical existence only, not extracted consumer code",
+      "license": "CeCILL-B-V1; original LICENSE, COPYRIGHT.yaml and source headers retained under vendor/coq-polyhedra",
+      "url": "https://github.com/Coq-Polyhedra/Coq-Polyhedra",
+      "used": [
+        "Simplex.boundedP_lower_bound",
+        "Simplex.bounded_pointedP",
+        "their dependency closure in extra_misc, extra_matrix, inner_product, vector_order, row_submx and simplex"
+      ],
+      "hypotheses": "For minimization with A*x >= b: a feasible vector and an objective lower bound establish boundedness; pointedness yields an optimal feasible basis. The project adapter derives pointedness from bound rows, boundedness from finite capacities and nonnegative costs, and integrality from TU and integral right-hand sides. Original hypotheses are preserved by the Rocq 9.1.1 / MathComp 2.6 port.",
+      "adapters": [
+        "NetworkOptimal.tu_basis_point_integral",
+        "NetworkOptimal.tu_bounded_pointed_integral_minimum",
+        "NetworkFlowIntegral.bounded_network_integral_maximum",
+        "FlowIntegral.checked_flow_has_integral_optimum",
+        "FlowArrayIntegral.checked_flow_indexed_has_integral_optimum"
+      ],
+      "port": "vendor/coq-polyhedra/PORT.md",
+      "provenance": "vendor/coq-polyhedra/provenance.json"
+    },
+    {
+      "project": "NCCoq-Prosa",
+      "revision": "ECRTS 2022 paper and DARTS 8(1) artifact 3",
+      "reuse": "methodological reference only; no implementation copied",
+      "license": "Paper CC-BY; artifact GPL-2.0 boundary retained",
+      "url": "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ECRTS.2022.5",
+      "used": [
+        "separate arrivals, cumulative service and completion reasoning"
+      ],
+      "hypotheses": "An LR server definition is not identified with a different service-curve notion without an adapter theorem.",
+      "adapters": [
+        "LRService: independent proof from the original LR service inequality"
+      ]
+    },
+    {
+      "project": "Stiliadis and Varma latency-rate servers",
+      "revision": "IEEE/ACM TON 6(5), 1998, Definition 4, page 612; DOI 10.1109/90.731196",
+      "reuse": "independent formalization of mathematical definition",
+      "license": "publication reference; no implementation or publication text copied",
+      "url": "https://www.cse.iitb.ac.in/~cs680/resources/lr_server.pdf",
+      "used": [
+        "packet-completion service convention",
+        "busy-period cumulative service lower bound through the last actual completion",
+        "arrival-demand condition and gaps between busy periods"
+      ],
+      "hypotheses": "Nonnegative latency, positive rate, positive request sizes, ordered arrivals/completions and lower service for the whole owning busy period. Prefix required work is compared with that whole-period service, using FIFO. Finite-history proofs assume existing finishes; LRCompletion uses a separate pending-service contract and work-to-completion implication.",
+      "adapters": [
+        "LRService.lr_server_implies_finish",
+        "LRService.lr_busy_extend_deadline",
+        "LRHistory.lr_history_server_finish_recurrence",
+        "LRCompletion pending-service deadline proof",
+        "LRClock service-to-envelope induction",
+        "LRSemantics.lr_service_step_observation",
+        "LRHistoryEmbedding finite-history service-step adapter",
+        "LRAbstraction.lr_embedding_transformer_sound",
+        "LRScheduledEmbedding.lr_scheduled_computed_bound",
+        "LRFetchSemantics.lr_fetch_run_service_projection",
+        "LRFetchLRU.lr_lru_rounded_retimed_run_sound"
+      ],
+      "remaining": "The operational cache/service product now derives actual requests and preserves history; ordinary logical scheduling and coordinated must-cache adapters are separate project proofs. Complete the admitted machine task/control event correspondence, operational pending-service/completion premises, and the paper maximal-interval equivalence. These semantic proofs are independent of producer and checker correctness."
+    },
+    {
+      "project": "Verasco",
+      "revision": "methodology reference, no source import",
+      "reuse": "methodological reference only",
+      "license": "No code imported or relicensed",
+      "url": "https://compcert.inria.fr/verasco/",
+      "used": [
+        "semantic interfaces and separately proved abstract transformers"
+      ],
+      "hypotheses": "Current project machine semantics must be proved separately.",
+      "adapters": [
+        "Invariant explicit semantic interface"
+      ]
+    },
+    {
+      "project": "Certified abstract interpretation for PCC",
+      "revision": "Besson, Jensen and Pichardie, Theoretical Computer Science 364(3), 2006, sections 2 and 3.1; DOI 10.1016/j.tcs.2006.08.012",
+      "reuse": "methodological reference only; independently implemented checker and proofs",
+      "license": "Publication reference; no code or publication text copied",
+      "url": "https://davidpichardie.github.io/papers/tcs06.pdf",
+      "used": [
+        "checker correctness quantified over arbitrary supplied certificates",
+        "inductive invariant validation with an untrusted fixed-point solver",
+        "separation of checker semantic correctness from certificate production",
+        "explicit extraction and runtime trust boundary"
+      ],
+      "hypotheses": "Initial inclusion, sound abstract transitions and sufficient inclusion justify invariant coverage. Timing, termination and optimization obligations require their own checked evidence and semantic proofs. The cited paper's safety result is not itself a WCET theorem.",
+      "adapters": [
+        "Invariant.check_invariant_sound",
+        "InvariantArray immutable representation refinement",
+        "CountFlow checked count-to-flow projection",
+        "LREvidence local envelope validation"
+      ]
+    },
+    {
+      "project": "VPL",
+      "revision": "methodology reference, no source import",
+      "reuse": "methodological reference only",
+      "license": "LGPL-3.0 upstream; no implementation copied",
+      "url": "https://github.com/VERIMAG-Polyhedra/VPL",
+      "used": [
+        "untrusted evidence generation and exact small-consumer checking"
+      ],
+      "hypotheses": "Evidence generators do not discharge semantic premises of the checker theorem.",
+      "adapters": [
+        "Flow exact witness checker",
+        "Wire component decoding"
+      ]
+    }
+  ]
+}

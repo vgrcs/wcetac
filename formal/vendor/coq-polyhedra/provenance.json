@@ -1,0 +1,37 @@
+{
+  "upstream": "https://github.com/Coq-Polyhedra/Coq-Polyhedra",
+  "revision": "f8b8ce8ebf2516ea1ee4aa6385435204c04d0b5a",
+  "license": "CeCILL-B-V1",
+  "files": {
+    "extra_matrix.v": {
+      "upstream_path": "theories/extra_matrix.v",
+      "upstream_sha256": "49f1111bb47a86aaec6771c73c0e2e0abe88fa9c9dc9ba51a4ee4e2e2d4298db",
+      "adapted_sha256": "cda24d42bbcc0e02d161da278280e7d9a083d9e6504657d216d36f74bfbe8a5c"
+    },
+    "extra_misc.v": {
+      "upstream_path": "theories/extra_misc.v",
+      "upstream_sha256": "ba7839ed3c6bada1e8cb5cd59739ee15d1057e2030cf984d5a76d2aabc8c629c",
+      "adapted_sha256": "c0ed0ffc23bf068daf42dc329315b74fa318a3b92666e5f3c99d4f8a0b448263"
+    },
+    "inner_product.v": {
+      "upstream_path": "theories/inner_product.v",
+      "upstream_sha256": "1c523d39588255ed4fc674f29a55a57af28abfa755480e0278fe47794c856307",
+      "adapted_sha256": "025528fdf2f8e891b476fa7d53e300715ecf4c07a2bc9d76fcf998ad0eb40fe5"
+    },
+    "row_submx.v": {
+      "upstream_path": "theories/row_submx.v",
+      "upstream_sha256": "341ca09f39426f03ce0f06fc1b9991adaa23aa55975ddbc7170d1e690acffc93",
+      "adapted_sha256": "85664b8a20ccc912fb6ef5b8dcb2a7802fad8c6f1729e325907b49f1565bf498"
+    },
+    "simplex.v": {
+      "upstream_path": "theories/simplex.v",
+      "upstream_sha256": "bec98410230016c63787ebdfd363116b577e237c4771fb075535991c592c09f8",
+      "adapted_sha256": "cd176040f04413da52ec8d08a1d08c4e196fb0a96a3e410a3782c3b042306dfe"
+    },
+    "vector_order.v": {
+      "upstream_path": "theories/vector_order.v",
+      "upstream_sha256": "973574c71ae1c67098e13cf86759bea55f73aeb110b65e9d30dc1dd18d9e616a",
+      "adapted_sha256": "04c290a55b46cbf5a60265856e41cbff9a5ad4019d7981349faf3aeb36f7193d"
+    }
+  }
+}

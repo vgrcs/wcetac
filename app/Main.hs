@@ -32,6 +32,7 @@ import Data.IORef
 import Data.Ratio ((%))
 import Text.Read (readMaybe)
 import System.Exit (exitFailure)
+import System.Environment (lookupEnv)
 import System.IO (BufferMode(LineBuffering), hSetBuffering, stdout)
 
 -----------------------------------------------------------------------------
@@ -69,6 +70,7 @@ data WCETAC = WCETAC { file :: FilePath,
                        verifyfile :: FilePath,
                        flowbudget :: Int,
                        onepass :: Bool,
+                       formalcomponents :: Bool,
                        noreduce :: Bool }
               deriving (Data,Typeable,Show,Eq)
 
@@ -86,6 +88,7 @@ wcetav = WCETAC {
          verifyfile = "" &= name "verify" &= typFile &= help "validate an existing certificate without running the supplier",
          flowbudget = defaultFlowBudget &= name "flow-budget" &= typ "N" &= help "maximum producer annotations (one-pass) or reference flow transitions; exhaustion returns unknown",
          onepass = False &= name "one-pass" &= help "generate/check full original-CFG invariants and separate count/timing evidence without reference replay",
+         formalcomponents = False &= name "formal-components" &= help "also run extracted Rocq count/progress/flow checks; implies one-pass, not full machine verification",
          noreduce = False &= help "don't apply the sequential recursive transformations",
          check = False &= name "c" &= help "generate, reload, and validate the selected certificate kind" } &=
          verbosity &=
@@ -95,6 +98,7 @@ wcetav = WCETAC {
                   "To generate and check the WCET estimate use --check or -c",
                   "To independently check an existing certificate use --verify certificate.bin; use the same service contract and --noreduce mode as generation",
                   "--one-pass uses local invariant closure, separate count evidence and exact sparse LP checking on the original CFG",
+                  "--formal-components also invokes wcetac-proof-components (or WCETAC_FORMAL_KERNEL); machine-semantic mechanization remains open",
                   "Without --one-pass, validation uses development reference replay; neither mode establishes unproved machine-model premises",
                   "Use --flow-budget N to limit generation and reference replay; the local consumer does not use this convergence budget",
                   "To use the TDM arbiter instead of the default LR-server use --tdm or -t",
@@ -126,19 +130,23 @@ main = do
        when (not (tdm line)) $ putStrLn
          ("USING THE LR-SERVER ABSTRACTION: " ++ show contract ++ "; unit blocking fetch requests")
 
-       let rmode = if (noreduce line || onepass line) then NotReduced else Reduced
+       let localMode = onepass line || formalcomponents line
+           rmode = if (noreduce line || localMode) then NotReduced else Reduced
+       formalExecutable <- if formalcomponents line
+         then Just . fromMaybe "wcetac-proof-components" <$> lookupEnv "WCETAC_FORMAL_KERNEL"
+         else return Nothing
 
        if not (null (verifyfile line))
          then do
            source <- readFile (path ++ ".s")
-           validateFile (flowbudget line) source (verifyfile line) rmode model verbosity
+           validateFile formalExecutable (flowbudget line) source (verifyfile line) rmode model verbosity
          else do
            source <- timeStamp verbosity "GENERATION TIME SUPPLIER=" $
-             if onepass line
+             if localMode
                then fst <$> senderLocalToWithLimit (flowbudget line) (certificate line) path verbosity
                else fst <$> senderToWithLimit (flowbudget line) (certificate line) path rmode verbosity
-           when (check line) $
-             validateFile (flowbudget line) source (certificate line) rmode model verbosity
+           when (check line || formalcomponents line) $
+             validateFile formalExecutable (flowbudget line) source (certificate line) rmode model verbosity
        putStrLn ""
 
 -- Parsing never passes through Double: these are independently supplied
@@ -152,7 +160,7 @@ exactParameter text = case break (== '/') text of
   _ -> invalid
   where invalid = Left "LR parameters require an integer or a fraction with positive denominator"
 
-validateFile limit source certificatePath mode model verbosity = do
+validateFile formalExecutable limit source certificatePath mode model verbosity = do
   decoded <- readCertificateFile certificatePath
   case decoded of
     Left message -> rejected message
@@ -161,12 +169,13 @@ validateFile limit source certificatePath mode model verbosity = do
       | certificateReduced envelope /= (mode == Reduced) -> rejected "certificate reduction mode differs from the requested mode"
       | certificateService envelope /= model -> rejected "certificate service contract differs from the requested model"
       | LocalCertificateFile {} <- envelope -> do
-          result <- receiverLocal source envelope verbosity
+          result <- receiverLocalWithFormal formalExecutable source envelope verbosity
           case result of
             Left message -> rejected message
             Right stats -> do
               putStrLn ("LOCAL CHECK WORK: " ++ show stats)
               putStrLn "CERTIFICATE VALIDATION: OK (one-pass local obligations)"
+      | isJust formalExecutable -> rejected "formal component checks require a local one-pass certificate"
       | otherwise -> do
           valid <- timeStamp verbosity "REFERENCE VALIDATION TIME=" $
                      receiverWithLimit limit source (certificatePayload envelope) mode verbosity

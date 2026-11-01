@@ -1,11 +1,16 @@
 # Transfer charges, dynamic flow and resource synchronization
 
-Model v6 connects completed frontier executions to the LP through an explicit
-transfer-cost ledger. It preserves every live configuration as in v5; cost
-maxima are summaries used after exploration, never selectors of a continuation.
-This document gives the composition argument for the analyzer's own clock.
-Whole-pipeline time correspondence within the declared model remains a separate
-premise. Physical-hardware applicability is outside the current objectives.
+This document records the ledger and flow repairs introduced from model v6
+onward. Version-labelled repair and validation accounts below describe those
+historical snapshots. The ledger still applies in **v21**: it preserves every
+live configuration, and cost maxima are summaries rather than selectors of a
+continuation. Its subject is composition of the calculated clock and LP charges.
+The separate [scheduler](FETCH_TIMING_ARGUMENT.md) and
+[LR envelope](LR_COMPOSITION_ARGUMENT.md) calculations establish actual complete
+time containment for the supported blocking LR model. The
+[calculational audit](CALCULATIONAL_PIPELINE_AUDIT.md) states their typed
+interface and composition with this ledger. Physical-hardware applicability
+is outside the current objectives.
 
 Model v7 retains this ledger and removes automatic library substitutions at the
 source boundary. Calls now use supplied bodies; unresolved targets give Unknown.
@@ -27,7 +32,9 @@ Model v13 repairs CFG continuation factoring; the
 [local trace argument](ANALYZER_SOUNDNESS.md#exact-cfg-continuations-model-v13)
 preserves branch prefixes and endpoints while leaving this timing ledger intact.
 The v6 archive below remains evidence for its recorded source snapshot, not a
-validation record for model v13.
+validation record for later models. Default reference replay and opt-in local
+checking remain distinct; the latter is described in the
+[one-pass contract](ONE_PASS_CERTIFICATE_CONTRACT.md).
 
 ## Timing premise and state-dependent costs, model v18
 
@@ -79,8 +86,9 @@ The earlier four-MOV TDM observation remains specific to the explicit slot-based
 scheduler. It did not demonstrate an unsafe accepted bound or invalidate the
 LR-server abstraction. TDM's `arrival mod frame` is from the multicore resource
 model (§8.5, p.176), not an intrinsic single-core pipeline mechanism. LR service
-abstraction avoids enumerating cross-core instruction interleavings; its
-extension remains deferred.
+abstraction avoids enumerating cross-core instruction interleavings. Model v21
+supplies the blocking LR envelope composition; general overlapping local
+requests remain outside that result.
 
 Each retained input still owns its full continuation and state-dependent charge.
 The retirement ledger covers the calculated clock advance; those advances
@@ -156,7 +164,7 @@ writes and resumed continuations, under both arbiters. It also checks coherent
 loader/global cache ownership and preservation of pending infeasibility flags
 by the pure resource import. The original two-instruction fixture failed the
 complete-state comparison before this repair. These checks support the stated
-composition correspondence; they do not establish the remaining hardware or
+composition correspondence; they do not establish the separate machine or
 whole-CFG premises.
 
 ## Instruction occurrences and control boundaries, model v9
@@ -253,7 +261,7 @@ required by the existing transformer containment argument; it does not establish
 the remaining dispatch, initialization or flag premises. PC comparisons remain
 unsupported by the projection transformer, while explicit PC destinations and
 returns retain their continuation checks. The active frontier, LR formulas and
-hardware correspondence obligations are unchanged. The v10 full regression suite
+completion convention are unchanged by that repair. The v10 full regression suite
 passes, including PC operands across warm/cold fetches, decode retries, grouping
 and repeated occurrences, plus fresh certificate generation and replay.
 
@@ -332,15 +340,15 @@ These are **two independent inequalities**. They do not prove that `Q` covers
 a hardware duration formed by adding missing library time to the simulator
 clock. In particular, existing summary instructions such as `Printf (Con 10)`
 increase the task counter without spending ten execution-stage ticks. The
-remaining clock/hardware theorem must address these annotations and any effect
-on subsequent arbitration phases. The new ledger retains their task charges;
-it does not establish the annotations' correctness.
+ledger retains their task charges; it does not establish the annotations'
+correctness. These diagnostic pseudo-instructions have been outside the
+admitted source route since v7 and are not premises of the v21 LR theorem.
 
 The current sequential transfer does not reset `simtime`: resource import,
 complementary-path refinement, context updates and `Container.store` preserve
 it. The returned endpoint is the input to the next transfer. The clock metric
-ends at the modeled top-level return's writeback. A different hardware
-completion/drain convention requires an additional correspondence argument.
+ends at the modeled top-level return's writeback. A different declared
+completion/drain convention would require its own argument.
 For seeded states with nonzero initial time the theorem bounds elapsed time,
 `terminal - initial`, rather than the absolute terminal timestamp.
 
@@ -430,9 +438,9 @@ those transfers, subject to the existing explicit control boundaries.
 The newly connected forms use the existing ALU cost path and retirement-charge
 ledger. This extends value/dispatch coverage; it introduces no new timing rule
 or hardware completion claim. Complete flags, ISA restrictions, initialization
-and CFG correspondence remain premises. The bounded frontier and deferred LR
-work are unchanged. The full v11 regression suite passes, including grouping
-partitions, both graph modes, independent certificate generation/replay and
+and CFG correspondence remain premises. That repair left the bounded frontier
+and then-deferred LR work unchanged. The full v11 regression suite passes,
+including grouping partitions, both graph modes, independent certificate generation/replay and
 v10 incompatibility. Branch-complement completeness remains a correspondence
 obligation beyond these ALU checks.
 
@@ -442,12 +450,20 @@ obligation beyond these ALU checks.
 serializes it alongside invariants and counts. Consumer replay regenerates all
 of those fields from source before reconstructing the same LP and checking
 the witness without optimization. Changes to the entry or cost map are detected.
-The current model is v13, adding `cfg-continuations1` to the retained guard,
+Model v13 added `cfg-continuations1` to the retained guard,
 ALU, register-alias, PC-operand, occurrence, control-boundary, resource-sync and
 source-call markers. V12 and earlier packets require regeneration because
-structured continuations and their execution evidence can change. No task/state
-fields or binary tags are added. Its validation status is recorded with the
+structured continuations and their execution evidence could change. That repair
+added no task/state fields or binary tags. Its validation status is recorded with
+the
 [local trace argument](ANALYZER_SOUNDNESS.md#exact-cfg-continuations-model-v13).
+
+The current model is v21. It binds the exact LR contract in
+`certificateService` and requires v20 evidence to be regenerated. Its opt-in
+local checker validates supplied closure/count evidence and reconstructs the
+same charge/flow interface without reference replay or optimization. Current
+validation is recorded in the [v21 audit](CALCULATIONAL_PIPELINE_AUDIT.md);
+the historical archive below retains its original scope.
 
 The old `ILP.convert`, `maxCountAt` and static-node calculation remain available
 for historical diagnostics and regression comparisons. Active certificate
@@ -465,8 +481,9 @@ records to their source and executable snapshots.
 This argument closes the ledger-to-LP composition link for **completed
 represented executions**, conditional on the active frontier and retirement
 semantics. It does not prove that the source/CFG construction represents every
-concrete execution, that all implemented machine transformers realize the
-thesis's derived ISA semantics, or that the pipeline clock upper-bounds real
-hardware time. It is a written
-code-correspondence argument, not a mechanized proof. Regression witnesses
-check its implementation boundaries; benchmarking is not its foundation.
+concrete execution or that all implemented machine transformers realize the
+thesis's derived ISA semantics. Those component arguments and the v21
+scheduler/LR calculation supply the separate interfaces for the declared model.
+It is a written code-correspondence argument, not a mechanized proof.
+Regression witnesses check its implementation boundaries; benchmarking is not
+its foundation.

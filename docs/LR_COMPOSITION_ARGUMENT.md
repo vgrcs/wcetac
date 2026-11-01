@@ -145,6 +145,13 @@ execution, which may introduce extra misses through must-cache abstraction.
 These are separate arguments; cache containment is not inferred from a
 timing comparison.
 
+Their observations are corresponding instruction completions, rather than
+identical stages after corresponding primitive updates. Each execution has
+its own logical-round schedule. The
+[semantic interface](CALCULATIONAL_PIPELINE_AUDIT.md) gives the resource and
+timing interpretations separately and explains their composition at these
+boundaries.
+
 The existing scheduler calculation establishes, for every coherent ordinary
 segment, the issue/decode/retirement recurrences
 
@@ -220,11 +227,14 @@ a maximal current clock does not identify its future configuration. The
 checker may use a proved domain inclusion, but cannot discard configurations
 solely because they currently cost less.
 
-The sufficient invariant inclusion preserves the exact scheduling, cache,
-reservation and pending-task structure while admitting the established value
-orders. Initialization and program-derived local closure transport coherent
-histories through the supplied annotations. Common clock translation is valid
-for LR because
+The sufficient `stateIncludedFor` inclusion preserves the exact scheduling,
+cache, reservation and pending-task structure while admitting the established
+value orders. Initialization and program-derived local closure transport coherent
+histories through the supplied annotations; they do not infer reachability
+from representation admission. The
+[semantic interface](CALCULATIONAL_PIPELINE_AUDIT.md) states the required
+transport through numeric widening and normalization. Common clock translation
+is valid for LR because
 
 \[
  \Phi(a+\delta,v+\delta,s)=\Phi(a,v,s)+\delta.
@@ -273,6 +283,7 @@ flow correspondence, and exact LP dual feasibility then give
 
 \[
  \operatorname{time}(\tau)
+ \le\operatorname{elapsed}(\text{covering calculated history})
  \le\sum_j q_j
  \le\sum_e C_e n_e
  \le B.
@@ -290,6 +301,15 @@ lengths accounted for separately from the established sparse certificate
 complexity.
 
 ## Scope and implementation correspondence
+
+The [Rocq machine-event development](../formal/LR_MACHINE_EVENTS.md) mechanizes
+the cache/service product, joint clock/envelope induction, per-occurrence
+fetch-delay order and retiming comparison. Its ordinary scheduler derives the
+max/add equations and ordered observation prefix. Snapshot expansion computes
+the retirement-join operands from occurrence identities. The admitted machine's
+actual round emission must still be connected to those observations, including
+control selection, flushing and restart. This semantic work requires no proof
+of producer search or optimization.
 
 Model v21 maps this argument to the following interfaces:
 

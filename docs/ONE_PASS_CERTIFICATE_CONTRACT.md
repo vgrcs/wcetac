@@ -55,24 +55,40 @@ advertised as closed.
 The consumer may accept a numerically wider alternative than the exact
 successor name computed by the transformer. Such a certificate need not be a
 literal post-fixed point in `P(S)` ordered by inclusion of abstract state names.
-Its meaning instead uses concretization:
+Its resource/continuation meaning instead uses concretization:
 
 ```text
-Gamma(I) = union { gamma(a) | a is an alternative in I }.
+Gamma_res(I) = union { gamma_res(a) | a is an alternative in I }.
 ```
 
-Calling locations and contexts are included in `gamma(a)`. The local machine
-transformer's soundness gives `Post(gamma(a))` contained in the union of its
-computed successors' concretizations. `stateIncluded next upper` must imply
-`gamma(next) subset gamma(upper)`. Checked initial coverage and every local
-successor inclusion therefore establish
-`Initial subset Gamma(I)` and `Post(Gamma(I)) subset Gamma(I)`. Fixed-point
-induction in the complete concrete powerset then establishes reachable-state
-coverage. Leastness of `I` is unnecessary. Exact producer union and semantic
-coverage checking are distinct, compatible operations; accepting a wider
-annotation does not assert equality of the producer's abstract state names.
+Calling locations, contexts and resource ownership are included in
+`gamma_res(a)`. `stateIncludedFor model next upper` implies
+`gamma_res(next) subset gamma_res(upper)`. To state the global fixed-point
+claim precisely, project these coherent realizations to `Q_arch`, the source
+location, calling context, architectural words and concrete guard state at an
+instruction boundary. Write `gamma_arch` for that projection and `Post_arch`
+for the powerset lifting of the program's admitted instruction/guard/control
+semantics. Local resource containment and every checked successor inclusion
+then give `Initial_arch subset Gamma_arch(I)` and
+`Post_arch(Gamma_arch(I)) subset Gamma_arch(I)`, where `Gamma_arch` takes the
+union of the projected meanings. Fixed-point induction establishes
+architectural coverage. The simultaneous ownership/continuation induction
+retains each covering calculated pipeline; the projection does not discard
+anything from the analyzer's state. Leastness of `I` is unnecessary. Exact
+producer union and semantic coverage checking are distinct, compatible
+operations; accepting a wider annotation does not assert equality of the
+producer's abstract state names.
 
-`stateIncluded` supplies a sufficient product-inclusion check: supported value
+The [typed pipeline interface](CALCULATIONAL_PIPELINE_AUDIT.md)
+distinguishes this local resource meaning from actual timed-machine rounds.
+Ownership, retained scheduling structure and inclusion preserve a coherent
+calculated continuation for every covered execution. The scheduler and LR
+recurrences then prove its cumulative completion-time bound. The local
+containment equation does not require physical and calculated stages or clocks
+to agree after each internal update, and scalar time bounds alone are not
+sufficient continuation states.
+
+`stateIncludedFor` supplies a sufficient product-inclusion check: supported value
 intervals may widen,
 while cache state, scheduling, occurrence identities, provenance, comparison
 possibility masks and projection shapes remain constrained by its checked
@@ -214,6 +230,16 @@ Producer and consumer still share the machine transformers; sharing correct
 local operators is compatible with local checking, but shared semantic defects
 remain part of the outstanding correspondence audit.
 
+The mechanized target is acceptance soundness for arbitrary certificates. It
+does not assume that the producer's fixed-point search, LR analysis or optimizer
+is correct. Soundness of the consumer's local operations and of the rules
+connecting checked evidence to executions must be established once. Each run
+then checks their certificate-specific premises. This follows the separation
+between untrusted fixed-point solving and certified checking in
+[Besson, Jensen and Pichardie (2006), sections 2–3.1](https://davidpichardie.github.io/papers/tcs06.pdf).
+The producer is not added to the trusted code base when the consumer calls a
+shared local operation; that operation is part of the consumer being verified.
+
 `InvariantEvidence` contains the entry, contextual annotations, coverage arcs,
 local charges and machine-edge identities. It contains no counter-bound table
 or LP solution. `invariantEvidence` extracts this component from a full local
@@ -236,7 +262,7 @@ and pipeline alternatives remain separate in the collecting domain.
 The [retirement/import argument](PIPELINE_TRANSFORMER_CONTRACT.md#retirement-and-import-resource-containment-model-v20)
 establishes cache-resource containment over a common immutable instruction
 image. The loader establishes that image in every copy, admitted transitions
-preserve it, and exact instruction-memory comparisons in `stateIncluded`
+preserve it, and exact instruction-memory comparisons in `stateIncludedFor`
 propagate it through initial and successor coverage. Shape admission alone
 does not assert image coherence for arbitrary disconnected annotations. Nor
 does the checker require identical cache age records in the exported core

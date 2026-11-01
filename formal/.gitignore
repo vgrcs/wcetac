@@ -1,0 +1,13 @@
+_build/
+*.vo
+*.vos
+*.vok
+*.glob
+.*.aux
+.lia.cache
+.nia.cache
+.nra.cache
+__pycache__/
+*.cmi
+*.cmx
+*.o

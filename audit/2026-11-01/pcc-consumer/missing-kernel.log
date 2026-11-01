@@ -1,0 +1,5 @@
+
+READING ASSEMBLER /home/victorr/Workspace/WcetAI/wcetac/benchmarks/proof-audit/loop-bound/direct5.s
+
+USING THE LR-SERVER ABSTRACTION: LRContract (1 % 1) (1 % 2); unit blocking fetch requests
+CERTIFICATE VALIDATION: FAILED: user error (formal component checker unavailable: /tmp/wcetac-formal-cli-2pf_elf6/absent-kernel: readCreateProcessWithExitCode: posix_spawnp: does not exist (No such file or directory))

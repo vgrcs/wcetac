@@ -1,0 +1,239 @@
+#!/usr/bin/env python3
+"""Build and independently kernel-check the isolated formal development.
+
+All generated artifacts stay outside the source tree.  The assumptions report
+is produced by Rocq itself, rather than inferred from a text search.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parent
+
+
+def installed_packages(text):
+    match = re.search(r"^installed:\s*\[(.*?)\]", text, flags=re.M | re.S)
+    if not match:
+        raise ValueError("missing installed package set")
+    return set(re.findall(r'"([^"\n]+)"', match.group(1)))
+
+
+def run(argv, *, cwd, log, capture=False):
+    print("+ " + shlex.join(map(str, argv)), flush=True)
+    result = subprocess.run(list(map(str, argv)), cwd=cwd, text=True,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    log.write(result.stdout)
+    log.flush()
+    if result.returncode:
+        print("\n".join(result.stdout.splitlines()[-80:]), flush=True)
+    elif not capture:
+        print(result.stdout, end="", flush=True)
+    if result.returncode:
+        raise subprocess.CalledProcessError(result.returncode, argv)
+    return result.stdout
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--build-dir", type=Path, default=Path("/tmp/wcetac-formal-build"))
+    parser.add_argument("--clean", action="store_true")
+    args = parser.parse_args()
+    build = args.build_dir.resolve()
+    if build == ROOT or ROOT in build.parents or build in ROOT.parents:
+        parser.error("the build directory must be outside the formal source tree")
+    marker = build / ".wcetac-formal-build"
+    if args.clean:
+        if marker.is_file():
+            shutil.rmtree(build)
+        elif build.exists():
+            parser.error("refusing to remove an unmarked build directory")
+        return
+    prefix = os.environ.get("OPAM_SWITCH_PREFIX")
+    if not prefix:
+        parser.error("run through the isolated opam switch (see formal/README.md)")
+    locked = installed_packages((ROOT / "dependencies.lock").read_text())
+    installed = installed_packages((Path(prefix) / ".opam-switch" / "switch-state").read_text())
+    missing = locked - installed
+    if missing:
+        parser.error("proof dependencies differ from the lock: " + ", ".join(sorted(missing)))
+    if build.exists() and any(build.iterdir()) and not marker.is_file():
+        parser.error("refusing to overwrite an unmarked nonempty build directory")
+    build.mkdir(parents=True, exist_ok=True)
+    marker.write_text("wcetac formal artifacts\n")
+    shutil.copy2(ROOT / "dependencies.lock", build / "dependencies.lock")
+    rocq = os.environ.get("WCETAC_ROCQ", "rocq")
+    version = subprocess.check_output([rocq, "--print-version"], text=True).strip()
+    if version.split()[0] != "9.1.1":
+        parser.error("expected locked Rocq 9.1.1; got " + version)
+    sources = sorted((ROOT / "theories").glob("*.v")) + sorted((ROOT / "tests").glob("*.v"))
+    vendor_sources = sorted((ROOT / "vendor" / "coq-polyhedra").glob("*.v"))
+    provenance = json.loads((ROOT / "vendor" / "coq-polyhedra" / "provenance.json").read_text())
+    for source in vendor_sources:
+        expected = provenance["files"][source.name]["adapted_sha256"]
+        if hashlib.sha256(source.read_bytes()).hexdigest() != expected:
+            parser.error("vendor source differs from recorded port: " + str(source))
+    sources += vendor_sources
+    copied = {p: Path("polyhedra") / p.name if p in vendor_sources else Path(p.name)
+              for p in sources}
+    logical = {p: ("WcetPolyhedra." if p in vendor_sources else "WcetProof.") + p.stem
+               for p in sources}
+    load_path = ["-Q", ".", "WcetProof"]
+    if vendor_sources:
+        load_path += ["-Q", "polyhedra", "WcetPolyhedra"]
+    if not sources:
+        parser.error("no theory sources")
+    for source in sources:
+        # This catches accidentally committed stubs; the kernel/assumptions
+        # report remains the authoritative logical validation.
+        text = source.read_text()
+        uncommented = re.sub(r"\(\*.*?\*\)", "", text, flags=re.S)
+        if re.search(r"\b(?:Admitted|admit|Axiom|Conjecture)\b", uncommented):
+            parser.error("unproved project declaration in " + str(source))
+        destination = build / copied[source]
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, destination)
+    with (build / "build.log").open("w") as log:
+        ordered = run([rocq, "dep", "-sort"] + load_path +
+                      [copied[p] for p in sources], cwd=build, log=log, capture=True).split()
+        for source in ordered:
+            run([rocq, "c"] + load_path + [source], cwd=build, log=log, capture=True)
+        modules_by_file = {copied[p]: logical[p] for p in sources}
+        modules = [modules_by_file[Path(p)] for p in ordered]
+        checked = run([rocq, "check", "-silent"] + load_path + modules,
+                      cwd=build, log=log, capture=True)
+        (build / "kernel-check.log").write_text(checked)
+        declarations = []
+        for source in sources:
+            # .glob retains nested module scopes and includes regression
+            # examples.  Textual declaration matching loses vendor scopes.
+            for line in (build / copied[source].with_suffix(".glob")).read_text().splitlines():
+                fields = line.split()
+                if fields and fields[0] == "ax":
+                    raise ValueError("project or vendored global axiom in " + str(source) + ": " + line)
+                if len(fields) == 4 and fields[0] == "prf":
+                    _, _, scope, name = fields
+                    declarations.append(".".join(x for x in (logical[source], scope, name) if x != "<>"))
+        audit = "Require Import " + " ".join(modules) + ".\n"
+        for name in declarations:
+            audit += ("Check " + name + ".\n"
+                      'Goal True. idtac "WCETAC_ASSUMPTIONS_BEGIN ' + name +
+                      '". exact I. Qed.\nPrint Assumptions ' + name + '.\n'
+                      'Goal True. idtac "WCETAC_ASSUMPTIONS_END". exact I. Qed.\n')
+        (build / "Assumptions.v").write_text(audit)
+        assumptions = run([rocq, "c"] + load_path + ["Assumptions.v"],
+                          cwd=build, log=log, capture=True)
+        (build / "assumptions.log").write_text(assumptions)
+        allowed_assumptions = json.loads((ROOT / "assumptions.json").read_text())
+        audited_assumptions = {}
+        for name, body in re.findall(
+                r"^WCETAC_ASSUMPTIONS_BEGIN (\S+)\n(.*?)^WCETAC_ASSUMPTIONS_END$",
+                assumptions, flags=re.M | re.S):
+            dependencies = sorted(set(re.findall(r"^(\S+)\s*:", body, flags=re.M)) - {"Axioms"})
+            if not dependencies and "Closed under the global context" not in body:
+                raise ValueError("unrecognized assumptions report for " + name)
+            unexpected = set(dependencies) - set(allowed_assumptions["allowed"])
+            if unexpected:
+                raise ValueError("unapproved logical assumptions in " + name + ": " +
+                                 ", ".join(sorted(unexpected)))
+            audited_assumptions[name] = dependencies
+        if set(audited_assumptions) != set(declarations):
+            raise ValueError("incomplete theorem assumptions report")
+        (build / "logical-assumptions.json").write_text(
+            json.dumps(audited_assumptions, indent=2, sort_keys=True) + "\n")
+        imports = {}
+        for source in sources:
+            for line in (build / copied[source].with_suffix(".glob")).read_text().splitlines():
+                fields = line.split()
+                if len(fields) != 5 or not fields[0].startswith("R"):
+                    continue
+                _, module, scope, name, kind = fields
+                if module.startswith("WcetProof.") or kind not in {"thm", "prf", "def", "ax"}:
+                    continue
+                key = ".".join(x for x in (module, scope, name) if x != "<>")
+                # Rocq .glob references through an imported module can omit
+                # that module's scope.  Resolve our vendor's theorem names
+                # against its compiled declarations, retaining the full name.
+                if module.startswith("WcetPolyhedra.") and kind in {"thm", "prf"}:
+                    candidates = [d for d in declarations
+                                  if d.startswith(module + ".") and d.endswith("." + name)]
+                    if key not in declarations and len(candidates) == 1:
+                        key = candidates[0]
+                imports.setdefault(key, {"kind": kind, "used_by": []})
+                if source.stem not in imports[key]["used_by"]:
+                    imports[key]["used_by"].append(source.stem)
+        reuse = json.loads((ROOT / "reuse.json").read_text())
+        libraries = {item["project"]: item for item in reuse["items"]}
+        for name, entry in imports.items():
+            library = ("MathComp" if name.startswith("mathcomp.") else
+                       "Coq-Polyhedra" if name.startswith("WcetPolyhedra.") else
+                       "Rocq and Stdlib")
+            metadata = libraries[library]
+            entry.update(library=library, revision=metadata["revision"],
+                         license=metadata["license"], reuse=metadata["reuse"],
+                         adapter_modules=entry["used_by"])
+        imported_theorems = [name for name, entry in imports.items()
+                             if entry["kind"] in {"thm", "prf"}]
+        import_audit = "Require Import " + " ".join(modules) + ".\n"
+        for name in imported_theorems:
+            import_audit += ('Goal True. idtac "WCETAC_IMPORT_BEGIN ' + name +
+                             '". exact I. Qed.\nCheck ' + name + '.\n'
+                             'Goal True. idtac "WCETAC_IMPORT_END". exact I. Qed.\n')
+        (build / "ImportedTheorems.v").write_text(import_audit)
+        imported_types = run([rocq, "c"] + load_path + ["ImportedTheorems.v"],
+                             cwd=build, log=log, capture=True)
+        (build / "imported-theorems.log").write_text(imported_types)
+        for name, body in re.findall(
+                r"^WCETAC_IMPORT_BEGIN (\S+)\n(.*?)^WCETAC_IMPORT_END$",
+                imported_types, flags=re.M | re.S):
+            imports[name]["type_and_hypotheses"] = body.strip()
+        if any("type_and_hypotheses" not in imports[name] for name in imported_theorems):
+            raise ValueError("incomplete imported theorem inventory")
+        (build / "imported-references.json").write_text(
+            json.dumps(imports, indent=2, sort_keys=True) + "\n")
+        extraction = ROOT / "extraction" / "Extract.v"
+        if extraction.is_file():
+            shutil.copy2(extraction, build / "Extract.v")
+            run([rocq, "c"] + load_path + ["Extract.v"], cwd=build, log=log)
+            shutil.copy2(ROOT / "runtime" / "driver.ml", build / "driver.ml")
+            run(["ocamlfind", "ocamlopt", "-thread", "-package", "zarith,rocq-runtime.kernel", "-linkpkg",
+                 "kernel.mli", "kernel.ml", "driver.ml", "-o", "wcetac-proof-components"],
+                cwd=build, log=log)
+            run([sys.executable, ROOT / "test_runtime.py", build / "wcetac-proof-components"],
+                cwd=build, log=log)
+        manifest = {
+            "rocq": version, "kernel_checked": True,
+            "dependencies": sorted(locked),
+            "dependency_lock_sha256": hashlib.sha256((build / "dependencies.lock").read_bytes()).hexdigest(),
+            "project_theorems": [d for d in declarations if d.startswith("WcetProof.")],
+            "vendor_theorems": [d for d in declarations if d.startswith("WcetPolyhedra.")],
+            "source_sha256": {str(p.relative_to(ROOT)): hashlib.sha256((build / copied[p]).read_bytes()).hexdigest()
+                              for p in sources},
+            "scope": "component proofs; inspect README for instantiated semantic coverage",
+            "assumption_policy_sha256": hashlib.sha256((ROOT / "assumptions.json").read_bytes()).hexdigest(),
+            "tooling_sha256": {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+                               for name in ["build.py", "bootstrap.py", "test_runtime.py", "reuse.json",
+                                            "vendor/coq-polyhedra/provenance.json", "notices/index.json"]},
+            "logical_assumptions": sorted({a for dependencies in audited_assumptions.values()
+                                            for a in dependencies}),
+        }
+        if extraction.is_file():
+            manifest["extraction_sha256"] = {
+                name: hashlib.sha256((build / name).read_bytes()).hexdigest()
+                for name in ["Extract.v", "kernel.ml", "kernel.mli", "driver.ml", "wcetac-proof-components"]
+            }
+        (build / "validation.json").write_text(json.dumps(manifest, indent=2) + "\n")
+        print(f"Kernel checked {len(sources)} modules and audited {len(declarations)} statements.")
+        print(f"Evidence: {build / 'validation.json'}")
+
+
+if __name__ == "__main__":
+    main()

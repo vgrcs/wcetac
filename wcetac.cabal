@@ -29,6 +29,27 @@ extra-source-files: docs/manual.pdf docs/REPRODUCIBILITY.md docs/RECOVERY_RESULT
                     docs/PIPELINE_TRANSFORMER_CONTRACT.md
                     docs/FETCH_TIMING_ARGUMENT.md docs/LR_ABSTRACTION_REASSESSMENT.md
                     docs/LR_COMPOSITION_ARGUMENT.md
+                    docs/CALCULATIONAL_PIPELINE_AUDIT.md
+                    formal/README.md formal/LR_EMBEDDING.md formal/LR_MACHINE_EVENTS.md
+                    formal/LICENSE formal/Makefile
+                    formal/dependencies.lock formal/reuse.json formal/assumptions.json
+                    formal/*.py formal/theories/*.v formal/tests/*.v
+                    formal/extraction/*.v formal/runtime/*.ml formal/notices/*.txt
+                    formal/notices/index.json
+                    formal/vendor/coq-polyhedra/*.v formal/vendor/coq-polyhedra/PORT.md
+                    formal/vendor/coq-polyhedra/LICENSE formal/vendor/coq-polyhedra/COPYRIGHT.yaml
+                    formal/vendor/coq-polyhedra/provenance.json
+                    audit/2026-10-31/formal/*.json
+                    audit/2026-10-31/formal/*.log
+                    audit/2026-11-01/pcc-consumer/*.json
+                    audit/2026-11-01/pcc-consumer/*.log
+                    audit/2026-11-01/lr-embedding/*.json
+                    audit/2026-11-01/lr-embedding/*.log
+                    audit/2026-11-01/lr-machine-events/*.json
+                    audit/2026-11-01/lr-machine-events/*.log
+                    audit/2026-10-30/calculational-pipeline/*.md
+                    audit/2026-10-30/calculational-pipeline/*.json
+                    audit/2026-10-30/calculational-pipeline/*.log
                     audit/2026-10-29/lr-reassessment/*.md
                     audit/2026-10-30/lr-soundness/*.json
                     audit/2026-10-30/lr-soundness/*.log
@@ -117,6 +138,7 @@ library
     Analyzer.LocalCertificate
     Analyzer.CountCertificate
     Analyzer.FlowCertificate
+    Analyzer.FormalKernel
     Analyzer.InvariantDomain
     Analyzer.InvariantState
     Analyzer.OnePass
