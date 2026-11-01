@@ -241,6 +241,58 @@ checkIncrementWitness = do
       -- corresponding retirement increment increases.
     _ -> fail "increment witness requires one result per incoming state"
 
+-- These are two calculated, fixed-service configurations with comparable
+-- must-cache promises. They witness why whole-path timing comparison cannot
+-- be replaced by comparison of the suffix after the preceding retirement.
+-- The first fetch changes from a hit to a miss, while the branch remains a
+-- miss in both runs. At the selection boundary the branch is consequently
+-- at EX in the stronger run and MEM in the weaker one.
+checkControlSuffixWitness :: IO ()
+checkControlSuffixWitness = do
+  writeIORef lrServerOff False
+  writeIORef lrServiceContract defaultLRContract
+  (initial,body) <- fixture
+    ["mov r8, #8", "b target", "mov r9, #99", "mov r10, #99",
+     "target:", "mov r0, #1"]
+  forM_ [False,True] $ \youngerMiss -> do
+    let retained = [2 | not youngerMiss]
+        name = "control suffix witness, younger miss=" ++ show youngerMiss
+        transfer = relationBetween 1 4 [body !! 1]
+        unique label results = case results of
+          [result] -> pure result
+          _ -> fail (name ++ ": " ++ label ++ " requires one outcome")
+        run promises = do
+          prefix <- simulateAlternatives (relation [head body]) [withCache promises initial]
+            >>= unique "ordinary prefix"
+          let before = executionLive prefix
+          completed <- simulateAlternatives transfer [before] >>= unique "control"
+          pure (endpoint before, endpoint (executionLive completed), completed)
+    (strongBefore,strongAfter,strongResult) <- run (0:retained)
+    (weakBefore,weakAfter,weakResult) <- run retained
+    let stages before = [stage slot | (slot,occurrence) <- ownedSlots before,
+                          occurrenceAddress occurrence == 4]
+        prefix before = sort [occurrenceAddress occurrence | (_,occurrence) <- ownedSlots before]
+        beforeClocks = map simtime [strongBefore,weakBefore]
+        afterClocks = map simtime [strongAfter,weakAfter]
+        extra = if youngerMiss then 2 else 0
+    check (name ++ ": selected stages no longer witness the differing suffixes")
+      (stages strongBefore == [EX] && stages weakBefore == [MEM])
+    check (name ++ ": both selection boundaries retain the same issued prefix")
+      (prefix strongBefore == [0,4,8] && prefix weakBefore == [0,4,8] &&
+       all ((==3) . nextIssue) [strongBefore,weakBefore,strongAfter,weakAfter])
+    check (name ++ ": fixed-service boundary clocks changed")
+      (beforeClocks == [6+extra,9+extra] && afterClocks == [8+extra,10+extra])
+    check (name ++ ": total endpoint ordering does not imply suffix ordering")
+      (simtime strongAfter <= simtime weakAfter &&
+       simtime strongAfter-simtime strongBefore == 2 &&
+       simtime weakAfter-simtime weakBefore == 1)
+    check (name ++ ": a prior younger request history was lost during control completion")
+      (busytime strongAfter == busytime strongBefore &&
+       busytime weakAfter == busytime weakBefore)
+    check (name ++ ": each driver returns exactly at its selected retirement")
+      (all ((==1) . length . pipelineSnapshots . executionHistory) [strongResult,weakResult] &&
+       nextpc strongAfter == 16 && nextpc weakAfter == 16)
+
 checkControlReset :: IO ()
 checkControlReset = do
   writeIORef lrServerOff False
@@ -338,8 +390,9 @@ runTimingRecurrenceTests = bracket (readIORef lrServerOff) (writeIORef lrServerO
   bracket (readIORef lrServiceContract) (writeIORef lrServiceContract) $ \_ -> do
   checkRecurrences
   checkIncrementWitness
+  checkControlSuffixWitness
   fractional <- either fail pure (mkLRContract (1 % 3) (2 % 3))
   forM_ [defaultLRContract,fractional] $ \contract -> do
     writeIORef lrServiceContract contract
     checkControlReset
-  putStrLn "Timing recurrence checks passed (ordinary rounds, issued prefixes, fixed-service clocks, control reset and increment witness)."
+  putStrLn "Timing recurrence checks passed (ordinary rounds, issued prefixes, fixed-service clocks, control reset and suffix witnesses)."

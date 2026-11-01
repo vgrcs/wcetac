@@ -22,12 +22,15 @@ discards ownership without undoing earlier fetch effects. The selected join
 and subsequent continuation preserve the complete LR service state. Gated
 rounds rebase Ready/old-Done cache copies to the current cache while preserving
 live snapshot ownership. These facts require no producer-correctness premise.
-The remaining task/resource-mask
-and ISA correspondence must connect reachable execution to the local rules;
-the actual and calculated control-round counts must still be aligned. The
-isolated stage rank 4/3/2/1 is a logical-step bound, not a physical instruction
-cost. Driver/retirement composition assumes coverage after those elapsed
-rounds. Arbitrary serialized pipeline vectors are not implicitly admitted.
+The control-timing theorem now derives the selected phase and total completion
+rounds from the scheduler, then composes cache-derived delay classifications
+with LR service to derive endpoint coverage from entry coverage. Actual and
+calculated suffix lengths can differ and need not be ordered. The isolated
+stage rank 4/3/2/1 counts logical steps, not physical instruction cost.
+The remaining task/resource-mask and ISA correspondence must connect reachable
+execution to the local rules, including the first Haskell selection update
+before flush and the ideal flush-before-drain projection. Compatible finite
+schedules remain premises; arbitrary serialized vectors are not admitted.
 
 This argument connects the coordinated must-cache calculation to a complete
 execution-time bound for the current **phase-independent, blocking service**
@@ -177,6 +180,23 @@ have retired when it is selected, so clearing demand during flush removes
 no outstanding older dependency. Its computed PC becomes available at WB.
 The next segment starts with that completed slot and otherwise Ready slots,
 which has the same issue availability as the initial empty pipeline.
+
+`PipelineControlTiming` makes the timing calculation precise for the ideal
+schedule projection. At a later selection, the branch is at DI, EX or MEM;
+the fetch-ready law excludes FI. Its remaining rank is respectively 3, 2 or 1,
+and adding the completed prefix rounds gives `W_b+1`. An initial branch has
+one issue round followed by rank 3 on a hit or rank 4 on a miss. The selected
+guards do not depend on younger schedule entries. Connecting this projection
+to Haskell still requires the first update-before-flush round and reachable
+task/resource invariants; the stage count alone is not elapsed-time soundness.
+
+The LR composition uses total rounds and the retained common request prefix.
+It does not compare the suffixes separately. For example, weakening the first
+fetch from hit to miss leaves the selected branch at MEM rather than EX when
+its predecessor retires: suffixes take 1 rather than 2 rounds, while total
+completion clocks increase from 8 to 10. Both configurations obey the same
+declared fixed-service model. This is a regression witness, not an assumption
+about all actual LR responses.
 
 Consequently both cache histories contain the same ordered accesses and the
 same resource-synchronization boundaries. This includes fetched instructions

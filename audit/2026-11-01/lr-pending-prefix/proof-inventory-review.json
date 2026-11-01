@@ -1,0 +1,1170 @@
+{
+  "purpose": "Independent current-source completeness review of Rocq proof declaration inventory",
+  "helper_sha256": "f52c4781ee4dcbf3490e941086487966607ea224cbabba7e1fb16c5199ab56f0",
+  "method": "Compared exact-source compiled .glob helper matches against independently identified declaration name byte offsets after nested-comment masking; no repository code imported through bytecode caching. This review is a current-source check, not a general Rocq parser proof.",
+  "scope_notes": [
+    "Includes project theories, regression sources and the pinned vendored Coq-Polyhedra subset.",
+    "General helper limitation: comments between Example keyword and declared name require future robust comment skipping; no such unmatched current declaration exists.",
+    "Kernel checking and Print Assumptions remain authoritative proof validation; this artifact checks declaration inventory completeness only."
+  ],
+  "source_count": 128,
+  "expected_statements": 2494,
+  "detected_statements": 2494,
+  "missing": [],
+  "extra": [],
+  "unmatched_compiled_sources": [],
+  "files": [
+    {
+      "source": "tests/CacheLRUTests.v",
+      "source_sha256": "5cb99d8df561be7c7273842a87d033b1701c27ce533f0da522c1f5d71313fb31",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/CacheLRUTests.glob",
+      "glob_sha256": "bdf575533a9aeb628c6e0784b1352a1db18cbcb63a6b564edd38b7136a6a8003",
+      "expected_proof_statements": 15,
+      "detected_proof_statements": 15,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/CountArrayTests.v",
+      "source_sha256": "9e4a40611b368300baeaa0f9b3fbb3ea7ff0f63688c78f7a52e1d5e471e8a4a9",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/CountArrayTests.glob",
+      "glob_sha256": "a9006ec04ac36e8f34cc4fb66a454e80bc89f55d1c1650b8d4ea1661645b98e5",
+      "expected_proof_statements": 15,
+      "detected_proof_statements": 15,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/CountFlowArrayTests.v",
+      "source_sha256": "95bafde72c21c30a0b2ca39902c8a48b47134a3834947c0593e20cbebafd8200",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/CountFlowArrayTests.glob",
+      "glob_sha256": "96904aad9bbb6d5f3b77a091f2546d8eb2f5ce1b79fa23f293fad670c1606876",
+      "expected_proof_statements": 9,
+      "detected_proof_statements": 9,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/CountFlowTests.v",
+      "source_sha256": "b41b3e71048404ff7469726e4b07f4f3d6ab304b0acb2bd2435844dbd86164f3",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/CountFlowTests.glob",
+      "glob_sha256": "f996131eacddbb89761e5a827ea5e79f60538ed4a4eccdfbf8fe75396d7fc08f",
+      "expected_proof_statements": 17,
+      "detected_proof_statements": 17,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/CountTests.v",
+      "source_sha256": "6df24491d8ff75b03d95e14c592d284598ada329f03f201c41f0b5aae4617d6b",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/CountTests.glob",
+      "glob_sha256": "693f6266e3fbf14e59d6a6ad422d86dbb15aa3b0083efb25db6d9e702be40ea7",
+      "expected_proof_statements": 8,
+      "detected_proof_statements": 8,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/FlowArrayTests.v",
+      "source_sha256": "20acadc2ea56052e5795d00e4705da48371c0b65e01ac946f0c51bf8083b5744",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/FlowArrayTests.glob",
+      "glob_sha256": "bf63ef3ac3fad50f9bbd1c9f45af984ea281977b5f585d23b869881ab5d887ab",
+      "expected_proof_statements": 15,
+      "detected_proof_statements": 15,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/FlowIntegralTests.v",
+      "source_sha256": "19a606f634da5f371a11cc0c49c09af07eca4e3dc704a7b7e8b7b48e86eb993c",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/FlowIntegralTests.glob",
+      "glob_sha256": "6c77448fea8723c91e4f219f77138efacbf83c1e8306f06ac1cb8bd38376b9ce",
+      "expected_proof_statements": 4,
+      "detected_proof_statements": 4,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/FlowTests.v",
+      "source_sha256": "1c9e8c83528848d04c49deac3f90dd15e1fa92bb1b410133ebf7ac682f880283",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/FlowTests.glob",
+      "glob_sha256": "cfb60f2a32600663641a595b0e0d48e5d405c70f488cba8808ba4b4eae1bf59f",
+      "expected_proof_statements": 7,
+      "detected_proof_statements": 7,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/InvariantArrayTests.v",
+      "source_sha256": "3e921e0517a852fa072e1930f6c5cb2bab34620fe7ceca1745da6873a64ec5bc",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/InvariantArrayTests.glob",
+      "glob_sha256": "68e6eed21a3d4691921a94ee72c485ca631132f34f7b3a1952d1ebfaa41a7aa5",
+      "expected_proof_statements": 25,
+      "detected_proof_statements": 25,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/InvariantTests.v",
+      "source_sha256": "67ca26808b70f709be9987f4b9cade7b278d60973cfe4b4f23fc231587f3db8e",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/InvariantTests.glob",
+      "glob_sha256": "9e27c1ac27d7a03ee053ca85e3ab26471f153ca42f1eb214801425619174a7a1",
+      "expected_proof_statements": 21,
+      "detected_proof_statements": 21,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/LRAbstractionTests.v",
+      "source_sha256": "e8140632570b77821ddbb49b8ee8a0c4f492fd3acde5ef72c8941445a4555460",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRAbstractionTests.glob",
+      "glob_sha256": "d218aafae6d71dcc5cfbb7579441abf04db0805a1809ec366d0d4b488bfde1ed",
+      "expected_proof_statements": 6,
+      "detected_proof_statements": 6,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/LRBoundDomainTests.v",
+      "source_sha256": "bb04f2bdd5d237aa4d30ad7b36352de083d73ffd1df270f300e9210da782c38c",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRBoundDomainTests.glob",
+      "glob_sha256": "60c83d091ba869d2a1ad9e8bd99a72718437a01142e5309ab9caca3e4a679bbb",
+      "expected_proof_statements": 20,
+      "detected_proof_statements": 20,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/LRCompletionTests.v",
+      "source_sha256": "9f2267a7f8b60bee1457c760c7f5121d30e9b4d193ab6e3da9031e57a5eb226c",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRCompletionTests.glob",
+      "glob_sha256": "993c7f8c2b1032db21c73102cae94a04859bb46b0c90e61496fa7418df5f781b",
+      "expected_proof_statements": 3,
+      "detected_proof_statements": 3,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/LRControlBoundaryTests.v",
+      "source_sha256": "d8d55d7b784e1ae2ab117e828b2976c08e494e12accedf81b8612cde36428018",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRControlBoundaryTests.glob",
+      "glob_sha256": "184eae6f0e8d695e72fbf322365243b78d54ad6a9a780d6ce3ebf340f6ddb8b1",
+      "expected_proof_statements": 23,
+      "detected_proof_statements": 23,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/LRControlServiceTests.v",
+      "source_sha256": "4be7b24f259624500f710f8e3665afefb43df13131f04b7d0bdec4ed07632fe2",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRControlServiceTests.glob",
+      "glob_sha256": "c50d87fd4916d65fb019d15f8a14b8c77af0cb66c350a62c0f72e9d0666404d4",
+      "expected_proof_statements": 19,
+      "detected_proof_statements": 19,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/LRControlSnapshotsTests.v",
+      "source_sha256": "9d50898744dfcec631a6203630f1ec8bc1bb4a6eaa306fafd5f923eb8ae9d8f9",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRControlSnapshotsTests.glob",
+      "glob_sha256": "7ea046d61b2360912f82f66687fa6efd1bbec3a43e280e824bda122ba658ec96",
+      "expected_proof_statements": 18,
+      "detected_proof_statements": 18,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/LRControlTimingTests.v",
+      "source_sha256": "580e93aec5476133464f5fc53d27587d1e6619c7ce263cbd6b64eada11251223",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRControlTimingTests.glob",
+      "glob_sha256": "bd1b17d0c83f989374736a64ca9400cf149eecef78998644e33b2670ef4b898a",
+      "expected_proof_statements": 14,
+      "detected_proof_statements": 14,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/LRControlWordsTests.v",
+      "source_sha256": "554e13c564601cbae43e06224f15f6d6b882b69f26b08862467826b1a9e2f05c",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRControlWordsTests.glob",
+      "glob_sha256": "fa6a5b7911679c525422d496bb0b2821f5d3fa43e599fe2a2c9f81a058aba60c",
+      "expected_proof_statements": 22,
+      "detected_proof_statements": 22,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/LREvidenceTests.v",
+      "source_sha256": "ba644abf211b1f4da09e506238879eaca1cedc01c3816f8f46e4bfc9ad5a6e7f",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LREvidenceTests.glob",
+      "glob_sha256": "3f5ee1cdc69e2552edf2bba45278a72f0ab5237fe05d08fdae669666f557641b",
+      "expected_proof_statements": 16,
+      "detected_proof_statements": 16,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/LRFetchAlignmentTests.v",
+      "source_sha256": "9efc3e3de21b9e63fe2443a2ec53c942eb95d50d0861b65adaeb3a13b115a775",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRFetchAlignmentTests.glob",
+      "glob_sha256": "4c08fd956dae83ee07df8ee97af4368ca22711430cff9c2a35d5f8709c74e55b",
+      "expected_proof_statements": 9,
+      "detected_proof_statements": 9,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/LRFetchClassificationTests.v",
+      "source_sha256": "47bed857b69e58180c336b865a6588ef8b8d7806a30114181f450acefb0ba09f",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRFetchClassificationTests.glob",
+      "glob_sha256": "0d5f75147ae92f2d0182fe854d16ff7d0742245c4d63ae2e73484f32a8f07937",
+      "expected_proof_statements": 14,
+      "detected_proof_statements": 14,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/LRFetchLRUTests.v",
+      "source_sha256": "be3835f844807b5d31d0635e10cf52f358403274129cc10209ce17ec2b2b8d67",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRFetchLRUTests.glob",
+      "glob_sha256": "19301d2f4665c3d207da9c74f7ccd524f427d1a91569a44971af13da0be75d13",
+      "expected_proof_statements": 13,
+      "detected_proof_statements": 13,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/LRFetchSemanticsTests.v",
+      "source_sha256": "47a609f6ad9356e7f12179079439d3c611b819dbeb4c44dfe312a67f16500ade",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRFetchSemanticsTests.glob",
+      "glob_sha256": "d0a9046e7c97a57c2cbd887bd2d118c20001d35a166d3872d762bd6fe9fdaf10",
+      "expected_proof_statements": 14,
+      "detected_proof_statements": 14,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/LRFetchSnapshotsTests.v",
+      "source_sha256": "2aefadb7b934cc09d44924a142ab57b2f9fe461f1e8f104ad692032004ff54c2",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRFetchSnapshotsTests.glob",
+      "glob_sha256": "5199339bb1f2b020d617ecfb78cb6323905493a999df2fb2c6a8f87638c3b6f0",
+      "expected_proof_statements": 15,
+      "detected_proof_statements": 15,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/LRHistoryEmbeddingTests.v",
+      "source_sha256": "ed14a9adea02b336435693efa5162697f6d5bb6889a60c68775e71315f733a2d",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRHistoryEmbeddingTests.glob",
+      "glob_sha256": "7b1221217b8b6aadb7fa17f16d8e7477fd7dc01b6219f465cfbf6ac82d8707ac",
+      "expected_proof_statements": 13,
+      "detected_proof_statements": 13,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/LRHistoryTests.v",
+      "source_sha256": "f9f04fd9f3b39de3bb8af2e0b48f144c67c94bfddccc5767f0bed17625fd310a",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRHistoryTests.glob",
+      "glob_sha256": "953cecd126584656da231bf529fe113740e7798aba35c7e29688c49ad4ba3ad7",
+      "expected_proof_statements": 7,
+      "detected_proof_statements": 7,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/LRObservedCoverageTests.v",
+      "source_sha256": "2e04c687e89404e920fcfe624d67a653806138b1e4b2c35d9089a1cec0d252eb",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRObservedCoverageTests.glob",
+      "glob_sha256": "d499f5aa5f98b873e356b05cbac2eb02e214eef0ad34409aa929dd591e6c650d",
+      "expected_proof_statements": 6,
+      "detected_proof_statements": 6,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/LRPendingEventsTests.v",
+      "source_sha256": "a3ed4a3de858f651016c4a67cbd56e3d1dbe1bd69877b41a3baf4ff82a00c1ec",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRPendingEventsTests.glob",
+      "glob_sha256": "665266f9708f75f5a8845135050b24647fcd8260feb0dee2780d74a965160c04",
+      "expected_proof_statements": 26,
+      "detected_proof_statements": 26,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/LRPendingOwnershipTests.v",
+      "source_sha256": "19d3fb2f2690276aa129a94b3e405f110efcb692b01e213d4c079fafe0841d1e",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRPendingOwnershipTests.glob",
+      "glob_sha256": "b906c8efabf22bfda941daf1be2b19e112c004e15ba2970743d8a90dd2ba661c",
+      "expected_proof_statements": 24,
+      "detected_proof_statements": 24,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/LRPipelineObservedTests.v",
+      "source_sha256": "102feab0e1a5ca2283dc007f8e3513357b15c06abe1e993f0b00e60ac7ee13cd",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRPipelineObservedTests.glob",
+      "glob_sha256": "b2902719afa4e7e5f0fdb21f3f9ff8e513588f9ab3e8cb53a2b5f58aa7b19a33",
+      "expected_proof_statements": 30,
+      "detected_proof_statements": 30,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/LRPipelineTimingTests.v",
+      "source_sha256": "e3d2a2fb27c3b9ee310f7c4d8cd9a0c3857d3e5c210aec4f8854290185bdf5c8",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRPipelineTimingTests.glob",
+      "glob_sha256": "f707ded8d97bc8ac5cd5a31dc53fe9209845098ce1ed39976579fcaff9f1f042",
+      "expected_proof_statements": 13,
+      "detected_proof_statements": 13,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/LRPrefixProductTests.v",
+      "source_sha256": "0d0b715ba694f74c9c79d07fda9a94734c6bfa5f6f10ef738884f70411aa3c8b",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRPrefixProductTests.glob",
+      "glob_sha256": "7882908eb55c80647dfb467dfa714ddbf1178de914ba812100733d45c869659c",
+      "expected_proof_statements": 22,
+      "detected_proof_statements": 22,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/LRRegression.v",
+      "source_sha256": "a8f3f6e434abd437267c1cdf88faa833f0d9cba67afa05fb500de77f06ea07a9",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRRegression.glob",
+      "glob_sha256": "0891b20b58ec8431b243fbf475c2f7d4b9e81c41200f98923bcee52dad558876",
+      "expected_proof_statements": 9,
+      "detected_proof_statements": 9,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/LRScheduledEmbeddingTests.v",
+      "source_sha256": "d64ddaeb979db0ae4617f325883a201ab32f90c2ec1fb075c3a96a76af8a8049",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRScheduledEmbeddingTests.glob",
+      "glob_sha256": "71c11ed95927ae35ad7970105fdfabea3fee1d610e9a0a46365b4e3a8e3d3224",
+      "expected_proof_statements": 11,
+      "detected_proof_statements": 11,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/LRSemanticsTests.v",
+      "source_sha256": "12b819f91f6e7485ecaee69244c7dde359f068695f58f04228fea5ec4b18f258",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRSemanticsTests.glob",
+      "glob_sha256": "b02f105e4d7020c5ef7b66fb17c32695a2b4561e0c142abf820ffb30b0de999c",
+      "expected_proof_statements": 10,
+      "detected_proof_statements": 10,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/LRStateDomainTests.v",
+      "source_sha256": "1a5a91db19a8ec650c31d8dc882807ddc87078f8d0c3341aee24473c028e7915",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRStateDomainTests.glob",
+      "glob_sha256": "fbd2b4479af773d150dd959eb48873992ade1775615cfc5adc187793366499fd",
+      "expected_proof_statements": 11,
+      "detected_proof_statements": 11,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/MachineGuardsTests.v",
+      "source_sha256": "9a631818666bfb0fd0301d84100bdfbe881c2563a9a2fe95380d29289d2abfb2",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/MachineGuardsTests.glob",
+      "glob_sha256": "45ba24ae8d7d352d7fb8b9e44339532747a9b3086df444473a997eb70bda7724",
+      "expected_proof_statements": 26,
+      "detected_proof_statements": 26,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/MachineInstructionsTests.v",
+      "source_sha256": "fa098e56b6350625a3d76cce6c72d8067c03aa66769ffabe8ecbd625f53b5ad6",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/MachineInstructionsTests.glob",
+      "glob_sha256": "32c77107daf2172a0bdf356571d60ce0baeb2a0720489c9b7ed5b2ed31e20ab4",
+      "expected_proof_statements": 28,
+      "detected_proof_statements": 28,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/MachineOwnershipTests.v",
+      "source_sha256": "55f936dea8390676681e13ef1b6cc2a9c190bb8f39275a77877a19773c00f4e6",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/MachineOwnershipTests.glob",
+      "glob_sha256": "8e319d9973a75b60849dcc454e981fde09939e936462532271c1c9c455d74c5c",
+      "expected_proof_statements": 22,
+      "detected_proof_statements": 22,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/MathCompBridgeTests.v",
+      "source_sha256": "9408e84ac667f3d006bd3a7e46ddf6d7fbc2a235dc3bdc51d59c6e4de382925c",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/MathCompBridgeTests.glob",
+      "glob_sha256": "81aceacdf780a477ee9cdb5008c508f435036c9ceae70f6289e0ed65978a6865",
+      "expected_proof_statements": 8,
+      "detected_proof_statements": 8,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/NetworkTests.v",
+      "source_sha256": "96fcfb00ae464588eb716e989378dd82670c1ad84a5f18048c60d47f3cb2d02e",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/NetworkTests.glob",
+      "glob_sha256": "aaf5fb7e2361ef6cf165533ed2434125c15ae3cc434e04d47dbd5c7983f0c4ce",
+      "expected_proof_statements": 5,
+      "detected_proof_statements": 5,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/NumericalBridgeTests.v",
+      "source_sha256": "3793ac9eff747a6bbe12b5b82a314ec6bfe159afbb573dcd9d4b0c62bc00b5c2",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/NumericalBridgeTests.glob",
+      "glob_sha256": "858d99f034b5901953c0fbea3bb76753db1d07c0e4dc39ca899e32112cf6fcb9",
+      "expected_proof_statements": 8,
+      "detected_proof_statements": 8,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/PipelineControlTasksTests.v",
+      "source_sha256": "1b4a6e782d548fc22bd5e6f019400d10f3cb71b0912a7f7f4e05e8ffebfe1323",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/PipelineControlTasksTests.glob",
+      "glob_sha256": "995ba6a9f87ae6501f2cd1c1540ccfedb6656829ec52e1eaaec33b4db23e15b3",
+      "expected_proof_statements": 31,
+      "detected_proof_statements": 31,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/PipelineControlTimingTests.v",
+      "source_sha256": "fadc4cb14e922a43f195ae1fb8bb4de13122d7ae48b7b85ce04466d4a3be1342",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/PipelineControlTimingTests.glob",
+      "glob_sha256": "5051ecc73bac6df25e280a2f5a04034948eed1eaf0cb70e4ec1ebb598da5e960",
+      "expected_proof_statements": 20,
+      "detected_proof_statements": 20,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/PipelineEmissionPrefixTests.v",
+      "source_sha256": "2616f04f8806a766390d8617b77215a5e028dd68b8e14f2a4f559443a2cff151",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/PipelineEmissionPrefixTests.glob",
+      "glob_sha256": "22105142c05219c254e634d5a8011912e0300f956da2ce0608a65f5543fb1457",
+      "expected_proof_statements": 13,
+      "detected_proof_statements": 13,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/PipelineEmissionTests.v",
+      "source_sha256": "4d8c48b0624bd8a340cfce12877ef7dce467705e7a1aa48409f03a59e21ddedb",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/PipelineEmissionTests.glob",
+      "glob_sha256": "27a0a67d47110b9fa44e8316affd0a36623ab2b7373aa98fd6b298a652c20cc9",
+      "expected_proof_statements": 23,
+      "detected_proof_statements": 23,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/PipelineEventOrderTests.v",
+      "source_sha256": "e060ff1fdba1951e4e92867374f8e5e11fac49935f6cae136731cf171b0f9ed6",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/PipelineEventOrderTests.glob",
+      "glob_sha256": "ac364746ae384384426f26356fd968de99f40d7d503b3b9ef284d0f865c9fb4f",
+      "expected_proof_statements": 11,
+      "detected_proof_statements": 11,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/PipelineObservedTests.v",
+      "source_sha256": "9bf5aedfcd41e298aa8e2d9aa4bae812579a04281cdc31ac3f47474a75fe67f5",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/PipelineObservedTests.glob",
+      "glob_sha256": "6a1720acf1ac967a9b240e1bf70dc06076e56312b00119585ba722396828cf83",
+      "expected_proof_statements": 28,
+      "detected_proof_statements": 28,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/PipelinePrefixTests.v",
+      "source_sha256": "5216dbb98d7544b96f559937a9a2f95f50e01cb60b1766fc7588426f1d4d3b3d",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/PipelinePrefixTests.glob",
+      "glob_sha256": "0879f4d5006960dc94314248ab29a939b7102ca2afbb9f12ec5cf05c6d50c688",
+      "expected_proof_statements": 12,
+      "detected_proof_statements": 12,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/PipelineScheduleTests.v",
+      "source_sha256": "09b8dac613e2cfc2d40a86d520f34c8aa12fcae8e72480f17db359f73de72dab",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/PipelineScheduleTests.glob",
+      "glob_sha256": "afffa9152f8e546342be4414f63a31773800d12961a8b30834a2fc0947989c65",
+      "expected_proof_statements": 14,
+      "detected_proof_statements": 14,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/PipelineSnapshotAdmissionTests.v",
+      "source_sha256": "64c4919b36e9900baa38fb60f4a683ea347559a9bdb68b8403bac5189b51c77e",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/PipelineSnapshotAdmissionTests.glob",
+      "glob_sha256": "850a3cde861cd7dbb6e3a3e06398ef3ab056d168cc52e150bd6593a2b804858d",
+      "expected_proof_statements": 8,
+      "detected_proof_statements": 8,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/RegisterIdentityTests.v",
+      "source_sha256": "57f3f921fb0296e6405193b2b964e49c415256ba5234ff1258543be5ccfdb624",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/RegisterIdentityTests.glob",
+      "glob_sha256": "1ca10f050c3ba13fca20fa4643ead48c1de38ec060d3bbfd2f08a30f47777e87",
+      "expected_proof_statements": 13,
+      "detected_proof_statements": 13,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/Word32Tests.v",
+      "source_sha256": "f5d4619f200b61a1fd96327315d2933f7c29fcc384db651980eeb1646190df39",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/Word32Tests.glob",
+      "glob_sha256": "ae30eef4391baffcb050e169820354046867ef06645832862a1d17877d8ee0ce",
+      "expected_proof_statements": 11,
+      "detected_proof_statements": 11,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/WordBitsTests.v",
+      "source_sha256": "e62f8fae01f265ce7826b94cb17441b7280d94032e9e8ab61f96915d3cfbabc1",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/WordBitsTests.glob",
+      "glob_sha256": "b053a0014e453f851752e612a796b040d3c8b6b7c4b4924523a5323947cdf270",
+      "expected_proof_statements": 10,
+      "detected_proof_statements": 10,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/WordMemoryTests.v",
+      "source_sha256": "bfd32d2f41a051842e34c848e944039af8fb3cb2afb5e95815a3d41069f91491",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/WordMemoryTests.glob",
+      "glob_sha256": "2933f2ce4b807e7a66f1de665c1a0d9949541387974812b8efa1f069db0d3e09",
+      "expected_proof_statements": 8,
+      "detected_proof_statements": 8,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "tests/WordShiftsTests.v",
+      "source_sha256": "da25b786169877b8f6ab5c99bee9cdb7e898f67b47f404c849e3230b6c24a0b3",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/WordShiftsTests.glob",
+      "glob_sha256": "ee36a061b15f10a3635f8b0d97d825624b25535417e9d42badee9a331f6dcb59",
+      "expected_proof_statements": 19,
+      "detected_proof_statements": 19,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/CacheLRU.v",
+      "source_sha256": "27d48180726f8f32c6d423238c0db418508067a06d0a0fed2ec1a71215e865a5",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/CacheLRU.glob",
+      "glob_sha256": "0396391618802bfd87f81f3b388a0dae0e367a54b108e41d65e71ef265072b59",
+      "expected_proof_statements": 38,
+      "detected_proof_statements": 38,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/Certificate.v",
+      "source_sha256": "2223b84bd25143d35d8a5bac259d68f9967843f3c6dbe410d64d6824895f353f",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/Certificate.glob",
+      "glob_sha256": "d17250d88341bb5b7cf5e74dad37d56deba933cc612d9d6b89b5026b25ec0279",
+      "expected_proof_statements": 8,
+      "detected_proof_statements": 8,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/CertificateFlow.v",
+      "source_sha256": "f84754029feccd7b2edbaf773f14281435bb92b54eecbfdbe4df63239a0b5857",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/CertificateFlow.glob",
+      "glob_sha256": "6d3d343d286c2ff2efdab5fe28803c57b236896e1261ed05b638a67f5ccf747b",
+      "expected_proof_statements": 2,
+      "detected_proof_statements": 2,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/Count.v",
+      "source_sha256": "15c03cd6391db1364c19f5a87dc78a29c8c1f629ef1341fc52bbd42eba01cecf",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/Count.glob",
+      "glob_sha256": "f0cdc73c5847f6d6834c76b976933f78ff6eec6833e4cea461b64db820f5bc0c",
+      "expected_proof_statements": 21,
+      "detected_proof_statements": 21,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/CountArray.v",
+      "source_sha256": "c3a57b78b44f2a60429543e8953ffbc7d8c0bc937c69948fa743851b4dd07ab6",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/CountArray.glob",
+      "glob_sha256": "253a997f06cb8b765b052f6f216c9e378cdf6586e4cc4cd66e476aadbac14744",
+      "expected_proof_statements": 46,
+      "detected_proof_statements": 46,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/CountFlow.v",
+      "source_sha256": "a24adc5550338b25edab71fde31de7c3df69485a781dfd7403e1fce26b3ec825",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/CountFlow.glob",
+      "glob_sha256": "ad8a3d8d9e70a9a3faf29e6c49e5cc2c3b77920de6e5556ebe9500427dc47268",
+      "expected_proof_statements": 7,
+      "detected_proof_statements": 7,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/CountFlowArray.v",
+      "source_sha256": "50555d8db459f43836b5565ee5edd6f3d40c557cdeed98ef8f7ab4db47ac97b1",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/CountFlowArray.glob",
+      "glob_sha256": "2cbde3f308f5af2b3b91a48e6eb48e8661e28be0b51d21e48ae966d4039aa16c",
+      "expected_proof_statements": 7,
+      "detected_proof_statements": 7,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/Flow.v",
+      "source_sha256": "d37174b3151780347c066b40ea7f022635ad86ca638dfc19930bb672cefcb5d5",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/Flow.glob",
+      "glob_sha256": "74cbf2012745695a03ca5f65710cf5af9d423e3ab3a006677bd321b6c566ad8b",
+      "expected_proof_statements": 27,
+      "detected_proof_statements": 27,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/FlowArray.v",
+      "source_sha256": "b5077ef07813e130c81aadb285b35dfee38f5e38491c9129cb6e95731b187d29",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/FlowArray.glob",
+      "glob_sha256": "2b4a75d4566ba61c5d9766f7c81a29c319a5d6cb72a5cf2dbd18026839d58cd7",
+      "expected_proof_statements": 29,
+      "detected_proof_statements": 29,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/FlowArrayIntegral.v",
+      "source_sha256": "f387eac5f3a51641dc7efcf97d7b689e2161f99dc7fa888c924a96b9d05d6451",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/FlowArrayIntegral.glob",
+      "glob_sha256": "062240e18e46e215d4789dc57379833b21d32788293841e3bee9ba6126b22fe7",
+      "expected_proof_statements": 2,
+      "detected_proof_statements": 2,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/FlowIntegral.v",
+      "source_sha256": "74c4ce4a33ad6317a8aec5a86986fd893ec5ccaaf0fc8411c4ae03d57dae6b2c",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/FlowIntegral.glob",
+      "glob_sha256": "453e5c7006df84231d60ec765f2c1bff915524f7a3fe5f2ecfbfbb83f56dd436",
+      "expected_proof_statements": 12,
+      "detected_proof_statements": 12,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/Invariant.v",
+      "source_sha256": "10a276e0834378d47da275e7c73bdaf785abc3ac43ade7aedf3a60df92ee4946",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/Invariant.glob",
+      "glob_sha256": "5f6caba248e41a874a8ff2cfaf7aeac7bf418b0d52ccbd5bc81e8d58d19f3da5",
+      "expected_proof_statements": 26,
+      "detected_proof_statements": 26,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/InvariantArray.v",
+      "source_sha256": "beb585734fcfa4cdc36df6d4cfea5342158eb493cc24078a7f9031866d2fa104",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/InvariantArray.glob",
+      "glob_sha256": "979679c7732295a7698ebacf9e0464e6268fa2da6c5da916114ac1eb5677862d",
+      "expected_proof_statements": 23,
+      "detected_proof_statements": 23,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRAbstraction.v",
+      "source_sha256": "e15bff558dadce3a9d5ab54dd7a5cb97028ad354dbc272bda23865dcc3022f68",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRAbstraction.glob",
+      "glob_sha256": "ee788dd0798ec8e58ebab66e5108df33526ed3c436758805bb7268851070140b",
+      "expected_proof_statements": 21,
+      "detected_proof_statements": 21,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRArithmetic.v",
+      "source_sha256": "da1200c57ae9804eb2a651481cd35b46b2dbbb014d694f515e8dfa0859a9ecaf",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRArithmetic.glob",
+      "glob_sha256": "e0de3f522d958049c78a71bca0498c01cd875485d561f659f2ac1925675e1c83",
+      "expected_proof_statements": 13,
+      "detected_proof_statements": 13,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRBoundDomain.v",
+      "source_sha256": "af00d95077ab18a887167a1f07f8895547e4f91824d5626e46d67d1290b78b84",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRBoundDomain.glob",
+      "glob_sha256": "23af24799719f5c8613753a1eae095a1cfea9298fc9441fe714893c935a78485",
+      "expected_proof_statements": 48,
+      "detected_proof_statements": 48,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRCache.v",
+      "source_sha256": "1865000b3b6ee25464f588199c0c122ab9bdea07d079e76e9444b24fd454958f",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRCache.glob",
+      "glob_sha256": "af4e36c80f4bf8a0036f9653c4fc4b15e49122dd6128ce65dce4df39b865df25",
+      "expected_proof_statements": 2,
+      "detected_proof_statements": 2,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRClock.v",
+      "source_sha256": "b2f683ecde3971ab4e70cf4fd64f9aadd41289bfd1fb40a923427a2caafe9f6e",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRClock.glob",
+      "glob_sha256": "e4e80eab989dd8d638417025685478990138b2f08202bec3396fba68057c6f8c",
+      "expected_proof_statements": 12,
+      "detected_proof_statements": 12,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRCompletion.v",
+      "source_sha256": "7f77b84e3f5dc05696ba6d9ebd7b77160300c1d42f01f24d3ee99c9d5802c381",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRCompletion.glob",
+      "glob_sha256": "524d90507830becb1c3084dca2803892b06c90b0cc2c8ee905dc89881ed4d4e8",
+      "expected_proof_statements": 4,
+      "detected_proof_statements": 4,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRControlBoundary.v",
+      "source_sha256": "4c65fb2aa3bd3856b6e4336b5fd024903f0807c008c67641692ba53358b33741",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRControlBoundary.glob",
+      "glob_sha256": "e33389979dd1955c2b2c31a090b086556d74fe73f4d81c24f710c24f67f06a04",
+      "expected_proof_statements": 13,
+      "detected_proof_statements": 13,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRControlSnapshots.v",
+      "source_sha256": "4fdb3220e954bf737281078e567ee2bac539b8477c8776ae414764c61a034ad3",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRControlSnapshots.glob",
+      "glob_sha256": "82d0b3b2e79d8d8d88e37feb010d803c832897adc5139c8236a5962178d98ec2",
+      "expected_proof_statements": 20,
+      "detected_proof_statements": 20,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRControlTiming.v",
+      "source_sha256": "07032af3b598e00c28a3c95dac77ede13c2e6626314f290576e649cdd653b3d6",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRControlTiming.glob",
+      "glob_sha256": "ef194f2e059ade01b075a65207782085dc8e019ad01aedfeec2bb47e5a434c61",
+      "expected_proof_statements": 4,
+      "detected_proof_statements": 4,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRControlWords.v",
+      "source_sha256": "090382a64718168adf812d6a92fdbdfe512ba2070cc85222a9a9e1c7eb6f07d2",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRControlWords.glob",
+      "glob_sha256": "278535e681c46fdbe85e6bcff52c20d09794d9d5c721d16dc2a933eeea212ff7",
+      "expected_proof_statements": 18,
+      "detected_proof_statements": 18,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LREvidence.v",
+      "source_sha256": "1b1a31666a071fc57b9bfe4b32da8b4746c536e23895d2b8320ee4e91f7a877b",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LREvidence.glob",
+      "glob_sha256": "1c2f4fc92c5a3643b25da4f5e814f77842878258c7600658065f2304501a037b",
+      "expected_proof_statements": 15,
+      "detected_proof_statements": 15,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRFetchAlignment.v",
+      "source_sha256": "22e95444d61c73d0c0a6d0509e2eb23a0f155ef7e72402e2e19fd040d9b95ce4",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRFetchAlignment.glob",
+      "glob_sha256": "3c1611adf7a9ac0960138f659d4d6842087fc4fe7e0adb1d64228620820fc816",
+      "expected_proof_statements": 16,
+      "detected_proof_statements": 16,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRFetchClassification.v",
+      "source_sha256": "61b4d45b012c9bcaaba6479f507f6d4322caa62f4a154f53cef15c1e1704c401",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRFetchClassification.glob",
+      "glob_sha256": "fcd90a48ee55d656edd5218d71698c09bb2c1ececf0f23dfeb511ffeaa1701d7",
+      "expected_proof_statements": 12,
+      "detected_proof_statements": 12,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRFetchLRU.v",
+      "source_sha256": "7b3369367ebbbec7ea49f1780cfa4d0cd08007317887e442671c27950523c5b1",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRFetchLRU.glob",
+      "glob_sha256": "af8419373570bf856fba2c5cc8aed4633ba19f702cb5f74a63adbd94e38009f6",
+      "expected_proof_statements": 13,
+      "detected_proof_statements": 13,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRFetchSemantics.v",
+      "source_sha256": "60220432e4836f4041f446238c443873a7538251fea8dec1f1afba3bf2951234",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRFetchSemantics.glob",
+      "glob_sha256": "68999d9625339bc468b85a8348f1d2ddee70496d30bcf09a110c8b81a6545a6a",
+      "expected_proof_statements": 12,
+      "detected_proof_statements": 12,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRFetchSnapshots.v",
+      "source_sha256": "a5518f1ce51850e5105227f3148007f18d4ed27608f728e8879c2722d9d8f5f1",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRFetchSnapshots.glob",
+      "glob_sha256": "d7a5574fd299c4788dbae17df6c95fa0d9ac8a48cc80656a2a37e38646f70530",
+      "expected_proof_statements": 11,
+      "detected_proof_statements": 11,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRHistory.v",
+      "source_sha256": "e50e4e423ad665fb743f4c6c6c4b0f1749336cfd677632ca8f5f1e344b7cf24f",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRHistory.glob",
+      "glob_sha256": "c17061e3741e7986fa623e94efe185f1e2372e94358148d4e13f20cd9202bd18",
+      "expected_proof_statements": 58,
+      "detected_proof_statements": 58,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRHistoryEmbedding.v",
+      "source_sha256": "13e8dc03f1f99196e71d44f143886878bad69430e6f8e165e90c5f3dac16b376",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRHistoryEmbedding.glob",
+      "glob_sha256": "e9e2a1d5da85c109147693bba946c494951ad14e519422be993872b88e807ade",
+      "expected_proof_statements": 6,
+      "detected_proof_statements": 6,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRObservedCoverage.v",
+      "source_sha256": "c845d44db2522135ddfbecf81c8311f3bd03f3188d6e89ce0bfc48aec45aeb0c",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRObservedCoverage.glob",
+      "glob_sha256": "ecc26b8794cfa259b0777d145e907f059606a798948b10b3d0ead92fcc76a8d9",
+      "expected_proof_statements": 11,
+      "detected_proof_statements": 11,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRPendingEvents.v",
+      "source_sha256": "ee5f377422ca3dc70538e27dfd00a71138e3f5fe11224932bd706216a0a33abd",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRPendingEvents.glob",
+      "glob_sha256": "59530deaf904e175203a347dce91989356d911edb291c4e591edfff8bcb3efe9",
+      "expected_proof_statements": 22,
+      "detected_proof_statements": 22,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRPendingOwnership.v",
+      "source_sha256": "0cc37735c958edfc616010d2d2ec82d8e4d4dceda6563b5e4342280f436e90ff",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRPendingOwnership.glob",
+      "glob_sha256": "ebb8e27ab9a5c48e3705301757eca20a213be64dc2ab61815dd194bd712514a2",
+      "expected_proof_statements": 32,
+      "detected_proof_statements": 32,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRPipelineObserved.v",
+      "source_sha256": "e746644b66339c58efeb3aaf13b078d6eca24cee23fe1a3a33d84a6da40e9dff",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRPipelineObserved.glob",
+      "glob_sha256": "ad33368d0cfc7651f508604d23052c1a7b06c5eed6c722deee4b50945c96ee46",
+      "expected_proof_statements": 8,
+      "detected_proof_statements": 8,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRPipelineTiming.v",
+      "source_sha256": "7f90bfcaadc1b58baedeb1a772eea726fafaee94ccf988c66bf864da84ef8bd2",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRPipelineTiming.glob",
+      "glob_sha256": "c02b05c85c9076bc7a0e3c84b6a9af4f9ff008e54cc58c11cecf4a37d9cb24ab",
+      "expected_proof_statements": 13,
+      "detected_proof_statements": 13,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRPrefixProduct.v",
+      "source_sha256": "96cfc810614526b93bd10b413575312ecb1653e2cf96480192ebc2d4c095a035",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRPrefixProduct.glob",
+      "glob_sha256": "36e4782e350e08e179e1e7520b98f005ff7c01dc6be0cdc5d5011d27b0e1ea67",
+      "expected_proof_statements": 21,
+      "detected_proof_statements": 21,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRRepresentation.v",
+      "source_sha256": "7b251d9c1a73217b81274cd2545828a6edbf4703d27b33234c69249a4c69347e",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRRepresentation.glob",
+      "glob_sha256": "c7d1aa261622f8c54f53424184616a65dcc644e51bde77fa351e7eb5c9214d9f",
+      "expected_proof_statements": 5,
+      "detected_proof_statements": 5,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRScheduledEmbedding.v",
+      "source_sha256": "1d4b61618fb5d3f29ecabc0d6b9e8b9d8f2ea31b4d9db2c473d3bd97729e4262",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRScheduledEmbedding.glob",
+      "glob_sha256": "054a4e6f6b730207d06bc896989a42ab87418ffcb8672ede22105f61438eab5a",
+      "expected_proof_statements": 12,
+      "detected_proof_statements": 12,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRSemantics.v",
+      "source_sha256": "e5dc8c3d0e771068caac0faefbe290c90208bdec19feacae695255d1a2be9d8b",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRSemantics.glob",
+      "glob_sha256": "061b56225d1b31047e06cb6a70ed5e61a31887ca79949e23bc07abd8e7e6fcd3",
+      "expected_proof_statements": 10,
+      "detected_proof_statements": 10,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRService.v",
+      "source_sha256": "86461074691bf39302dbd7ce4b345063c17dbe6e5e65e52a6c55e97d4ddf73c3",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRService.glob",
+      "glob_sha256": "24be7c6388816a03bd18f8ae15f3789742b7100dfd7c03ce185b2336c95838d7",
+      "expected_proof_statements": 7,
+      "detected_proof_statements": 7,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/LRStateDomain.v",
+      "source_sha256": "6a69d09c9c9568599df594490cd266011f68cf7e63d82ea83d530b3c1103807a",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/LRStateDomain.glob",
+      "glob_sha256": "fc0e8f18fa72c827e7e6b476b3cad4848894ee3643c8a2ea8876a5d4a31ff294",
+      "expected_proof_statements": 29,
+      "detected_proof_statements": 29,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/MachineGuards.v",
+      "source_sha256": "9005cac59b15534f4a313c136ef464859a2be73807a88eab82e68166f5ce9efe",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/MachineGuards.glob",
+      "glob_sha256": "941eae36e61468affa0e3547f67d74a55101dd76e73476e437e09003ce47e37f",
+      "expected_proof_statements": 31,
+      "detected_proof_statements": 31,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/MachineInstructions.v",
+      "source_sha256": "e9298069d2109d844a6df177b0c37eedf4f3949674337cf9b7142c4341c45c26",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/MachineInstructions.glob",
+      "glob_sha256": "f3e1c82eb031d7e8c3de9d4939aaa82a8a71adab291d2ea2982ce243acf7cf9d",
+      "expected_proof_statements": 18,
+      "detected_proof_statements": 18,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/MachineOwnership.v",
+      "source_sha256": "dfec98368826c8db97f36767f2de06cd7e543a735cf204decb2c7935e6555d44",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/MachineOwnership.glob",
+      "glob_sha256": "987fa59ecc834834a111d83da65eeb3c0cb7b42b89835b255bf63369aa8814ac",
+      "expected_proof_statements": 41,
+      "detected_proof_statements": 41,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/MathCompBridge.v",
+      "source_sha256": "58ec236a5158861e127546a225b96b96ec5a52a8b5d8f51381824907995c64fe",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/MathCompBridge.glob",
+      "glob_sha256": "07e9e17ef99ec7b4dbb1782458dadc739d220b9cbf8b5d5c72c09ddd072186d3",
+      "expected_proof_statements": 50,
+      "detected_proof_statements": 50,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/NetworkFlowIntegral.v",
+      "source_sha256": "0291ab37cf27107d6b7c6b7006e03256ccaf412f289d96aa94ab8783d8202a48",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/NetworkFlowIntegral.glob",
+      "glob_sha256": "12089a5e1cf045400621f93f582e5a4f4d3ab10fb0e6c20ef0e0a8950dae531e",
+      "expected_proof_statements": 5,
+      "detected_proof_statements": 5,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/NetworkIntegral.v",
+      "source_sha256": "4352e17e4be5f8034ab63a491cac8a5bedb2f638e1dbd613591f1c5456706bcf",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/NetworkIntegral.glob",
+      "glob_sha256": "dcbc7ac620dc74814b9cdb9829d2ac76f5a6403c6fd3144d490da9ba961f4d2e",
+      "expected_proof_statements": 5,
+      "detected_proof_statements": 5,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/NetworkOptimal.v",
+      "source_sha256": "49f094255f2a79d63548437c05198fa82cb165f0dc586c9d7708eb1a646fc28b",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/NetworkOptimal.glob",
+      "glob_sha256": "c22e16f7266dcc0976a4da60d433ae02d4ef4546f3c83cccb6c34eaf85252959",
+      "expected_proof_statements": 2,
+      "detected_proof_statements": 2,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/NetworkTU.v",
+      "source_sha256": "b42165731a67f4366abb06c2d7538f834c96d49ec53e56963b803b566dd623f5",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/NetworkTU.glob",
+      "glob_sha256": "6e12f9f33bea4d2e9b5dfdb644e2c7fc9eac2ad853a775bfa9f9fe94feabfdbd",
+      "expected_proof_statements": 19,
+      "detected_proof_statements": 19,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/NumericalBridge.v",
+      "source_sha256": "11c1701c79800497c820f84fab574134d4e73f0cc70c371a897c8d8a186d680d",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/NumericalBridge.glob",
+      "glob_sha256": "7e5425bd89d8e1d92c3e18844bdecf854eb8c02f3ba9a6c3fd7dcd734943075e",
+      "expected_proof_statements": 23,
+      "detected_proof_statements": 23,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/PipelineControlTasks.v",
+      "source_sha256": "61d79d596f966b0d179d7f61849f8e9a4922ca3375f6bceddb491e1a7bfba433",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/PipelineControlTasks.glob",
+      "glob_sha256": "bda708a0f72d264bf9613cc3c73fb1cbe3637b824ac9c23219c72c3b6f273e51",
+      "expected_proof_statements": 54,
+      "detected_proof_statements": 54,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/PipelineControlTiming.v",
+      "source_sha256": "5216b39ea219e4dce0a1652e69cfe4bd6a16b6032fe1a5e6529a7cb8dc1dc2b3",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/PipelineControlTiming.glob",
+      "glob_sha256": "69ef8a90e4b088a8c3ecf638774f8a9d2774800e0de4ce93bffb9a24eb6f853e",
+      "expected_proof_statements": 12,
+      "detected_proof_statements": 12,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/PipelineEmission.v",
+      "source_sha256": "20d7cb143ba3585a74dc7595a79a9adfb6749dc6e90e6c58f914efc531533a41",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/PipelineEmission.glob",
+      "glob_sha256": "f808a1844b52a38245d0ccae02f56478c3b14983e26f387f154b26c843f34861",
+      "expected_proof_statements": 32,
+      "detected_proof_statements": 32,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/PipelineEmissionPrefix.v",
+      "source_sha256": "71dedb02f1df3cfe1ea7d21228ae985ca31e35b47aea65558e2e3bd5c55e4750",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/PipelineEmissionPrefix.glob",
+      "glob_sha256": "4c14fbbdcf6922d17cb20b6e4c39799bcfa28452396e9530d939fc35235207c3",
+      "expected_proof_statements": 9,
+      "detected_proof_statements": 9,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/PipelineEventOrder.v",
+      "source_sha256": "bb5da0880b2df452f6664d42664a2bea9d3633c22b597bc4c3e1f204ef7c768f",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/PipelineEventOrder.glob",
+      "glob_sha256": "2d9843b4d1df9d2e2c3de2e4927652444695f43b8108a1b75a5b7fe75e9e29ce",
+      "expected_proof_statements": 21,
+      "detected_proof_statements": 21,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/PipelineObserved.v",
+      "source_sha256": "c89b292ecd353f04cc2651bf74d564bfb580ee8158e854d54760438d7e6fe66e",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/PipelineObserved.glob",
+      "glob_sha256": "563655f8351882c762e209fa56045186e2ce81e189830fe448c551eca1c4411f",
+      "expected_proof_statements": 58,
+      "detected_proof_statements": 58,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/PipelinePrefix.v",
+      "source_sha256": "6fbd4f2157d27e283b3b78d134aa691956ce29e1d00e3582da58f819c5fc46e2",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/PipelinePrefix.glob",
+      "glob_sha256": "4c73f753f58e6cbe3ffb1e7a1193db88e47d82dc69d259ae87e67ae93d39a303",
+      "expected_proof_statements": 21,
+      "detected_proof_statements": 21,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/PipelineSchedule.v",
+      "source_sha256": "cc5af0c1331fd19373ab5f9910e02514b2c35889833b8320d366cc554068fb26",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/PipelineSchedule.glob",
+      "glob_sha256": "fb69eb0aaa7e22acf46fe599ae44224b4717ae985536ea6f4e7c11ab8928d1ca",
+      "expected_proof_statements": 37,
+      "detected_proof_statements": 37,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/PipelineSnapshotAdmission.v",
+      "source_sha256": "db3808ae4518806e9ab664deaf8e9c79833ba0078e0fabf7e5742d5a02366494",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/PipelineSnapshotAdmission.glob",
+      "glob_sha256": "25290c1e103bea94fc3c579c0d79585b95d826fcf4fb5e704c5c5e40a38dc8d8",
+      "expected_proof_statements": 7,
+      "detected_proof_statements": 7,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/RegisterIdentity.v",
+      "source_sha256": "505fe9b30d0a5163072f657d36ac8785ecb2a1cbcc802268e95e2c19cbdd6ac8",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/RegisterIdentity.glob",
+      "glob_sha256": "38c1db7574924259f954c03404a73e09d723ffed5dc387a363440026707f570b",
+      "expected_proof_statements": 33,
+      "detected_proof_statements": 33,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/Wire.v",
+      "source_sha256": "e96f1ae324a29e723878d8a22427e434c454fd532c4ba8d500032c5ad2f7af12",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/Wire.glob",
+      "glob_sha256": "e7984eb0ddcb5b40a94970f512579d7c9e223211e2dc574d23b43934fcf4017c",
+      "expected_proof_statements": 14,
+      "detected_proof_statements": 14,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/Word32.v",
+      "source_sha256": "70d40d46217dda473d1b162ebffc3f4b0780f6f3d506e1ecaa7d7084a78bf592",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/Word32.glob",
+      "glob_sha256": "75677f6c607555839c83426822e54cdaf9d15e53e2ca7ba00613f55633d12246",
+      "expected_proof_statements": 21,
+      "detected_proof_statements": 21,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/WordBits.v",
+      "source_sha256": "c38887ddd1ebaa826adc57edf73155b0fd9eb92dce94e15f9bcbd2efd99d0873",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/WordBits.glob",
+      "glob_sha256": "7ea5a31fe9692318deebe5948bb36a167c0f32142cfc85ac39803fea2de805e1",
+      "expected_proof_statements": 38,
+      "detected_proof_statements": 38,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/WordMemory.v",
+      "source_sha256": "c36a6d3724a31f58e9e6adb2f1428995ef86115b1edf7f179dd425839a709e47",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/WordMemory.glob",
+      "glob_sha256": "d78c691ad318cb8e35759c354474f5b8ae54523a4296635cf08000b2e300dfb3",
+      "expected_proof_statements": 12,
+      "detected_proof_statements": 12,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "theories/WordShifts.v",
+      "source_sha256": "f0e0ac8f346ef28bd8cb30030966998822421f192b4c74ee4e36986ea962f0f9",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/WordShifts.glob",
+      "glob_sha256": "afda90e9a10b07530e19b394e22579b4ae91ab33df3c73163e9968dfbe016d46",
+      "expected_proof_statements": 16,
+      "detected_proof_statements": 16,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "vendor/coq-polyhedra/extra_matrix.v",
+      "source_sha256": "cda24d42bbcc0e02d161da278280e7d9a083d9e6504657d216d36f74bfbe8a5c",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/polyhedra/extra_matrix.glob",
+      "glob_sha256": "f6b5c891c88fb9058859ac096fcf6fd9a917966f8dcfd93883cdc99a9eb28a9d",
+      "expected_proof_statements": 55,
+      "detected_proof_statements": 55,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "vendor/coq-polyhedra/extra_misc.v",
+      "source_sha256": "c0ed0ffc23bf068daf42dc329315b74fa318a3b92666e5f3c99d4f8a0b448263",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/polyhedra/extra_misc.glob",
+      "glob_sha256": "93d5bf42476bd8119ac7b1f5adee4d52f96bdf83972ad5833cddb1701a8a5395",
+      "expected_proof_statements": 3,
+      "detected_proof_statements": 3,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "vendor/coq-polyhedra/inner_product.v",
+      "source_sha256": "025528fdf2f8e891b476fa7d53e300715ecf4c07a2bc9d76fcf998ad0eb40fe5",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/polyhedra/inner_product.glob",
+      "glob_sha256": "d5990017c29f2e8e5907b11b0c49b72f698a03336f38d1ca3f5796ff2b306d22",
+      "expected_proof_statements": 30,
+      "detected_proof_statements": 30,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "vendor/coq-polyhedra/row_submx.v",
+      "source_sha256": "85664b8a20ccc912fb6ef5b8dcb2a7802fad8c6f1729e325907b49f1565bf498",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/polyhedra/row_submx.glob",
+      "glob_sha256": "b6f3f8f7d40de256e1ae65294207d66d4b58332f1e22f826136e94ea5dcc5108",
+      "expected_proof_statements": 48,
+      "detected_proof_statements": 48,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "vendor/coq-polyhedra/simplex.v",
+      "source_sha256": "cd176040f04413da52ec8d08a1d08c4e196fb0a96a3e410a3782c3b042306dfe",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/polyhedra/simplex.glob",
+      "glob_sha256": "b2de79d0595c6090d25da12b9bd6de335f929c8171b364ba3ec13cf98ea129bf",
+      "expected_proof_statements": 133,
+      "detected_proof_statements": 133,
+      "matched_by_declaration_byte_offset": true
+    },
+    {
+      "source": "vendor/coq-polyhedra/vector_order.v",
+      "source_sha256": "04c290a55b46cbf5a60265856e41cbff9a5ad4019d7981349faf3aeb36f7193d",
+      "glob_file": "/tmp/wcetac-formal-pending-prefix-build/polyhedra/vector_order.glob",
+      "glob_sha256": "06f7ff1ff0ab9e43e578876014c3d55084fca118a9a163f339b7f64baf089be5",
+      "expected_proof_statements": 88,
+      "detected_proof_statements": 88,
+      "matched_by_declaration_byte_offset": true
+    }
+  ]
+}

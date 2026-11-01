@@ -208,9 +208,18 @@ For a control segment the already established fetch gate admits no new fetch
 after selection of the in-flight control occurrence. The fixed issued prefix
 ends at the same point in both histories, including accesses by younger tasks
 that are subsequently flushed. The control instruction retains the same
-decode/WB recurrence; flushing the younger slots changes neither its issued
-service history nor its completion. The next segment begins with the declared
-empty-slot availability and checked destination.
+decode/WB recurrence; younger tasks cannot add a predecessor to its logical
+stage guards. Previously issued service history is retained. The next segment
+begins with the declared empty-slot availability and checked destination.
+
+The control-timing mechanization derives its phase at selection. For `b > 0`
+it is DI, EX or MEM, with remaining ranks 3, 2 or 1; for `b = 0` one initial
+fetch leaves rank 3 or 4 according to the cache classification. Prefix rounds
+plus that rank equal `W_b+1`. The actual and calculated suffix counts need
+not be ordered: whole-segment timing is the comparison used here. A Haskell
+witness has boundary clocks 6/9 and final clocks 8/10, giving suffixes 2/1.
+Both configurations use the same fixed-service contract; the LR proof itself
+still permits actual individual responses longer than its calculated increment.
 
 Carry `U` and the actual LR envelope through this boundary. They are not reset
 to the actual endpoint time: the envelope can still be larger than that time.
@@ -331,12 +340,27 @@ and does not assign an instruction cost.
 join, derive table/slot agreement after flush, and retain the entire concrete
 LR service state. The continuation theorem starts from that retained history.
 The driver/retirement theorem requires clock/envelope coverage at the end of
-the counted control rounds; it does not infer it from the stage rank. The LRU
-corollaries discharge the generic cache laws. Reachable ordinary task/resource
-invariants, actual stage/ISA correspondence and alignment of different
-actual/calculated gated round counts remain open. This semantic work requires
-no proof of producer search or optimization and makes no whole-control timing
-claim.
+the counted control rounds; it does not infer it from the stage rank.
+`PipelineControlTiming` now derives the selected phase and the total round
+count from the ordinary scheduler. `LRControlWords` preserves the common
+resource word through the ordinary prefix, explicitly discards younger
+snapshot ownership, and computes selected synchronization. Its admission
+lemmas derive successful expansion from local prefix emission.
+`LRControlTiming.lr_control_timing_sound` then derives endpoint coverage from
+entry coverage, LR service and each schedule's cache-derived classifications.
+The LRU corollary discharges the generic cache laws and outward rounding.
+No end-of-control coverage premise or ordering of suffix lengths is needed.
+
+This is a finite control-timing theorem for the ideal scheduler/flush
+projection. Compatible finite ordinary extensions, prefix observations and
+cache-derived classifications remain explicit premises. Reachable ordinary
+task/resource invariants, actual stage/ISA correspondence, cache-consistent
+schedule existence and the first Haskell selection update before flush remain
+open. Pending-service completion and the precise paper maximal-busy-period
+connection also remain separate. This semantic work requires no proof of
+producer search or optimization. The
+[control-timing audit](../audit/2026-11-01/lr-control-timing/status.json) records
+the checked development without promoting the executable consumer.
 
 Model v21 maps this argument to the following interfaces:
 

@@ -1,0 +1,110 @@
+{
+  "scope": "Pending LR departure proofs, causal calculated prefixes, structural frame normalization, numeric instructions and signed backward guards; NOT the fully instantiated machine consumer",
+  "baseline": "Validated 114-module lr-control-timing development; preserved unchanged semantic regressions",
+  "new_modules": [
+    "MachineOwnership",
+    "PipelineObserved",
+    "LRPrefixProduct",
+    "LRPendingEvents",
+    "LRPendingOwnership",
+    "MachineInstructions",
+    "MachineGuards"
+  ],
+  "new_test_modules": [
+    "MachineOwnershipTests",
+    "PipelineObservedTests",
+    "LRPrefixProductTests",
+    "LRPendingEventsTests",
+    "LRPendingOwnershipTests",
+    "MachineInstructionsTests",
+    "MachineGuardsTests"
+  ],
+  "key_theorems": [
+    "WcetProof.MachineOwnership.frame_admitted_spec",
+    "WcetProof.MachineOwnership.normalize_frame_wf",
+    "WcetProof.MachineOwnership.snapshot_owners_unique",
+    "WcetProof.MachineOwnership.flush_frame_history",
+    "WcetProof.PipelineObserved.observed_step_wf",
+    "WcetProof.PipelineObserved.observed_run_tail_pending",
+    "WcetProof.PipelineObserved.observed_younger_ready_oldest_ready",
+    "WcetProof.PipelineObserved.observed_partial_guard_is_schedule_guard",
+    "WcetProof.LRPrefixProduct.lr_prefix_product_run_fresh_with_pending",
+    "WcetProof.LRPrefixProduct.lr_prefix_run_accounting",
+    "WcetProof.LRPendingEvents.lr_event_fifo_prefix_completion",
+    "WcetProof.LRPendingEvents.lr_event_pending_departure_witness",
+    "WcetProof.LRPendingOwnership.lr_pending_partition_history_image",
+    "WcetProof.LRPendingOwnership.lr_pending_catalogue_extension",
+    "WcetProof.LRPendingOwnership.lr_pending_computed_owner_completion",
+    "WcetProof.MachineInstructions.machine_numeric_instruction_contains",
+    "WcetProof.MachineInstructions.machine_numeric_instruction_frame",
+    "WcetProof.MachineGuards.guard_source_lt_is_calculated",
+    "WcetProof.MachineGuards.guard_execute_signed_contains",
+    "WcetProof.MachineGuards.guard_execute_signed_infeasible",
+    "WcetProof.MachineGuards.guard_complementary_routes_cover"
+  ],
+  "derived": [
+    "Departure events are separate from requests; FIFO and positive sizes turn completed-owner service into an actual departure witness by the pending LR deadline",
+    "Arrival-only partitioning derives owner IDs/base, preserves prior labels under extension, and agrees with legacy partitioning for every finish-field assignment",
+    "Finite observed issue/decode/retire prefixes require no hypothetical completion for younger work; guards consult only past observations",
+    "Calculated cache product derives each current must-hit label and successful issue-before-retirement snapshot expansion from exact live support",
+    "Pending decoded tails remain nonoverdue on generated prefixes; this property is separate from count-only admission",
+    "Three-slot frame admission is exactly structural frame_wf, without reachability or producer-origin premises",
+    "Flush, rank compression over live IDs, and common-clock translation preserve paired snapshot ownership, reservations and pending/elapsed differences in that frame",
+    "Numeric instruction containment separates buffered reads from explicit writes to current registers; implicit successor-PC retirement remains separate",
+    "Signed comparisons use backward interval projections with checked infeasibility, sparse-map joins, alias handling, write invalidation and complementary routing"
+  ],
+  "semantic_premises": [
+    "Independent pending-service guarantee while requests remain pending, nonnegative latency, positive service rate and request sizes",
+    "Finite immutable request catalogue; coherent causal departure prefixes, FIFO and machine catalogue coverage remain explicit model/adapter obligations",
+    "Structural image/effect functions must be connected to independently decoded program instructions",
+    "Calculated prefix resources and cache operations are semantic inputs; actual task/ISA realization and actual/calculated timing comparison remain separate",
+    "Numeric register concretization is an interval projection; complete tags, guards, memory, mandatory PC bookkeeping and source CFG semantics are not established by it"
+  ],
+  "remaining": [
+    "One executable supported-machine transition interface including architecture, three slots, caches, LR events and exact update/publication/flush/commit/observation order",
+    "All-round machine_wf preservation and coordinated normalization of external selected IDs, histories, pending effects and snapshot tables",
+    "Prefix-native actual/calculated timing composition replacing the ordinary-extension premise of the existing total timing theorem",
+    "First control-selection update-before-flush correspondence, including initial control fetch and already-pending control cases",
+    "Precise maximal busy-period correspondence with the paper; streaming-machine FIFO/coherence/catalogue and pending-service adapters",
+    "Complete tagged/unsigned/flag/memory, loading and CFG semantics; instantiate initialization, sufficient inclusion and all successors for arbitrary admitted annotations",
+    "Machine-to-count/flow interpretation, nonterminal progress, local termination, charge composition and maximal-execution acceptance theorem",
+    "Verified program/model/format-3 decoding, complete extracted consumer, runtime migration and assembled local-work bound"
+  ],
+  "runtime_change": "None in this milestone; v21 and --formal-components remain reference routes. No format-3 or verified-WCET promotion.",
+  "validation": {
+    "kernel_checked_modules": 128,
+    "project_statements": 2137,
+    "vendor_statements": 357,
+    "new_theory_statements": 223,
+    "new_formal_regression_statements": 176,
+    "new_statements_closed_under_global_context": 399,
+    "new_logical_assumptions": [],
+    "assumption_inventory": "Includes Example declarations recorded as def by Rocq; glob scopes and byte offsets retained.",
+    "runtime_packet_tests": 30,
+    "fresh_component_cli_checks": 11,
+    "extracted_helper_tests": "20 extracted helper checks passed",
+    "haskell_regression": "Full suite passed, including incompatible versions; see regression.log.",
+    "regression_kernel": "/tmp/wcetac-formal-lr-control-timing-build/wcetac-proof-components; extracted sources proved byte-identical below",
+    "fresh_validation_kernel": "/tmp/wcetac-formal-pending-prefix-build/wcetac-proof-components",
+    "extracted_source_unchanged_from_baseline": {
+      "kernel.ml": true,
+      "kernel.mli": true,
+      "driver.ml": true
+    },
+    "cabal_check": "No errors or warnings.",
+    "authored_whitespace": "All new theory/test lines checked; git diff --check passed. Raw audit logs retained verbatim.",
+    "independent_statement_inventory": "2494 expected and detected statements across all 128 compiled sources, with no missing or extra declarations; see proof-inventory-review.json."
+  },
+  "documentation_sha256": {
+    "formal/README.md": "e11d92f520565050776a91de891cf8c1414bc3a7b8e85cb10809ccb228c3d9dd",
+    "formal/LR_EMBEDDING.md": "135edf2c84de72d08970178106c5a8408be4b324fb05234f1cb3a10069c7e708",
+    "formal/LR_MACHINE_EVENTS.md": "09ed5da732cbac57e6ded858e7f1eb33ef4862122774694e6ea60cd799615125",
+    "formal/reuse.json": "feb3611f04d1532a9f10958c807bd008ff6a2800e2efb85c545a81da5e784884",
+    "docs/ANALYZER_SOUNDNESS.md": "22c46f64a7d777cdce0648114705b1e83634e1050b1761c01adb530d2cf74403",
+    "docs/FETCH_TIMING_ARGUMENT.md": "4910901addd21e91f79cb86682ab0220b678fb40d99683dd6feb1030f7bfb872",
+    "docs/LR_COMPOSITION_ARGUMENT.md": "948dfc737e1c5f25016c4e4e227ff6a25bdff05e39a6bf4fac524cf0634b5a5f",
+    "wcetac.cabal": "d80c7f574b3d41d5f5891daf7302251c87b24cefffe7e682aa793ccf1bb6baa7",
+    "tests/TimingRecurrenceTests.hs": "bbc6ca4ee989cb5f2c42d42b04d32f4ab475b00984421bf0d796635c79c1755c",
+    "formal/build.py": "f52c4781ee4dcbf3490e941086487966607ea224cbabba7e1fb16c5199ab56f0"
+  }
+}

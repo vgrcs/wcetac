@@ -1,0 +1,88 @@
+Warning: index-state ignored for old-format (remote repository
+'hackage.haskell.org')
+Resolving dependencies...
+Build profile: -w ghc-9.8.4 -O1
+In order, the following will be built (use -v for more details):
+ - wcetac-1.0.0 (lib) (configuration changed)
+ - wcetac-1.0.0 (exe:wcetac) (configuration changed)
+ - wcetac-1.0.0 (test:regression) (configuration changed)
+Configuring library for wcetac-1.0.0..
+Preprocessing library for wcetac-1.0.0..
+Building library for wcetac-1.0.0..
+Configuring executable 'wcetac' for wcetac-1.0.0..
+Preprocessing executable 'wcetac' for wcetac-1.0.0..
+Building executable 'wcetac' for wcetac-1.0.0..
+Configuring test suite 'regression' for wcetac-1.0.0..
+Preprocessing test suite 'regression' for wcetac-1.0.0..
+Building test suite 'regression' for wcetac-1.0.0..
+[36 of 40] Compiling TimingRecurrenceTests ( tests/TimingRecurrenceTests.hs, /tmp/wcetac-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/TimingRecurrenceTests.o ) [Source file changed]
+
+tests/TimingRecurrenceTests.hs:265:53: warning: [GHC-63394] [-Wx-partial]
+    In the use of ‘head’
+    (imported from Prelude, but defined in GHC.List):
+    "This is a partial function, it throws an error on empty lists. Use pattern matching or Data.List.uncons instead. Consider refactoring to use Data.List.NonEmpty."
+    |
+265 |           prefix <- simulateAlternatives (relation [head body]) [withCache promises initial]
+    |                                                     ^^^^
+
+tests/TimingRecurrenceTests.hs:311:52: warning: [GHC-63394] [-Wx-partial]
+    In the use of ‘head’
+    (imported from Prelude, but defined in GHC.List):
+    "This is a partial function, it throws an error on empty lists. Use pattern matching or Data.List.uncons instead. Consider refactoring to use Data.List.NonEmpty."
+    |
+311 |         outputs <- simulateAlternatives (relation [head body]) [input]
+    |                                                    ^^^^
+[41 of 41] Linking /tmp/wcetac-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression [Objects changed]
+Running 1 test suites...
+Test suite regression: RUNNING...
+Source layout checks passed (byte order, widths, escapes, partial-word containment, alignment, relocation, metadata and unsupported layouts).
+source occurrence and CFG correspondence tests passed
+Initialization contract tests passed.
+instruction transformer containment and frame tests passed
+invariant domain tests passed
+invariant state normalization tests passed
+Affine traversal-count certificates passed local, tampering and cycle checks.
+one-pass local certificate tests passed
+bounded CFG admission tests passed
+Direct flow certificate checks passed (dense layout, exact duality, sparse work and tampering).
+LP certificate checks passed (valid, tampered, malformed, and nonfinite witnesses).
+LP mapping boundary tests passed.
+Transfer timing LP tests passed.
+Timing composition witness: shared return, LR, NotReduced, clock=427, certified bound=890.0
+Timing composition witness: helper first, LR, NotReduced, clock=273, certified bound=543.0
+Timing composition witness: shared return, LR, Reduced, clock=427, certified bound=890.0
+Timing composition witness: helper first, LR, Reduced, clock=273, certified bound=533.0
+Timing composition witness: shared return, TDM, NotReduced, clock=335, certified bound=790.0
+Timing composition witness: helper first, TDM, NotReduced, clock=211, certified bound=457.0
+Timing composition witness: shared return, TDM, Reduced, clock=335, certified bound=790.0
+Timing composition witness: helper first, TDM, Reduced, clock=211, certified bound=457.0
+Timing composition checks passed (dynamic returns, caller tails, nonzero entry, LP coverage and exact witness checks).
+ALU operand contract checks passed (dependencies, writes, aliases, operand exclusions).
+Semantic regression tests passed (arithmetic, guards, predicated moves, must-cache joins, encoding).
+Word semantics containment checks passed (bitwise, complement, BIC, shifts, signed long multiply).
+register domain tests passed
+Blocking LR/TDM timing and checked-clock regressions passed.
+Exact LR contract, absolute-envelope and blocking specialization regressions passed.
+LR absolute-envelope, retained-history and pipeline composition tests passed.
+Timing recurrence checks passed (ordinary rounds, issued prefixes, fixed-service clocks, control reset and suffix witnesses).
+Cache timing checks passed (coordinated must classification, actual cache updates and retained incoming alternatives).
+Transfer timing witness: first completion clock=11, retired=7, charged=11; two-instruction charge=18.
+Transfer timing checks passed (clock coverage, retirement charges, exact composition, resource import, internal pseudo-instructions, alternatives).
+Library call witness: supplied __divsi3 returns 4 for 8/2, NotReduced.
+Library call witness: supplied __divsi3 returns 4 for 8/2, Reduced.
+Library call checks passed (no automatic summaries, unavailable targets, supplied bodies and return-dependent branches).
+Pipeline exact-state preservation and sequential register retirement checks passed.
+Whole-pipeline concrete word/memory correspondence checks passed.
+Pipeline timing witness: cold 0 -> 11; warm 1 -> 9 (LR, synthetic entry states).
+Plural pipeline execution checks passed (correlations, endpoints, timing reversal, returns, counts, unfinished alternatives, exact frontier union).
+Memory regressions passed.
+Pipeline memory commit and snapshot checks passed.
+Loop-bound regressions passed.
+Control-flow checks passed (CMP-produced complementary guards, source predicates, consecutive and nested branches, selected guards, reduction boundaries, data LDM, actual return target, complete redirects).
+CLI certificate integration checks passed.
+one-pass CLI integration tests passed
+All regression tests passed.
+Test suite regression: PASS
+Test suite logged to:
+/tmp/wcetac-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/test/wcetac-1.0.0-regression.log
+1 of 1 test suites (1 of 1 test cases) passed.

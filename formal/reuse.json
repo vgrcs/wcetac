@@ -24,7 +24,10 @@
         "CountArray indexed refinements",
         "FlowArray indexed soundness",
         "Wire.read_q_exact",
-        "NumericalBridge"
+        "NumericalBridge",
+        "MachineOwnership.frame_admitted_spec / normalize_frame_wf",
+        "MachineInstructions.machine_numeric_instruction_contains",
+        "MachineGuards signed backward comparison containment"
       ]
     },
     {
@@ -102,7 +105,7 @@
         "busy-period cumulative service lower bound through the last actual completion",
         "arrival-demand condition and gaps between busy periods"
       ],
-      "hypotheses": "Nonnegative latency, positive rate, positive request sizes, ordered arrivals/completions and lower service for the whole owning busy period. Prefix required work is compared with that whole-period service, using FIFO. Finite-history proofs assume existing finishes; LRCompletion uses a separate pending-service contract and work-to-completion implication.",
+      "hypotheses": "Nonnegative latency, positive rate, positive request sizes, ordered arrivals/completions and lower service for the whole owning busy period. Prefix required work is compared with that whole-period service, using FIFO. Finite-history proofs assume existing finishes; LRCompletion uses a separate pending-service contract and work-to-completion implication. The independent pending-event model explicitly requires service while requests remain pending; equivalence to the paper is not claimed. FIFO and positive sizes now discharge work-to-completion for a finite arrival catalogue with separate departure events.",
       "adapters": [
         "LRService.lr_server_implies_finish",
         "LRService.lr_busy_extend_deadline",
@@ -123,9 +126,20 @@
         "PipelineControlTasks.control_driver_stops_done",
         "LRControlSnapshots.lr_control_restart",
         "LRControlBoundary.lr_control_driver_retirement",
-        "LRControlBoundary.lr_lru_control_boundary_continuation"
+        "LRControlBoundary.lr_lru_control_boundary_continuation",
+        "PipelineControlTiming.pipeline_control_total_rounds",
+        "PipelineControlTiming.pipeline_control_completion_monotone",
+        "LRControlWords.lr_control_emitted_expand_exists",
+        "LRControlTiming.lr_control_timing_sound",
+        "LRControlTiming.lr_lru_control_rounded_timing_sound",
+        "LRPendingEvents.lr_event_pending_departure_witness",
+        "LRPendingOwnership.lr_pending_partition_history_image (all legacy finish assignments)",
+        "LRPendingOwnership.lr_pending_catalogue_extension",
+        "LRPendingOwnership.lr_pending_computed_owner_completion",
+        "PipelineObserved.observed_partial_guard_is_schedule_guard",
+        "LRPrefixProduct.lr_prefix_product_run_fresh"
       ],
-      "remaining": "Ordinary local emission and control metadata/snapshot synchronization are mechanized. Complete reachable ordinary task/slot/resource-mask invariants, stage/ISA correspondence, the first selection round and differing actual/calculated gated-round timing, operational pending-service/completion premises, and paper maximal-interval equivalence. Control boundary composition retains the entire LR state and requires coverage after the elapsed control rounds. These semantic results are independent of producer and checker correctness."
+      "remaining": "Connect the prefix-native calculated product to admitted actual machine/task/ISA transitions and total control timing. Prove first update-before-flush correspondence and full coordinated normalization. Instantiate FIFO, coherent causal event prefixes and catalogue coverage from the machine. The pending-service assumption is explicit; paper maximal-period correspondence is separate. Complete unified invariant, count/flow and extracted-consumer instantiation. No producer or optimizer correctness premise is added."
     },
     {
       "project": "Verasco",

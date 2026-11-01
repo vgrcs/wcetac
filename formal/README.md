@@ -29,9 +29,24 @@ now establish the observation premises independently of producer or checker
 execution. The finite observation emitter is a proof construction, with no
 claimed linear running time or new consumer traversal.
 The control extension proves gate/flush metadata behavior, selected snapshot
-ownership, stop-on-completion and history-preserving continuation. Reachable
-task/resource-mask and ISA correspondence, together with alignment of different
-actual/calculated control-round counts, remain explicit obligations.
+ownership, stop-on-completion and history-preserving continuation. Its timing
+composition now derives endpoint coverage from entry coverage, LR service and
+compatible schedules, allowing different actual/calculated control suffixes.
+Reachable task/resource-mask and ISA correspondence, cache-consistent schedule
+existence and the first source selection update before flush remain explicit
+obligations.
+
+The [pending/prefix extension](../audit/2026-11-01/lr-pending-prefix/status.json)
+adds departure events with no preassigned finish,
+arrival-only stable ownership, and a service-to-departure theorem under the
+explicit pending-service contract. It also constructs a finite cache/scheduler
+product whose labels and snapshots are computed causally, without supplying a
+complete ordinary extension. Structural frame admission and normalization,
+numeric instruction containment and signed backward guard projections are now
+separate proved layers. These layers are **not yet a unified machine instance**:
+the full transition, its control-selection correspondence and the final
+arbitrary-certificate acceptance theorem remain open. The extracted component
+checker and default profile are unchanged.
 
 ## Build and run
 
@@ -73,6 +88,8 @@ all proofs and regression examples, independently invokes `rocq check`, prints
 the assumptions of each project theorem, extracts the component decoder and
 checker, and compiles the OCaml I/O wrapper. `validation.json` binds the checked
 source snapshot by SHA-256; `assumptions.log` records actual theorem dependencies.
+The statement inventory includes `Example` declarations, which Rocq records
+as definitions in `.glob`; name byte offsets preserve their module scopes.
 `imported-references.json` records reused theorem types, hypotheses, revisions,
 licenses and the project adapters that use them. Vendor source hashes are
 checked against the retained provenance manifest before compilation.
@@ -98,6 +115,10 @@ The [control-boundary audit](../audit/2026-11-01/lr-control-boundary/status.json
 records the subsequent metadata, snapshot-retirement and LR continuation
 adapters. It adds source regressions without changing runtime behavior or
 promoting the verified consumer profile.
+The [control-timing audit](../audit/2026-11-01/lr-control-timing/status.json)
+records the derived selected phase, common control resource events and
+entry-to-endpoint LR composition. Its source witness preserves reversed suffix
+ordering despite conservative total timing. The executable consumer is unchanged.
 
 ## Implemented proof boundaries
 
@@ -116,14 +137,19 @@ promoting the verified consumer profile.
 | `LREvidence.v` | Local checking of supplied LR envelopes against independently supplied arrival, previous-envelope and size bounds, with nonleast envelopes allowed. | The machine consumer must derive these local inputs and connect them to its service/history premises. The numerical component CLI's `LR_PARAMETERS` result alone makes no timing-evidence claim. |
 | `LRCache.v`, `CacheLRU.v` | Must-hit soundness, the prototype's conservative aging update against exact LRU, join laws, immutable instruction values and coordinated-history miss domination. Finite bucket update correspondence includes first-occurrence removal under unique addresses. | Haskell container/encoding correspondence and reachable slot transitions realizing local cache events. |
 | `LRFetchSemantics.v`, `LRFetchLRU.v`, `LRFetchAlignment.v` | Actual cache accesses derive LR requests. Concrete LRU and conservative must operations preserve cache/clock/envelope containment. Per-occurrence delay order, exact round/miss accounting and retimed composition permit distinct actual and calculated request histories. | Connect the admitted machine's task states and completion observations to these events; control execution rounds must remain explicit. |
-| `PipelineSchedule.v`, `PipelinePrefix.v` | Occupancy, oldest-ready arbitration, resource reservations and unit tail stages derive the max/add scheduling equations. Timing is monotone in fetch delays and resource conflicts. The ordered access/retirement prefix follows independently of hit bits, including fetch-before-retirement ties. | Ordinary finite segments only. Reachable task/resource-mask invariants, instruction resource extraction and control timing alignment remain separate. |
+| `PipelineSchedule.v`, `PipelinePrefix.v` | Occupancy, oldest-ready arbitration, resource reservations and unit tail stages derive the max/add scheduling equations. Timing is monotone in fetch delays and resource conflicts. The ordered access/retirement prefix follows independently of hit bits, including fetch-before-retirement ties. | Ordinary finite segments supply the schedules used by the control projection below. Reachable task/resource-mask invariants and instruction resource extraction remain separate. |
 | `PipelineEventOrder.v`, `PipelineEmission.v`, `PipelineEmissionPrefix.v` | Round/phase order, sorted-permutation uniqueness, exact observation membership and no duplicate occurrences. Local issue/retire emission derives the timestamp-sorted word and round coherence. Restricting to `min(count, endpoint+3)` preserves emitted rounds and the operational trace, without classifying future fetches. A finite emitter exists for each operational timing trace. | Connect reachable Haskell task/slot transitions to the local clauses. The emitter is a semantic construction, not a consumer complexity result. |
 | `LRFetchSnapshots.v`, `PipelineSnapshotAdmission.v` | Occurrence-indexed post-fetch snapshots compute retirement joins. Exact live support proves successful expansion for emitted ordinary rounds from an empty table; a general sequence theorem preserves correctly supported pending tables. | Establish the admitted machine's occurrence bookkeeping, snapshot initialization and control flush/renaming correspondence. |
 | `LRFetchClassification.v`, `LRPipelineObserved.v` | Cache lookups derive fetch labels. Admission preserves existing finite service/cache runs over emitted events, with snapshot success derived. The observed ordinary-segment theorem proves clock/envelope containment from local runs and schedules using those labels on the issued prefix; global coherence, classification equality and endpoint coverage are derived. The LRU corollary discharges cache laws and rounding. | Compatible operational schedules, reachable task/slot and ISA integration, and control boundaries. Finite-run instrumentation does not prove pending-request completion. |
 | `LRObservedCoverage.v` | Classified occurrence IDs match emitted IDs, and every selected endpoint lies within the actual/must hit list. These facts discharge the classification interface's indexing premises. | Requires operational scheduling, local emission and snapshot expansion; it makes no separate schedule or service-existence claim. |
 | `PipelineControlTasks.v` | Metadata projection of the gate and flush: no fresh issue while selected is pending; only selected ownership survives flush. Flush retains cache values and request-finish projections; gated Ready/old-Done slots instead import the current cache. Live ownership survives these rounds. The driver stops before another round and completes an isolated stage in 4/3/2/1 logical steps, permitting target/finish updates. Redirect comes from selected Done. | Actual stage, resource-mask and ISA correspondence. Draining starts after the first selection round and flush. The rank is not a physical WCET or an instruction cost. Arbitrary three-slot vectors are not admitted as reachable. |
-| `LRControlSnapshots.v`, `LRControlBoundary.v` | Phase-aware ownership distinguishes old Done slots from the selected unsynchronized completion. Task flush derives snapshot-table discard without erasing cache effects. Selected synchronization computes its join once, permits fresh issue, retains the entire concrete LR state and composes with a subsequent cache/service run. | Incoming task/snapshot and cache agreement must be established for reachable machine states. Elapsed control rounds and alignment of differing actual/calculated gated schedules remain separate. |
+| `LRControlSnapshots.v`, `LRControlBoundary.v` | Phase-aware ownership distinguishes old Done slots from the selected unsynchronized completion. Task flush derives snapshot-table discard without erasing cache effects. Selected synchronization computes its join once, permits fresh issue, retains the entire concrete LR state and composes with a subsequent cache/service run. | Incoming task/snapshot and cache agreement must be established for reachable machine states. These boundary-only theorems require coverage after elapsed control rounds; the following composition instead proves control-completion coverage from the segment entry. |
+| `PipelineControlTiming.v`, `LRControlWords.v`, `LRControlTiming.v` | Scheduler-derived control phase and stage rank give the total completion rounds. Local prefix emission admits snapshot expansion; younger ownership is discarded while prior accesses and LR history remain. Common resource words, cache-derived delay order and LR service derive endpoint coverage from entry coverage. The LRU corollary discharges cache laws and rounding. Suffix lengths need not be ordered. | Finite ordinary extensions and cache-compatible classifications are premises. Connect the ideal flush-before-drain projection to the first Haskell selection update before flush, reachable task/resource states and actual stage/ISA operations. Pending-service completion remains separate. |
 | `LRPipelineTiming.v` | Finite ordinary-segment composition derives common cache operands, per-occurrence delay order, retirement-round domination and LR clock/envelope containment. The rounded LRU corollary discharges cache laws; local-emission and classification modules now derive its observation premises. | Connect the local products to admitted task/ISA semantics and control boundaries; the component theorem is not the full machine acceptance theorem. |
+| `LRPendingEvents.v`, `LRPendingOwnership.v` | Arrivals and departures are separate. Positive sizes and FIFO derive owner-prefix completion from completed-owner service; the explicit pending-service guarantee supplies an actual departure by the calculated deadline. Arrival-only partitioning computes owner IDs/base and preserves annotations under prefix extension. A bridge to the existing finite partition is valid for every legacy finish-field assignment. | Establish FIFO, causal/coherent event prefixes and catalogue coverage from the unified machine. Prove the exact maximal-period paper correspondence separately; the pending guarantee is an explicit independent model requirement, not inferred from completed periods. |
+| `PipelineObserved.v`, `LRPrefixProduct.v` | Executable finite observations contain no future decode/retire times. Preservation, capacity, phase ordering and causal guards are proved. Existing schedule guards have exact past-only adapters. The calculated cache product derives current fetch labels, successful issue-before-retire expansion and live snapshot support. | Full task/slot realization, actual-versus-calculated prefix timing composition and first update-before-flush correspondence remain. The history lists are proof constructions, not a claimed linear consumer implementation. |
+| `MachineOwnership.v` | Executable structural admission is equivalent to `frame_wf`; arbitrary structurally valid alternatives need no reachability witness. Flush, supported occurrence-rank compression and common-clock translation preserve structure, paired snapshots, derived reservations and elapsed differences. | This is a frame layer, not full `machine_wf`. Connect image/effects to decoded instructions; preserve all machine fields and external selected identities, pending effects, tables and LR histories together. |
+| `MachineInstructions.v`, `MachineGuards.v` | Numeric ALU containment reuses the word/bit/shift proofs, adds SMULL, separates buffered reads from current explicit writes, and defines shared read/write/dependency keys. Signed comparison projections are calculated backward; feasible concrete operands survive refinement and complementary cases cover the signed comparison. | Integrate tagged values, complete flag/guard routing, memory, loading and CFG semantics; mandatory successor-PC retirement bookkeeping is outside the explicit-write projection, and numeric PC results alone do not authorize a control-flow edge. These modules do not introduce a new source admission profile. |
 | `Certificate.v`, `CertificateFlow.v` | Charge telescoping and composition of a covering calculated history with the checked flow bound. | Construct that history from the admitted machine execution; do not assume a bound on every individual actual response. |
 | `Wire.v`, `NumericalBridge.v` | Extracted component decoding, positive rational denominators, indexed component checks, mathematical numerical conversions and measured obligation bounds. | Full program/model/certificate decoding and the final format 3 interface. |
 | `MathCompBridge.v` | Exact bidirectional integer/rational conversions between Stdlib and MathComp, arithmetic and order preservation, roundtrips and integral-value transport. | These proof-only conversions do not replace the extracted arbitrary-precision runtime representation. |

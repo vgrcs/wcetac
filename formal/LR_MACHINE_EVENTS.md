@@ -250,9 +250,47 @@ coverage premises refer to the **end of the elapsed driver rounds**. It does
 not derive that coverage from the entry state or stage rank. The LRU boundary
 and continuation corollaries discharge the generic cache-operation laws.
 
-These are semantic adapters with explicit incoming ownership, cache and timing
-premises. They do not prove that arbitrary Haskell task vectors satisfy those
-premises, or align differently timed actual and calculated control executions.
+These boundary adapters retain explicit incoming ownership, cache and timing
+premises. The following timing composition derives control-completion coverage
+from the segment entry.
+
+## Elapsed control timing
+
+`PipelineControlTiming` derives the selected phase from an ordinary operational
+schedule. For a later control, the preceding retirement leaves it at DI, EX or
+MEM; FI is excluded by the issued-prefix and readiness laws. For an initial
+control, its first fetch leaves DI on a hit or FI on a miss. The derived prefix
+round count plus the selected stage rank is exactly `S (pipeline_retire t b)`.
+`pipeline_control_guard_locality` proves that younger schedule entries do not
+occur in its issue/decode guards. `pipeline_control_projected_driver` realizes
+the count with the ideal flush-before-drain metadata driver.
+
+`LRControlWords` preserves the ordinary prefix through the preceding retirement,
+including younger accesses already issued. The initial-control case instead
+contains only its own fetch. Expansion discards younger snapshot ownership,
+retains the global cache, and computes the selected retirement join. Local
+prefix emission establishes successful expansion. Actual and calculated runs
+have the same ordered resource events and join operands, with possibly different
+numbers of idle rounds. Both total round counts are derived from their schedules.
+
+`LRControlTiming.lr_control_timing_sound` composes these facts with LR service,
+cache-derived classifications and coverage at the common segment entry. It
+derives cache/clock/envelope coverage at control completion; endpoint coverage
+is not a premise. `lr_control_suffix_from_stage` links its idle suffix to the
+derived stage rank; `lr_control_driver_suffix` proves that every admitted
+projected driver has that count. `lr_lru_control_rounded_timing_sound` discharges the LRU
+cache laws and outward rounding. The proof orders total completion rounds,
+without assuming that the two suffix lengths are ordered. A Haskell witness
+finishes at clocks 8 and 10 even though its suffixes take 2 and 1 rounds;
+adding a previously issued younger miss shifts both endpoints to 10 and 12.
+
+The timing theorem assumes finite operational schedules, compatible
+cache-derived delay classifications and the prefix observations supplied by
+local emission. It does not construct a cache-consistent schedule. Connecting
+the ideal drain to Haskell still requires the first selection round's
+update-before-flush behavior to realize this projection, together with the
+reachable task/resource and instruction invariants. This is a finite semantic
+control-timing result, not a whole-source verification.
 
 ## Proof boundary
 
@@ -272,11 +310,11 @@ The local-emission theorem connects round observations to the timestamp word,
 including order and completeness. The remaining ordinary task invariant must
 relate reachable slots and resource masks to those operational guards and local
 clauses. ISA/resource extraction, initial pending ownership and actual stage
-updates also require correspondence. The control adapters above establish
-metadata isolation, ownership, stopping and history-preserving continuation;
-the different actual/shadow control-round counts and their alignment with the
-ordinary segment comparison remain open. No complete control timing theorem
-or Haskell implementation verification is claimed.
+updates also require correspondence. Control timing is now derived for the
+ideal schedule/flush projection, including different actual/shadow suffix
+lengths. Its finite ordinary extensions and cache-compatible classifications
+must be connected to reachable source transitions, especially the first
+selection update before flush. No Haskell implementation verification is claimed.
 
 Two LR obligations also remain separate: the precise correspondence between
 the computed busy-period partition and the paper's maximal-period definition;
@@ -288,6 +326,48 @@ The executable checker, certificate format and producer are unchanged by
 this proof development; its source regressions add witnesses without changing
 runtime behavior. No fully instantiated verified WCET result is added.
 
-The [audit manifest](../audit/2026-11-01/lr-control-boundary/status.json) records
+The [audit manifest](../audit/2026-11-01/lr-control-timing/status.json) records
 the kernel-checked source snapshot, individual theorem assumptions and the
 remaining semantic premises.
+
+
+## Prefix-native scheduling and structural admission
+
+`PipelineObserved.v` records only actual past issue, decode and retirement
+rounds. Its executable round derives the current oldest decode/retirement
+obligations and admits at most three live occurrences. An issued younger
+instruction can have neither a decode nor a retirement observation. Exact
+adapters show that the existing issue/decode guards can be evaluated from
+these optional past observations. Strict issue order and the zero/one extra
+fetch round imply nondecreasing readiness, excluding younger-ready bypass.
+A separate pending-tail invariant rules out overdue decoded work on generated
+prefixes; count and phase invariants alone do not imply that property.
+
+`LRPrefixProduct.v` combines this round with the existing snapshot operations.
+It reads the current must cache to derive each fetch bit, publishes a fresh
+post-access snapshot, then processes any same-round retirement. Support is
+exactly the issued-but-unretired interval. A finite product run therefore
+exists from the empty ownership table without a supplied compatible future
+schedule or an assumed successful expansion. It accounts for one clock round
+per step; retirement joins add no extra round. This constructs the calculated
+product. Comparing it with admitted actual machine prefixes and replacing the
+ordinary-extension premise in the existing total timing theorem remain open.
+The list histories used in this proof construction are not part of a claimed
+constant-time extracted implementation or a new consumer unfolding pass.
+
+`MachineOwnership.v` supplies executable three-slot structural admission and
+its exact `frame_wf` interpretation. It checks unique live identities, image
+addresses, freshness bounds and exclusive EX/MEM/WB occupancy. It admits
+structurally valid alternatives independently of reachability or producer
+origin. Idle slots retain metadata but own no snapshot; Writeback denotes a
+new unsynchronized completion. Flushing preserves cache/finish metadata while
+removing younger ownership. Rank compression over the finite live support
+preserves identity order, addresses, snapshot pairs and reservations. Common
+clock translation moves the envelope and task finish fields with the clock,
+preserving pending differences. These are frame theorems: full-machine
+normalization must also transform external selected IDs, tables and histories.
+
+The source/ISA instance, all-round structural preservation, and correspondence
+between the source's first update-before-flush round and isolated projection
+are still required. The new structural predicates are not substituted for
+those proofs. No verified WCET profile is promoted by this extension.

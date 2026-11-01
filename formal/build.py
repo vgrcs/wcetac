@@ -27,6 +27,27 @@ def installed_packages(text):
     return set(re.findall(r'"([^"\n]+)"', match.group(1)))
 
 
+def proof_declaration(fields, source_bytes):
+    """Recognize proof statements without losing .glob module scopes.
+
+    Rocq 9.1 records Example as `def`, even when closed with Qed. Its .glob
+    byte range points at the declared name; inspect the preceding declaration
+    keyword to distinguish it from executable definitions. Character offsets
+    would be incorrect for sources containing non-ASCII comments.
+    """
+    if len(fields) != 4:
+        return False
+    if fields[0] == "prf":
+        return True
+    if fields[0] != "def":
+        return False
+    start = int(fields[1].split(":", 1)[0])
+    return re.search(
+        rb"\b(?:Theorem|Lemma|Fact|Remark|Corollary|Proposition|Example)\s*$",
+        source_bytes[:start],
+    ) is not None
+
+
 def run(argv, *, cwd, log, capture=False):
     print("+ " + shlex.join(map(str, argv)), flush=True)
     result = subprocess.run(list(map(str, argv)), cwd=cwd, text=True,
@@ -115,11 +136,12 @@ def main():
         for source in sources:
             # .glob retains nested module scopes and includes regression
             # examples.  Textual declaration matching loses vendor scopes.
+            source_bytes = (build / copied[source]).read_bytes()
             for line in (build / copied[source].with_suffix(".glob")).read_text().splitlines():
                 fields = line.split()
                 if fields and fields[0] == "ax":
                     raise ValueError("project or vendored global axiom in " + str(source) + ": " + line)
-                if len(fields) == 4 and fields[0] == "prf":
+                if proof_declaration(fields, source_bytes):
                     _, _, scope, name = fields
                     declarations.append(".".join(x for x in (logical[source], scope, name) if x != "<>"))
         audit = "Require Import " + " ".join(modules) + ".\n"

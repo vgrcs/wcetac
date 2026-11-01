@@ -1,0 +1,11 @@
+{
+  "scope": "Extraction regressions for generic helpers; no machine/WCET claim",
+  "passed": true,
+  "output": "20 extracted helper checks passed\n",
+  "source_sha256": {
+    "/tmp/wcetac-formal-pending-prefix-build/kernel.mli": "2ac9e3058a5c1a8f6354965e5d3dbd685c80b45b0fcd921795dcff047e04c22e",
+    "/tmp/wcetac-formal-pending-prefix-build/kernel.ml": "bc4b7455837daeb30aba507cd6e182ab9f58fab15dcb31492c82a368b7e677c9",
+    "/home/victorr/Workspace/WcetAI/wcetac/formal/runtime/helper_tests.ml": "303c0a9a69fad1e3e65d3a3716754ccdb7d61c71aba5172b177d0929137af4eb",
+    "/home/victorr/Workspace/WcetAI/wcetac/formal/test_helpers.py": "82c3e0f73673db0e62b4f0d4645f67bb30d674f7a6fb0e4242b5c363891788f6"
+  }
+}

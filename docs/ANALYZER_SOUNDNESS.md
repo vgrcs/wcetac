@@ -66,13 +66,34 @@ The boundary derives its join operand and retains the entire concrete LR state
 for continuation. Driver/retirement composition requires cache and timing
 coverage at the end of the elapsed driver rounds. Its isolated 4/3/2/1 stage
 rank counts logical transitions, not physical time or constant instruction
-cost. The [control audit](../audit/2026-11-01/lr-control-boundary/status.json)
-records this component boundary and its regressions.
+cost. The subsequent control-timing theorem derives endpoint coverage from
+entry coverage, LR service and compatible cache/schedule observations. Its
+selected phase follows from the ordinary schedule; the ideal drained suffix
+and prefix together give the total completion rounds. The common resource
+word retains already issued younger accesses, and selected retirement retains
+LR history. The LRU corollary discharges cache laws and outward rounding.
+This comparison orders whole segment endpoints: the Haskell witness finishes
+at clocks 8/10 with suffixes of 2/1 rounds, so ordering each suffix would be
+false. The [control-timing audit](../audit/2026-11-01/lr-control-timing/status.json)
+records these semantic results and source regressions.
 
 This semantic development is independent of producer correctness. Reachable
 task/resource-mask invariants, actual stage/ISA correspondence,
-cache-consistent schedule existence, and alignment of different
-actual/calculated control-round counts remain explicit obligations.
+cache-consistent schedule existence, and correspondence between the ideal
+flush-before-drain projection and Haskell's first selection update before
+flush remain explicit obligations. Finite service runs do not prove that a
+pending request completes; the paper's precise maximal-busy-period connection
+also remains separate.
+The pending/prefix proof extension now derives departure witnesses from the
+explicit pending LR service guarantee, FIFO and positive sizes; arrival-only
+ownership is stable as prefixes extend. It also constructs calculated
+cache/scheduler prefixes without future completion records. Frame admission,
+normalization, numeric instruction containment and signed backward comparison
+projections are mechanized separately. Their statements and open adapters are
+listed in the [formal completion table](../formal/README.md#implemented-proof-boundaries).
+These results reduce the component obligations; the unified machine instance,
+actual-prefix timing correspondence and fully verified consumer remain open.
+
 It describes the [model-v21 implementation](../src/Analyzer/Serializer.hs),
 including the frontier/reference route and the opt-in `--one-pass` local
 certificate route. Their different discovery and checking obligations are

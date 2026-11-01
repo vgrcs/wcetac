@@ -152,13 +152,25 @@ The remaining connections are:
   them to executions with convenient observations. The control metadata
   projection now proves gating, flush ownership and stop-on-completion;
   snapshot retirement and continuation preserve prior cache effects and the
-  whole LR state. Reachable task/resource-mask and ISA integration,
-  cache-consistent schedule existence, and alignment of different
-  actual/calculated control-round counts remain separate obligations.
-- Connect potentially pending requests to the pending-service/completion
-  argument before deriving termination. The finite-history request records
-  already contain finishes; bounding those finishes alone does not prove
-  their existence for an arbitrary infinite operational trace.
+  whole LR state. The control-timing composition now derives endpoint
+  clock/envelope coverage from entry coverage and service, allowing different
+  actual/calculated suffix lengths. Its selected phase and total logical
+  rounds follow from the operational scheduler. Reachable task/resource-mask
+  and ISA integration, cache-consistent schedule existence, and the first
+  Haskell selection update before flush remain separate obligations.
+- Connect the new pending-event theorems to machine traces before deriving
+  whole-execution termination. `LRPendingEvents` represents departures
+  separately and proves that FIFO, positive sizes and sufficient completed
+  owner service imply an actual departure witness. The explicit pending-service
+  guarantee then gives that witness by the calculated deadline.
+  `LRPendingOwnership` computes owner IDs/base from arrivals alone and proves
+  prefix-extension stability. Its bridge to the old partition holds for every
+  assignment to the old finish field, which is never evidence of completion.
+  Machine-derived event coherence, FIFO and catalogue coverage remain open;
+  the finite-catalogue theorem is not a whole infinite-machine-trace theorem.
+  The independent model now explicitly requires the service guarantee while
+  requests remain pending. Its relationship to the paper's completed-period
+  service definition remains a separate proof, not an asserted equivalence.
 
 Absolute clocks in this semantic proof are instruments for establishing
 containment. This work does not change the prototype's normalized invariant
@@ -205,11 +217,17 @@ rules while leaving certificate generation untrusted.
 | Retain LR history through synchronization and continuation | `LRControlBoundary.lr_control_boundary_actual_step`, `lr_control_boundary_admitted`, `lr_control_boundary_continuation` |
 | Compose selected completion with boundary validation | `LRControlBoundary.lr_control_driver_retirement` |
 | Discharge control-boundary cache laws using LRU | `LRControlBoundary.lr_lru_control_boundary_admitted`, `lr_lru_control_boundary_continuation` |
+| Derive the selected control phase and total rounds | `PipelineControlTiming.pipeline_control_later_phase`, `pipeline_control_total_rounds`, `pipeline_control_projected_driver` |
+| Derive common control resource events and successful prefix expansion | `LRControlWords.lr_control_expanded_word`, `lr_control_expanded_rounds`, `lr_control_emitted_expand_exists` |
+| Derive control endpoint coverage from entry coverage and LR service | `LRControlTiming.lr_control_suffix_from_stage`, `lr_control_driver_suffix`, `lr_control_timing_sound`, `lr_lru_control_rounded_timing_sound` |
 
 These declarations are kernel-checked and included in the build's per-theorem
 assumptions report. Their LR proofs use no project axioms and do not depend on
 the primitive-array runtime assumptions used by the separate checker modules.
-The isolated 4/3/2/1 stage rank counts logical transitions only. It does not
-assign an instruction cost or establish the elapsed control-time comparison.
-The driver/retirement composition requires cache and timing coverage after
-the counted rounds; entry coverage alone is not its timing premise.
+The isolated 4/3/2/1 stage rank counts logical transitions, without assigning
+an instruction cost. The boundary-only driver/retirement theorem requires
+coverage after those rounds. The separate control-timing theorem derives
+that coverage from the segment entry, LR service and compatible operational
+schedules; it does not require a bound on each suffix separately. Its ideal
+flush-before-drain projection still needs the source correspondence described
+in [the machine-event proof boundary](LR_MACHINE_EVENTS.md#proof-boundary).
