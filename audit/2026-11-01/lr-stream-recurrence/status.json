@@ -1,0 +1,91 @@
+{
+  "scope": "Growing LR streams to recurrence-bounded departure and local abstract-interpretation embedding; NOT a whole-machine run or fully instantiated consumer",
+  "baseline": "Commit bf714a7; validated 136-module selected-prefix development preserved",
+  "new_modules": [
+    "LRPendingWork",
+    "LRDepartureIdentity",
+    "LRStreamRecurrence"
+  ],
+  "new_test_modules": [
+    "LRPendingWorkTests",
+    "LRDepartureIdentityTests",
+    "LRStreamRecurrenceTests"
+  ],
+  "key_theorems": [
+    "WcetProof.LRPendingWork.lr_stream_selection_stable_prefix",
+    "WcetProof.LRPendingWork.lr_stream_selected_owner_requests_is_current",
+    "WcetProof.LRPendingWork.lr_stream_selected_block_is_step",
+    "WcetProof.LRDepartureIdentity.lr_departure_identity",
+    "WcetProof.LRDepartureIdentity.lr_departure_chosen_completion_semantics",
+    "WcetProof.LRStreamRecurrence.lr_pending_prefix_recurrence",
+    "WcetProof.LRStreamRecurrence.lr_pending_extended_block",
+    "WcetProof.LRStreamRecurrence.lr_pending_service_completed_horizon",
+    "WcetProof.LRStreamRecurrence.lr_stream_selected_deadline_recurrence",
+    "WcetProof.LRStreamRecurrence.lr_stream_pending_recurrence_departure",
+    "WcetProof.LRStreamRecurrence.lr_stream_pending_request_step",
+    "WcetProof.LRStreamRecurrence.lr_stream_observed_departure_step",
+    "WcetProof.LRStreamRecurrence.lr_stream_observed_embedding"
+  ],
+  "derived": [
+    "Stable request IDs make current and closed owner catalogues disjoint; filtered selected prefix and partition current period coincide exactly",
+    "Owner annotation preserves sizes, yielding exact block record equality without ordering, rate, size, FIFO or service premises",
+    "Finish-independent history images connect the arrival-only partition envelope and active block to the existing max-plus recurrence",
+    "Coherent departure observations with unique IDs preserve one immutable event per request across arbitrary observation order and rationally equal times",
+    "Explicit pending service, FIFO and positive sizes supply an actual causal departure by the recurrence deadline, without a preassigned finish",
+    "Pending service gives the existing service curve on a local horizon ending at the independently derived departure; no final busy-period completion is assumed",
+    "Every matching observed departure satisfies the local LR service transition and the existing calculated abstract transformer, for arbitrary covering incoming abstractions",
+    "Regression proofs preserve endpoint ties, unrelated owner service, duplicate-ID work failure, nonleast abstractions, and the distinction between per-request service and sequential machine clock alignment"
+  ],
+  "semantic_premises": [
+    "Stable request IDs across the selected arrival prefix for structural block equality",
+    "Nonnegative latency and selected arrival, positive rate and sizes, coherent arrival observations, owner FIFO and explicit independent pending service for recurrence completion",
+    "Causal departures give the arrival-to-departure lower bound; coherent departure prefixes transport event membership across rationally equal deadlines",
+    "Unique departure IDs in coherent observations supply immutable observed identity and the local completion-semantics adapter",
+    "An incoming concretization premise remains explicit; no producer, optimizer or certificate correctness premise is introduced",
+    "Stream service counts completed-packet work; as already distinguished by LRHistory partial-progress semantics and tests, fluid service cannot be substituted at unchanged latency without a parameter/interpretation adapter"
+  ],
+  "remaining": [
+    "One executable supported-machine transition and all-round well-formedness, including gate/arbitration/update/publication/flush/commit/observation order",
+    "Machine-derived coherent causal event traces, owner FIFO, global LR request/departure identities and instantiation of the independently assumed pending-service contract",
+    "Sequential arrival/operational-clock alignment and complete cache/pipeline/request run composition; a per-request adapter alone does not stitch a blocking execution",
+    "Paper maximal-busy-period correspondence, including open periods; the local selected-departure service horizon is not the final completion of a whole owning period",
+    "Source task/typed instruction image/CFG correspondence, stored sequential taskNextPc equals immutable occurrence address+4, and correctly derived call/return targets",
+    "Actual/calculated prefix timing composition replacing finite ordinary-extension premises and coordinated normalization of all pending effects, snapshots and LR history",
+    "Full tagged/flag/memory/loading/CFG successor and inclusion instance for every represented state of admitted annotations",
+    "Machine-to-count/flow interpretation, nonterminal progress, local termination, charges and maximal-execution acceptance theorem",
+    "Verified program/model/format-3 decoding, complete extracted consumer and assembled operation bound; no default-profile promotion"
+  ],
+  "runtime_change": "None. Haskell v21 and --formal-components retain their explicit machine-instantiation limitation. No format-3 or verified-WCET promotion.",
+  "validation": {
+    "kernel_checked_modules": 142,
+    "project_statements": 2450,
+    "vendor_statements": 357,
+    "new_theory_statements": 35,
+    "new_formal_regression_statements": 66,
+    "new_statements_closed_under_global_context": 101,
+    "new_logical_assumptions": [],
+    "runtime_packet_tests": 30,
+    "fresh_component_cli_checks": 11,
+    "extracted_helper_tests": "20 extracted helper checks passed",
+    "haskell_regression": "Full suite passed, including incompatible versions; see regression.log.",
+    "regression_kernel": "/tmp/wcetac-formal-selected-prefix-build/wcetac-proof-components; extracted sources byte-identical below",
+    "fresh_validation_kernel": "/tmp/wcetac-formal-stream-recurrence-build/wcetac-proof-components",
+    "extracted_source_unchanged_from_baseline": {
+      "kernel.ml": true,
+      "kernel.mli": true,
+      "driver.ml": true
+    },
+    "cabal_check": "No errors or warnings; checked after packaging audit files.",
+    "authored_whitespace": "New theory/test lines and tracked edits checked; raw audit logs retained verbatim."
+  },
+  "documentation_sha256": {
+    "formal/README.md": "c100aeec6eeae5754005ecf5f048bf197f2ec52c2f82953a1ec0ca621e7dbd66",
+    "formal/LR_EMBEDDING.md": "d83dd28f692cc741f01b72b52681d8678f342ff79d12f962d11eeb2579af002e",
+    "formal/LR_MACHINE_EVENTS.md": "9ab658f415e7379999143f66a4b1c93d97536f22ebda4fdca4c08952baee723b",
+    "formal/reuse.json": "f0c10604b0eebcad8925270b6391406fec94bcfc11a558e45559a11dc385487f",
+    "docs/ANALYZER_SOUNDNESS.md": "b80abd944eaaace8725c26fb4b9c640276fdcd675f3dbd6880800ba589d4bce5",
+    "docs/LR_COMPOSITION_ARGUMENT.md": "e2cd33f1ec79164a0d4ea6dbea927e762c02c04da03229c47051e7ce22909789",
+    "wcetac.cabal": "e1b10606fee7c759d585e9cddf91c69b515f2bb018e8225a6a125d99ec0129b3",
+    "formal/build.py": "f52c4781ee4dcbf3490e941086487966607ea224cbabba7e1fb16c5199ab56f0"
+  }
+}

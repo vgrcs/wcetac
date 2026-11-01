@@ -106,7 +106,7 @@
         "busy-period cumulative service lower bound through the last actual completion",
         "arrival-demand condition and gaps between busy periods"
       ],
-      "hypotheses": "Nonnegative latency, positive rate, positive request sizes, ordered arrivals/completions and lower service for the whole owning busy period. Prefix required work is compared with that whole-period service, using FIFO. Finite-history proofs assume existing finishes; LRCompletion uses a separate pending-service contract and work-to-completion implication. The independent pending-event model explicitly requires service while requests remain pending; equivalence to the paper is not claimed. FIFO and positive sizes now discharge work-to-completion for a finite arrival catalogue with separate departure events. LRPendingStreams extends completion to growing finite observations with no fixed global catalogue, under coherent arrivals, positive sizes, FIFO and explicit pending service. Arrival/departure causality, visibility and unique IDs support the separate observation-stability theorems.",
+      "hypotheses": "Nonnegative latency, positive rate, positive request sizes, ordered arrivals/completions and lower service for the whole owning busy period. Prefix required work is compared with that whole-period service, using FIFO. Finite-history proofs assume existing finishes; LRCompletion uses a separate pending-service contract and work-to-completion implication. The independent pending-event model explicitly requires service while requests remain pending; equivalence to the paper is not claimed. FIFO and positive sizes now discharge work-to-completion for a finite arrival catalogue with separate departure events. LRPendingStreams extends completion to growing finite observations with no fixed global catalogue, under coherent arrivals, positive sizes, FIFO and explicit pending service. Arrival/departure causality, visibility and unique IDs support the separate observation-stability theorems. LRPendingWork proves exact owner-filtered/partition block equality under stable arrival IDs. LRStreamRecurrence requires nonnegative selected arrival and latency for the zero-origin sentinel; coherent departure observations and unique departure IDs identify any observed departure with the derived witness. Its service horizon is bounded by that departure, not the final completion of the whole busy period. MachineBlockingSoundness now derives arrival coherence, positive fresh request IDs, owner FIFO and sequential clock alignment from the executable ordinary numeric prefix. Coherent uniquely identified causal departures and an explicit owner-prefix pending-service contract remain independent model premises. Pending progress also requires departure visibility at its own timestamp. MachineRoundFetch composes the computed cache event word with the existing coordinated must-cache and joint clock/envelope proof; its shadow follows that word, not an independently scheduled abstract machine.",
       "adapters": [
         "LRService.lr_server_implies_finish",
         "LRService.lr_busy_extend_deadline",
@@ -146,9 +146,24 @@
         "LRPrefixControl.lr_selected_suffix_keeps_history",
         "LRPendingStreams.lr_stream_prefix_work_completion",
         "LRPendingStreams.lr_stream_pending_departure_witness",
-        "LRPendingStreams.lr_stream_service_larger_observation"
+        "LRPendingStreams.lr_stream_service_larger_observation",
+        "LRPendingWork.lr_stream_selected_block_is_step",
+        "LRDepartureIdentity.lr_departure_identity",
+        "LRDepartureIdentity.lr_departure_chosen_completion_semantics",
+        "LRStreamRecurrence.lr_stream_selected_deadline_recurrence",
+        "LRStreamRecurrence.lr_pending_service_completed_horizon",
+        "LRStreamRecurrence.lr_stream_pending_recurrence_departure",
+        "LRStreamRecurrence.lr_stream_observed_departure_step",
+        "LRStreamRecurrence.lr_stream_observed_embedding",
+        "LRRoundHistory.lr_round_pending_progress",
+        "MachineRequestTrace.machine_request_blocking_fifo",
+        "MachineRoundCore.machine_prepare_cache_view",
+        "MachineBlockingSoundness.machine_generated_pending_progress",
+        "MachineBlockingSoundness.machine_generated_run_embedding",
+        "MachineBlockingSoundness.machine_completed_resume_admitted",
+        "MachineRoundFetch.machine_generated_execution_cache_timing"
       ],
-      "remaining": "Connect causal prefixes and the proved selected scheduling/cache observations to actual three-slot/ISA transitions and to total actual/calculated timing. Prove coordinated normalization, typed-image/CFG correspondence and source stored taskNextPc invariants. Instantiate coherent ordered arrivals, causal departures and FIFO from the machine; connect filtered owner-prefix work to the recurrence block. Pending service is an explicit independent model condition; paper maximal-period correspondence remains separate. Complete invariant/count/flow and extracted-consumer instantiation without a producer or optimizer correctness premise."
+      "remaining": "Full executable core preservation, control/flag/memory integration, typed source image/CFG and cache-key correspondence, terminal progress and common-clock/occurrence normalization. Independently scheduled actual/calculated prefix timing alignment remains open even though the generated actual word now has an LRU shadow bound. The owner-prefix pending-service contract is explicit; its derivation from the paper continuing-stream/maximal-period guarantee remains separate. Instantiate invariant/count/flow, charges, decoding and the full extracted consumer without producer or optimizer correctness premises."
     },
     {
       "project": "Verasco",

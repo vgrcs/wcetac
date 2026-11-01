@@ -94,6 +94,17 @@ listed in the [formal completion table](../formal/README.md#implemented-proof-bo
 These results reduce the component obligations; the unified machine instance,
 actual-prefix timing correspondence and fully verified consumer remain open.
 
+The executable ordinary-round extension now derives LR request ordering,
+arrival/clock alignment and finite-run containment from a three-slot numeric
+core, rather than supplying a compatible service schedule. Pending completion
+uses the explicit service guarantee and observable actual departure events;
+waiting states recompute their successor. This closes that connection for the
+initial non-PC ordinary fragment. Full machine preservation, control/flags/data
+memory, terminal-state progress, source/CFG correspondence, charges and the
+complete extracted consumer remain open. See the
+[round audit](../audit/2026-11-01/machine-blocking/status.json) and the
+[executable-round boundary](../formal/LR_MACHINE_EVENTS.md#executable-ordinary-blocking-rounds).
+
 It describes the [model-v21 implementation](../src/Analyzer/Serializer.hs),
 including the frontier/reference route and the opt-in `--one-pass` local
 certificate route. Their different discovery and checking obligations are
@@ -1104,14 +1115,14 @@ layouts give Unknown. The v20 pipeline contract connects this source argument
 to the coordinated must-cache/pipeline calculation; physical-hardware applicability is not
 an objective.
 
-## Mechanized proof status: selected prefixes and retirement
+## Mechanized proof status: executable ordinary rounds and open machine integration
 
 The written model-v21 argument above is distinct from the ongoing Rocq
 implementation proof. The extracted component route still reports that
 machine-semantic instantiation remains open; it does not certify a whole
 source execution merely because count and LP checks succeeded.
 
-The latest extension proves three additional connections:
+The recent extensions prove these additional connections:
 
 - A selected control's phase and remaining scheduling rounds are derived from
   finite past observations. Updating before discarding younger work preserves
@@ -1121,23 +1132,46 @@ The latest extension proves three additional connections:
 - Pending LR completion now applies to growing arrival streams without a fixed
   finite global catalogue. FIFO and positive sizes turn sufficient completed
   owner service into a departure witness; the explicit pending-service contract
-  supplies that service. The owner-prefix deadline still needs its work field
-  identified with the existing recurrence block.
+  supplies that service. Stable request IDs now give exact equality between
+  the owner-prefix block and the computed partition block, identifying its
+  deadline with the existing max-plus recurrence.
+- Coherent departure observations with unique IDs identify one immutable event
+  for each request. Every matching observed departure is covered by the local
+  LR service transition and the calculated abstract transformer, including
+  nonleast incoming abstractions. Completion is derived before constructing
+  the local service horizon; no final busy-period completion is assumed.
 - Numeric and B/BL retirement includes the mandatory architectural PC update
   and identical computed task target. One immutable typed image supplies the
   instruction and its effects. Expected continuation equality only filters the
   calculated result; it does not establish CFG alignment, image membership or
   a correct call stack.
 
-The complete machine transition and preservation proofs, task/typed-image/CFG
-correspondence, actual/calculated prefix timing composition, coordinated
-normalization, and machine-to-count/charge/flow interpretation remain open.
-The stored sequential task target must be related to the immutable occurrence
-address plus four. The paper's maximal-period relation is separate from the
-explicit pending-service model condition. The format-3 consumer and final
-arbitrary-certificate acceptance theorem are not yet instantiated.
+- One executable ordinary numeric core now derives instruction effects,
+  operands, reservations, exact-cache access and retirement from three slots
+  and an immutable image. The stored sequential PC is checked against the
+  occurrence address plus four. Waiting states retain the incoming core;
+  resume recomputes its successor rather than trusting supplied preparation.
+- Generated request histories establish fresh global LR identities, arrival
+  alignment, prior completion and owner FIFO. Pending service gives bounded
+  resume; finite runs inherit the LR abstraction theorem. Computed cache event
+  words also inherit coordinated must-cache and clock/envelope coverage. The
+  cache shadow follows the generated actual word, not an independently
+  scheduled abstract machine.
+
+Full common-core preservation, control/flags/memory integration,
+source/typed-image/CFG and cache-key correspondence, separately scheduled
+actual/calculated timing alignment, coordinated normalization and
+machine-to-count/charge/flow interpretation remain open. Terminal states are
+not yet defined by the new core: image exhaustion can continue idle ticks, so
+finite-prefix timing does not establish program termination. The external
+service contract and departure trace admission remain explicit; arbitrary
+representation admission alone does not establish the proof history invariant.
+Global LR request IDs remain separate from local occurrence IDs. The paper's maximal-period relation is
+separate from the explicit pending-service model condition and the proved
+bounded local service horizon. The format-3 consumer and final arbitrary-certificate
+acceptance theorem are not yet instantiated.
 
 The [formal proof map](../formal/README.md) and
-[selected-prefix audit](../audit/2026-11-01/lr-selected-prefix/status.json) record
+[executable-round audit](../audit/2026-11-01/machine-blocking/status.json) record
 the exact declarations, assumptions and validation evidence. The producer,
 optimizer and default consumer behavior are unchanged by these proofs.

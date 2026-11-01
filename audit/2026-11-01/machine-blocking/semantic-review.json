@@ -1,0 +1,149 @@
+{
+  "reviewer": "/root/plan_lr_foundations",
+  "scope": "Semantic review of the common executable numeric blocking-round interface and its request-history, LR service, cache-event and finite-prefix adapters.",
+  "method": "Read theorem signatures, definitions and proof compositions; distinguish derived premises from declared external service/event assumptions. Compilation and assumption closure are checked independently in the companion inventory report.",
+  "reviewer_authorship_disclosure": {
+    "authored_foundations": [
+      "LRRoundHistory",
+      "MachineRequestTrace"
+    ],
+    "independently_reviewed_machine_modules": [
+      "MachineRoundCore",
+      "MachineBlocking",
+      "MachineBlockingSoundness",
+      "MachineRoundFetch"
+    ]
+  },
+  "sources": {
+    "formal/theories/LRRoundHistory.v": "3eae8ab303f186b58579cfe15514343fce195dbe5e923b158ca62313fe98e6bb",
+    "formal/theories/MachineRequestTrace.v": "8062126b5963d39ddfef8f3744d1c76b6b729064bac67890f8adb39f8ecada06",
+    "formal/theories/MachineRoundCore.v": "4827ea8c0c976c18bce60c224fd258ea3790d9e12036b9448f5749a1adc88dd1",
+    "formal/theories/MachineBlocking.v": "d01c08b57dfa2bbe462ec9a23619b60c87287886f365e739423f7364dfbd9fde",
+    "formal/theories/MachineBlockingSoundness.v": "bf092c47ca373bc6357bff5b564f7fe6b06f2ba7b8839e864a86d1c54679d674",
+    "formal/theories/MachineRoundFetch.v": "9032b53c413642b3e64e9a59eabf20f4b2648fd90be5971469f4f24d0aaf6848"
+  },
+  "material_findings": [],
+  "assessment": "No material logical mismatch or circular supplied-schedule premise found in the stated, conditional finite-prefix results. The new interface closes request/clock generation and finite-run stitching obligations that the earlier request-only adapters left explicit. It does not complete the paper-service correspondence or a whole-program verified consumer.",
+  "discharged_obligations": [
+    {
+      "topic": "Actual request construction",
+      "evidence": [
+        "machine_core_request",
+        "machine_prepare_round_request",
+        "machine_generated_stream"
+      ],
+      "detail": "A miss request uses the incoming service clock, configured positive size and generated request counter. Stable identifiers, observation-prefix selection, owner FIFO and chronological history are derived from the history invariant and executable counter updates. No independently supplied compatible arrival schedule is assumed."
+    },
+    {
+      "topic": "History induction",
+      "evidence": [
+        "machine_history_initial",
+        "machine_history_tick",
+        "machine_history_resume"
+      ],
+      "detail": "The empty history is established at initialization. Completed requests remain completed at later clocks by departure-prefix coherence; a causally completed new request extends FIFO, stable IDs, strict past arrivals and the rational block/history invariant. Prior FIFO is retained explicitly; completion of all old requests by the current clock alone would be insufficient."
+    },
+    {
+      "topic": "Rational representation transport",
+      "evidence": [
+        "lr_round_block_equiv",
+        "lr_round_busy_extend_equiv",
+        "lr_round_service_request_transport"
+      ],
+      "detail": "Block matching uses Qeq for base and work rather than demanding syntactically equal rational records. Busy extension and service-step transport preserve this equivalence while the machine clock remains the actual input clock."
+    },
+    {
+      "topic": "Pending completion without a supplied finish",
+      "evidence": [
+        "machine_pending_contract",
+        "machine_generated_pending_progress"
+      ],
+      "detail": "The pending-service lower-bound contract and positive completed owner-prefix work derive an actual matching departure and recurrence deadline. The pending state contains no promised finish. Visibility supplies membership in the observation at that departure timestamp."
+    },
+    {
+      "topic": "Observation visibility",
+      "evidence": [
+        "machine_departures_visible",
+        "machine_departure_completed_at_clock",
+        "machine_departure_observation_visible"
+      ],
+      "detail": "Own-time observability is an explicit trace premise for existential progress, rather than inferred incorrectly from prefix coherence. The timestamp query over an actual event log satisfies visibility. Arbitrary event-log ordering is not claimed to supply prefix coherence."
+    },
+    {
+      "topic": "Executable resume authority",
+      "evidence": [
+        "MachineAwait",
+        "machine_resume_round",
+        "machine_resume_derived"
+      ],
+      "detail": "Await stores only the incoming core. Resume recomputes preparation and checks departure identity and causality, so a forged prepared successor cannot become authoritative. A supplied arbitrary waiting core still needs the independent semantic history and event hypotheses to obtain the soundness theorem."
+    },
+    {
+      "topic": "Finite operational composition",
+      "evidence": [
+        "machine_admitted_round",
+        "machine_admitted_run",
+        "machine_generated_run_sound",
+        "machine_completed_tick_admitted",
+        "machine_completed_resume_admitted"
+      ],
+      "detail": "The proof-only relation wraps successful executable calls and independent event/service admission. LR service-step and compatible-state chaining are conclusions. Converse adapters cover all successful tick calls and every successful resume with the stated semantic premises."
+    },
+    {
+      "topic": "Generated fetch word",
+      "evidence": [
+        "machine_prepare_cache_view",
+        "machine_prepared_fetch_one_round",
+        "machine_tick_fetch_projection",
+        "machine_generated_resume_fetch_projection"
+      ],
+      "detail": "The concrete core computes the fetch address, exact-cache hit/miss result, LRU update and optional saved-cache retirement. The event projection derives the corresponding actual LR fetch transition; no cache classification or successor supplied by a certificate substitutes for these computations."
+    },
+    {
+      "topic": "Coordinated cache and timing composition",
+      "evidence": [
+        "machine_fetch_execution_projects",
+        "machine_generated_execution_cache_timing"
+      ],
+      "detail": "The existing must-cache and joint clock/envelope result applies to the event word generated by finite successful executable rounds. Its service-envelope charge is a sufficient recurrence increment, not a claimed uniform bound on each actual request response or an instruction-specific constant."
+    }
+  ],
+  "remaining_model_premises": [
+    "Nonnegative latency, positive service rate and request size, plus sufficient abstract charge for the cache/timing corollary.",
+    "Independent departure observations have coherent finite prefixes and stable unique event IDs. Causality for each generated request is supplied by the admitted server model.",
+    "Progress uses event visibility at each event timestamp; mere prefix coherence does not imply it.",
+    "Each generated pending request satisfies the explicit completed-owner-prefix pending-service lower-bound contract.",
+    "Generic mid-run theorems assume machine_history_wf. The initial empty-history theorem supplies it for generated runs, but core_admitted alone is not semantic reachability."
+  ],
+  "scope_boundaries": [
+    {
+      "topic": "Current-prefix service versus the paper",
+      "detail": "The prefix contract is a sufficient explicit model condition, not yet a theorem derived from the paper maximal-busy-period service definition. A restriction/ownership/service-convention adapter remains necessary. Later arrivals cannot be issued by this blocking core until the selected request resumes, and irrelevant later FIFO departures cannot supply selected pending-prefix work, but those facts do not by themselves establish the paper-service implication."
+    },
+    {
+      "topic": "Completed-packet service convention",
+      "detail": "The pending contract counts only fully completed request sizes. It must not silently be equated with fluid byte service at unchanged parameters. For arrival 0, size 1, rate 1, latency 1 and sole departure 2, completed work is 0 at time 3/2 while the positive lower curve is 1/2. Such a trace fails this packetized contract; the service-definition/latency adapter must explain any connection to a fluid interpretation."
+    },
+    {
+      "topic": "Finite prefix versus termination",
+      "detail": "machine_generated_run_sound and the cache/timing composition cover finite successful runs. Pending progress proves completion of a pending request, not termination of all machine execution. In particular, exhausted instruction images may continue idle rounds. Halt semantics, traversal counts, CFG closure and execution-to-flow/LP composition remain outside this milestone."
+    },
+    {
+      "topic": "Supported machine fragment",
+      "detail": "The executable core handles the declared ordinary numeric, non-PC fragment with three authoritative slots and typed immutable instruction images. General ISA/CFG coverage, loading/initialization correspondence, complete core-admission preservation and correspondence to every Haskell pipeline operation remain open obligations."
+    },
+    {
+      "topic": "Independent abstract schedule",
+      "detail": "The must-cache/timing shadow follows the actual generated event word. An independently scheduled abstract machine requires its own observation-alignment argument; that conclusion is explicitly not claimed by the current corollary."
+    },
+    {
+      "topic": "Conditional event admission",
+      "detail": "Operational resume checks only what is computable from core plus departure identity/time. It does not itself establish that the departure occurred or that the server satisfied the LR contract; those are assumptions of admitted executions."
+    },
+    {
+      "topic": "No runtime promotion",
+      "detail": "This is a formal integration milestone. It does not install the new fragment as the Haskell runtime, enable a format-3 verified profile, instantiate the final whole-WCET acceptance theorem, or authorize promoting the default consumer."
+    }
+  ],
+  "recommendation": "Retain these results as the common executable fragment and derived request/clock/cache-event adapter. Next prove complete supported-source/core correspondence and the paper-to-prefix service adapter, then connect the already separated count, invariant and optimization components to the consumer theorem. Keep finite-prefix and conditional-server scope explicit."
+}

@@ -25,6 +25,45 @@ These synchronization events take zero time. They are resource bookkeeping,
 not the execution of an entire control instruction: every round used to
 execute or drain instructions must appear separately as a fetch or idle event.
 
+## Request-level streaming service adapter
+
+`LRPendingStreams` gives an actual departure witness from growing finite
+arrival/departure observations, positive sizes, owner FIFO and the explicit
+pending-service guarantee. Request records contain no finish field.
+`LRPendingWork` now proves that the selected owner's filtered prefix is
+exactly the computed current period. Its block equality needs stable request
+IDs; it does not assume service, FIFO or ordered arrival times.
+
+`LRDepartureIdentity` adds the link from this witness to the finish used by
+the local service semantics. Coherent departure prefixes and unique IDs in
+each observation imply that any matching observed event is the same event.
+Sufficient owner work therefore bounds that event's time at every observation,
+which establishes the existing completion-semantics premise.
+
+`LRStreamRecurrence.lr_stream_pending_request_step` composes these results
+with the arrival-only partition recurrence. It first derives an actual event
+whose departure lies between the selected arrival and its max-plus deadline,
+then constructs `lr_service_step`. `lr_stream_observed_departure_step` covers
+any matching observed departure, and `lr_stream_observed_embedding` applies
+the established abstract transformer to that concrete transition. The empty
+partition uses the existing zero-deadline sentinel; nonnegative latency and
+selected arrival justify its connection to the first actual request. Equal
+rational values, including endpoint ties, are handled explicitly.
+
+The local service witness ends at the derived selected departure. Pending
+service and the already proved deadline justify the service curve throughout
+that interval; no final completion of the entire busy period is assumed.
+This bounded interval is sufficient for the existing local transition. It is
+not a proof of equivalence to the paper's maximal busy-period endpoint.
+
+The machine connection remains separate. LR request IDs must be stable across
+the global service history; locally rebased pipeline occurrence indices do
+not establish that property. Each service request's arrival must also equal
+the preceding operational clock after the intervening idle rounds. The new
+request-level theorem sets its incoming clock to the arrival, but does not
+derive this sequential alignment or show that cache/pipeline execution
+generates the admitted stream observations. It adds no verified checker route.
+
 ## Coordinated must-cache calculation
 
 The calculated state contains a must cache and an upper clock `U`. It derives
@@ -316,11 +355,16 @@ lengths. Its finite ordinary extensions and cache-compatible classifications
 must be connected to reachable source transitions, especially the first
 selection update before flush. No Haskell implementation verification is claimed.
 
-Two LR obligations also remain separate: the precise correspondence between
-the computed busy-period partition and the paper's maximal-period definition;
-and the pending-service argument that proves completion exists when a request
-has not yet finished. A theorem about a finite run with existing completions
-does not by itself establish termination.
+The pending-stream argument now proves request completion, connects its work
+to the computed partition block, and derives the local service transition and
+abstract embedding. The executable ordinary-round extension below now derives
+stable request identities, coherent arrival observations, owner FIFO and
+sequential clock alignment for its generated finite prefixes. Coherent unique
+causal departure observations and pending service remain external model
+premises; the full supported machine still needs its corresponding adapter.
+The precise correspondence with the paper's maximal-period definition also
+remains open. These request-level results do not yet prove whole-machine
+termination.
 
 The executable checker, certificate format and producer are unchanged by
 this proof development; its source regressions add witnesses without changing
@@ -412,3 +456,61 @@ theorem still needs an adapter from these independently generated finite
 prefixes. The concrete three-slot transition, source publication/commit order,
 resource masks and initial task correspondence also remain to be established.
 They are not premises silently discharged by the scheduling projection.
+
+
+## Executable ordinary blocking rounds
+
+`MachineRoundCore` introduces one finite three-slot state for the initial
+ordinary numeric fragment. It retains architectural registers, occurrence
+identity, sequential PC, captured operands/results, each saved cache, the
+global exact cache, distinct issue/request counters and the LR service state.
+Ready slots and previously retired WB slots remain distinct because fetch
+arbitration prefers the latter. Hazards and write destinations come from the
+same immutable instruction image used for instruction execution.
+
+Stage decisions read the incoming state. Decode captures current register
+values and the occurrence's own PC operand; execute uses those saved operands;
+MEM publishes the computed writes and sequential PC. A fresh issue computes
+its cache classification and exact access. A miss has one FI follow-up step,
+which does not repeat that access; a different reusable slot may issue a new
+occurrence in that follow-up round. Fetch/cache publication precedes the
+optional same-round retirement observation.
+
+`MachineBlocking` separates beginning a round from waiting for its request.
+The waiting state stores only the incoming core. Resume recomputes preparation
+from the independent model and that core, then checks the actual departure ID
+and arrival lower bound. It cannot accept an annotation-supplied prepared
+successor. Publication advances the actual clock to the larger of the next
+logical tick and departure time; it advances the other pipeline stages only
+once. Pure recomputation does not publish an access twice.
+
+`MachineBlockingSoundness` constructs the request observation stream from the
+completed prefix. Initial history is empty; idle rounds preserve it; miss
+completion appends exactly the generated request. Positivity, freshness,
+arrival ordering, prior completion, FIFO and the virtual service block are
+preserved. With coherent uniquely identified causal departures and the stated
+pending-service contract, every successful completed round projects to the
+LR service semantics. Conversely, successful public begin/resume calls are
+covered by the proof relation under those model assumptions. Finite runs then
+inherit the existing LR abstract containment theorem without a supplied
+compatible schedule. Pending progress derives a real departure by the deadline;
+timely observation is a separate explicit trace condition.
+
+`MachineRoundFetch` derives one fetch-or-idle event and at most one zero-time
+retirement event from each successful preparation. The exact cache access,
+hit/miss classification and saved retirement snapshot are computed by that
+round. Composition projects completed rounds into `LRFetchSemantics` and
+reuses the coordinated must-cache and joint clock/envelope theorem. The
+calculated shadow follows this generated actual word. This does not yet prove
+alignment with the separately scheduled abstract pipeline, and its service
+charge is for a cache access, not a fixed cost assigned to an instruction.
+
+This does not close the full machine obligation. Current admission checks
+representation consistency, operand ranges, immutable instruction identity,
+buffered writes, slot occupancy and occurrence uniqueness; its full preservation
+and connection to the independently admitted machine universe remain open.
+The core uses byte-address cache keys, whose correspondence with the Haskell
+word-address representation still needs an adapter. Control/flush integration,
+flags, data memory, loading/CFG, terminal-state semantics and whole actual versus
+calculated scheduler timing remain open. No Haskell behavior or verified
+consumer profile changes in this milestone.

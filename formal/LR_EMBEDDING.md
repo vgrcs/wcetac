@@ -44,9 +44,11 @@ virtual busy-period prefix. Its derived observation is
 
 Idle advances the clock by one and preserves the prefix. A request extends
 the prefix at the current clock, and advances the clock to
-`max(oldClock + 1, actualFinish)`. Its premises concern cumulative service of
-the whole owning period and FIFO prefix completion. They do **not** assume
-`actualFinish <= Phi`; that inequality is derived by `LRService`.
+`max(oldClock + 1, actualFinish)`. Its premises concern cumulative owner service
+on an explicit bounded interval and FIFO prefix completion. The finite-history
+adapter supplies the whole owning period's service interval; the streaming
+adapter below derives a sufficient local interval ending at the selected
+departure. Neither assumes `actualFinish <= Phi` as an input service premise.
 
 The empty-prefix sentinel has zero work and deadline zero. Nonnegative work
 is preserved. The virtual deadline update equals the LR recurrence, even
@@ -61,6 +63,11 @@ stream equivalence. `LRHistoryEmbedding` derives the local request rule from
 the existing positive-size FIFO finite-history model and its service
 contract for each computed owning period. Ownership and prefix completion
 are obtained from `LRHistory`, not supplied as conclusions by an analyzer.
+`LRStreamRecurrence` also derives this local rule from growing arrival and
+departure observations. Its pending-service theorem first establishes an
+actual departure; it then constructs the local service witness and applies
+the existing abstract transformer. This request-level result does not assume
+that a finite complete history already exists.
 
 `LRScheduledEmbedding` composes these requests using one fixed complete
 history. Each arrival must equal the preceding post-clock plus its natural
@@ -158,19 +165,17 @@ The remaining connections are:
   rounds follow from the operational scheduler. Reachable task/resource-mask
   and ISA integration, cache-consistent schedule existence, and the first
   Haskell selection update before flush remain separate obligations.
-- Connect the new pending-event theorems to machine traces before deriving
-  whole-execution termination. `LRPendingEvents` represents departures
-  separately and proves that FIFO, positive sizes and sufficient completed
-  owner service imply an actual departure witness. The explicit pending-service
-  guarantee then gives that witness by the calculated deadline.
-  `LRPendingOwnership` computes owner IDs/base from arrivals alone and proves
-  prefix-extension stability. Its bridge to the old partition holds for every
-  assignment to the old finish field, which is never evidence of completion.
-  Machine-derived event coherence, FIFO and catalogue coverage remain open;
-  the finite-catalogue theorem is not a whole infinite-machine-trace theorem.
-  The independent model now explicitly requires the service guarantee while
-  requests remain pending. Its relationship to the paper's completed-period
-  service definition remains a separate proof, not an asserted equivalence.
+- Connect the pending-stream theorems to machine traces before deriving
+  whole-execution termination. `LRPendingStreams`, `LRPendingWork`,
+  `LRDepartureIdentity` and `LRStreamRecurrence` now connect growing observations
+  to an actual departure, the existing recurrence, a local service transition
+  and its abstract-interpretation embedding. The computed owner-prefix work
+  equals the partition block's work; that equality is no longer an open premise.
+  Machine-derived event coherence, FIFO, stable identities and observation
+  coverage remain open, as does alignment of each request arrival with the
+  preceding post-clock and intervening idle rounds. The service guarantee
+  while requests remain pending is explicit. Its relationship to the paper's
+  maximal busy-period service definition remains a separate proof.
 
 Absolute clocks in this semantic proof are instruments for establishing
 containment. This work does not change the prototype's normalized invariant
@@ -192,6 +197,11 @@ rules while leaving certificate generation untrusted.
 | State representation adjunction | `LRAbstraction.lr_embedding_adjunction` |
 | Derive observation containment from service | `LRSemantics.lr_service_step_observation` |
 | Derive local premises from a coherent finite history | `LRHistoryEmbedding.lr_history_request_service_step` |
+| Identify filtered owner-prefix work with the computed partition block | `LRPendingWork.lr_stream_selected_owner_requests_is_current`, `lr_stream_selected_block_is_step` |
+| Identify departure events across coherent observations | `LRDepartureIdentity.lr_departure_identity`, `lr_departure_chosen_completion_semantics` |
+| Derive an existing departure by the max-plus recurrence deadline | `LRStreamRecurrence.lr_stream_pending_recurrence_departure` |
+| Derive the local service transition from pending streams | `LRStreamRecurrence.lr_stream_pending_request_step`, `lr_stream_observed_departure_step` |
+| Embed the actual observed stream departure in the abstract transformer | `LRStreamRecurrence.lr_stream_observed_embedding` |
 | Preserve the computed history envelope | `LRHistoryEmbedding.lr_history_request_after_envelope` |
 | Compose an aligned finite history without resetting its envelope | `LRScheduledEmbedding.lr_scheduled_embedding_initial` |
 | Bound its actual final clock using the calculated run | `LRScheduledEmbedding.lr_scheduled_computed_bound` |
@@ -256,18 +266,96 @@ witnesses include a coherent, positive, unique-ID arrival stream that cannot
 fit in any finite global catalogue. Even unbounded later arrivals cannot make
 an eternally empty departure stream satisfy the pending-service contract.
 
-The deadline in this extension uses the computed owner's base and its filtered
-prefix work. Identifying that work with the existing partition block's work
-is a separate recurrence adapter unless explicitly proved. Ordered machine
-arrivals, event coherence/FIFO and the admitted service model must also be
-connected to the executable machine. The precise maximal-period correspondence
-with the paper remains separate: these theorems do not infer pending service
-from a completed-period-only definition. No new assumption about the producer
-or the optimizer is introduced.
+`LRPendingWork` closes the structural work-field adapter. Stable request IDs
+make the current period's owner distinct from every closed period's owner.
+Filtering the partition catalogue therefore retains exactly the current
+period, and owner annotation preserves every size. The resulting
+`lr_stream_selected_block_is_step` is equality of the two block records, not
+an added service assumption. Arrival ordering, FIFO and rate positivity are
+unnecessary for this list identity.
 
-The next work-field adapter is structural: unique request IDs should make the
-current period's owner distinct from every closed period's owner. Filtering
-the partition catalogue by that owner then retains exactly the current period;
-owner annotation preserves request sizes. This is the remaining proof route,
-not an additional service premise or an already mechanized equality. Arrival
-ordering, FIFO and rate positivity are not needed for this list identity.
+`LRDepartureIdentity` proves that coherent departure prefixes with unique IDs
+contain the same immutable event whenever an ID recurs across observations.
+Every completion witness for the selected request therefore has the same
+departure time as its already derived event. This supplies the existing
+`lr_completion_semantics` predicate without choosing a least rational time or
+assuming a future finish. Coherence also makes observations at rationally
+equal times agree.
+
+`LRStreamRecurrence` then derives
+
+\[
+f_k\leq\max(a_k+\Theta,v_{k-1})+s_k/\rho
+\]
+
+for an actual departure event present by that deadline. The theorem requires
+nonnegative latency and selected arrival, positive rate and request sizes,
+coherent arrival/departure prefixes, stable request IDs, owner FIFO, causal
+departures and the explicit pending-service guarantee. Unique departure IDs
+are additionally required to connect any observed matching event to the local
+service transition and abstract embedding.
+Nonnegative arrivals connect the empty partition to the existing zero-deadline
+sentinel with base `-Theta` and zero work. Its extension agrees with the
+nonempty partition in rational value, including the zero-latency/zero-arrival
+case and inclusive virtual-period endpoint ties.
+
+The stream service here counts completed-packet work. This is the existing
+packetized convention, not a newly proved interpretation of fluid service.
+For example, with arrival zero, size one, rate one and latency one, a sole
+departure at time two leaves completed work zero at time `3/2`, whereas the
+pending lower curve requires `1/2`. A fluid-service curve may satisfy that
+bound while the completed-packet curve does not. The latency of a packetized
+contract may already account for serialization or packetization. The earlier
+partial-progress treatment in `LRHistory` and its regression witnesses retain
+this distinction; connecting either service interpretation to the paper must
+justify the chosen parameters rather than equate the curves at unchanged latency.
+
+The departure bound is established before the local service transition is
+constructed. Pending service supplies the service curve when completed work
+is insufficient; when work is sufficient, that work dominates the curve up
+to the derived departure time. Thus `lr_pending_service_completed_horizon`
+constructs the bounded interval needed by `lr_service_step`, using the selected
+departure as its local endpoint. This is not an identification of that
+endpoint with the paper's last completion of a whole maximal busy period.
+`lr_stream_observed_embedding` then proves containment for any matching actual
+observed departure, using the existing calculated transformer and concretization.
+
+These request-level results are now composed with an executable ordinary
+machine fragment. Stable global LR request IDs remain distinct from local
+pipeline occurrence indices. `MachineRoundCore` allocates the next request ID
+only on a cache miss and computes its arrival from the incoming actual clock.
+`MachineBlocking` retains the incoming core while waiting. Resume recomputes
+the same preparation, checks the actual departure ID and causal timestamp,
+and publishes the new core at `max(oldClock + 1, departureTime)`. No logical
+round runs while this request is pending.
+
+`machine_history_wf` is proof instrumentation: positive requests, fresh IDs,
+strictly past arrivals, FIFO, completed prior requests and the corresponding
+virtual block. It is established initially and preserved by completed idle and
+request rounds. Histories are not runtime fields. `MachineRequestTrace` derives
+coherent arrival observations, selection and owner FIFO from that invariant.
+Thus `machine_generated_run_embedding` composes actual executable rounds with
+the existing LR concretization and abstract transformers. It accepts arbitrary
+covering entry abstractions; it does not assume a producer-selected invariant
+or a separately aligned schedule.
+
+The external departure trace must be coherent, causal for issued requests and
+have unique IDs. The explicit owner-prefix pending-service guarantee remains
+the independent server contract. Bounded pending progress additionally requires
+events to be observable at their own departure timestamp. Prefix coherence
+alone permits delayed publication and cannot establish this property. A
+regression preserves that distinction; timestamp observation of an actual
+departure log supplies visibility directly. The recurrence yields an actual
+departure witness before resume, with no preassigned finish field.
+
+The actual clock can remain below the virtual envelope. The machine proofs do
+not impose the calculated blocking guard `previousEnvelope <= arrival` on
+actual executions. The packetized-service convention and separate paper
+maximal-period obligation above are unchanged.
+
+The integrated fragment covers finite ordinary numeric prefixes without PC
+destinations. Full machine well-formedness preservation, source and cache-key
+correspondence, control boundaries, richer ISA operations, terminal progress
+and machine-to-checker instantiation remain open. There is no halt constructor
+yet; idle ticks after image exhaustion do not establish termination. No
+producer or optimizer correctness premise is introduced.

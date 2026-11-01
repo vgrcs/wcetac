@@ -412,11 +412,19 @@ The pending-completion mechanization now includes growing arrival streams
 and give no request a preassigned finishing time. Computed owner-prefix work,
 positive sizes and FIFO establish that sufficient completed owner service
 includes the selected request. The independent pending-service contract then
-yields an actual departure witness by the owner-prefix deadline. Equality of
-that work with the partition recurrence's accumulated-work field is still a
-separate adapter; so are the admitted machine event interpretation and the
-paper's maximal-period correspondence. This result must not be read as proving
-pending service from the paper's completed-period formulation.
+yields an actual departure witness by the owner-prefix deadline. `LRPendingWork`
+now proves exact equality with the partition block under stable request IDs,
+and `LRStreamRecurrence` identifies the deadline with the existing max-plus
+recurrence. With coherent departure observations and unique IDs, every observed
+matching departure satisfies the local service transition and the existing
+abstract-interpretation transformer containment theorem. These are per-request
+results: admitted machine events and sequential arrival/clock alignment must
+still supply whole-run composition.
+
+The bounded service horizon used for the local transition ends at the already
+derived departure. It does not assert that the whole busy period has ended.
+The paper's maximal-period correspondence remains separate; this result does
+not prove pending service from the paper's completed-period formulation.
 
 The causal control-prefix proof also establishes that the gated drain emits
 only its remaining idle rounds and the selected synchronization. It preserves
@@ -424,3 +432,21 @@ the entire LR block and previously published cache effects. The source task
 transition and the full actual/calculated prefix timing composition remain
 open; neither producer correctness nor a per-response bound is substituted for
 them. See [the current formal boundary](../formal/LR_EMBEDDING.md#pending-completion-over-growing-streams).
+
+
+The later executable-round extension supplies sequential clock alignment for
+an initial ordinary numeric fragment. Its request history is derived from
+successful machine rounds: arrival is the incoming actual clock, prior requests
+have completed, and resume retains the entire virtual LR block. A pending
+request contains no finish time. The pending-service theorem supplies a real
+observed departure before the executable transition is resumed. Coherence,
+unique departure identities, causality, timely observation and the independent
+pending-service contract are stated explicitly.
+
+`machine_generated_run_embedding` composes these rounds with the existing
+clock/envelope concretization and calculated transformer. It needs no supplied
+compatible schedule or producer correctness premise. This finite-prefix result
+still requires full core preservation, source/cache representation adapters,
+control and richer ISA integration, completed-source exits and charge/count/flow
+composition before it can establish the requested whole-program acceptance
+theorem. Haskell v21 and the extracted component route remain unchanged.

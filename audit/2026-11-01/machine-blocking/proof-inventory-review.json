@@ -1,0 +1,2263 @@
+{
+  "reviewer": "/root/plan_lr_foundations",
+  "build_dir": "/tmp/wcetac-formal-machine-blocking-build",
+  "inventory_method": "Independent byte-preserving nested-comment/string lexer plus exact source-byte-span/name matching against compiler .glob declarations",
+  "expected_module_count": 12,
+  "modules": [
+    {
+      "module": "LRRoundHistory",
+      "source": "formal/theories/LRRoundHistory.v",
+      "source_ready": true,
+      "statements": [
+        {
+          "kind": "Lemma",
+          "name": "lr_round_block_equiv_refl",
+          "name_byte_start": 1653,
+          "name_byte_end": 1677,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.LRRoundHistory.lr_round_block_equiv_refl",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "lr_round_block_equiv_sym",
+          "name_byte_start": 1760,
+          "name_byte_end": 1783,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.LRRoundHistory.lr_round_block_equiv_sym",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "lr_round_block_equiv_trans",
+          "name_byte_start": 1938,
+          "name_byte_end": 1963,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.LRRoundHistory.lr_round_block_equiv_trans",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "lr_round_busy_extend_equiv",
+          "name_byte_start": 2171,
+          "name_byte_end": 2196,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.LRRoundHistory.lr_round_busy_extend_equiv",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "lr_round_history_initial",
+          "name_byte_start": 2753,
+          "name_byte_end": 2776,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.LRRoundHistory.lr_round_history_initial",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "lr_round_history_idle",
+          "name_byte_start": 2936,
+          "name_byte_end": 2956,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.LRRoundHistory.lr_round_history_idle",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "lr_round_history_sync",
+          "name_byte_start": 3279,
+          "name_byte_end": 3299,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.LRRoundHistory.lr_round_history_sync",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "lr_round_active_after_request",
+          "name_byte_start": 3730,
+          "name_byte_end": 3758,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.LRRoundHistory.lr_round_active_after_request",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "lr_round_history_after",
+          "name_byte_start": 4300,
+          "name_byte_end": 4321,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.LRRoundHistory.lr_round_history_after",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "lr_round_service_request_transport",
+          "name_byte_start": 5561,
+          "name_byte_end": 5594,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.LRRoundHistory.lr_round_service_request_transport",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "lr_round_observed_departure_resume",
+          "name_byte_start": 7174,
+          "name_byte_end": 7207,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.LRRoundHistory.lr_round_observed_departure_resume",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "lr_round_pending_progress",
+          "name_byte_start": 9172,
+          "name_byte_end": 9196,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.LRRoundHistory.lr_round_pending_progress",
+          "assumption_dependencies": []
+        }
+      ],
+      "statement_count": 12,
+      "example_count": 0,
+      "copied_source_matches": true,
+      "glob_ready": true,
+      "sha256": "3eae8ab303f186b58579cfe15514343fce195dbe5e923b158ca62313fe98e6bb",
+      "glob_sha256": "fdb1efd8973895af53751019f05c63220c29b463105b874c9262c9c9642a2746",
+      "comment_blocks": 2,
+      "max_comment_depth": 1,
+      "suspicious_tokens": [],
+      "glob_global_axioms": [],
+      "validation_source_hash_matches": true
+    },
+    {
+      "module": "MachineRequestTrace",
+      "source": "formal/theories/MachineRequestTrace.v",
+      "source_ready": true,
+      "statements": [
+        {
+          "kind": "Theorem",
+          "name": "machine_request_observation_prefix",
+          "name_byte_start": 1048,
+          "name_byte_end": 1081,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRequestTrace.machine_request_observation_prefix",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_request_observation_coherent",
+          "name_byte_start": 1458,
+          "name_byte_end": 1493,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRequestTrace.machine_request_observation_coherent",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_request_observation_positive",
+          "name_byte_start": 2187,
+          "name_byte_end": 2222,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRequestTrace.machine_request_observation_positive",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_request_observation_stable_ids",
+          "name_byte_start": 2535,
+          "name_byte_end": 2572,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRequestTrace.machine_request_observation_stable_ids",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_request_observation_past",
+          "name_byte_start": 2870,
+          "name_byte_end": 2901,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRequestTrace.machine_request_observation_past",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_request_observation_complete",
+          "name_byte_start": 3275,
+          "name_byte_end": 3310,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRequestTrace.machine_request_observation_complete",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_request_selection",
+          "name_byte_start": 3653,
+          "name_byte_end": 3677,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRequestTrace.machine_request_selection",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_request_nodup_snoc",
+          "name_byte_start": 4316,
+          "name_byte_end": 4341,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRequestTrace.machine_request_nodup_snoc",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_request_fresh",
+          "name_byte_start": 4765,
+          "name_byte_end": 4785,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRequestTrace.machine_request_fresh",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_request_observation_causal",
+          "name_byte_start": 5310,
+          "name_byte_end": 5343,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRequestTrace.machine_request_observation_causal",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_request_completed_same_id",
+          "name_byte_start": 5771,
+          "name_byte_end": 5803,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRequestTrace.machine_request_completed_same_id",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_request_fifo_nil",
+          "name_byte_start": 6047,
+          "name_byte_end": 6070,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRequestTrace.machine_request_fifo_nil",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_request_fifo_tail",
+          "name_byte_start": 6204,
+          "name_byte_end": 6228,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRequestTrace.machine_request_fifo_tail",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_request_fifo_head",
+          "name_byte_start": 6524,
+          "name_byte_end": 6548,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRequestTrace.machine_request_fifo_head",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_request_fifo_cons",
+          "name_byte_start": 6865,
+          "name_byte_end": 6889,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRequestTrace.machine_request_fifo_cons",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_request_fifo_prefix",
+          "name_byte_start": 7396,
+          "name_byte_end": 7422,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRequestTrace.machine_request_fifo_prefix",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_request_fifo_filter",
+          "name_byte_start": 7771,
+          "name_byte_end": 7797,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRequestTrace.machine_request_fifo_filter",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_request_fifo_annotate",
+          "name_byte_start": 8335,
+          "name_byte_end": 8363,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRequestTrace.machine_request_fifo_annotate",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_request_observation_fifo",
+          "name_byte_start": 9316,
+          "name_byte_end": 9347,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRequestTrace.machine_request_observation_fifo",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_request_fifo_snoc",
+          "name_byte_start": 10169,
+          "name_byte_end": 10193,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRequestTrace.machine_request_fifo_snoc",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_request_blocking_fifo",
+          "name_byte_start": 11464,
+          "name_byte_end": 11492,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRequestTrace.machine_request_blocking_fifo",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_departure_completed_at_clock",
+          "name_byte_start": 12591,
+          "name_byte_end": 12626,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRequestTrace.machine_departure_completed_at_clock",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_departure_observation_visible",
+          "name_byte_start": 13633,
+          "name_byte_end": 13669,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRequestTrace.machine_departure_observation_visible",
+          "assumption_dependencies": []
+        }
+      ],
+      "statement_count": 23,
+      "example_count": 0,
+      "copied_source_matches": true,
+      "glob_ready": true,
+      "sha256": "8062126b5963d39ddfef8f3744d1c76b6b729064bac67890f8adb39f8ecada06",
+      "glob_sha256": "b4e6604e5822de991a932d580bfc80273dad5d794c12a57f9c367388bcbb0db3",
+      "comment_blocks": 4,
+      "max_comment_depth": 1,
+      "suspicious_tokens": [],
+      "glob_global_axioms": [],
+      "validation_source_hash_matches": true
+    },
+    {
+      "module": "MachineRoundCore",
+      "source": "formal/theories/MachineRoundCore.v",
+      "source_ready": true,
+      "statements": [
+        {
+          "kind": "Theorem",
+          "name": "machine_round_slots_three",
+          "name_byte_start": 18306,
+          "name_byte_end": 18330,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundCore.machine_round_slots_three",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_round_model_admitted_spec",
+          "name_byte_start": 18421,
+          "name_byte_end": 18453,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundCore.machine_round_model_admitted_spec",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_round_initial_admitted",
+          "name_byte_start": 18908,
+          "name_byte_end": 18937,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundCore.machine_round_initial_admitted",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_round_set_service_preserves",
+          "name_byte_start": 19593,
+          "name_byte_end": 19627,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundCore.machine_round_set_service_preserves",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_round_instruction_from_image",
+          "name_byte_start": 20325,
+          "name_byte_end": 20360,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundCore.machine_round_instruction_from_image",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_round_capture_pc",
+          "name_byte_start": 21116,
+          "name_byte_end": 21139,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundCore.machine_round_capture_pc",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_round_task_admitted_pc",
+          "name_byte_start": 21392,
+          "name_byte_end": 21421,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundCore.machine_round_task_admitted_pc",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_round_generated_reservations",
+          "name_byte_start": 22097,
+          "name_byte_end": 22132,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundCore.machine_round_generated_reservations",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_round_reserves_reads_and_writes",
+          "name_byte_start": 22539,
+          "name_byte_end": 22577,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundCore.machine_round_reserves_reads_and_writes",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_round_extra_fetch_phase",
+          "name_byte_start": 22845,
+          "name_byte_end": 22875,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundCore.machine_round_extra_fetch_phase",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_round_advance_keeps_occurrence",
+          "name_byte_start": 23344,
+          "name_byte_end": 23381,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundCore.machine_round_advance_keeps_occurrence",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_round_concrete_eval_writes",
+          "name_byte_start": 24503,
+          "name_byte_end": 24536,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundCore.machine_round_concrete_eval_writes",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_round_admitted_buffer_writes",
+          "name_byte_start": 25149,
+          "name_byte_end": 25184,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundCore.machine_round_admitted_buffer_writes",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_round_prepare_is_publication",
+          "name_byte_start": 26237,
+          "name_byte_end": 26272,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundCore.machine_round_prepare_is_publication",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_prepare_round_before",
+          "name_byte_start": 28252,
+          "name_byte_end": 28279,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundCore.machine_prepare_round_before",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_prepare_round_service",
+          "name_byte_start": 28593,
+          "name_byte_end": 28621,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundCore.machine_prepare_round_service",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_prepare_round_request",
+          "name_byte_start": 28974,
+          "name_byte_end": 29002,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundCore.machine_prepare_round_request",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_prepare_round_no_request_counter",
+          "name_byte_start": 29822,
+          "name_byte_end": 29861,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundCore.machine_prepare_round_no_request_counter",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_prepare_round_issue_counter",
+          "name_byte_start": 30434,
+          "name_byte_end": 30468,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundCore.machine_prepare_round_issue_counter",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_prepare_round_no_reuse",
+          "name_byte_start": 31020,
+          "name_byte_end": 31049,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundCore.machine_prepare_round_no_reuse",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_round_issue_fresh",
+          "name_byte_start": 31715,
+          "name_byte_end": 31739,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundCore.machine_round_issue_fresh",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_round_advance_retirement_valid",
+          "name_byte_start": 33263,
+          "name_byte_end": 33300,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundCore.machine_round_advance_retirement_valid",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_round_prepare_publication_valid",
+          "name_byte_start": 34157,
+          "name_byte_end": 34195,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundCore.machine_round_prepare_publication_valid",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_round_issue_cache_view",
+          "name_byte_start": 37169,
+          "name_byte_end": 37198,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundCore.machine_round_issue_cache_view",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_prepare_cache_view",
+          "name_byte_start": 39368,
+          "name_byte_end": 39393,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundCore.machine_prepare_cache_view",
+          "assumption_dependencies": []
+        }
+      ],
+      "statement_count": 25,
+      "example_count": 0,
+      "copied_source_matches": true,
+      "glob_ready": true,
+      "sha256": "4827ea8c0c976c18bce60c224fd258ea3790d9e12036b9448f5749a1adc88dd1",
+      "glob_sha256": "87bfcf1c7ec2d508f2e73e75cef723f5d139e9532fd0ebeaa526da9fb920f345",
+      "comment_blocks": 1,
+      "max_comment_depth": 1,
+      "suspicious_tokens": [],
+      "glob_global_axioms": [],
+      "validation_source_hash_matches": true
+    },
+    {
+      "module": "MachineBlocking",
+      "source": "formal/theories/MachineBlocking.v",
+      "source_ready": true,
+      "statements": [
+        {
+          "kind": "Theorem",
+          "name": "machine_pending_has_no_fresh_round",
+          "name_byte_start": 4019,
+          "name_byte_end": 4052,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlocking.machine_pending_has_no_fresh_round",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_boundary_has_no_departure_step",
+          "name_byte_start": 4178,
+          "name_byte_end": 4215,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlocking.machine_boundary_has_no_departure_step",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_begin_miss",
+          "name_byte_start": 4366,
+          "name_byte_end": 4383,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlocking.machine_begin_miss",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_begin_tick",
+          "name_byte_start": 4720,
+          "name_byte_end": 4737,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlocking.machine_begin_tick",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_resume_prepared_departure",
+          "name_byte_start": 5217,
+          "name_byte_end": 5249,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlocking.machine_resume_prepared_departure",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_resume_prepared_checked",
+          "name_byte_start": 5902,
+          "name_byte_end": 5932,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlocking.machine_resume_prepared_checked",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_resume_prepared_clock",
+          "name_byte_start": 6844,
+          "name_byte_end": 6872,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlocking.machine_resume_prepared_clock",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_resume_prepared_slots",
+          "name_byte_start": 7279,
+          "name_byte_end": 7307,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlocking.machine_resume_prepared_slots",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_prepared_clock_strict",
+          "name_byte_start": 8018,
+          "name_byte_end": 8046,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlocking.machine_prepared_clock_strict",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_resume_derived",
+          "name_byte_start": 8519,
+          "name_byte_end": 8540,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlocking.machine_resume_derived",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_resume_generated",
+          "name_byte_start": 9472,
+          "name_byte_end": 9495,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlocking.machine_resume_generated",
+          "assumption_dependencies": []
+        }
+      ],
+      "statement_count": 11,
+      "example_count": 0,
+      "copied_source_matches": true,
+      "glob_ready": true,
+      "sha256": "d01c08b57dfa2bbe462ec9a23619b60c87287886f365e739423f7364dfbd9fde",
+      "glob_sha256": "1cc640fae863717e0488b99486c2a26cdd31492f8d2cc8b08cb5c0ed7442b3bf",
+      "comment_blocks": 3,
+      "max_comment_depth": 1,
+      "suspicious_tokens": [],
+      "glob_global_axioms": [],
+      "validation_source_hash_matches": true
+    },
+    {
+      "module": "MachineBlockingSoundness",
+      "source": "formal/theories/MachineBlockingSoundness.v",
+      "source_ready": true,
+      "statements": [
+        {
+          "kind": "Lemma",
+          "name": "machine_event_causal_snoc",
+          "name_byte_start": 2183,
+          "name_byte_end": 2207,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlockingSoundness.machine_event_causal_snoc",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_history_initial",
+          "name_byte_start": 2564,
+          "name_byte_end": 2586,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlockingSoundness.machine_history_initial",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_history_tick",
+          "name_byte_start": 2965,
+          "name_byte_end": 2984,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlockingSoundness.machine_history_tick",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_history_resume",
+          "name_byte_start": 4021,
+          "name_byte_end": 4042,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlockingSoundness.machine_history_resume",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_generated_stream",
+          "name_byte_start": 6620,
+          "name_byte_end": 6643,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlockingSoundness.machine_generated_stream",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_generated_resume_sound",
+          "name_byte_start": 8751,
+          "name_byte_end": 8780,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlockingSoundness.machine_generated_resume_sound",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_generated_pending_progress",
+          "name_byte_start": 11634,
+          "name_byte_end": 11667,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlockingSoundness.machine_generated_pending_progress",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_admitted_round_sound",
+          "name_byte_start": 15927,
+          "name_byte_end": 15954,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlockingSoundness.machine_admitted_round_sound",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_admitted_round_executable",
+          "name_byte_start": 17015,
+          "name_byte_end": 17047,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlockingSoundness.machine_admitted_round_executable",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_generated_run_sound",
+          "name_byte_start": 18581,
+          "name_byte_end": 18607,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlockingSoundness.machine_generated_run_sound",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_generated_run_embedding",
+          "name_byte_start": 19604,
+          "name_byte_end": 19634,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlockingSoundness.machine_generated_run_embedding",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_generated_initial_embedding",
+          "name_byte_start": 20637,
+          "name_byte_end": 20671,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlockingSoundness.machine_generated_initial_embedding",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_completed_tick_admitted",
+          "name_byte_start": 21910,
+          "name_byte_end": 21940,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlockingSoundness.machine_completed_tick_admitted",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_completed_resume_admitted",
+          "name_byte_start": 22534,
+          "name_byte_end": 22566,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlockingSoundness.machine_completed_resume_admitted",
+          "assumption_dependencies": []
+        }
+      ],
+      "statement_count": 14,
+      "example_count": 0,
+      "copied_source_matches": true,
+      "glob_ready": true,
+      "sha256": "bf092c47ca373bc6357bff5b564f7fe6b06f2ba7b8839e864a86d1c54679d674",
+      "glob_sha256": "400d1e85acc441139198931d83504332792f016624493581ab9333980826d120",
+      "comment_blocks": 5,
+      "max_comment_depth": 1,
+      "suspicious_tokens": [],
+      "glob_global_axioms": [],
+      "validation_source_hash_matches": true
+    },
+    {
+      "module": "MachineRoundFetch",
+      "source": "formal/theories/MachineRoundFetch.v",
+      "source_ready": true,
+      "statements": [
+        {
+          "kind": "Lemma",
+          "name": "machine_fetch_retirement_suffix",
+          "name_byte_start": 2741,
+          "name_byte_end": 2771,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundFetch.machine_fetch_retirement_suffix",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_fetch_retirement_rounds",
+          "name_byte_start": 3234,
+          "name_byte_end": 3264,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundFetch.machine_fetch_retirement_rounds",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_prepared_fetch_one_round",
+          "name_byte_start": 3507,
+          "name_byte_end": 3538,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundFetch.machine_prepared_fetch_one_round",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_prepared_fetch_run",
+          "name_byte_start": 4430,
+          "name_byte_end": 4455,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundFetch.machine_prepared_fetch_run",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_tick_fetch_projection",
+          "name_byte_start": 6174,
+          "name_byte_end": 6202,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundFetch.machine_tick_fetch_projection",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_resume_fetch_projection",
+          "name_byte_start": 7352,
+          "name_byte_end": 7382,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundFetch.machine_resume_fetch_projection",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_generated_resume_fetch_projection",
+          "name_byte_start": 8389,
+          "name_byte_end": 8429,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundFetch.machine_generated_resume_fetch_projection",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_fetch_run_app",
+          "name_byte_start": 9561,
+          "name_byte_end": 9581,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundFetch.machine_fetch_run_app",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_fetch_execution_projects",
+          "name_byte_start": 11508,
+          "name_byte_end": 11539,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundFetch.machine_fetch_execution_projects",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_generated_execution_cache_timing",
+          "name_byte_start": 13135,
+          "name_byte_end": 13174,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundFetch.machine_generated_execution_cache_timing",
+          "assumption_dependencies": []
+        }
+      ],
+      "statement_count": 10,
+      "example_count": 0,
+      "copied_source_matches": true,
+      "glob_ready": true,
+      "sha256": "9032b53c413642b3e64e9a59eabf20f4b2648fd90be5971469f4f24d0aaf6848",
+      "glob_sha256": "41db4f10af4b9531792d073a2426707896b07a9ea57baf24846c36c89bbe8624",
+      "comment_blocks": 5,
+      "max_comment_depth": 1,
+      "suspicious_tokens": [],
+      "glob_global_axioms": [],
+      "validation_source_hash_matches": true
+    },
+    {
+      "module": "LRRoundHistoryTests",
+      "source": "formal/tests/LRRoundHistoryTests.v",
+      "source_ready": true,
+      "statements": [
+        {
+          "kind": "Example",
+          "name": "rh_unreduced_components_match",
+          "name_byte_start": 569,
+          "name_byte_end": 597,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.LRRoundHistoryTests.rh_unreduced_components_match",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "rh_matches_need_not_dominate_prior_envelope",
+          "name_byte_start": 713,
+          "name_byte_end": 755,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.LRRoundHistoryTests.rh_matches_need_not_dominate_prior_envelope",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "rh_idle_keeps_prior_history",
+          "name_byte_start": 873,
+          "name_byte_end": 899,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.LRRoundHistoryTests.rh_idle_keeps_prior_history",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "rh_request_uses_incoming_clock",
+          "name_byte_start": 1136,
+          "name_byte_end": 1165,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.LRRoundHistoryTests.rh_request_uses_incoming_clock",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "rh_request_does_not_use_prior_envelope",
+          "name_byte_start": 1289,
+          "name_byte_end": 1326,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.LRRoundHistoryTests.rh_request_does_not_use_prior_envelope",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "rh_resume_keeps_unreduced_history",
+          "name_byte_start": 1475,
+          "name_byte_end": 1507,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.LRRoundHistoryTests.rh_resume_keeps_unreduced_history",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "rh_zero_time_sync_preserves_history",
+          "name_byte_start": 1790,
+          "name_byte_end": 1824,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.LRRoundHistoryTests.rh_zero_time_sync_preserves_history",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "rh_different_work_is_not_admitted",
+          "name_byte_start": 2130,
+          "name_byte_end": 2162,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.LRRoundHistoryTests.rh_different_work_is_not_admitted",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "rh_equivalent_tied_boundaries_extend_together",
+          "name_byte_start": 2385,
+          "name_byte_end": 2429,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.LRRoundHistoryTests.rh_equivalent_tied_boundaries_extend_together",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "rh_single_prefix_coherent",
+          "name_byte_start": 3164,
+          "name_byte_end": 3188,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.LRRoundHistoryTests.rh_single_prefix_coherent",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "rh_arrivals_coherent",
+          "name_byte_start": 3702,
+          "name_byte_end": 3721,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.LRRoundHistoryTests.rh_arrivals_coherent",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "rh_departures_coherent",
+          "name_byte_start": 3849,
+          "name_byte_end": 3870,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.LRRoundHistoryTests.rh_departures_coherent",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "rh_arrivals_positive",
+          "name_byte_start": 4002,
+          "name_byte_end": 4021,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.LRRoundHistoryTests.rh_arrivals_positive",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "rh_arrivals_unique",
+          "name_byte_start": 4187,
+          "name_byte_end": 4204,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.LRRoundHistoryTests.rh_arrivals_unique",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "rh_departures_unique",
+          "name_byte_start": 4401,
+          "name_byte_end": 4420,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.LRRoundHistoryTests.rh_departures_unique",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "rh_selected",
+          "name_byte_start": 4604,
+          "name_byte_end": 4614,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.LRRoundHistoryTests.rh_selected",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "rh_departures_causal",
+          "name_byte_start": 4708,
+          "name_byte_end": 4727,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.LRRoundHistoryTests.rh_departures_causal",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "rh_departures_fifo",
+          "name_byte_start": 5077,
+          "name_byte_end": 5094,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.LRRoundHistoryTests.rh_departures_fifo",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "rh_no_departure_before_one",
+          "name_byte_start": 5791,
+          "name_byte_end": 5816,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.LRRoundHistoryTests.rh_no_departure_before_one",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "rh_completed_service_from_one",
+          "name_byte_start": 6303,
+          "name_byte_end": 6331,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.LRRoundHistoryTests.rh_completed_service_from_one",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "rh_pending_contract",
+          "name_byte_start": 6857,
+          "name_byte_end": 6875,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.LRRoundHistoryTests.rh_pending_contract",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "rh_observed_actual_departure_resumes_unreduced_state",
+          "name_byte_start": 7541,
+          "name_byte_end": 7592,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.LRRoundHistoryTests.rh_observed_actual_departure_resumes_unreduced_state",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "rh_progress_produces_an_actual_event",
+          "name_byte_start": 8312,
+          "name_byte_end": 8347,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.LRRoundHistoryTests.rh_progress_produces_an_actual_event",
+          "assumption_dependencies": []
+        }
+      ],
+      "statement_count": 23,
+      "example_count": 11,
+      "copied_source_matches": true,
+      "glob_ready": true,
+      "sha256": "410934b9c2e08374e40ba7e2c25d32933a9b399d598620eb11dac87ebfb356e6",
+      "glob_sha256": "c6165da1f5c49e43c9c93b5e679b5bf479123e7f472ac4d658c5f4be4ad6ff66",
+      "comment_blocks": 1,
+      "max_comment_depth": 1,
+      "suspicious_tokens": [],
+      "glob_global_axioms": [],
+      "validation_source_hash_matches": true
+    },
+    {
+      "module": "MachineRequestTraceTests",
+      "source": "formal/tests/MachineRequestTraceTests.v",
+      "source_ready": true,
+      "statements": [
+        {
+          "kind": "Example",
+          "name": "mt_early_observation_is_empty",
+          "name_byte_start": 600,
+          "name_byte_end": 628,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRequestTraceTests.mt_early_observation_is_empty",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mt_intermediate_observation_has_only_first",
+          "name_byte_start": 715,
+          "name_byte_end": 756,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRequestTraceTests.mt_intermediate_observation_has_only_first",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mt_arrival_endpoint_is_included",
+          "name_byte_start": 854,
+          "name_byte_end": 884,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRequestTraceTests.mt_arrival_endpoint_is_included",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mt_future_head_stops_observation",
+          "name_byte_start": 976,
+          "name_byte_end": 1007,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRequestTraceTests.mt_future_head_stops_observation",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mt_coherence_does_not_assume_arrival_sorting",
+          "name_byte_start": 1105,
+          "name_byte_end": 1148,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRequestTraceTests.mt_coherence_does_not_assume_arrival_sorting",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mt_pending_request_selection_is_constructed",
+          "name_byte_start": 1297,
+          "name_byte_end": 1339,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRequestTraceTests.mt_pending_request_selection_is_constructed",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mt_generated_request_id_remains_unique",
+          "name_byte_start": 1584,
+          "name_byte_end": 1621,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRequestTraceTests.mt_generated_request_id_remains_unique",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mt_observation_inherits_fresh_ids",
+          "name_byte_start": 1840,
+          "name_byte_end": 1872,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRequestTraceTests.mt_observation_inherits_fresh_ids",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mt_cannot_select_a_future_prefix_member",
+          "name_byte_start": 2086,
+          "name_byte_end": 2124,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRequestTraceTests.mt_cannot_select_a_future_prefix_member",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mt_duplicate_request_id_is_not_fresh",
+          "name_byte_start": 2297,
+          "name_byte_end": 2332,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRequestTraceTests.mt_duplicate_request_id_is_not_fresh",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mt_completed_by_current_clock_does_not_prove_prior_fifo",
+          "name_byte_start": 2797,
+          "name_byte_end": 2851,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRequestTraceTests.mt_completed_by_current_clock_does_not_prove_prior_fifo",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mt_owner_annotations_do_not_use_input_owner_fields",
+          "name_byte_start": 3395,
+          "name_byte_end": 3444,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRequestTraceTests.mt_owner_annotations_do_not_use_input_owner_fields",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mt_prefix_coherence_does_not_give_timely_visibility",
+          "name_byte_start": 3654,
+          "name_byte_end": 3704,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRequestTraceTests.mt_prefix_coherence_does_not_give_timely_visibility",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mt_timestamp_query_supplies_visibility",
+          "name_byte_start": 4325,
+          "name_byte_end": 4362,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRequestTraceTests.mt_timestamp_query_supplies_visibility",
+          "assumption_dependencies": []
+        }
+      ],
+      "statement_count": 14,
+      "example_count": 14,
+      "copied_source_matches": true,
+      "glob_ready": true,
+      "sha256": "b5e481f5252c352aceb019b5d74d0570cbb159bba1136a2f5159c9ace10882c8",
+      "glob_sha256": "a5ca88d6fa4a6147f722070470e3d3dc76b28ab1563d4cd99ebadbfeddc8d2ed",
+      "comment_blocks": 1,
+      "max_comment_depth": 1,
+      "suspicious_tokens": [],
+      "glob_global_axioms": [],
+      "validation_source_hash_matches": true
+    },
+    {
+      "module": "MachineRoundCoreTests",
+      "source": "formal/tests/MachineRoundCoreTests.v",
+      "source_ready": true,
+      "statements": [
+        {
+          "kind": "Example",
+          "name": "round_cold_issue_has_fresh_request",
+          "name_byte_start": 2641,
+          "name_byte_end": 2674,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_cold_issue_has_fresh_request",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_cold_issue_does_not_publish_finish",
+          "name_byte_start": 3123,
+          "name_byte_end": 3162,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_cold_issue_does_not_publish_finish",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_cold_issue_records_sequential_pc",
+          "name_byte_start": 3387,
+          "name_byte_end": 3424,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_cold_issue_records_sequential_pc",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_issue_publishes_exact_cache_once",
+          "name_byte_start": 3848,
+          "name_byte_end": 3885,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_issue_publishes_exact_cache_once",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_warm_issue_uses_di_without_request",
+          "name_byte_start": 4319,
+          "name_byte_end": 4358,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_warm_issue_uses_di_without_request",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_miss_fi_progression_is_not_reissued",
+          "name_byte_start": 4745,
+          "name_byte_end": 4785,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_miss_fi_progression_is_not_reissued",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_miss_fi_may_coexist_with_a_distinct_new_miss",
+          "name_byte_start": 5262,
+          "name_byte_end": 5311,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_miss_fi_may_coexist_with_a_distinct_new_miss",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_decode_imports_current_operands_and_own_pc",
+          "name_byte_start": 6031,
+          "name_byte_end": 6078,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_decode_imports_current_operands_and_own_pc",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_execute_uses_captured_operand_environment",
+          "name_byte_start": 6716,
+          "name_byte_end": 6762,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_execute_uses_captured_operand_environment",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_retirement_commits_only_explicit_results_and_pc",
+          "name_byte_start": 7200,
+          "name_byte_end": 7252,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_retirement_commits_only_explicit_results_and_pc",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_retired_slot_is_old_done_not_same_round_issue",
+          "name_byte_start": 7634,
+          "name_byte_end": 7684,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_retired_slot_is_old_done_not_same_round_issue",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_old_done_has_reuse_priority_over_ready",
+          "name_byte_start": 8214,
+          "name_byte_end": 8257,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_old_done_has_reuse_priority_over_ready",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_global_request_serial_is_distinct_from_instruction_serial",
+          "name_byte_start": 8699,
+          "name_byte_end": 8761,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_global_request_serial_is_distinct_from_instruction_serial",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_decode_stalls_on_incoming_retirement_dependencies",
+          "name_byte_start": 9425,
+          "name_byte_end": 9479,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_decode_stalls_on_incoming_retirement_dependencies",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_decode_retries_with_newly_committed_registers",
+          "name_byte_start": 9825,
+          "name_byte_end": 9875,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_decode_retries_with_newly_committed_registers",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_issue_precedes_retirement_observation",
+          "name_byte_start": 10486,
+          "name_byte_end": 10528,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_issue_precedes_retirement_observation",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_new_retirement_slot_cannot_take_the_fresh_issue",
+          "name_byte_start": 10934,
+          "name_byte_end": 10986,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_new_retirement_slot_cannot_take_the_fresh_issue",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_decode_uses_serial_age_not_slot_position",
+          "name_byte_start": 11621,
+          "name_byte_end": 11666,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_decode_uses_serial_age_not_slot_position",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_repeated_address_keeps_distinct_live_occurrences",
+          "name_byte_start": 12038,
+          "name_byte_end": 12091,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_repeated_address_keeps_distinct_live_occurrences",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_alias_destination_commits_canonical_register",
+          "name_byte_start": 13091,
+          "name_byte_end": 13140,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_alias_destination_commits_canonical_register",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_forged_result_buffer_is_unknown",
+          "name_byte_start": 13603,
+          "name_byte_end": 13639,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_forged_result_buffer_is_unknown",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_wrong_fetched_pc_is_unknown",
+          "name_byte_start": 13922,
+          "name_byte_end": 13954,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_wrong_fetched_pc_is_unknown",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_duplicate_live_identity_is_unknown",
+          "name_byte_start": 14236,
+          "name_byte_end": 14275,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_duplicate_live_identity_is_unknown",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_two_simultaneous_memory_stages_are_unknown",
+          "name_byte_start": 14629,
+          "name_byte_end": 14676,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_two_simultaneous_memory_stages_are_unknown",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_pc_destination_remains_outside_fragment",
+          "name_byte_start": 15144,
+          "name_byte_end": 15188,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_pc_destination_remains_outside_fragment",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_branch_remains_outside_fragment",
+          "name_byte_start": 15454,
+          "name_byte_end": 15490,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_branch_remains_outside_fragment",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_nonpositive_rate_is_unknown",
+          "name_byte_start": 15651,
+          "name_byte_end": 15683,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_nonpositive_rate_is_unknown",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_zero_request_size_is_unknown",
+          "name_byte_start": 15862,
+          "name_byte_end": 15895,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_zero_request_size_is_unknown",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_unaligned_fresh_address_is_unknown",
+          "name_byte_start": 16074,
+          "name_byte_end": 16113,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_unaligned_fresh_address_is_unknown",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_image_exhaustion_allows_drain_without_issue",
+          "name_byte_start": 16306,
+          "name_byte_end": 16354,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_image_exhaustion_allows_drain_without_issue",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "round_image_exhaustion_releases_old_done_tag",
+          "name_byte_start": 16695,
+          "name_byte_end": 16738,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundCoreTests.round_image_exhaustion_releases_old_done_tag",
+          "assumption_dependencies": []
+        }
+      ],
+      "statement_count": 31,
+      "example_count": 31,
+      "copied_source_matches": true,
+      "glob_ready": true,
+      "sha256": "418fd731e4725bc7950fc3315c2151fe1abe8c0654fe688a3be92ffa42104960",
+      "glob_sha256": "6578ba5d1eecefd9a3e36430e5c04882dd6078fbbc5cf3aaeeff1c5205f9264e",
+      "comment_blocks": 1,
+      "max_comment_depth": 1,
+      "suspicious_tokens": [],
+      "glob_global_axioms": [],
+      "validation_source_hash_matches": true
+    },
+    {
+      "module": "MachineBlockingTests",
+      "source": "formal/tests/MachineBlockingTests.v",
+      "source_ready": true,
+      "statements": [
+        {
+          "kind": "Example",
+          "name": "mb_cold_fetch_suspends_incoming_core",
+          "name_byte_start": 1505,
+          "name_byte_end": 1540,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingTests.mb_cold_fetch_suspends_incoming_core",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mb_pending_is_not_a_clock_spending_self_loop",
+          "name_byte_start": 1678,
+          "name_byte_end": 1721,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingTests.mb_pending_is_not_a_clock_spending_self_loop",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mb_departure_at_boundary_has_no_transition",
+          "name_byte_start": 1845,
+          "name_byte_end": 1886,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingTests.mb_departure_at_boundary_has_no_transition",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mb_pending_request_uses_actual_clock_and_fresh_id",
+          "name_byte_start": 2028,
+          "name_byte_end": 2076,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingTests.mb_pending_request_uses_actual_clock_and_fresh_id",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mb_wrong_departure_id_has_no_transition",
+          "name_byte_start": 2328,
+          "name_byte_end": 2366,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingTests.mb_wrong_departure_id_has_no_transition",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mb_departure_before_arrival_has_no_transition",
+          "name_byte_start": 2533,
+          "name_byte_end": 2577,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingTests.mb_departure_before_arrival_has_no_transition",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mb_late_departure_can_resume_operationally",
+          "name_byte_start": 2896,
+          "name_byte_end": 2937,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingTests.mb_late_departure_can_resume_operationally",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mb_resume_publishes_one_boundary",
+          "name_byte_start": 3062,
+          "name_byte_end": 3093,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingTests.mb_resume_publishes_one_boundary",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mb_resumed_clock_is_actual_departure",
+          "name_byte_start": 3279,
+          "name_byte_end": 3314,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingTests.mb_resumed_clock_is_actual_departure",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mb_observed_finish_does_not_replace_virtual_history",
+          "name_byte_start": 3425,
+          "name_byte_end": 3475,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingTests.mb_observed_finish_does_not_replace_virtual_history",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mb_resume_publishes_exactly_one_issue_and_request",
+          "name_byte_start": 3593,
+          "name_byte_end": 3641,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingTests.mb_resume_publishes_exactly_one_issue_and_request",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mb_resume_preserves_one_miss_phase",
+          "name_byte_start": 3835,
+          "name_byte_end": 3868,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingTests.mb_resume_preserves_one_miss_phase",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mb_recomputation_publishes_one_cache_access",
+          "name_byte_start": 4043,
+          "name_byte_end": 4085,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingTests.mb_recomputation_publishes_one_cache_access",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mb_departure_cannot_be_consumed_again_at_boundary",
+          "name_byte_start": 4234,
+          "name_byte_end": 4282,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingTests.mb_departure_cannot_be_consumed_again_at_boundary",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mb_immediate_departure_still_spends_one_round",
+          "name_byte_start": 4428,
+          "name_byte_end": 4472,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingTests.mb_immediate_departure_still_spends_one_round",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mb_actual_clock_may_precede_virtual_envelope",
+          "name_byte_start": 4682,
+          "name_byte_end": 4725,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingTests.mb_actual_clock_may_precede_virtual_envelope",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mb_next_actual_request_does_not_require_previous_envelope_elapsed",
+          "name_byte_start": 4903,
+          "name_byte_end": 4967,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingTests.mb_next_actual_request_does_not_require_previous_envelope_elapsed",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mb_hit_completes_without_awaiting_a_departure",
+          "name_byte_start": 5594,
+          "name_byte_end": 5638,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingTests.mb_hit_completes_without_awaiting_a_departure",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mb_forged_await_for_a_hit_cannot_supply_a_successor",
+          "name_byte_start": 6056,
+          "name_byte_end": 6106,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingTests.mb_forged_await_for_a_hit_cannot_supply_a_successor",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mb_absent_instruction_image_spends_an_idle_round",
+          "name_byte_start": 6327,
+          "name_byte_end": 6374,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingTests.mb_absent_instruction_image_spends_an_idle_round",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mb_unsupported_pc_destination_is_explicit_unknown",
+          "name_byte_start": 6838,
+          "name_byte_end": 6886,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingTests.mb_unsupported_pc_destination_is_explicit_unknown",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mb_forged_await_rechecks_instruction_admission",
+          "name_byte_start": 7073,
+          "name_byte_end": 7118,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingTests.mb_forged_await_rechecks_instruction_admission",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mb_miss_and_older_retirement_remain_unpublished_while_pending",
+          "name_byte_start": 7956,
+          "name_byte_end": 8016,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingTests.mb_miss_and_older_retirement_remain_unpublished_while_pending",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mb_round_observations_publish_fetch_before_retirement",
+          "name_byte_start": 8278,
+          "name_byte_end": 8330,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingTests.mb_round_observations_publish_fetch_before_retirement",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mb_resume_publishes_older_mem_and_new_fetch_once",
+          "name_byte_start": 8675,
+          "name_byte_end": 8722,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingTests.mb_resume_publishes_older_mem_and_new_fetch_once",
+          "assumption_dependencies": []
+        }
+      ],
+      "statement_count": 25,
+      "example_count": 25,
+      "copied_source_matches": true,
+      "glob_ready": true,
+      "sha256": "c6389b44fbb8ef1a0dbf79e7cb143b0c833d80bf480f943d478540d6367ace04",
+      "glob_sha256": "842dca1e94b915b7ecd095d5e94da27e2de0b143dc716220c85f74afe08c2336",
+      "comment_blocks": 3,
+      "max_comment_depth": 1,
+      "suspicious_tokens": [],
+      "glob_global_axioms": [],
+      "validation_source_hash_matches": true
+    },
+    {
+      "module": "MachineBlockingSoundnessTests",
+      "source": "formal/tests/MachineBlockingSoundnessTests.v",
+      "source_ready": true,
+      "statements": [
+        {
+          "kind": "Lemma",
+          "name": "mbs_singleton_coherent",
+          "name_byte_start": 1845,
+          "name_byte_end": 1866,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlockingSoundnessTests.mbs_singleton_coherent",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "mbs_singleton_unique",
+          "name_byte_start": 2441,
+          "name_byte_end": 2460,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlockingSoundnessTests.mbs_singleton_unique",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mbs_initial_generated_prepare",
+          "name_byte_start": 2729,
+          "name_byte_end": 2757,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingSoundnessTests.mbs_initial_generated_prepare",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mbs_initial_generated_request",
+          "name_byte_start": 2886,
+          "name_byte_end": 2914,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingSoundnessTests.mbs_initial_generated_request",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mbs_departure_is_actual",
+          "name_byte_start": 3030,
+          "name_byte_end": 3052,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingSoundnessTests.mbs_departure_is_actual",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "mbs_trace_causal",
+          "name_byte_start": 3157,
+          "name_byte_end": 3172,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlockingSoundnessTests.mbs_trace_causal",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "mbs_generated_service_complete",
+          "name_byte_start": 3420,
+          "name_byte_end": 3449,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineBlockingSoundnessTests.mbs_generated_service_complete",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mbs_pending_contract_holds",
+          "name_byte_start": 4065,
+          "name_byte_end": 4090,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingSoundnessTests.mbs_pending_contract_holds",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mbs_generated_pending_has_existing_bounded_resume",
+          "name_byte_start": 4505,
+          "name_byte_end": 4553,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingSoundnessTests.mbs_generated_pending_has_existing_bounded_resume",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mbs_generated_resume_executes",
+          "name_byte_start": 5580,
+          "name_byte_end": 5608,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingSoundnessTests.mbs_generated_resume_executes",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mbs_generated_resume_is_admitted",
+          "name_byte_start": 5737,
+          "name_byte_end": 5768,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingSoundnessTests.mbs_generated_resume_is_admitted",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mbs_generated_idle_executes",
+          "name_byte_start": 6047,
+          "name_byte_end": 6073,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingSoundnessTests.mbs_generated_idle_executes",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mbs_generated_idle_keeps_history",
+          "name_byte_start": 6214,
+          "name_byte_end": 6245,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingSoundnessTests.mbs_generated_idle_keeps_history",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mbs_two_round_run",
+          "name_byte_start": 6457,
+          "name_byte_end": 6473,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingSoundnessTests.mbs_two_round_run",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mbs_run_preserves_service_and_history",
+          "name_byte_start": 6748,
+          "name_byte_end": 6784,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingSoundnessTests.mbs_run_preserves_service_and_history",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mbs_run_has_calculated_abstract_bound",
+          "name_byte_start": 7317,
+          "name_byte_end": 7353,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingSoundnessTests.mbs_run_has_calculated_abstract_bound",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mbs_service_clock_does_not_wait_for_envelope",
+          "name_byte_start": 7818,
+          "name_byte_end": 7861,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingSoundnessTests.mbs_service_clock_does_not_wait_for_envelope",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mbs_idle_preserves_busy_history_not_just_clock",
+          "name_byte_start": 8168,
+          "name_byte_end": 8213,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingSoundnessTests.mbs_idle_preserves_busy_history_not_just_clock",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mbs_late_trace_has_coherent_unique_visible_events",
+          "name_byte_start": 8619,
+          "name_byte_end": 8667,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingSoundnessTests.mbs_late_trace_has_coherent_unique_visible_events",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mbs_late_departure_can_resume_operationally",
+          "name_byte_start": 8961,
+          "name_byte_end": 9003,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingSoundnessTests.mbs_late_departure_can_resume_operationally",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mbs_late_departure_has_no_pending_service_contract",
+          "name_byte_start": 9154,
+          "name_byte_end": 9203,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingSoundnessTests.mbs_late_departure_has_no_pending_service_contract",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mbs_late_departure_cannot_be_an_admitted_request",
+          "name_byte_start": 9462,
+          "name_byte_end": 9509,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineBlockingSoundnessTests.mbs_late_departure_cannot_be_an_admitted_request",
+          "assumption_dependencies": []
+        }
+      ],
+      "statement_count": 22,
+      "example_count": 18,
+      "copied_source_matches": true,
+      "glob_ready": true,
+      "sha256": "d82cc53b0b79fb6327154e2c4e6d9dd406207b67ff305848c76ce13f05b814d7",
+      "glob_sha256": "1d970585def7792663589f35befd922dd3165827ba196326ca0badd30f4f8617",
+      "comment_blocks": 1,
+      "max_comment_depth": 1,
+      "suspicious_tokens": [],
+      "glob_global_axioms": [],
+      "validation_source_hash_matches": true
+    },
+    {
+      "module": "MachineRoundFetchTests",
+      "source": "formal/tests/MachineRoundFetchTests.v",
+      "source_ready": true,
+      "statements": [
+        {
+          "kind": "Example",
+          "name": "mf_cold_word_is_computed_access",
+          "name_byte_start": 742,
+          "name_byte_end": 772,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundFetchTests.mf_cold_word_is_computed_access",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mf_warm_word_keeps_same_resource",
+          "name_byte_start": 880,
+          "name_byte_end": 911,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundFetchTests.mf_warm_word_keeps_same_resource",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mf_classification_is_computed_from_each_cache",
+          "name_byte_start": 1016,
+          "name_byte_end": 1060,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundFetchTests.mf_classification_is_computed_from_each_cache",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mf_absent_fetch_projects_one_idle",
+          "name_byte_start": 1225,
+          "name_byte_end": 1257,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundFetchTests.mf_absent_fetch_projects_one_idle",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mf_computed_fetch_precedes_saved_retirement",
+          "name_byte_start": 1365,
+          "name_byte_end": 1407,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundFetchTests.mf_computed_fetch_precedes_saved_retirement",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mf_retirement_does_not_charge_an_extra_round",
+          "name_byte_start": 1549,
+          "name_byte_end": 1592,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundFetchTests.mf_retirement_does_not_charge_an_extra_round",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mf_computed_hit_projects_to_actual_fetch_semantics",
+          "name_byte_start": 2020,
+          "name_byte_end": 2069,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundFetchTests.mf_computed_hit_projects_to_actual_fetch_semantics",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mf_computed_idle_projects_to_actual_fetch_semantics",
+          "name_byte_start": 2304,
+          "name_byte_end": 2354,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundFetchTests.mf_computed_idle_projects_to_actual_fetch_semantics",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mf_generated_service_resume_projects_computed_miss",
+          "name_byte_start": 2624,
+          "name_byte_end": 2673,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundFetchTests.mf_generated_service_resume_projects_computed_miss",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mf_generated_two_round_word",
+          "name_byte_start": 3210,
+          "name_byte_end": 3236,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundFetchTests.mf_generated_two_round_word",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mf_generated_rounds_project_without_cache_classification_evidence",
+          "name_byte_start": 3818,
+          "name_byte_end": 3882,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundFetchTests.mf_generated_rounds_project_without_cache_classification_evidence",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mf_generated_word_has_coordinated_cache_and_clock_bound",
+          "name_byte_start": 4529,
+          "name_byte_end": 4583,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundFetchTests.mf_generated_word_has_coordinated_cache_and_clock_bound",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mf_two_idle_rounds_compose_without_a_supplied_schedule",
+          "name_byte_start": 5241,
+          "name_byte_end": 5294,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundFetchTests.mf_two_idle_rounds_compose_without_a_supplied_schedule",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mf_unknown_has_no_completed_round_projection",
+          "name_byte_start": 5882,
+          "name_byte_end": 5925,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundFetchTests.mf_unknown_has_no_completed_round_projection",
+          "assumption_dependencies": []
+        }
+      ],
+      "statement_count": 14,
+      "example_count": 14,
+      "copied_source_matches": true,
+      "glob_ready": true,
+      "sha256": "bf9a43ce7ffd35a08912c6cb6017bb7082d8b87111e9155b239037a7a4d3187d",
+      "glob_sha256": "4824579ca4f8c0d0a02f939a2cd4d4397bb7202ecd2fef7131b843f7fbdba6ae",
+      "comment_blocks": 1,
+      "max_comment_depth": 1,
+      "suspicious_tokens": [],
+      "glob_global_axioms": [],
+      "validation_source_hash_matches": true
+    }
+  ],
+  "pending": [],
+  "errors": [],
+  "assumptions_ready": true,
+  "validation_ready": true,
+  "validation_kernel_checked": true,
+  "validation_sha256": "919c41fe075ddb9a909faf5f3b18fb0bad482c20586d1c0a3dd185406ccb2e8d",
+  "assumptions_json_sha256": "55788ea339426f80fdd8662a782b24b9b6030bf68a8e0100eadc17b7f452db9b",
+  "full_build_audited_statements": 3031,
+  "build_py_sha256": "f52c4781ee4dcbf3490e941086487966607ea224cbabba7e1fb16c5199ab56f0",
+  "total_statements": 224,
+  "total_examples": 113,
+  "independent_rocq_assumptions_ready": true,
+  "independent_rocq_assumptions": {
+    "checked": 224,
+    "closed": 224,
+    "nonclosed": {},
+    "log": "/tmp/wcetac-machine-blocking-independent-assumptions.log",
+    "log_sha256": "21a37722f352687717aab1917a105c097cf9c2d3663a7d1d3b5a0515b8dc6a37",
+    "source": "/tmp/wcetac-machine-blocking-independent-audit/MachineBlockingIndependentAssumptions.v",
+    "source_sha256": "7cc96d4358c1b8a6b9fc964320ea62d20fd940c8bd9f3e7e6ea47b5528202937",
+    "receipt_sha256": "95b8fc416b14620dfa2cd91f5934321fd9b6ec5205fb3659a478c17c134f1989"
+  },
+  "complete": true
+}
