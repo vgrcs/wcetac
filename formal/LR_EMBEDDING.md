@@ -359,3 +359,14 @@ correspondence, control boundaries, richer ISA operations, terminal progress
 and machine-to-checker instantiation remain open. There is no halt constructor
 yet; idle ticks after image exhaustion do not establish termination. No
 producer or optimizer correctness premise is introduced.
+
+
+The subsequent representation-preservation proof composes with this service
+history without weakening its premises. Successful ordinary preparation,
+begin/resume and public transitions retain the core's existing word, identity,
+stage and result-buffer admission conditions. A separate age/value predicate
+is retained for current and saved caches. Finite initial executions therefore
+preserve both these representation conditions and the generated LR history;
+service projection and timing still use their original external model contract.
+This does not establish snapshot/operand provenance, complete cache or source
+representation, progress at unsupported addresses, or whole-machine termination.

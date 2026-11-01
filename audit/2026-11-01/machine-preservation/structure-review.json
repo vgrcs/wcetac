@@ -1,0 +1,55 @@
+{
+  "reviewer": "plan_pipeline_proofs",
+  "reviewed_at_utc": "2026-11-01T20:18:45.481134+00:00",
+  "review_kind": "Read-only semantic scope and premise review of six preservation modules against updated documentation",
+  "result": "No unresolved material theorem or documentation mismatch found",
+  "established_scope": [
+    "Every successful ordinary numeric preparation preserves the existing core admission Boolean for arbitrary admitted inputs, without a reachability or producer-origin premise.",
+    "Current and active saved caches preserve the separate per-entry age/value predicate when that predicate holds initially.",
+    "Public begin/resume and successful transitions preserve representation independently of LR timing admission; generated finite-run history/service composition retains its explicit model and trace premises."
+  ],
+  "limits": [
+    "cache_admitted checks age < capacity and immutable value identity only. It does not bound resident count or finite support, require distinct ages, or prove LRU/snapshot provenance. For capacity 1, two different addresses both resident at age 0 satisfy this predicate.",
+    "The common core uses byte-address cache keys and stored address tags. Correspondence with the Haskell word-address cache and typed instruction representation remains separate.",
+    "Register/operand bounds and recomputed MEM buffers do not establish that every arbitrary admitted operand or snapshot arose from a past decode/fetch. Stronger phase/age ordering and provenance remain open.",
+    "Preservation of successful transitions does not establish next-step progress, source exit semantics, or termination; a last supported address can leave an unsupported next address.",
+    "LR timing requires the external pending-service/departure contract and generated history invariant. Representation admission alone does not provide them.",
+    "The fragment remains numeric ordinary instructions without PC destinations; richer ISA/control/memory, separately scheduled abstract-machine alignment, source/CFG and final consumer instantiation remain outside this result."
+  ],
+  "resolved_documentation_finding": {
+    "issue": "Inherited paragraphs still called preservation of the current core predicate open after adding its proof.",
+    "resolution": "Root clarified the remaining obligation as stronger semantic well-formedness/provenance and source correspondence; corrected paragraphs independently reread.",
+    "files": [
+      "formal/LR_MACHINE_EVENTS.md",
+      "docs/ANALYZER_SOUNDNESS.md",
+      "docs/LR_COMPOSITION_ARGUMENT.md",
+      "formal/README.md"
+    ]
+  },
+  "source_sha256": {
+    "formal/theories/MachineRoundFacts.v": "9ba7818405b318c552709f37245291a2d4674c8e5cb4d2fbdb835e133bc1d963",
+    "formal/theories/MachineRoundValues.v": "7c2eb5c294ba304b45d6cecf7904dae54851635a5865036f0a75be24fefcaa6b",
+    "formal/theories/MachineRoundStructure.v": "e762f2882a62659ab3d2f88d06ce96d2bbab807abcb320bfcd9458ea19ec1801",
+    "formal/theories/MachineRoundCache.v": "f5a1612131cee51d024dc285ae5c70b310ebc4d9dceeaf8c7e8bc2c7ec2e6a45",
+    "formal/theories/MachineRoundPreservation.v": "b74953a2a642a66f2f36ffbf395eaa55b42f829ce39d7a65909674d56a58224c",
+    "formal/theories/MachineBlockingPreservation.v": "6491a0dfb0154666228eaa751936f284d21e517d8a15e10e38770792ac347fe0",
+    "formal/tests/MachineRoundValuesTests.v": "0f7da9c1549946044990c710b386a62c03b56b90535edc747c00dddbe0d4f33c",
+    "formal/tests/MachineRoundStructureTests.v": "a656d392ac272c352dab9e9cddf1f2db9c5326b3dabe4377476bd00f85bd9bf2",
+    "formal/tests/MachineRoundCacheTests.v": "107c70bc93dd6ae2894fde6b10a880de7040c39628acf0128dbcdde621c59c20",
+    "formal/tests/MachineBlockingPreservationTests.v": "98f1c0f7deb98351a7c3d640f92c7b2103eefb6cb91e6cda012166c1bdebae1c",
+    "formal/README.md": "05f07b30c4e0936554783b7d172bf287010421fad8f6feb8e8d89f6300d79351",
+    "formal/LR_MACHINE_EVENTS.md": "edb2312e8fa196e8b96ae13ef1d1386eccaf227c072e8aec3e229ec226ce5d55",
+    "formal/LR_EMBEDDING.md": "b97cd90310f7f475e87c9eaee5a1b9427e94f4259313682b8bbf2b3e09d20109",
+    "formal/reuse.json": "39fedada10d9fde05d51903c1f94573b6d76a81405cbc4f433cd120f96ae6092",
+    "docs/ANALYZER_SOUNDNESS.md": "c4c4877fe0ecf9b1ebcda294a6900b004939aaf1c3e43fd74f94f0659d45689c",
+    "docs/LR_COMPOSITION_ARGUMENT.md": "68fb2f99adc8a25e2de346b6a1a7389cc2710ef817cea7fbff9a5c6b3d4a0608"
+  },
+  "final_blocking_refresh": {
+    "reviewed_at_utc": "2026-11-01T20:20:20.188180+00:00",
+    "files": [
+      "formal/theories/MachineBlockingPreservation.v",
+      "formal/tests/MachineBlockingPreservationTests.v"
+    ],
+    "result": "Read-only reinspection confirms direct imports and explicit theorem arguments preserve statements, model premises and reviewed scope. No additional broad checks run."
+  }
+}

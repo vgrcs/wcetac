@@ -1,0 +1,92 @@
+{
+  "reviewer": "/root/plan_consumer_instantiation",
+  "authorship_disclosure": {
+    "authored_in_current_milestone": [
+      "formal/theories/MachineRoundValues.v",
+      "formal/tests/MachineRoundValuesTests.v"
+    ],
+    "prior_authored_related_fixtures": [
+      "formal/tests/MachineBlockingSoundnessTests.v"
+    ],
+    "review_independence": "Read-only review of the four listed root/LR-agent modules; the reviewer did not author those modules. MachineRoundValues is a dependency authored by this reviewer and is not represented as independently reviewed here."
+  },
+  "review_scope": "Semantic premises, executable-success coverage, representation interpretation, model/service publication, producer independence and potential additional logical assumptions.",
+  "status": "No material semantic defect found. Reviewed frozen sources match the clean kernel-checked build. The independent declaration/assumption audit completed without errors or pending items.",
+  "reviewed_files": [
+    {
+      "path": "formal/theories/MachineRoundFacts.v",
+      "sha256": "9ba7818405b318c552709f37245291a2d4674c8e5cb4d2fbdb835e133bc1d963",
+      "named_proof_statements": 4
+    },
+    {
+      "path": "formal/theories/MachineRoundCache.v",
+      "sha256": "f5a1612131cee51d024dc285ae5c70b310ebc4d9dceeaf8c7e8bc2c7ec2e6a45",
+      "named_proof_statements": 6
+    },
+    {
+      "path": "formal/theories/MachineRoundPreservation.v",
+      "sha256": "b74953a2a642a66f2f36ffbf395eaa55b42f829ce39d7a65909674d56a58224c",
+      "named_proof_statements": 4
+    },
+    {
+      "path": "formal/theories/MachineBlockingPreservation.v",
+      "sha256": "6491a0dfb0154666228eaa751936f284d21e517d8a15e10e38770792ac347fe0",
+      "named_proof_statements": 15
+    }
+  ],
+  "material_issues": [],
+  "findings": [
+    {
+      "topic": "Universal admitted-input scope",
+      "conclusion": "Successful preparation is the sole premise of machine_prepare_round_admitted. MachineRoundFacts obtains before admission and decomposes actual issue/advance/publication computation; neither reachability, producer origin nor after admission is assumed."
+    },
+    {
+      "topic": "Cache preservation",
+      "conclusion": "The cache extension separately requires the incoming global and saved-cache age/value predicate and preserves it through generated access, unchanged snapshots and removal at retirement. The boolean core admission itself does not validate caches."
+    },
+    {
+      "topic": "Weak cache predicate",
+      "conclusion": "cache_admitted checks resident age < capacity and immutable value equality only. It does not establish finite residency, distinct ages, capacity cardinality or past-access provenance. Source headers, documentation and explicit overfull/snapshot test witnesses disclose this boundary."
+    },
+    {
+      "topic": "Public transition coverage",
+      "conclusion": "Begin covers both retained incoming Await and computed Boundary publication; resume derives preparation and generated request identity from executable success. Transition theorems cover every successful Some successor. There is no callback successor or independently supplied post-admission premise."
+    },
+    {
+      "topic": "Service and model transport",
+      "conclusion": "The same independent model supplies image, request size and rate throughout. Positive request size is obtained from successful model admission and the request-generation lemma. Tick and resume establish nonnegative actual clock and work; other fields are preserved by set_service. Preservation alone does not need the pending-service timing contract."
+    },
+    {
+      "topic": "Finite-run composition",
+      "conclusion": "The run theorem combines representation preservation with existing request-history/service soundness for the same execution. The LR side retains positivity, coherent unique departures, history and per-request pending-service premises. No optimizer or producer correctness premise is introduced."
+    },
+    {
+      "topic": "No progress implication",
+      "conclusion": "Successful-step closure does not imply subsequent success, valid aligned entry, reachable phase ordering, operand/snapshot provenance, source exits or termination. Counterexamples and module headers correctly retain these obligations."
+    },
+    {
+      "topic": "Logical assumptions",
+      "conclusion": "No project Axiom, Parameter, Hypothesis, Admitted, functional-extensionality invocation or classical import occurs in the four reviewed source modules. Function equalities used here are computed/structural equalities; final Print Assumptions and independent kernel checking, not textual inspection, determine transitive assumptions."
+    }
+  ],
+  "supporting_reviewed_tests": [
+    "formal/tests/MachineRoundCacheTests.v",
+    "formal/tests/MachineBlockingPreservationTests.v"
+  ],
+  "remaining_validation": "None for this semantic/source-inventory review. Root owns CLI/extraction regression and task-level acceptance; this review does not replace those checks.",
+  "repository_edits": false,
+  "refresh_note": "Final compiled sources and their validation source hashes match the reviewed frozen modules. The four reviewed modules retain the same statements and semantic boundaries.",
+  "final_validation": {
+    "build_dir": "/tmp/wcetac-formal-machine-preservation-build",
+    "kernel_checked": true,
+    "validation_sha256": "6753f68d8de7930ddc3b2865fe59430482a9e6b5752fe0450811253dfb665644",
+    "logical_assumptions_sha256": "75f99b284a98107a985f88595fdcbcc7ea4d09b94c7039a3ab50dd06bec247e6",
+    "full_build_audited_statements": 3141,
+    "independent_new_statements": 110,
+    "independent_closed_new_statements": 110,
+    "independent_examples_included": 49,
+    "independent_inventory_path": "/tmp/wcetac-machine-preservation-inventory-review.json",
+    "independent_inventory_sha256": "61777886352a2670e19f5ccb26489a71628e84ae6323bc413901fa2f2070b9d3",
+    "independent_assumptions_log_sha256": "f7a78f60f20749cb663573de05097f47d3ef28b5677ce307180c610a500cb31a"
+  }
+}

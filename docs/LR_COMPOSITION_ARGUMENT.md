@@ -446,7 +446,17 @@ pending-service contract are stated explicitly.
 `machine_generated_run_embedding` composes these rounds with the existing
 clock/envelope concretization and calculated transformer. It needs no supplied
 compatible schedule or producer correctness premise. This finite-prefix result
-still requires full core preservation, source/cache representation adapters,
+still requires stronger semantic well-formedness, source/cache representation adapters,
 control and richer ISA integration, completed-source exits and charge/count/flow
 composition before it can establish the requested whole-program acceptance
 theorem. Haskell v21 and the extracted component route remain unchanged.
+
+
+The representation-preservation extension now shows that those successful
+rounds also retain the core admission checks and the existing cache age/value
+conditions, including active saved snapshots. The combined initial-run theorem
+preserves representation, request history and the derived LR service run.
+Operational representation preservation does not assume the service bound;
+timing and completion still require it. Neither preservation nor the finite-run
+embedding establishes source progress, terminal exits, phase/operand provenance
+or correspondence of independently scheduled abstract executions.

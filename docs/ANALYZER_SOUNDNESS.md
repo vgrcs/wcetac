@@ -1158,7 +1158,7 @@ The recent extensions prove these additional connections:
   cache shadow follows the generated actual word, not an independently
   scheduled abstract machine.
 
-Full common-core preservation, control/flags/memory integration,
+Stronger common-core semantic well-formedness, control/flags/memory integration,
 source/typed-image/CFG and cache-key correspondence, separately scheduled
 actual/calculated timing alignment, coordinated normalization and
 machine-to-count/charge/flow interpretation remain open. Terminal states are
@@ -1170,6 +1170,16 @@ Global LR request IDs remain separate from local occurrence IDs. The paper's max
 separate from the explicit pending-service model condition and the proved
 bounded local service horizon. The format-3 consumer and final arbitrary-certificate
 acceptance theorem are not yet instantiated.
+
+The representation-preservation extension now proves closure of the existing
+ordinary-core admission predicate under successful preparations and public
+transitions. It also preserves the global and saved-cache age/value conditions
+and composes these facts with the generated LR history. This applies to arbitrary
+admitted input representations, independently of reachability or producer origin.
+Stronger phase ordering, operand/snapshot provenance, full cache representation,
+source exits and progress remain open. The
+[preservation audit](../audit/2026-11-01/machine-preservation/status.json) records
+this narrower closure result separately from the timing and acceptance claims.
 
 The [formal proof map](../formal/README.md) and
 [executable-round audit](../audit/2026-11-01/machine-blocking/status.json) record

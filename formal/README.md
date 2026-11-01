@@ -91,7 +91,7 @@ records the exact fragment and external service premises.
 
 This is the first executable common-core instance, restricted to ordinary
 numeric instructions without PC destinations. It is not the completed supported
-machine interface: full preservation, control, flags, data memory, terminal
+machine interface: stronger semantic well-formedness, control, flags, data memory, terminal
 states, source decoding/CFG correspondence, timing charges and consumer
 instantiation remain open. The finite-prefix theorem does not prove program
 termination; even an exhausted instruction image currently admits idle ticks.
@@ -100,6 +100,27 @@ coordinated must-cache and joint clock/envelope proof. Its shadow follows the
 actual generated event word; alignment with a separately scheduled abstract
 machine remains open. The Haskell analyzer, extracted component checker and
 default profile are unchanged.
+
+The representation-preservation extension composes the common core's actual
+operations. `MachineRoundValues` proves word-range, captured-operand and result
+buffer consistency; `MachineRoundStructure` proves unique fresh identities,
+exclusive stages and safe reusable-slot selection. `MachineRoundPreservation`
+then proves that every successful preparation preserves the existing admission
+predicate for every admitted input, including unreachable alternatives.
+`MachineRoundCache` separately preserves the existing cache age/value predicate
+for the global cache and every active saved snapshot. The blocking extension
+lifts both results through begin, wait/resume and finite executions, alongside
+the already established LR history and service projection.
+
+These are representation invariants, not a claim that admission implies
+reachability or full machine-semantic consistency. Phase/age ordering, operand
+and snapshot provenance, full finite-capacity LRU representation, source exits
+and actual/calculated scheduling correspondence remain open. The cache
+predicate checks each resident age and value; it does not enforce distinct
+ages or total residency. A successful last-address fetch can also leave an
+unsupported next-fetch address: preservation alone is not progress. This work
+makes no change to Haskell or the extracted consumer. See the
+[preservation audit](../audit/2026-11-01/machine-preservation/status.json).
 
 ## Build and run
 
@@ -177,7 +198,8 @@ ordering despite conservative total timing. The executable consumer is unchanged
 
 | Component | Established result | Remaining instantiation |
 |---|---|---|
-| `MachineRoundCore.v`, `MachineBlocking.v`, `MachineBlockingSoundness.v`, `MachineRoundFetch.v` | Ordinary numeric three-slot rounds derive instruction effects, hazards, requests, cache events and retirement. Generated request histories establish sequential LR alignment and FIFO. Pending service gives bounded resume; finite executable runs inherit LR abstraction and coordinated must-cache bounds over their computed event word. | Full core preservation, source/cache representation, control/flags/memory, terminal progress, separately scheduled abstract timing, machine/CFG/invariant and consumer integration. The pending-service and departure-observation contract remains explicit. |
+| `MachineRoundValues.v`, `MachineRoundStructure.v`, `MachineRoundCache.v`, `MachineRoundPreservation.v`, `MachineBlockingPreservation.v` | Every successful ordinary preparation preserves existing core admission; checked identities, exclusive stages, valid word files, captured operand ranges and exact result buffers are retained. Global/saved cache age/value predicates are preserved separately. Public transitions and finite runs retain these representation properties alongside the LR history. | Stronger phase/age ordering and operand/snapshot provenance; full finite-capacity cache representation; source exits, progress, unsupported semantics and full consumer admission. Representation consistency is not reachability. |
+| `MachineRoundCore.v`, `MachineBlocking.v`, `MachineBlockingSoundness.v`, `MachineRoundFetch.v` | Ordinary numeric three-slot rounds derive instruction effects, hazards, requests, cache events and retirement. Generated request histories establish sequential LR alignment and FIFO. Pending service gives bounded resume; finite executable runs inherit LR abstraction and coordinated must-cache bounds over their computed event word. | Stronger semantic well-formedness beyond the representation preservation above; source/cache representation, control/flags/memory, terminal progress, separately scheduled abstract timing, machine/CFG/invariant and consumer integration. The pending-service and departure-observation contract remains explicit. |
 | `Invariant.v`, `InvariantArray.v` | Initial inclusion and every program-derived successor obligation establish a prefixed point and coverage of all reachable states. Nonleast invariants are accepted. Immutable primitive-array checking refines the generic checker; list conversion, bounded indices and exact annotation/reference visits are proved. | Supported source, loader, ISA and machine transformers must instantiate the explicit containment and inclusion premises. The extracted generic helper is not yet the CLI's machine invariant checker. |
 | `Count.v`, `CountArray.v` | All-prefix counter bounds, decreasing ranks on uncounted transitions, finite path-length bounds, and a checked array refinement. | Actual machine executions must map to this graph; local machine transfers must terminate. |
 | `CountFlow.v`, `CountFlowArray.v` | A supplied node projection is checked at every node, entry and transition. Epsilon edges preserve the flow vertex; counted edges match the indexed flow edge's endpoints. Every count prefix yields a flow prefix with the same traversal counts and graph charge. Completed prefixes obey the checked LP bound. | Establish that the count graph and completion locations cover the admitted program and that graph charges dominate its calculated timing. |

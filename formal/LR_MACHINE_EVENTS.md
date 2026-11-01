@@ -507,10 +507,45 @@ charge is for a cache access, not a fixed cost assigned to an instruction.
 
 This does not close the full machine obligation. Current admission checks
 representation consistency, operand ranges, immutable instruction identity,
-buffered writes, slot occupancy and occurrence uniqueness; its full preservation
-and connection to the independently admitted machine universe remain open.
+buffered writes, slot occupancy and occurrence uniqueness. Preservation of
+these representation checks is proved below; stronger semantic invariants and
+connection to the independently justified machine universe remain open.
 The core uses byte-address cache keys, whose correspondence with the Haskell
 word-address representation still needs an adapter. Control/flush integration,
 flags, data memory, loading/CFG, terminal-state semantics and whole actual versus
 calculated scheduler timing remain open. No Haskell behavior or verified
 consumer profile changes in this milestone.
+
+
+## Preservation across executable transitions
+
+The ordinary core's existing admission predicate is now preserved by successful
+preparation. `MachineRoundValues` derives bounded explicit results from the
+supported numeric operations, proves capture and commit preserve register
+ranges, and retains each task's immutable identity and checked result buffer.
+`MachineRoundStructure` projects the executable three slots to a finite
+phase/identity representation. It proves that arbitration never overwrites an
+active slot, live IDs stay unique and below the next issue number, and at most
+one FI, EX, MEM or retained Done slot remains after simultaneous publication.
+The projection is derived from the executable operations, including OldDone
+reuse priority, rather than supplied as a schedule premise.
+
+`MachineRoundPreservation` assembles these facts with unchanged preparation-time
+service state. Its theorem covers every successful preparation from every
+admitted input; no producer origin or reachable-state premise is needed.
+`MachineRoundCache` adds preservation of global and active saved-cache ages and
+immutable values using the existing cache domain predicate. Public begin/resume
+and transition results preserve the combined representation invariant, and
+finite admitted executions retain it together with their generated LR history
+and service projection.
+
+The pending-service guarantee is not needed merely to preserve representation:
+a causal late departure can preserve structure while failing LR timing
+admission. It remains required by the timing and completion theorems. Likewise,
+cache age/value admission does not establish snapshot provenance, distinct
+resident ages or residency cardinality. Representation admission alone does not
+establish phase/age ordering or that captured operands came from an appropriate
+past decode. Those stronger semantic invariants remain explicit obligations.
+At the highest supported occurrence address a successful fetch may leave an
+unsupported next address; the next preparation is Unknown, so no universal
+progress or source termination claim follows from preservation.

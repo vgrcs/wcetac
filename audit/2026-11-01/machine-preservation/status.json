@@ -1,0 +1,88 @@
+{
+  "scope": "Representation preservation for every successful executable ordinary numeric round, public blocking transition and finite admitted run. NOT full machine-semantic well-formedness, progress, source correspondence or the verified consumer.",
+  "baseline": "Commit e9cc127; validated 154-module machine-blocking development preserved byte-for-byte.",
+  "new_modules": [
+    "MachineRoundFacts",
+    "MachineRoundValues",
+    "MachineRoundStructure",
+    "MachineRoundCache",
+    "MachineRoundPreservation",
+    "MachineBlockingPreservation"
+  ],
+  "new_test_modules": [
+    "MachineRoundValuesTests",
+    "MachineRoundStructureTests",
+    "MachineRoundCacheTests",
+    "MachineBlockingPreservationTests"
+  ],
+  "key_theorems": [
+    "WcetProof.MachineRoundFacts.machine_prepare_round_execution",
+    "WcetProof.MachineRoundValues.machine_prepare_round_values",
+    "WcetProof.MachineRoundStructure.machine_prepare_round_structure_and_freshness",
+    "WcetProof.MachineRoundStructure.machine_round_reuse_never_selects_active",
+    "WcetProof.MachineRoundCache.machine_prepare_round_caches_wf",
+    "WcetProof.MachineRoundPreservation.machine_prepare_round_admitted",
+    "WcetProof.MachineRoundPreservation.machine_prepare_round_representation_wf",
+    "WcetProof.MachineBlockingPreservation.machine_transition_preserves_representation_wf",
+    "WcetProof.MachineBlockingPreservation.machine_generated_initial_preserves_representation_and_history"
+  ],
+  "derived": [
+    "Successful preparation exposes the actual input admission and each computed issue/stage/retirement operation; no supplied successor admission is assumed",
+    "Word files remain bounded after current-file operand capture, supported numeric evaluation, buffered writes and sequential-PC retirement",
+    "All resulting tasks retain their admission conditions under the computed issue counter, including immutable occurrence PC and exact MEM result buffers",
+    "Unique fresh live occurrence IDs, FI/EX/MEM/OldDone occupancy bounds and safe reusable-slot selection are preserved by the executable three-slot update",
+    "The full existing core boolean admission is preserved for every successful preparation from arbitrary admitted inputs, without reachability or producer-origin premises",
+    "The existing age/value cache admission is preserved for the global cache and every active saved snapshot",
+    "Actual begin, resume and public transitions preserve the combined representation invariant; no LR timing bound is assumed merely for this preservation",
+    "Finite initial admitted runs preserve representation together with the previously derived request history and LR service projection"
+  ],
+  "semantic_premises": [
+    "Successful preparation already checks model positivity and the current core representation; its computed result remains the only successor authority",
+    "Cache age/value consistency is a separate incoming representation condition, initialized cold and preserved; the old core boolean alone does not establish it",
+    "A successful public resume requires matching request ID and causal event timestamp; service timing admission remains a separate model obligation",
+    "The combined history/service result retains the existing coherent unique causal departure and explicit owner-prefix pending-service premises",
+    "No reachable-state, correct-producer, optimizer or assumed after-state admission premise is added"
+  ],
+  "remaining": [
+    "Phase/age order and captured-operand/snapshot provenance for full machine-semantic well-formedness",
+    "Complete finite-capacity concrete LRU representation: cache_admitted checks resident age/value but not distinct ages, cardinality or reachability",
+    "Supported control/flags/tagged values/memory/calls/returns and publication/flush/source correspondence",
+    "Valid program exits and progress at address/image boundaries: a successful last supported fetch can leave the next fetch unsupported",
+    "Independently scheduled actual/calculated timing alignment and coordinated state normalization",
+    "Paper continuing-stream/maximal-busy-period to explicit owner-prefix pending-service correspondence",
+    "Whole machine to invariant/count/charge/flow interpretation, maximal-execution acceptance and the complete extracted format-3 consumer"
+  ],
+  "runtime_change": "None. No change to Haskell, the prior executable ordinary core, extracted component behavior, certificate format, supported frontend policy or default consumer.",
+  "validation": {
+    "kernel_checked_modules": 164,
+    "project_statements": 2784,
+    "vendor_statements": 357,
+    "new_theory_statements": 60,
+    "new_formal_regression_statements": 50,
+    "new_statements_closed_under_global_context": 110,
+    "new_logical_assumptions": [],
+    "runtime_packet_tests": 30,
+    "fresh_component_cli_checks": 11,
+    "extracted_helper_tests": "20 extracted helper checks passed",
+    "haskell_regression": "Full suite passed, including incompatible versions; see regression.log.",
+    "regression_kernel": "/tmp/wcetac-formal-machine-blocking-build/wcetac-proof-components; extracted sources byte-identical below",
+    "fresh_validation_kernel": "/tmp/wcetac-formal-machine-preservation-build/wcetac-proof-components",
+    "extracted_source_unchanged_from_baseline": {
+      "kernel.ml": true,
+      "kernel.mli": true,
+      "driver.ml": true
+    },
+    "cabal_check": "No errors or warnings; audit source globs populated and checked.",
+    "authored_whitespace": "New theories/tests and tracked edits checked; raw audit logs retained verbatim."
+  },
+  "documentation_sha256": {
+    "formal/README.md": "05f07b30c4e0936554783b7d172bf287010421fad8f6feb8e8d89f6300d79351",
+    "formal/LR_EMBEDDING.md": "b97cd90310f7f475e87c9eaee5a1b9427e94f4259313682b8bbf2b3e09d20109",
+    "formal/LR_MACHINE_EVENTS.md": "edb2312e8fa196e8b96ae13ef1d1386eccaf227c072e8aec3e229ec226ce5d55",
+    "formal/reuse.json": "39fedada10d9fde05d51903c1f94573b6d76a81405cbc4f433cd120f96ae6092",
+    "docs/ANALYZER_SOUNDNESS.md": "c4c4877fe0ecf9b1ebcda294a6900b004939aaf1c3e43fd74f94f0659d45689c",
+    "docs/LR_COMPOSITION_ARGUMENT.md": "68fb2f99adc8a25e2de346b6a1a7389cc2710ef817cea7fbff9a5c6b3d4a0608",
+    "wcetac.cabal": "2cdecdefd5157afd804af164b5e7d774f3ecf9d3d1d08a87f3f3c0b09380527b",
+    "formal/build.py": "f52c4781ee4dcbf3490e941086487966607ea224cbabba7e1fb16c5199ab56f0"
+  }
+}
