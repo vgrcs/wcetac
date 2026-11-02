@@ -1,0 +1,27 @@
+{
+  "reviewer": "/root/termination_review",
+  "review_time_utc": "2026-11-02T00:22:30.238874+00:00",
+  "read_only": true,
+  "source_sha256": {
+    "/tmp/wcetac-residual-schedule-build/MachineResidualStartup.v": "9d27dca4d8a8046be72a690d501aa675c1ecfda6ffc522c346ab902a42079674",
+    "/tmp/wcetac-residual-schedule-build/MachineResidualStartupTests.v": "31969548e442e356b857cbb979a83dc80825411450bc8814578b17107057c5e8"
+  },
+  "statement_count": 16,
+  "material_findings": [],
+  "conclusions": [
+    "The theorem quantifies over every nonempty 1-to-3-entry consecutive-ID phase seed accepted by its explicit ordering and FI/EX/MEM uniqueness predicate, not over a single startup witness.",
+    "For such a seed, its oldest phase fixes first retirement after 1/2/3/4 completed logical rounds. Order excludes older blockers, and uniqueness excludes another same-stage retirement; younger resource conflicts do not delay that oldest phase progression.",
+    "Fresh issue uses incoming occupancy and cannot reuse the final retiring slot within the same round; min(initial free slots, startup rounds) and fetch-before-retirement ordering match those rules.",
+    "The finite-source sufficiency inequality is an essential explicit premise. Tests show that insufficient remaining source changes the claimed fetch word.",
+    "Cache labels and resource masks are arbitrary and may differ between the two compared prefixes, but both prefixes share exactly the same entry phase seed and first ID. The corollary does not relate different actual/calculated entry seeds.",
+    "The exact retirement-list result excludes prior/duplicate retirements before the selected first completion. The independently proved residual_source_prefix_realized connects the computed prefix with the existing operational residual-run relation.",
+    "No preassigned past issue/decode timestamp, future completion or compatible schedule is a premise.",
+    "These are local logical event-word results, not LR elapsed bounds, recurring-boundary timing domination or a fully accepted WCET certificate."
+  ],
+  "remaining": [
+    "Derive/adapt each machine inventory to the ordered phase-seed form when using this theorem with the actual projection.",
+    "Relate independently evolving entry seeds and subsequent retirement boundaries.",
+    "Compose resulting words with must-cache snapshot inclusion and joint LR clock/envelope timing domination."
+  ],
+  "validation_scope": "Final frozen source reviewed against author-supplied compiled hashes. Separate kernel/all-statement assumption checks were running when this receipt was issued; no independent rebuild is claimed by this reviewer."
+}

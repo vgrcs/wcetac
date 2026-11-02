@@ -1,9 +1,11 @@
 # Mechanized semantics and certificate components
 
-This project implements the mathematical and executable components of the
-planned verified WCET consumer. **It does not yet implement the fully
-instantiated machine acceptance theorem.** The existing Haskell v21 consumer
-remains the development reference. `--formal-components` adds extracted Rocq
+This project includes a **fully instantiated byte-level checker theorem
+for the minimal collecting numeric model**, exposed as `--profile collecting-numeric`. See
+[the collecting profile](COLLECTING_PROFILE.md) for its exact scope and proof
+chain. Format-3 decoding, indexed checking and explicit `--verify`
+integration are implemented. The existing Haskell v21 consumer remains the
+development reference. `--formal-components` adds extracted Rocq numerical
 checks to that route; it does not label a result as verified WCET.
 
 The proof-carrying target is quantified over **arbitrary supplied certificates**:
@@ -122,6 +124,40 @@ unsupported next-fetch address: preservation alone is not progress. This work
 makes no change to Haskell or the extracted consumer. See the
 [preservation audit](../audit/2026-11-01/machine-preservation/status.json).
 
+The finite-program extension defines a separate, explicit ordinary profile.
+`MachineProgram` constructs its immutable image from an independent dense list
+of admitted numeric instructions, validates the entry and exit addresses, and
+stops only at the declared exit with every slot reusable. The final retirement
+publishes its architectural and clock effects before that boundary can stop.
+The unrestricted round core remains available; image exhaustion in that older
+interface still permits idle ticks.
+
+`MachineRoundTotality` derives preparation success from current admission and
+fetch support. `MachineRoundProgress` derives strict live-stage progress from
+the actual arbitration and dependency rules. `MachineProgramProgress` combines
+this with the finite source cursor: the natural rank
+`5 * remainingInstructions + remainingStageWork` decreases on every completed
+nonterminal round. The coefficients count logical work, not time or instruction
+charges. They do not establish loop bounds or change the count-certificate
+representation. These statements hold for every admitted core with the checked
+cursor, independently of producer origin or reachability.
+
+The completed-round and public-transition termination adapters combine that
+rank with LR pending completion. The independent server obligation ranges over
+generated prefixes; it is not a reachability requirement for annotations.
+Public waiting states also need a proof-derived phase invariant: they retain a
+nonterminal incoming core whose recomputed preparation has a request. Returning
+`None` for polling is no transition and is not proof of completion. The terminal
+predicate applies only to a drained boundary.
+
+At that termination stage, the profile supplied an executable typed program
+interface. Those modules alone do not establish source parsing/CFG or sequential
+architectural correspondence, independently scheduled abstract timing, charges,
+or the certificate acceptance theorem. Its list lookup has no constant-time
+array or consumer complexity claim. No default consumer, Haskell admission,
+certificate format or extracted component behavior is changed. See the
+[finite-program audit](../audit/2026-11-01/machine-program/status.json).
+
 ## Build and run
 
 The isolated dependency lock targets Rocq 9.1.1, Stdlib 9.0.0, MathComp 2.6.0,
@@ -167,6 +203,12 @@ as definitions in `.glob`; name byte offsets preserve their module scopes.
 `imported-references.json` records reused theorem types, hypotheses, revisions,
 licenses and the project adapters that use them. Vendor source hashes are
 checked against the retained provenance manifest before compilation.
+The build also follows compiled `.glob` imports transitively against
+`proof_layers.json`: generic checking cannot depend on machine/LR semantics,
+independent LR mathematics cannot depend on the machine or certificate layers,
+and the LP upper-bound theorem cannot depend on TU or integral optimization.
+The generated `proof-layers.json` records the checked dependency graph. This is
+an architectural audit, separate from logical kernel checking.
 
 The [2026-11-01 consumer audit](../audit/2026-11-01/pcc-consumer/status.json)
 records this milestone's trust boundary and remaining obligations. Its
@@ -194,12 +236,176 @@ records the derived selected phase, common control resource events and
 entry-to-endpoint LR composition. Its source witness preserves reversed suffix
 ordering despite conservative total timing. The executable consumer is unchanged.
 
+## Minimal collecting WCET proof — objective and current status
+
+Recorded on 2026-11-02 following the agreed minimal end-to-end plan. The
+byte-level acceptance theorem is now implemented in
+`CollectingByteConsumer.collecting_bytes_accepted_sound`; its exact model and limits
+are in [COLLECTING_PROFILE.md](COLLECTING_PROFILE.md). Format-3 decoding,
+array refinement, fresh generation and explicit CLI integration are implemented.
+The sequence below
+records the objective; it precedes the broader assembly/control/memory and
+LR integration milestones.
+
+Prove and extract a complete consumer for independently supplied typed,
+straight-line numeric programs. Retain interval registers, a must instruction
+cache, the existing five-stage/three-live-slot pipeline rules and collecting
+alternatives. When the must cache cannot establish a hit, derive both hit and
+miss successors and preserve their complete future-relevant configurations.
+Prove direct same-case transformer containment; the first profile does not
+depend on substituting a miss execution for a concrete hit execution.
+
+The first service model supplies an independent bounded local-memory contract.
+This is not inferred from a uniform per-request LR response bound. LR service
+embedding and the existing forced-miss reference remain separately reviewable;
+their current proofs and counterexamples are preserved.
+
+Implementation and proof sequence:
+
+1. Freeze independent program/model inputs, initialization, admission and the
+   drained terminal state. Use completed logical-round boundaries, absolute
+   clocks and source-index occurrence identities initially. Local transfers
+   include completion of their blocking service. Intermediate annotations can
+   contain nonempty pipelines and unreachable but well-formed alternatives.
+2. Implement the collecting cache/pipeline successors, sharing instruction
+   effects and resource masks. Prove initialization, sufficient inclusion and
+   successor containment for every represented state of every admitted
+   annotation. Retain arbitrary nonleast inductive invariants.
+3. Instantiate the existing immutable invariant checker and fixed-point
+   induction. Derive every successor obligation in the kernel, including both
+   cache outcomes where required; evidence cannot omit an alternative.
+4. Adapt numeric progress and local service completion to maximal-execution
+   termination. Derive charges from completed rounds and service events, with
+   overlap accounted for. Connect machine executions to the existing count,
+   flow and exact LP checker composition; do not rebuild those generic proofs
+   or replace pipeline timing with per-opcode constants.
+5. Extract program/model/certificate decoding and all semantic checks into a
+   distinct format-3 numeric profile, integrated through `--verify`. The
+   producer and optimizer remain untrusted. Promote acceptance only after
+   proving that acceptance of arbitrary evidence implies termination within
+   the returned bound for every maximal admitted execution.
+6. Kernel-check proofs, inspect assumptions, test extraction and fresh
+   certificates, and preserve semantic counterexamples. Check one visit per
+   explicit obligation; account separately for domain operations, decoding
+   and arithmetic bit costs. Explicit alternatives may enlarge evidence;
+   exhausted budgets return `Unknown` without dropping obligations.
+
+Assembly, branches, loops, calls, data memory, flags, indirect targets, LR
+integration and certificate compression follow this first complete profile.
+No Sail migration, controller implementation or physical-hardware
+correspondence is part of this objective. Existing implementation-status
+entries below describe the preceding LR/forced-miss baseline. Its independent
+scheduling obligations do not remain premises of the new collecting theorem.
+They also are not discharged by it.
+
 ## Implemented proof boundaries
+
+The following historical/component inventory describes the LR route unless
+explicitly stated otherwise. The current collecting numeric instance and
+its completed acceptance theorem are documented separately above; statements
+below about missing machine instantiation continue to apply to the LR route
+and to any broader LR-enabled consumer, not the restricted collecting profile.
+
+The reusable-interface iteration preserves the 178-module ordinary-program
+baseline and starts milestones A/B of the approved modular proof plan.
+`SemanticInterfaces` packages structural semantics separately from environmental
+progress; its invariant adapter reuses the existing immutable checker and
+fixed-point induction. `ServiceInterfaces` separates an adjunction, transformer
+containment and pending completion. `LRServiceInterface` and
+`MachineProgramInterface` instantiate these interfaces with existing proofs.
+They do not introduce assumptions about producer correctness or leastness of
+supplied annotations.
+
+Stronger phase ordering, contiguous live serial ownership, exact-cache capacity,
+resource separation and operand lifetime are now proved from ordinary
+transitions. Source-aligned retirement executes the corresponding typed
+instruction; terminal completed runs agree with sequential numeric execution.
+Actual public paths also derive their occurrence-owned cache snapshot tables.
+Clock translation preserves the complete LR history invariant
+using an explicit translated origin, as well as elapsed differences.
+Independent actual/calculated schedule correspondence remains open.
+Consequently milestone C's typed numeric WCET
+acceptance theorem and format-3 executable route are **not yet implemented**;
+the current component consumer remains the reference route. Assembly, control,
+memory/calls and general CFG extensions still follow that first complete profile.
+The source-prefix relation used to prove sequential execution is proof-only
+execution instrumentation. It is not an annotation admission requirement.
+`MachineProgramComposition` now supplies the public/completed-run adapter:
+beginning a pending request leaves the projected completed prefix unchanged;
+tick and resume contribute their actual service events. Every maximal public
+numeric execution therefore terminates with the full sequential source result,
+under the explicit pending-service contract. The LR embedding also covers
+every public prefix, including open requests and nonempty entry histories,
+along that prefix's derived event word. It does not yet compare an independently
+scheduled calculated execution.
+The [modular-interface audit](../audit/2026-11-01/modular-interfaces/status.json)
+records the source snapshot, assumption inventory, dependency boundaries and
+component-runtime validation for this increment.
+
+`MachineRoundObservations` derives issue capacity, the decoded frontier and
+source-resource reservation guards from executable states. `MachineResidualSeed`
+records entry phases without inventing past timestamps. A well-formed entry
+with a pending MEM task disproves direct reuse of the empty-start canonical
+schedule theorem; this is an interface mismatch, not a timing-anomaly witness.
+`MachineResidualSchedule` now defines that entry-aware scheduler from live
+phases and immutable instruction resources. `MachineResidualProjection`
+derives its complete finite run from actual admitted machine prefixes,
+including nonempty entries and public prefixes ending in Await. The kernel's
+issue, decode and retirement decisions agree up to physical slot permutation;
+an open request contributes no completed logical round. This closes actual
+prefix realization. A common event word and finishing-time domination for
+independently evolving actual and calculated executions remain open.
+
+`NumericInputWire` decodes separately supplied typed numeric program and model
+streams. Successful decoding preserves literal instructions, aliases, exact
+rationals, initial registers and the program-derived image, with full-input
+consumption and admission. Malformed representations are invalid; unsupported
+versions/instructions are unsupported. This input transport version 1 is
+separate from certificate format 3 and component format 2. Its standalone
+extraction test does not expose a verified WCET CLI route. Repeated bounded-size
+parsing scans are charged to the separate decoder cost; linear byte decoding
+and checking budgets are not yet proved.
+
+The [numeric-prefix/input audit](../audit/2026-11-01/numeric-prefix-input/status.json)
+records this subsequent proof snapshot and the separate decoder extraction
+tests. The earlier interface snapshot remains independently reviewable.
+
+The [residual-prefix audit](../audit/2026-11-02/residual-prefix/status.json)
+records the subsequent actual-prefix realization. Its manifest distinguishes
+reused compilation artifacts from the complete repeated kernel and assumption
+audits; it does not claim a new clean compilation of unchanged modules.
+
+The [semantic-adapter audit](../audit/2026-11-02/semantic-adapters/status.json)
+adds three bounded results. `MachineResidualStartup` calculates the exact
+first-retirement observations of an admitted canonical entry seed, independently
+of future cache choices. Its source-availability premise and the remaining
+canonical-seed adapter are explicit. `MachineResidualSnapshots` derives source
+event words and successful must-snapshot instrumentation from actual prefixes;
+calculated retirement operands can replace concrete payloads without changing
+that actual LR run. `MachineClockOperations` recomputes successful blocking
+transitions under coordinated clock/input translation and preserves their
+publications and elapsed differences up to rational equality. These results
+do not yet prove the complete independently scheduled timing comparison.
+The audit repeats the complete kernel check, checks new statement assumptions,
+and records reuse of unchanged compiled objects and prior assumption reports.
 
 | Component | Established result | Remaining instantiation |
 |---|---|---|
-| `MachineRoundValues.v`, `MachineRoundStructure.v`, `MachineRoundCache.v`, `MachineRoundPreservation.v`, `MachineBlockingPreservation.v` | Every successful ordinary preparation preserves existing core admission; checked identities, exclusive stages, valid word files, captured operand ranges and exact result buffers are retained. Global/saved cache age/value predicates are preserved separately. Public transitions and finite runs retain these representation properties alongside the LR history. | Stronger phase/age ordering and operand/snapshot provenance; full finite-capacity cache representation; source exits, progress, unsupported semantics and full consumer admission. Representation consistency is not reachability. |
-| `MachineRoundCore.v`, `MachineBlocking.v`, `MachineBlockingSoundness.v`, `MachineRoundFetch.v` | Ordinary numeric three-slot rounds derive instruction effects, hazards, requests, cache events and retirement. Generated request histories establish sequential LR alignment and FIFO. Pending service gives bounded resume; finite executable runs inherit LR abstraction and coordinated must-cache bounds over their computed event word. | Stronger semantic well-formedness beyond the representation preservation above; source/cache representation, control/flags/memory, terminal progress, separately scheduled abstract timing, machine/CFG/invariant and consumer integration. The pending-service and departure-observation contract remains explicit. |
+| `SemanticInterfaces.v`, `ServiceInterfaces.v` | Machine-independent structural/progress records; arbitrary admitted-annotation containment obligations; immutable invariant-checker reuse; separate service adjunction, transformer and completion laws. | Supply all concrete machine annotation operations and their containment proofs. These records expose obligations; they do not discharge them by definition. |
+| `LRServiceInterface.v`, `MachineProgramInterface.v` | Concrete LR embedding and pending-completion adapters; finite numeric program interface with executable correspondence, scoped progress, maximal drained completion and no infinite successful run. | Independently scheduled timing and invariant/count/charge instantiation. Logical transition count is not elapsed time. |
+| `MachineRoundOrdering.v`, `MachineRoundPrefix.v`, `MachineRoundOwnership.v`, `MachineRoundOwnershipTransitions.v`, `CacheRepresentation.v`, `MachineRoundExactCache.v`, `MachineStructuralInvariant.v` | Phase/age order, direct decode/retirement observations, contiguous live serials, exact finite-capacity LRU and their preservation. Structural components compose without a reachability premise. | Scheduler observation realization and executable abstract cache admission. Exact-cache finite-list uniqueness checking is currently quadratic; no linear consumer claim is made for it. |
+| `MachineOperandProvenance.v`, `MachineRoundReservations.v`, `MachineOperandInvariant.v`, `MachineNumericInvariant.v`, `MachineProgramOccurrences.v`, `MachineProgramRetirement.v` | Derived EX/MEM resource separation, captured source-read lifetime, current-state numeric evaluation at retirement, source serial/address alignment and full published register-file effect. Local preservation covers arbitrary consistent states without a reachability premise. | Instantiate concrete abstract-annotation operations and independently scheduled timing; extend beyond the ordinary numeric ISA. |
+| `MachineProgramSequential.v`, `MachineProgramComposition.v` | An independent sequential source-prefix relation is deterministic; completed rounds preserve architectural correspondence. Public paths project to completed rounds without completing open requests. Maximal public numeric executions terminate with the full typed source result under the service contract. | Connect architectural correspondence to invariant/count/charge checking and independently scheduled timing. The source-prefix witness is not required for annotation admission. |
+| `MachineRoundObservations.v`, `MachineResidualSeed.v`, `MachineResidualSchedule.v`, `MachineResidualProjection.v` | Derived local guards and entry phases; every admitted source-aligned finite actual/public prefix realizes the executable residual scheduler, with exact issue/decode and retirement agreement up to slot permutation. No past timestamps, future completion or compatible schedule is supplied. | Entry-aware common event words and independently scheduled actual/calculated timing domination. Logical round counts are not elapsed time; actual cache classifications are derived, not assumed equal to calculated classifications. |
+| `MachineResidualStartup.v` | An admitted canonical 1–3-task seed and sufficient remaining source determine its first-retirement round and preceding nonidle fetch word. Future cache bits and resource masks may differ. The computed prefix realizes the executable residual scheduler. | Derive the canonical representation from arbitrary admitted machine seeds; extend to successive retirements, source exhaustion and the actual/calculated entry relation. Shared entry phases here do not establish that relation. |
+| `MachineResidualSnapshots.v` | Actual source-tagged event words, successful computed must-snapshot expansion from arbitrary owned live-entry support, and preservation of an actual LR run under calculated retirement payloads. | Common nonidle words and finishing-time domination across independently scheduled executions. Snapshot support is not cache containment; concrete and must values are not equated. |
+| `NumericInputWire.v` | Exact typed instruction/program/model decoding, two-way instruction-token correspondence, full consumption and successful admission; separate extracted smoke tests. | Format-3 certificate decoding/binding, budgets, complete verified consumer and CLI integration. This is not an assembly parser or a WCET acceptance result. |
+| `MachineSnapshotProvenance.v` | Exact live snapshot support; actual fetch inserts its computed cache, retirement reads/removes its owner's entry, Await retains the incoming table, and every actual successful public path has a corresponding ghost-table path. | Independent actual/calculated scheduler realization and abstract snapshot inclusion. Ghost tables are proof instrumentation, not new runtime fields. |
+| `LRNormalization.v`, `LRHistoryNormalization.v`, `LRRoundNormalization.v`, `MachineClockNormalization.v`, `MachineHistoryNormalization.v` | Common-clock translation of LR envelopes, owner partitions, pending traces, FIFO and service; the complete machine LR-history invariant transports with its explicit origin. Elapsed differences, cursor and structural fields are preserved. | Complete operational normalization correspondence and separate abstract occurrence renaming. The current concrete issue number remains the program cursor. |
+| `MachineClockOperations.v` | Every successful preparation and blocking begin/resume transition has the corresponding result under a common clock/input translation. Architectural/cache publications are identical and LR coordinates agree under `Qeq`; elapsed differences are preserved. | This is one-step successful-transition correspondence, not a finite-run bisimulation, converse/failure transport or abstract occurrence renaming. The origin must not exceed the incoming clock. |
+| `MachineProgram.v`, `MachineRoundTotality.v`, `MachineRoundProgress.v`, `MachineProgramProgress.v`, `MachineRankedRuns.v`, `MachineProgramTermination.v`, `MachineProgramPublicTermination.v` | Independent dense ordinary program image, explicit drained exit, successful preparation and decreasing logical-work rank. LR pending completion supplies local progress; ranked executions exclude infinite successful steps and support maximal-execution completion. Public Await consistency is derived from actual transitions. | Straight-line numeric profile only. Broader assembly/CFG/control/memory semantics, timing charges, machine invariant instantiation, array refinement and extracted acceptance remain open. The server contract and observation assumptions remain explicit. |
+| `MachineRoundValues.v`, `MachineRoundStructure.v`, `MachineRoundCache.v`, `MachineRoundPreservation.v`, `MachineBlockingPreservation.v` | Every successful ordinary preparation preserves existing core admission; checked identities, exclusive stages, valid word files, captured operand ranges and exact result buffers are retained. Global/saved cache age/value predicates are preserved separately. Public transitions and finite runs retain these representation properties alongside the LR history. The structural extensions above add phase order and exact-cache capacity. | Operand/snapshot integration for broader instructions and abstract annotations, unsupported semantics and full consumer admission. Representation consistency is not reachability; the separate finite-program profile supplies restricted progress. |
+| `MachineRoundCore.v`, `MachineBlocking.v`, `MachineBlockingSoundness.v`, `MachineRoundFetch.v` | Ordinary numeric three-slot rounds derive instruction effects, hazards, requests, cache events and retirement. Generated request histories establish sequential LR alignment and FIFO. Pending service gives bounded resume; finite executable runs inherit LR abstraction and coordinated must-cache bounds over their computed event word. | Independently scheduled abstract timing, broader control/flags/memory and CFG progress, cache-key correspondence with the Haskell reference, concrete invariant operations and consumer integration. The new rows above strengthen the restricted numeric machine universe. The pending-service and departure-observation contract remains explicit. |
 | `Invariant.v`, `InvariantArray.v` | Initial inclusion and every program-derived successor obligation establish a prefixed point and coverage of all reachable states. Nonleast invariants are accepted. Immutable primitive-array checking refines the generic checker; list conversion, bounded indices and exact annotation/reference visits are proved. | Supported source, loader, ISA and machine transformers must instantiate the explicit containment and inclusion premises. The extracted generic helper is not yet the CLI's machine invariant checker. |
 | `Count.v`, `CountArray.v` | All-prefix counter bounds, decreasing ranks on uncounted transitions, finite path-length bounds, and a checked array refinement. | Actual machine executions must map to this graph; local machine transfers must terminate. |
 | `CountFlow.v`, `CountFlowArray.v` | A supplied node projection is checked at every node, entry and transition. Epsilon edges preserve the flow vertex; counted edges match the indexed flow edge's endpoints. Every count prefix yields a flow prefix with the same traversal counts and graph charge. Completed prefixes obey the checked LP bound. | Establish that the count graph and completion locations cover the admitted program and that graph charges dominate its calculated timing. |
@@ -215,7 +421,7 @@ ordering despite conservative total timing. The executable consumer is unchanged
 | `LRFetchSemantics.v`, `LRFetchLRU.v`, `LRFetchAlignment.v` | Actual cache accesses derive LR requests. Concrete LRU and conservative must operations preserve cache/clock/envelope containment. Per-occurrence delay order, exact round/miss accounting and retimed composition permit distinct actual and calculated request histories. | Connect the admitted machine's task states and completion observations to these events; control execution rounds must remain explicit. |
 | `PipelineSchedule.v`, `PipelinePrefix.v` | Occupancy, oldest-ready arbitration, resource reservations and unit tail stages derive the max/add scheduling equations. Timing is monotone in fetch delays and resource conflicts. The ordered access/retirement prefix follows independently of hit bits, including fetch-before-retirement ties. | Ordinary finite segments supply the schedules used by the control projection below. Reachable task/resource-mask invariants and instruction resource extraction remain separate. |
 | `PipelineEventOrder.v`, `PipelineEmission.v`, `PipelineEmissionPrefix.v` | Round/phase order, sorted-permutation uniqueness, exact observation membership and no duplicate occurrences. Local issue/retire emission derives the timestamp-sorted word and round coherence. Restricting to `min(count, endpoint+3)` preserves emitted rounds and the operational trace, without classifying future fetches. A finite emitter exists for each operational timing trace. | Connect reachable Haskell task/slot transitions to the local clauses. The emitter is a semantic construction, not a consumer complexity result. |
-| `LRFetchSnapshots.v`, `PipelineSnapshotAdmission.v` | Occurrence-indexed post-fetch snapshots compute retirement joins. Exact live support proves successful expansion for emitted ordinary rounds from an empty table; a general sequence theorem preserves correctly supported pending tables. | Establish the admitted machine's occurrence bookkeeping, snapshot initialization and control flush/renaming correspondence. |
+| `LRFetchSnapshots.v`, `PipelineSnapshotAdmission.v` | Occurrence-indexed post-fetch snapshots compute retirement joins. Exact live support proves successful expansion for emitted ordinary rounds from an empty table; a general sequence theorem preserves correctly supported pending tables. | Connect the ordinary machine snapshot provenance above to abstract snapshot expansion and independently scheduled timing; complete control flush/renaming correspondence. |
 | `LRFetchClassification.v`, `LRPipelineObserved.v` | Cache lookups derive fetch labels. Admission preserves existing finite service/cache runs over emitted events, with snapshot success derived. The observed ordinary-segment theorem proves clock/envelope containment from local runs and schedules using those labels on the issued prefix; global coherence, classification equality and endpoint coverage are derived. The LRU corollary discharges cache laws and rounding. | Compatible operational schedules, reachable task/slot and ISA integration, and control boundaries. Finite-run instrumentation does not prove pending-request completion. |
 | `LRObservedCoverage.v` | Classified occurrence IDs match emitted IDs, and every selected endpoint lies within the actual/must hit list. These facts discharge the classification interface's indexing premises. | Requires operational scheduling, local emission and snapshot expansion; it makes no separate schedule or service-existence claim. |
 | `PipelineControlTasks.v` | Metadata projection of the gate and flush: no fresh issue while selected is pending; only selected ownership survives flush. Flush retains cache values and request-finish projections; gated Ready/old-Done slots instead import the current cache. Live ownership survives these rounds. The driver stops before another round and completes an isolated stage in 4/3/2/1 logical steps, permitting target/finish updates. Redirect comes from selected Done. | Actual stage, resource-mask and ISA correspondence. Draining starts after the first selection round and flush. The rank is not a physical WCET or an instruction cost. Arbitrary three-slot vectors are not admitted as reachable. |

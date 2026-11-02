@@ -1,5 +1,18 @@
 # Whole-analyzer soundness obligations
 
+The isolated Rocq development now has a complete byte-level acceptance
+theorem for a narrower [collecting numeric model](../formal/COLLECTING_PROFILE.md):
+three pipeline slots, interval registers, both outcomes of uncertain must-cache
+fetches, cold initialization and independently bounded local-memory service.
+It connects actual completed rounds to checked invariants, counters, flow and
+an exact LP bound, and excludes infinite rounds and nonterminal deadlocks.
+No producer or optimizer correctness premise is used. This theorem is separate
+from v21's forced-miss/LR calculation described below. Format-3 decoding,
+array refinement and `--profile collecting-numeric --verify` are implemented.
+The opt-in profile uses independent typed program/local-model files and a
+separate extracted consumer; v21's status and default route remain unchanged.
+See [usage](COLLECTING_NUMERIC_USAGE.md) for the supported file interface.
+
 Model v21 follows the thesis's coordinated must-cache and pipeline calculation.
 The v20 repair removed the experimental v19 may-residency field and automatic hit/miss
 splitting, while retaining complete input alternatives at control-flow joins.
@@ -30,10 +43,34 @@ count-to-flow projection, exact sparse flow checking, LR service/history
 arguments and network-matrix TU, including existence of an integer flow
 attaining the objective accepted by the exact sparse checker. The optional
 `--formal-components` route executes its extracted numerical checks alongside
-the v21 consumer. It is not yet a mechanized whole-machine acceptance theorem:
-source/ISA/cache/pipeline instantiation and the full format-3 interface remain
+the v21 consumer. That LR/reference route is not yet a mechanized whole-machine
+acceptance theorem: its source/ISA/cache/pipeline instantiation and broader
+format-3 interface remain
 open. The proof project's completion table and generated assumptions report
 distinguish proved components from those outstanding connections.
+The current modular iteration adds reusable semantic/service interfaces,
+phase ordering, contiguous live ownership, exact-cache capacity preservation,
+operand lifetime, source-aligned numeric retirement, actual snapshot provenance
+and coordinated LR clock/history translation.
+The build enforces transitive separation of generic checking, independent LR
+mathematics and integrality. The [formal proof boundaries](../formal/README.md#implemented-proof-boundaries)
+state what these establish: maximal public numeric executions terminate with
+the independent sequential result under the explicit pending-service contract.
+Their completed-round projection also covers open public prefixes without
+inventing completion. Actual finite prefixes now derive complete issue,
+decode and retirement observations for an entry-aware residual scheduler,
+including nonempty pipelines and open requests. Typed program/model decoding
+is proved separately.
+Independently scheduled timing, invariant/count/charge instantiation and the
+typed numeric WCET consumer remain open. The new entry-phase witness shows why
+empty-start scheduling theorems need an adapter for nonempty annotations.
+The new startup theorem handles the first retirement of an admitted canonical
+entry seed, while the snapshot adapter derives computed must-table support
+without equating concrete and abstract cache values. Local blocking transitions
+also preserve their publications under coordinated clock/request/departure
+translation. The complete comparison through successive retirement observations
+and its certificate-checker instance remain open.
+No new verified acceptance route is exposed.
 The [2026-11-01 consumer audit](../audit/2026-11-01/pcc-consumer/status.json)
 records the arbitrary-certificate trust boundary and the new projection,
 invariant-array and local LR-envelope checks.
@@ -1180,6 +1217,21 @@ Stronger phase ordering, operand/snapshot provenance, full cache representation,
 source exits and progress remain open. The
 [preservation audit](../audit/2026-11-01/machine-preservation/status.json) records
 this narrower closure result separately from the timing and acceptance claims.
+
+The finite-program extension adds a restricted ordinary typed-program profile
+with an independently constructed dense image and explicit drained exit. It
+derives preparation totality, cursor preservation, strict logical-work progress
+and completion using the LR pending-service result. Public executions preserve
+an Await-phase invariant, so a pending request cannot be treated as a completed
+program and polling cannot masquerade as an execution step. The natural rank
+is a termination argument, not a timing charge or a loop-count certificate.
+The [finite-program audit](../audit/2026-11-01/machine-program/status.json) records
+the explicit service premises and narrow profile. At that termination stage,
+source/CFG and architectural correspondence, richer instructions, abstract
+timing, count/charge/flow instantiation and full consumer acceptance remained
+open. The current modular results are summarized near the start of this document.
+Runtime Haskell and
+the extracted component route are unchanged.
 
 The [formal proof map](../formal/README.md) and
 [executable-round audit](../audit/2026-11-01/machine-blocking/status.json) record

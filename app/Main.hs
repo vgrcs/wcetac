@@ -29,10 +29,10 @@ import Data.Bits
 import System.Console.CmdArgs
 import Control.Monad
 import Data.IORef
-import Data.Ratio ((%))
+import Data.Ratio ((%), numerator, denominator)
 import Text.Read (readMaybe)
 import System.Exit (exitFailure)
-import System.Environment (lookupEnv)
+import System.Environment (lookupEnv, getArgs)
 import System.IO (BufferMode(LineBuffering), hSetBuffering, stdout)
 
 -----------------------------------------------------------------------------
@@ -56,8 +56,11 @@ import Analyzer.Serializer
 import Analyzer.Frontier (defaultFlowBudget)
 import Analyzer.LRService
 import Analyzer.TimingModel
+import Analyzer.CollectingKernel
 
 data WCETAC = WCETAC { file :: FilePath,
+                       profile :: String,
+                       modelfile :: FilePath,
                        graph :: FilePath,
                        datadir :: FilePath,
                        tdm :: Bool,
@@ -78,6 +81,8 @@ data WCETAC = WCETAC { file :: FilePath,
 wcetav = WCETAC {
          graph = "dependency.graphml" &= typFile &= help "export graph to <file>",
          file = def &= args &= typFile,
+         profile = "reference" &= typ "PROFILE" &= help "reference (assembly) or collecting-numeric (verified typed numeric profile)",
+         modelfile = "" &= name "model-file" &= typFile &= help "independent model input for --profile collecting-numeric",
          datadir = "../share/wcetac-1.0.0/" &= name "d" &= typDir &= help "benchmarks location <datadir>/",
          tdm = def  &= help "use the optional two-slot TDM comparator",
          lr = True &= help "use the LR-rate server abstraction",
@@ -94,7 +99,9 @@ wcetav = WCETAC {
          verbosity &=
          help "WCET Static Analyzer/Checker" &=
          summary "WCETAC v1.0.0, Vitor Rodrigues" &=
-         details ["To analyze the WCET of an assembler <file> (without extension) use [FILE]",
+         details ["--profile collecting-numeric requires a full typed program path and --model-file; generation always validates its format-3 certificate",
+                  "The collecting profile invokes wcetac-collecting-checker (WCETAC_COLLECTING_KERNEL) and wcetac-collecting-producer (WCETAC_COLLECTING_PRODUCER)",
+                  "To analyze the WCET of an assembler <file> (without extension) use [FILE]",
                   "To generate and check the WCET estimate use --check or -c",
                   "To independently check an existing certificate use --verify certificate.bin; use the same service contract and --noreduce mode as generation",
                   "--one-pass uses local invariant closure, separate count evidence and exact sparse LP checking on the original CFG",
@@ -110,8 +117,63 @@ wcetav = WCETAC {
 
 main = do
        hSetBuffering stdout LineBuffering
+       rawArguments <- getArgs
        line <- cmdArgs wcetav
        when (flowbudget line <= 0) (error "--flow-budget must be a positive integer")
+       case profile line of
+         "collecting-numeric" -> runCollectingProfile rawArguments line
+         "reference" -> runReferenceProfile line
+         other -> profileFailure ("unknown profile: " ++ other)
+
+runCollectingProfile rawArguments line = do
+       let optionName = takeWhile (/= '=')
+           incompatible = ["--tdm", "-t", "--lr", "--lr-latency", "--lrlatency",
+                           "--lr-rate", "--lrrate", "--one-pass", "--onepass", "-o",
+                           "--formal-components", "--formalcomponents", "--noreduce", "-n"]
+           forbidden argument = let name = optionName argument in
+             name `elem` incompatible ||
+             ("--" `isPrefixOf` name && length name > 2 && any (name `isPrefixOf`) incompatible)
+           supplied = filter forbidden rawArguments
+       unless (null supplied) $ profileFailure
+         ("these options belong to the reference profile: " ++ unwords supplied)
+       when (tdm line || onepass line || formalcomponents line || noreduce line ||
+             not (lr line) || lrlatency line /= "1" || lrrate line /= "1/2") $
+         profileFailure "reference-profile timing or analysis flags cannot select collecting-numeric semantics"
+       when (null (file line)) $ profileFailure
+         "collecting-numeric requires the full typed program file path"
+       when (null (modelfile line)) $ profileFailure
+         "collecting-numeric requires an independent --model-file"
+       consumer <- fromMaybe "wcetac-collecting-checker" <$> lookupEnv "WCETAC_COLLECTING_KERNEL"
+       let evidence = if null (verifyfile line) then certificate line else verifyfile line
+       when (null (verifyfile line)) $ do
+         producer <- fromMaybe "wcetac-collecting-producer" <$> lookupEnv "WCETAC_COLLECTING_PRODUCER"
+         generated <- generateCollectingCertificate producer (file line) (modelfile line)
+           evidence (flowbudget line)
+         case generated of
+           Left reason -> do
+             putStrLn ("CERTIFICATE GENERATION: UNKNOWN: " ++ reason)
+             exitFailure
+           Right () -> return ()
+       result <- checkCollectingCertificate consumer (file line) (modelfile line) evidence
+       case result of
+         CollectingKernelAccepted bound rows -> do
+           mapM_ putStrLn rows
+           putStrLn ("CERTIFICATE VALIDATION: OK (verified collecting-numeric-local-v1; bound " ++
+             show (numerator bound) ++ "/" ++ show (denominator bound) ++ ")")
+         CollectingKernelInvalid reason -> do
+           putStrLn ("CERTIFICATE VALIDATION: INVALID EVIDENCE: " ++ reason)
+           exitFailure
+         CollectingKernelUnknown reason -> do
+           putStrLn ("CERTIFICATE VALIDATION: UNKNOWN: " ++ reason)
+           exitFailure
+
+profileFailure message = do
+       putStrLn ("PROFILE ERROR: " ++ message)
+       exitFailure
+
+runReferenceProfile line = do
+       unless (null (modelfile line)) $
+         profileFailure "--model-file requires --profile collecting-numeric"
        when (file line == "") (error $ "missing benchmark name (without .s extension)\n" ++
                                        "use 'wcetac <benchmark> --datadir <directory>'" )
        let directory = datadir line

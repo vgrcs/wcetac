@@ -16,6 +16,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+from proof_layers import check_boundaries, module_dependencies
 
 ROOT = Path(__file__).resolve().parent
 
@@ -123,6 +124,7 @@ def main():
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, destination)
     with (build / "build.log").open("w") as log:
+        run([sys.executable, ROOT / "test_proof_layers.py"], cwd=build, log=log)
         ordered = run([rocq, "dep", "-sort"] + load_path +
                       [copied[p] for p in sources], cwd=build, log=log, capture=True).split()
         for source in ordered:
@@ -132,6 +134,13 @@ def main():
         checked = run([rocq, "check", "-silent"] + load_path + modules,
                       cwd=build, log=log, capture=True)
         (build / "kernel-check.log").write_text(checked)
+        layer_graph = {
+            logical[source]: module_dependencies(
+                (build / copied[source].with_suffix(".glob")).read_text(), logical[source])
+            for source in sources
+        }
+        layer_audit = check_boundaries(layer_graph, json.loads((ROOT / "proof_layers.json").read_text()))
+        (build / "proof-layers.json").write_text(json.dumps(layer_audit, indent=2) + "\n")
         declarations = []
         for source in sources:
             # .glob retains nested module scopes and includes regression
@@ -231,6 +240,16 @@ def main():
                 cwd=build, log=log)
             run([sys.executable, ROOT / "test_runtime.py", build / "wcetac-proof-components"],
                 cwd=build, log=log)
+        # Independent typed input decoding is extracted separately. Passing
+        # this transport test does not promote the component WCET consumer.
+        run([sys.executable, ROOT / "test_numeric_input.py", build,
+             "--report", build / "numeric-input-extraction.json"], cwd=build, log=log)
+        # Preserve the finite typed reference harness and exercise the complete
+        # byte/indexed route separately with fresh untrusted production files.
+        run([sys.executable, ROOT / "test_collecting.py", build,
+             "--report", build / "collecting-extraction.json"], cwd=build, log=log)
+        run([sys.executable, ROOT / "test_collecting_consumer.py", build,
+             "--report", build / "collecting-consumer-extraction.json"], cwd=build, log=log)
         manifest = {
             "rocq": version, "kernel_checked": True,
             "dependencies": sorted(locked),
@@ -239,10 +258,17 @@ def main():
             "vendor_theorems": [d for d in declarations if d.startswith("WcetPolyhedra.")],
             "source_sha256": {str(p.relative_to(ROOT)): hashlib.sha256((build / copied[p]).read_bytes()).hexdigest()
                               for p in sources},
-            "scope": "component proofs; inspect README for instantiated semantic coverage",
+            "scope": "format-3 collecting numeric byte/indexed consumer and separate reference components; inspect COLLECTING_PROFILE.md for model and migration limits",
             "assumption_policy_sha256": hashlib.sha256((ROOT / "assumptions.json").read_bytes()).hexdigest(),
             "tooling_sha256": {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
                                for name in ["build.py", "bootstrap.py", "test_runtime.py", "reuse.json",
+                                            "proof_layers.py", "proof_layers.json", "test_proof_layers.py",
+                                            "test_numeric_input.py", "extraction/ExtractNumericInput.v",
+                                            "runtime/numeric_input_tests.ml",
+                                            "test_collecting.py", "extraction/ExtractCollecting.v",
+                                            "runtime/collecting_tests.ml",
+                                            "test_collecting_consumer.py", "extraction/ExtractCollectingConsumer.v",
+                                            "runtime/collecting_driver.ml", "runtime/collecting_producer.ml",
                                             "vendor/coq-polyhedra/provenance.json", "notices/index.json"]},
             "logical_assumptions": sorted({a for dependencies in audited_assumptions.values()
                                             for a in dependencies}),

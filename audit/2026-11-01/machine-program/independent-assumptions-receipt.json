@@ -1,0 +1,49 @@
+{
+  "command": [
+    "opam",
+    "exec",
+    "--switch=wcetac",
+    "--",
+    "rocq",
+    "c",
+    "-Q",
+    "/tmp/wcetac-formal-machine-program-build",
+    "WcetProof",
+    "/tmp/wcetac-machine-program-independent-audit/MachineProgramIndependentAssumptions.v"
+  ],
+  "exit_code": 0,
+  "audit_source_sha256": "f49681b2576a973841118faa2d73889ca69966f9d6d556e83a549c0edf35e29b",
+  "log_sha256": "fb9253cdc4a3fc0c21d8a438955bf107cdce1c60e013bd5df75ffbb5c0285474",
+  "build_vo_sha256": {
+    "MachineProgramProgressTests": "40841c475c74d015fc6ecea066418924efa3d14ef25468b47f88cd8e7663425b",
+    "MachineProgramPublicTerminationTests": "a97784c63ca077c6af5fc73d41e2d3a0df94b0ad738f2307642df27b957069ff",
+    "MachineProgramTerminationTests": "54a3d5cdcb9b7df9784b8ee8f5a39f7b6b55ebbf47cbf3d2a01810480be91fa0",
+    "MachineProgramTests": "766dad6b0aba7c3f0e5c6d374a5b0c8da42cdd84bd763bd749e10b4f865181cc",
+    "MachineRankedRunsTests": "f457d1a73443c319d3c21c8a35add672192b001fecce3e0f06e1c5e39d121e49",
+    "MachineRoundProgressTests": "41295fd5af6b744ed1833899756e03cfd9fe809f8396e25886f1b7c4584aa5f8",
+    "MachineRoundTotalityTests": "f432c6679e1e05bd10f1487d91d4ad50a525a292bb356560c36f8177925ea0cd",
+    "MachineProgram": "2eca0ddd2af718939f94dc703f062f5f356725b035153ddef9dc373044715f62",
+    "MachineProgramProgress": "fe6a0bd6b9e39063a32252d7130cdd11eff6320682bd6c3796fc2915b49bf278",
+    "MachineProgramPublicTermination": "bc43e818ecc2338282134a74e05bda9c20933eafde32aa9c27133f7aac97a823",
+    "MachineProgramTermination": "c8599bdc33e936249ed3e989017968d3b0eba8d45b2fa0efac552e8af7bd8c59",
+    "MachineRankedRuns": "7273a93d997557338ffbf3e5dd25cf2fe855e9310fe0a2188706b50a4e7e40bc",
+    "MachineRoundProgress": "1d0637077ac1998420431809b37da0a7b3e8202d7a544702a33370780f10387b",
+    "MachineRoundTotality": "7af60a7564fd5f3f4c2308eab59bc3df8b08ef5d37dced95c4678af0c79196f9"
+  },
+  "build_source_sha256": {
+    "MachineProgramProgressTests": "2267c34332a760455ea7457e3331f62c9087081a97cb582566c6db1c5c6316f7",
+    "MachineProgramPublicTerminationTests": "ea7bdba2b81509cd340fb85573e1d293378c0d006dbcc4b9e666596e7414963e",
+    "MachineProgramTerminationTests": "379c94cd147d649c80661ae4902a91df2cceaf7dcd5ff494eb4870d45fb94b08",
+    "MachineProgramTests": "caf2c917b1e746537a6d8e87d95988cf12e2c159c9ba85ea94aafe0b3afb2762",
+    "MachineRankedRunsTests": "f0fc7c10a2f2b1fed4b78f78be3b412a832060841df3fe32296a1d69d854e165",
+    "MachineRoundProgressTests": "49355aa8a32391a8f51298281e87ab78fea55f1e2f4ccf070bf4462a2a2e1969",
+    "MachineRoundTotalityTests": "f2f3c8771b2eac4807c752d090d052a6f4660b58a323692169455b3827e1ca6b",
+    "MachineProgram": "d5b26d4ec76c5d8924b2ae0523fb6550f214953e027435be25712bf8151c3a75",
+    "MachineProgramProgress": "9355b4d74b353172104262829d44a3f557100ee28586707c1c24aee7ffe82b8f",
+    "MachineProgramPublicTermination": "28ded0a872852f6ee51fa5fae7f504bc4f56a6819dd289b264969a0ef53ed8d7",
+    "MachineProgramTermination": "320c108d86c572b4d1d7a710d7bbc1d148f150bd10db04867d4ff66b1c807dec",
+    "MachineRankedRuns": "701be0723af748b86b9c7f31d6b1c9308a22795f24a5775c5a506b55f86ea561",
+    "MachineRoundProgress": "c56e5287a2e7c6bfe98abaafe4fa100487779a975c319199569f31440cda3150",
+    "MachineRoundTotality": "2488edd8a46cab8024368ccf0b5a4919dd05be50b153bf58b5b0ccf63db67d59"
+  }
+}

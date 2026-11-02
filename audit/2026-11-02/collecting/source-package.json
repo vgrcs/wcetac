@@ -1,0 +1,8 @@
+{
+  "archive": "/tmp/wcetac-collecting-sdist/wcetac-1.0.0.tar.gz",
+  "archive_sha256": "8cd4ddfe57e88cefb649ca811f8a804c3386eb42293f33f4e32213d621e158a1",
+  "passed": true,
+  "proof_sources_verified": 270,
+  "total_files_hash_verified": 291,
+  "scope": "Source archive contains all proof sources plus current build, extraction, scope documentation and integration reports; this report is generated after packaging."
+}

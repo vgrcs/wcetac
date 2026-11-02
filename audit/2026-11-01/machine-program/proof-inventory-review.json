@@ -1,0 +1,1805 @@
+{
+  "reviewer": "/root/round_totality",
+  "authorship_disclosure": {
+    "authored": [
+      "formal/theories/MachineRoundTotality.v",
+      "formal/tests/MachineRoundTotalityTests.v",
+      "formal/tests/MachineProgramTests.v"
+    ],
+    "independence_scope": "Independent inventory, compiler-span crosscheck and fresh assumption audit for all modules added after baseline164; reviewer authored totality and selected tests."
+  },
+  "lexer_selftests_passed": true,
+  "build_dir": "/tmp/wcetac-formal-machine-program-build",
+  "inventory_method": "Independent byte-preserving nested-comment/string lexer plus exact source-byte-span/name matching against compiler .glob declarations",
+  "expected_module_count": 14,
+  "modules": [
+    {
+      "module": "MachineProgramProgressTests",
+      "source": "formal/tests/MachineProgramProgressTests.v",
+      "source_ready": true,
+      "statements": [
+        {
+          "kind": "Example",
+          "name": "program_progress_initial_budget_is_logical",
+          "name_byte_start": 897,
+          "name_byte_end": 938,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramProgressTests.program_progress_initial_budget_is_logical",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "program_progress_final_cold_issue_consumes_budget_before_draining",
+          "name_byte_start": 1093,
+          "name_byte_end": 1157,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramProgressTests.program_progress_final_cold_issue_consumes_budget_before_draining",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "program_progress_hit_and_miss_have_different_stage_work",
+          "name_byte_start": 1560,
+          "name_byte_end": 1614,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramProgressTests.program_progress_hit_and_miss_have_different_stage_work",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "program_progress_stalled_decode_with_ex_still_decreases",
+          "name_byte_start": 2278,
+          "name_byte_end": 2332,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramProgressTests.program_progress_stalled_decode_with_ex_still_decreases",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "program_progress_last_retirement_reaches_drained_exit",
+          "name_byte_start": 3070,
+          "name_byte_end": 3122,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramProgressTests.program_progress_last_retirement_reaches_drained_exit",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "program_progress_retired_done_stops_without_an_extra_round",
+          "name_byte_start": 3503,
+          "name_byte_end": 3560,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramProgressTests.program_progress_retired_done_stops_without_an_extra_round",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "program_progress_absent_image_entry_is_not_an_exit",
+          "name_byte_start": 3945,
+          "name_byte_end": 3994,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramProgressTests.program_progress_absent_image_entry_is_not_an_exit",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "program_progress_unreachable_repeated_addresses_still_drain",
+          "name_byte_start": 4760,
+          "name_byte_end": 4818,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramProgressTests.program_progress_unreachable_repeated_addresses_still_drain",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "program_progress_strict_on_arbitrary_admitted_annotations",
+          "name_byte_start": 5402,
+          "name_byte_end": 5458,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramProgressTests.program_progress_strict_on_arbitrary_admitted_annotations",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "program_progress_highest_aligned_supported_exit",
+          "name_byte_start": 5982,
+          "name_byte_end": 6028,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramProgressTests.program_progress_highest_aligned_supported_exit",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "program_progress_rejects_unsupported_exit_even_with_valid_last_instruction",
+          "name_byte_start": 6317,
+          "name_byte_end": 6390,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramProgressTests.program_progress_rejects_unsupported_exit_even_with_valid_last_instruction",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "program_progress_empty_program_is_initially_terminal",
+          "name_byte_start": 6583,
+          "name_byte_end": 6634,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramProgressTests.program_progress_empty_program_is_initially_terminal",
+          "assumption_dependencies": []
+        }
+      ],
+      "statement_count": 12,
+      "example_count": 12,
+      "copied_source_matches": true,
+      "glob_ready": true,
+      "sha256": "2267c34332a760455ea7457e3331f62c9087081a97cb582566c6db1c5c6316f7",
+      "glob_sha256": "c9aaa841f058f0eda022d32ceff3cc96f0de7e77669957869f24722c73a01464",
+      "comment_blocks": 1,
+      "max_comment_depth": 1,
+      "suspicious_tokens": [],
+      "glob_global_axioms": [],
+      "section_context_tokens": [],
+      "section_context_policy": "Explicit generalized theorem premises are allowed; fresh compiled Print Assumptions must be closed.",
+      "validation_source_hash_matches": true
+    },
+    {
+      "module": "MachineProgramPublicTerminationTests",
+      "source": "formal/tests/MachineProgramPublicTerminationTests.v",
+      "source_ready": true,
+      "statements": [
+        {
+          "kind": "Example",
+          "name": "public_program_initial_phase_wf",
+          "name_byte_start": 893,
+          "name_byte_end": 923,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramPublicTerminationTests.public_program_initial_phase_wf",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "public_program_cold_begin_is_actual_step",
+          "name_byte_start": 1125,
+          "name_byte_end": 1164,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramPublicTerminationTests.public_program_cold_begin_is_actual_step",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "public_program_begin_consumes_only_phase_budget",
+          "name_byte_start": 1479,
+          "name_byte_end": 1525,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramPublicTerminationTests.public_program_begin_consumes_only_phase_budget",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "public_program_begin_establishes_pending_phase",
+          "name_byte_start": 1811,
+          "name_byte_end": 1856,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramPublicTerminationTests.public_program_begin_establishes_pending_phase",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "public_program_polling_is_not_execution",
+          "name_byte_start": 2169,
+          "name_byte_end": 2207,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramPublicTerminationTests.public_program_polling_is_not_execution",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "public_program_bare_terminal_await_is_not_phase_admitted",
+          "name_byte_start": 2551,
+          "name_byte_end": 2606,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramPublicTerminationTests.public_program_bare_terminal_await_is_not_phase_admitted",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "public_program_bare_terminal_await_is_not_source_completion",
+          "name_byte_start": 3020,
+          "name_byte_end": 3078,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramPublicTerminationTests.public_program_bare_terminal_await_is_not_source_completion",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "public_program_final_retirement_is_terminal_boundary",
+          "name_byte_start": 3277,
+          "name_byte_end": 3328,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramPublicTerminationTests.public_program_final_retirement_is_terminal_boundary",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "public_program_initial_prefix_bound",
+          "name_byte_start": 3643,
+          "name_byte_end": 3677,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramPublicTerminationTests.public_program_initial_prefix_bound",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "public_program_service_yields_completed_boundary",
+          "name_byte_start": 4167,
+          "name_byte_end": 4214,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramPublicTerminationTests.public_program_service_yields_completed_boundary",
+          "assumption_dependencies": []
+        }
+      ],
+      "statement_count": 10,
+      "example_count": 10,
+      "copied_source_matches": true,
+      "glob_ready": true,
+      "sha256": "ea7bdba2b81509cd340fb85573e1d293378c0d006dbcc4b9e666596e7414963e",
+      "glob_sha256": "865cf726ce513424c3cb2308545523194efdd6e61e5b939f71a0aac1e45b7d5a",
+      "comment_blocks": 1,
+      "max_comment_depth": 1,
+      "suspicious_tokens": [],
+      "glob_global_axioms": [],
+      "section_context_tokens": [],
+      "section_context_policy": "Explicit generalized theorem premises are allowed; fresh compiled Print Assumptions must be closed.",
+      "validation_source_hash_matches": true
+    },
+    {
+      "module": "MachineProgramTerminationTests",
+      "source": "formal/tests/MachineProgramTerminationTests.v",
+      "source_ready": true,
+      "statements": [
+        {
+          "kind": "Example",
+          "name": "program_termination_initial_representation",
+          "name_byte_start": 610,
+          "name_byte_end": 651,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramTerminationTests.program_termination_initial_representation",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "program_termination_zero_length_at_explicit_exit",
+          "name_byte_start": 835,
+          "name_byte_end": 882,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramTerminationTests.program_termination_zero_length_at_explicit_exit",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "program_termination_final_retirement_is_a_completed_round",
+          "name_byte_start": 1130,
+          "name_byte_end": 1186,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramTerminationTests.program_termination_final_retirement_is_a_completed_round",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "program_termination_last_round_has_logical_budget_one",
+          "name_byte_start": 1425,
+          "name_byte_end": 1477,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramTerminationTests.program_termination_last_round_has_logical_budget_one",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "program_termination_service_yields_single_program_completion",
+          "name_byte_start": 1708,
+          "name_byte_end": 1767,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramTerminationTests.program_termination_service_yields_single_program_completion",
+          "assumption_dependencies": []
+        }
+      ],
+      "statement_count": 5,
+      "example_count": 5,
+      "copied_source_matches": true,
+      "glob_ready": true,
+      "sha256": "379c94cd147d649c80661ae4902a91df2cceaf7dcd5ff494eb4870d45fb94b08",
+      "glob_sha256": "efec6aedd486a466c9cf02e0743aad78287d6979a789aa799e8422e6282648c1",
+      "comment_blocks": 1,
+      "max_comment_depth": 1,
+      "suspicious_tokens": [],
+      "glob_global_axioms": [],
+      "section_context_tokens": [],
+      "section_context_policy": "Explicit generalized theorem premises are allowed; fresh compiled Print Assumptions must be closed.",
+      "validation_source_hash_matches": true
+    },
+    {
+      "module": "MachineProgramTests",
+      "source": "formal/tests/MachineProgramTests.v",
+      "source_ready": true,
+      "statements": [
+        {
+          "kind": "Example",
+          "name": "mpt_empty_program_stops_at_zero_ticks",
+          "name_byte_start": 1557,
+          "name_byte_end": 1593,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramTests.mpt_empty_program_stops_at_zero_ticks",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mpt_parameter_image_does_not_override_program",
+          "name_byte_start": 1895,
+          "name_byte_end": 1939,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramTests.mpt_parameter_image_does_not_override_program",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mpt_unsupported_numeric_instruction_denied",
+          "name_byte_start": 2301,
+          "name_byte_end": 2342,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramTests.mpt_unsupported_numeric_instruction_denied",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mpt_pc_destination_denied",
+          "name_byte_start": 2479,
+          "name_byte_end": 2503,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramTests.mpt_pc_destination_denied",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mpt_misaligned_and_negative_entries_denied",
+          "name_byte_start": 2735,
+          "name_byte_end": 2776,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramTests.mpt_misaligned_and_negative_entries_denied",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mpt_final_instruction_with_unsupported_exit_denied",
+          "name_byte_start": 2970,
+          "name_byte_end": 3019,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramTests.mpt_final_instruction_with_unsupported_exit_denied",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mpt_highest_supported_empty_entry_accepted",
+          "name_byte_start": 3313,
+          "name_byte_end": 3354,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramTests.mpt_highest_supported_empty_entry_accepted",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mpt_exit_cursor_with_active_task_does_not_stop",
+          "name_byte_start": 3458,
+          "name_byte_end": 3503,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramTests.mpt_exit_cursor_with_active_task_does_not_stop",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mpt_drained_exit_preserves_last_commit_and_stops",
+          "name_byte_start": 3903,
+          "name_byte_end": 3950,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramTests.mpt_drained_exit_preserves_last_commit_and_stops",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mpt_structurally_terminal_invalid_file_is_not_accepted",
+          "name_byte_start": 4317,
+          "name_byte_end": 4370,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramTests.mpt_structurally_terminal_invalid_file_is_not_accepted",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mpt_terminal_invalid_service_model_is_not_accepted",
+          "name_byte_start": 4727,
+          "name_byte_end": 4776,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramTests.mpt_terminal_invalid_service_model_is_not_accepted",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mpt_await_poll_is_absence_of_step_not_completion",
+          "name_byte_start": 5002,
+          "name_byte_end": 5049,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramTests.mpt_await_poll_is_absence_of_step_not_completion",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mpt_missing_image_at_forged_exit_is_not_source_exit",
+          "name_byte_start": 5285,
+          "name_byte_end": 5335,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramTests.mpt_missing_image_at_forged_exit_is_not_source_exit",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mpt_before_exit_agrees_with_ordinary_transition",
+          "name_byte_start": 5767,
+          "name_byte_end": 5813,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineProgramTests.mpt_before_exit_agrees_with_ordinary_transition",
+          "assumption_dependencies": []
+        }
+      ],
+      "statement_count": 14,
+      "example_count": 14,
+      "copied_source_matches": true,
+      "glob_ready": true,
+      "sha256": "caf2c917b1e746537a6d8e87d95988cf12e2c159c9ba85ea94aafe0b3afb2762",
+      "glob_sha256": "dbe70bf0c51d895f1d68d2ed0fe4054ac4bc095667693e49ea4477637ca0b121",
+      "comment_blocks": 1,
+      "max_comment_depth": 1,
+      "suspicious_tokens": [],
+      "glob_global_axioms": [],
+      "section_context_tokens": [],
+      "section_context_policy": "Explicit generalized theorem premises are allowed; fresh compiled Print Assumptions must be closed.",
+      "validation_source_hash_matches": true
+    },
+    {
+      "module": "MachineRankedRunsTests",
+      "source": "formal/tests/MachineRankedRunsTests.v",
+      "source_ready": true,
+      "statements": [
+        {
+          "kind": "Lemma",
+          "name": "countdown_preserves",
+          "name_byte_start": 276,
+          "name_byte_end": 294,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRankedRunsTests.countdown_preserves",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "countdown_decreases",
+          "name_byte_start": 395,
+          "name_byte_end": 413,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRankedRunsTests.countdown_decreases",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "countdown_progress",
+          "name_byte_start": 559,
+          "name_byte_end": 576,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRankedRunsTests.countdown_progress",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "countdown_arbitrary_initial_state_terminates",
+          "name_byte_start": 770,
+          "name_byte_end": 813,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRankedRunsTests.countdown_arbitrary_initial_state_terminates",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "countdown_maximal_endpoint_is_explicit_zero",
+          "name_byte_start": 1164,
+          "name_byte_end": 1206,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRankedRunsTests.countdown_maximal_endpoint_is_explicit_zero",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "countdown_nonterminal_empty_path_is_not_maximal",
+          "name_byte_start": 1547,
+          "name_byte_end": 1593,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRankedRunsTests.countdown_nonterminal_empty_path_is_not_maximal",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "countdown_no_infinite_run",
+          "name_byte_start": 1783,
+          "name_byte_end": 1807,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRankedRunsTests.countdown_no_infinite_run",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "decreasing_but_stuck_requires_progress",
+          "name_byte_start": 2226,
+          "name_byte_end": 2263,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRankedRunsTests.decreasing_but_stuck_requires_progress",
+          "assumption_dependencies": []
+        }
+      ],
+      "statement_count": 8,
+      "example_count": 5,
+      "copied_source_matches": true,
+      "glob_ready": true,
+      "sha256": "f0fc7c10a2f2b1fed4b78f78be3b412a832060841df3fe32296a1d69d854e165",
+      "glob_sha256": "b9f9dc3075d4c229d5c3eceb58cdeb821ef3bba51b9d8b085bfcf6cd77daa3b5",
+      "comment_blocks": 2,
+      "max_comment_depth": 1,
+      "suspicious_tokens": [],
+      "glob_global_axioms": [],
+      "section_context_tokens": [],
+      "section_context_policy": "Explicit generalized theorem premises are allowed; fresh compiled Print Assumptions must be closed.",
+      "validation_source_hash_matches": true
+    },
+    {
+      "module": "MachineRoundProgressTests",
+      "source": "formal/tests/MachineRoundProgressTests.v",
+      "source_ready": true,
+      "statements": [
+        {
+          "kind": "Example",
+          "name": "progress_cold_fetch_adds_four_units",
+          "name_byte_start": 389,
+          "name_byte_end": 423,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundProgressTests.progress_cold_fetch_adds_four_units",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "progress_hit_fetch_adds_three_units",
+          "name_byte_start": 665,
+          "name_byte_end": 699,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundProgressTests.progress_hit_fetch_adds_three_units",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "progress_miss_followup_drains_without_new_issue",
+          "name_byte_start": 904,
+          "name_byte_end": 950,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundProgressTests.progress_miss_followup_drains_without_new_issue",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "progress_hazard_stalls_di_but_retirement_drains_work",
+          "name_byte_start": 1270,
+          "name_byte_end": 1321,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundProgressTests.progress_hazard_stalls_di_but_retirement_drains_work",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "progress_oldest_di_is_selected_across_slot_positions",
+          "name_byte_start": 1581,
+          "name_byte_end": 1632,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundProgressTests.progress_oldest_di_is_selected_across_slot_positions",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "progress_full_di_pipeline_still_advances",
+          "name_byte_start": 2271,
+          "name_byte_end": 2310,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundProgressTests.progress_full_di_pipeline_still_advances",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "progress_issue_with_retirement_has_net_three_units",
+          "name_byte_start": 2631,
+          "name_byte_end": 2680,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundProgressTests.progress_issue_with_retirement_has_net_three_units",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "progress_empty_core_may_idle_without_strict_progress",
+          "name_byte_start": 3205,
+          "name_byte_end": 3256,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundProgressTests.progress_empty_core_may_idle_without_strict_progress",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "progress_empty_slots_have_a_reuse_target",
+          "name_byte_start": 3582,
+          "name_byte_end": 3621,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundProgressTests.progress_empty_slots_have_a_reuse_target",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "progress_work_does_not_depend_on_clock_or_lr_history",
+          "name_byte_start": 3796,
+          "name_byte_end": 3847,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundProgressTests.progress_work_does_not_depend_on_clock_or_lr_history",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "progress_symbolic_nonissue_strict",
+          "name_byte_start": 4012,
+          "name_byte_end": 4044,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundProgressTests.progress_symbolic_nonissue_strict",
+          "assumption_dependencies": []
+        }
+      ],
+      "statement_count": 11,
+      "example_count": 11,
+      "copied_source_matches": true,
+      "glob_ready": true,
+      "sha256": "49355aa8a32391a8f51298281e87ab78fea55f1e2f4ccf070bf4462a2a2e1969",
+      "glob_sha256": "a4e61814f32c240e711718f35de1bbf2b0602ffe4ed32121eb3c2aa004bc82ed",
+      "comment_blocks": 1,
+      "max_comment_depth": 1,
+      "suspicious_tokens": [],
+      "glob_global_axioms": [],
+      "section_context_tokens": [],
+      "section_context_policy": "Explicit generalized theorem premises are allowed; fresh compiled Print Assumptions must be closed.",
+      "validation_source_hash_matches": true
+    },
+    {
+      "module": "MachineRoundTotalityTests",
+      "source": "formal/tests/MachineRoundTotalityTests.v",
+      "source_ready": true,
+      "statements": [
+        {
+          "kind": "Example",
+          "name": "mrt_evaluation_total_for_arbitrary_file",
+          "name_byte_start": 1473,
+          "name_byte_end": 1511,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundTotalityTests.mrt_evaluation_total_for_arbitrary_file",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mrt_valid_pc_alias_has_total_evaluation",
+          "name_byte_start": 1741,
+          "name_byte_end": 1779,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundTotalityTests.mrt_valid_pc_alias_has_total_evaluation",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mrt_invalid_pc_operand_is_not_total",
+          "name_byte_start": 2005,
+          "name_byte_end": 2039,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundTotalityTests.mrt_invalid_pc_operand_is_not_total",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mrt_cpsr_is_outside_numeric_admission",
+          "name_byte_start": 2235,
+          "name_byte_end": 2271,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundTotalityTests.mrt_cpsr_is_outside_numeric_admission",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mrt_full_core_admitted",
+          "name_byte_start": 2514,
+          "name_byte_end": 2535,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundTotalityTests.mrt_full_core_admitted",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mrt_no_reuse_needs_no_fetch_premise",
+          "name_byte_start": 2640,
+          "name_byte_end": 2674,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundTotalityTests.mrt_no_reuse_needs_no_fetch_premise",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mrt_invalid_fetch_with_reuse_remains_unknown",
+          "name_byte_start": 2957,
+          "name_byte_end": 3000,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundTotalityTests.mrt_invalid_fetch_with_reuse_remains_unknown",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mrt_empty_supported_fetch_prepares",
+          "name_byte_start": 3301,
+          "name_byte_end": 3334,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundTotalityTests.mrt_empty_supported_fetch_prepares",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mrt_permuted_stages_admitted",
+          "name_byte_start": 3635,
+          "name_byte_end": 3662,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundTotalityTests.mrt_permuted_stages_admitted",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mrt_permuted_stages_prepare",
+          "name_byte_start": 3773,
+          "name_byte_end": 3799,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundTotalityTests.mrt_permuted_stages_prepare",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mrt_simultaneous_retirement_is_not_admitted",
+          "name_byte_start": 4313,
+          "name_byte_end": 4355,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundTotalityTests.mrt_simultaneous_retirement_is_not_admitted",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Example",
+          "name": "mrt_control_instruction_is_not_ordinary_fetch",
+          "name_byte_start": 4663,
+          "name_byte_end": 4707,
+          "glob_kind": "def",
+          "fully_qualified": "WcetProof.MachineRoundTotalityTests.mrt_control_instruction_is_not_ordinary_fetch",
+          "assumption_dependencies": []
+        }
+      ],
+      "statement_count": 12,
+      "example_count": 12,
+      "copied_source_matches": true,
+      "glob_ready": true,
+      "sha256": "f2f3c8771b2eac4807c752d090d052a6f4660b58a323692169455b3827e1ca6b",
+      "glob_sha256": "57406c9abfeda17d77da186e6d9130b78bd803acf4d73ccd9a8a74f8810e2fe4",
+      "comment_blocks": 1,
+      "max_comment_depth": 1,
+      "suspicious_tokens": [],
+      "glob_global_axioms": [],
+      "section_context_tokens": [],
+      "section_context_policy": "Explicit generalized theorem premises are allowed; fresh compiled Print Assumptions must be closed.",
+      "validation_source_hash_matches": true
+    },
+    {
+      "module": "MachineProgram",
+      "source": "formal/theories/MachineProgram.v",
+      "source_ready": true,
+      "statements": [
+        {
+          "kind": "Lemma",
+          "name": "machine_program_cursorb_spec",
+          "name_byte_start": 3919,
+          "name_byte_end": 3946,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgram.machine_program_cursorb_spec",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_program_admitted_spec",
+          "name_byte_start": 4176,
+          "name_byte_end": 4204,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgram.machine_program_admitted_spec",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_program_image_nth",
+          "name_byte_start": 5148,
+          "name_byte_end": 5172,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgram.machine_program_image_nth",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_exit_absent",
+          "name_byte_start": 6183,
+          "name_byte_end": 6209,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgram.machine_program_exit_absent",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_address_supported",
+          "name_byte_start": 6591,
+          "name_byte_end": 6623,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgram.machine_program_address_supported",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_instruction_at",
+          "name_byte_start": 7284,
+          "name_byte_end": 7313,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgram.machine_program_instruction_at",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_initial_cursor",
+          "name_byte_start": 8567,
+          "name_byte_end": 8596,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgram.machine_program_initial_cursor",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_program_cursor_set_service",
+          "name_byte_start": 8867,
+          "name_byte_end": 8900,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgram.machine_program_cursor_set_service",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_program_terminal_set_service",
+          "name_byte_start": 9071,
+          "name_byte_end": 9106,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgram.machine_program_terminal_set_service",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_terminal_spec",
+          "name_byte_start": 9282,
+          "name_byte_end": 9310,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgram.machine_program_terminal_spec",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_terminal_stops",
+          "name_byte_start": 9651,
+          "name_byte_end": 9680,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgram.machine_program_terminal_stops",
+          "assumption_dependencies": []
+        }
+      ],
+      "statement_count": 11,
+      "example_count": 0,
+      "copied_source_matches": true,
+      "glob_ready": true,
+      "sha256": "d5b26d4ec76c5d8924b2ae0523fb6550f214953e027435be25712bf8151c3a75",
+      "glob_sha256": "1a9faabe5dad2810e63b3cbd9f7ac5ee238b6bf5168a4943020680a9a80c6431",
+      "comment_blocks": 2,
+      "max_comment_depth": 1,
+      "suspicious_tokens": [],
+      "glob_global_axioms": [],
+      "section_context_tokens": [],
+      "section_context_policy": "Explicit generalized theorem premises are allowed; fresh compiled Print Assumptions must be closed.",
+      "validation_source_hash_matches": true
+    },
+    {
+      "module": "MachineProgramProgress",
+      "source": "formal/theories/MachineProgramProgress.v",
+      "source_ready": true,
+      "statements": [
+        {
+          "kind": "Theorem",
+          "name": "machine_program_prepare_total",
+          "name_byte_start": 607,
+          "name_byte_end": 635,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramProgress.machine_program_prepare_total",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_program_issue_step",
+          "name_byte_start": 1657,
+          "name_byte_end": 1682,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramProgress.machine_program_issue_step",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_cursor_preserved",
+          "name_byte_start": 3964,
+          "name_byte_end": 3995,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramProgress.machine_program_cursor_preserved",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_no_issue_empty_terminal",
+          "name_byte_start": 5023,
+          "name_byte_end": 5061,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramProgress.machine_program_no_issue_empty_terminal",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_rank_decreases",
+          "name_byte_start": 6483,
+          "name_byte_end": 6512,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramProgress.machine_program_rank_decreases",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_rank_set_service",
+          "name_byte_start": 7838,
+          "name_byte_end": 7869,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramProgress.machine_program_rank_set_service",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_initial_rank",
+          "name_byte_start": 8037,
+          "name_byte_end": 8064,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramProgress.machine_program_initial_rank",
+          "assumption_dependencies": []
+        }
+      ],
+      "statement_count": 7,
+      "example_count": 0,
+      "copied_source_matches": true,
+      "glob_ready": true,
+      "sha256": "9355b4d74b353172104262829d44a3f557100ee28586707c1c24aee7ffe82b8f",
+      "glob_sha256": "d25dce28ec7f1b906803a6e70129ab14b8dbe2dfbc4b7048c84bbc992f0a63d6",
+      "comment_blocks": 1,
+      "max_comment_depth": 1,
+      "suspicious_tokens": [],
+      "glob_global_axioms": [],
+      "section_context_tokens": [],
+      "section_context_policy": "Explicit generalized theorem premises are allowed; fresh compiled Print Assumptions must be closed.",
+      "validation_source_hash_matches": true
+    },
+    {
+      "module": "MachineProgramPublicTermination",
+      "source": "formal/theories/MachineProgramPublicTermination.v",
+      "source_ready": true,
+      "statements": [
+        {
+          "kind": "Theorem",
+          "name": "machine_program_public_no_polling_step",
+          "name_byte_start": 4515,
+          "name_byte_end": 4552,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramPublicTermination.machine_program_public_no_polling_step",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_public_preserves",
+          "name_byte_start": 5257,
+          "name_byte_end": 5288,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramPublicTermination.machine_program_public_preserves",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_public_decreases",
+          "name_byte_start": 6034,
+          "name_byte_end": 6065,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramPublicTermination.machine_program_public_decreases",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_public_executable",
+          "name_byte_start": 7535,
+          "name_byte_end": 7567,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramPublicTermination.machine_program_public_executable",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_public_covers_success",
+          "name_byte_start": 8960,
+          "name_byte_end": 8996,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramPublicTermination.machine_program_public_covers_success",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_public_path_bound",
+          "name_byte_start": 11185,
+          "name_byte_end": 11217,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramPublicTermination.machine_program_public_path_bound",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_public_no_infinite_run",
+          "name_byte_start": 11794,
+          "name_byte_end": 11831,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramPublicTermination.machine_program_public_no_infinite_run",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_public_pending_progress",
+          "name_byte_start": 12540,
+          "name_byte_end": 12578,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramPublicTermination.machine_program_public_pending_progress",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_program_public_rooted_preserves",
+          "name_byte_start": 14206,
+          "name_byte_end": 14244,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramPublicTermination.machine_program_public_rooted_preserves",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_public_prefix_covers_success",
+          "name_byte_start": 14664,
+          "name_byte_end": 14707,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramPublicTermination.machine_program_public_prefix_covers_success",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_program_public_rooted_progress",
+          "name_byte_start": 16200,
+          "name_byte_end": 16237,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramPublicTermination.machine_program_public_rooted_progress",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_public_maximal_terminates",
+          "name_byte_start": 17743,
+          "name_byte_end": 17783,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramPublicTermination.machine_program_public_maximal_terminates",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_public_completion_exists",
+          "name_byte_start": 18738,
+          "name_byte_end": 18777,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramPublicTermination.machine_program_public_completion_exists",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_public_initial_wf",
+          "name_byte_start": 19837,
+          "name_byte_end": 19869,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramPublicTermination.machine_program_public_initial_wf",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_public_initial_rank",
+          "name_byte_start": 20210,
+          "name_byte_end": 20244,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramPublicTermination.machine_program_public_initial_rank",
+          "assumption_dependencies": []
+        }
+      ],
+      "statement_count": 15,
+      "example_count": 0,
+      "copied_source_matches": true,
+      "glob_ready": true,
+      "sha256": "28ded0a872852f6ee51fa5fae7f504bc4f56a6819dd289b264969a0ef53ed8d7",
+      "glob_sha256": "90f2396bf3b4148ac39c97417e5b88ef5878b3963183b1e6dd58e96939c30e2c",
+      "comment_blocks": 3,
+      "max_comment_depth": 1,
+      "suspicious_tokens": [],
+      "glob_global_axioms": [],
+      "section_context_tokens": [
+        {
+          "token": "Variable",
+          "offset": 4773
+        },
+        {
+          "token": "Variable",
+          "offset": 4811
+        },
+        {
+          "token": "Variable",
+          "offset": 4856
+        },
+        {
+          "token": "Hypothesis",
+          "offset": 4957
+        },
+        {
+          "token": "Hypothesis",
+          "offset": 5030
+        },
+        {
+          "token": "Hypothesis",
+          "offset": 5103
+        },
+        {
+          "token": "Hypothesis",
+          "offset": 5179
+        }
+      ],
+      "section_context_policy": "Explicit generalized theorem premises are allowed; fresh compiled Print Assumptions must be closed.",
+      "validation_source_hash_matches": true
+    },
+    {
+      "module": "MachineProgramTermination",
+      "source": "formal/theories/MachineProgramTermination.v",
+      "source_ready": true,
+      "statements": [
+        {
+          "kind": "Lemma",
+          "name": "machine_program_model_positive",
+          "name_byte_start": 2183,
+          "name_byte_end": 2212,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramTermination.machine_program_model_positive",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_program_round_cursor",
+          "name_byte_start": 3176,
+          "name_byte_end": 3203,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramTermination.machine_program_round_cursor",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_program_step_preserves",
+          "name_byte_start": 4007,
+          "name_byte_end": 4036,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramTermination.machine_program_step_preserves",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_program_step_decreases",
+          "name_byte_start": 4802,
+          "name_byte_end": 4831,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramTermination.machine_program_step_decreases",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_step_executable",
+          "name_byte_start": 5784,
+          "name_byte_end": 5814,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramTermination.machine_program_step_executable",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_path_admitted",
+          "name_byte_start": 8879,
+          "name_byte_end": 8907,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramTermination.machine_program_path_admitted",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_initial_state_wf",
+          "name_byte_start": 9244,
+          "name_byte_end": 9275,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramTermination.machine_program_initial_state_wf",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_prefix_length",
+          "name_byte_start": 9670,
+          "name_byte_end": 9698,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramTermination.machine_program_prefix_length",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_no_infinite_completed_rounds",
+          "name_byte_start": 10278,
+          "name_byte_end": 10321,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramTermination.machine_program_no_infinite_completed_rounds",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_local_progress",
+          "name_byte_start": 10882,
+          "name_byte_end": 10911,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramTermination.machine_program_local_progress",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_program_rooted_preserves",
+          "name_byte_start": 13526,
+          "name_byte_end": 13557,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramTermination.machine_program_rooted_preserves",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_program_rooted_progress",
+          "name_byte_start": 13958,
+          "name_byte_end": 13988,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramTermination.machine_program_rooted_progress",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_maximal_terminates",
+          "name_byte_start": 14551,
+          "name_byte_end": 14584,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramTermination.machine_program_maximal_terminates",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_program_completion_exists",
+          "name_byte_start": 15497,
+          "name_byte_end": 15529,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineProgramTermination.machine_program_completion_exists",
+          "assumption_dependencies": []
+        }
+      ],
+      "statement_count": 14,
+      "example_count": 0,
+      "copied_source_matches": true,
+      "glob_ready": true,
+      "sha256": "320c108d86c572b4d1d7a710d7bbc1d148f150bd10db04867d4ff66b1c807dec",
+      "glob_sha256": "eb77dcd6b6cc253a77948b7acd8b4bd0061c0c6a24af9383f8df39fe39105bc6",
+      "comment_blocks": 2,
+      "max_comment_depth": 1,
+      "suspicious_tokens": [],
+      "glob_global_axioms": [],
+      "section_context_tokens": [
+        {
+          "token": "Variable",
+          "offset": 2694
+        },
+        {
+          "token": "Variable",
+          "offset": 2732
+        },
+        {
+          "token": "Variable",
+          "offset": 2777
+        },
+        {
+          "token": "Hypothesis",
+          "offset": 2878
+        },
+        {
+          "token": "Hypothesis",
+          "offset": 2951
+        },
+        {
+          "token": "Hypothesis",
+          "offset": 3024
+        },
+        {
+          "token": "Hypothesis",
+          "offset": 3100
+        }
+      ],
+      "section_context_policy": "Explicit generalized theorem premises are allowed; fresh compiled Print Assumptions must be closed.",
+      "validation_source_hash_matches": true
+    },
+    {
+      "module": "MachineRankedRuns",
+      "source": "formal/theories/MachineRankedRuns.v",
+      "source_ready": true,
+      "statements": [
+        {
+          "kind": "Lemma",
+          "name": "machine_ranked_path_append",
+          "name_byte_start": 979,
+          "name_byte_end": 1004,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRankedRuns.machine_ranked_path_append",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_ranked_path_snoc",
+          "name_byte_start": 1311,
+          "name_byte_end": 1334,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRankedRuns.machine_ranked_path_snoc",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_ranked_path_valid",
+          "name_byte_start": 1974,
+          "name_byte_end": 1998,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRankedRuns.machine_ranked_path_valid",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_ranked_path_bound",
+          "name_byte_start": 2252,
+          "name_byte_end": 2276,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRankedRuns.machine_ranked_path_bound",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_ranked_path_length",
+          "name_byte_start": 2670,
+          "name_byte_end": 2695,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRankedRuns.machine_ranked_path_length",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_ranked_no_arbitrarily_long_path",
+          "name_byte_start": 2936,
+          "name_byte_end": 2974,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRankedRuns.machine_ranked_no_arbitrarily_long_path",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_ranked_no_infinite_run",
+          "name_byte_start": 3322,
+          "name_byte_end": 3351,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRankedRuns.machine_ranked_no_infinite_run",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_ranked_maximal_is_terminal",
+          "name_byte_start": 4246,
+          "name_byte_end": 4279,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRankedRuns.machine_ranked_maximal_is_terminal",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_ranked_terminal_path_exists",
+          "name_byte_start": 4675,
+          "name_byte_end": 4709,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRankedRuns.machine_ranked_terminal_path_exists",
+          "assumption_dependencies": []
+        }
+      ],
+      "statement_count": 9,
+      "example_count": 0,
+      "copied_source_matches": true,
+      "glob_ready": true,
+      "sha256": "701be0723af748b86b9c7f31d6b1c9308a22795f24a5775c5a506b55f86ea561",
+      "glob_sha256": "b5fe4f83a47904b99800f208feda9fcc99c2cf50b294dc53218e087784219c45",
+      "comment_blocks": 2,
+      "max_comment_depth": 1,
+      "suspicious_tokens": [],
+      "glob_global_axioms": [],
+      "section_context_tokens": [
+        {
+          "token": "Context",
+          "offset": 455
+        },
+        {
+          "token": "Variable",
+          "offset": 487
+        },
+        {
+          "token": "Variable",
+          "offset": 1643
+        },
+        {
+          "token": "Variable",
+          "offset": 1686
+        },
+        {
+          "token": "Hypothesis",
+          "offset": 1718
+        },
+        {
+          "token": "Hypothesis",
+          "offset": 1835
+        },
+        {
+          "token": "Hypothesis",
+          "offset": 4112
+        }
+      ],
+      "section_context_policy": "Explicit generalized theorem premises are allowed; fresh compiled Print Assumptions must be closed.",
+      "validation_source_hash_matches": true
+    },
+    {
+      "module": "MachineRoundProgress",
+      "source": "formal/theories/MachineRoundProgress.v",
+      "source_ready": true,
+      "statements": [
+        {
+          "kind": "Lemma",
+          "name": "machine_round_advance_work",
+          "name_byte_start": 1303,
+          "name_byte_end": 1328,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundProgress.machine_round_advance_work",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_round_equal_work_waiting",
+          "name_byte_start": 2219,
+          "name_byte_end": 2250,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundProgress.machine_round_equal_work_waiting",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_round_waiting_reservations",
+          "name_byte_start": 3193,
+          "name_byte_end": 3226,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundProgress.machine_round_waiting_reservations",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_round_no_reservations_clear",
+          "name_byte_start": 3458,
+          "name_byte_end": 3492,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundProgress.machine_round_no_reservations_clear",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_round_oldest_di_cons",
+          "name_byte_start": 3780,
+          "name_byte_end": 3807,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundProgress.machine_round_oldest_di_cons",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_round_oldest_di_selected",
+          "name_byte_start": 4528,
+          "name_byte_end": 4559,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundProgress.machine_round_oldest_di_selected",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_round_oldest_di_none",
+          "name_byte_start": 5177,
+          "name_byte_end": 5204,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundProgress.machine_round_oldest_di_none",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_round_no_di_waiting_zero",
+          "name_byte_start": 5828,
+          "name_byte_end": 5859,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundProgress.machine_round_no_di_waiting_zero",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_round_selected_clear_decreases",
+          "name_byte_start": 6126,
+          "name_byte_end": 6163,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundProgress.machine_round_selected_clear_decreases",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_round_advance_three_progress",
+          "name_byte_start": 7121,
+          "name_byte_end": 7156,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundProgress.machine_round_advance_three_progress",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_round_issue_work",
+          "name_byte_start": 11216,
+          "name_byte_end": 11239,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundProgress.machine_round_issue_work",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_round_publication_work",
+          "name_byte_start": 12110,
+          "name_byte_end": 12139,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundProgress.machine_round_publication_work",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_prepare_round_work_bound",
+          "name_byte_start": 12865,
+          "name_byte_end": 12896,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundProgress.machine_prepare_round_work_bound",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Corollary",
+          "name": "machine_prepare_round_no_issue_progress",
+          "name_byte_start": 14973,
+          "name_byte_end": 15011,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundProgress.machine_prepare_round_no_issue_progress",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Corollary",
+          "name": "machine_prepare_round_work_increase",
+          "name_byte_start": 15609,
+          "name_byte_end": 15643,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundProgress.machine_prepare_round_work_increase",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_round_work_zero",
+          "name_byte_start": 16095,
+          "name_byte_end": 16117,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundProgress.machine_round_work_zero",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_round_work_zero_reuse",
+          "name_byte_start": 16798,
+          "name_byte_end": 16826,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundProgress.machine_round_work_zero_reuse",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_round_work_set_service",
+          "name_byte_start": 17413,
+          "name_byte_end": 17442,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundProgress.machine_round_work_set_service",
+          "assumption_dependencies": []
+        }
+      ],
+      "statement_count": 18,
+      "example_count": 0,
+      "copied_source_matches": true,
+      "glob_ready": true,
+      "sha256": "c56e5287a2e7c6bfe98abaafe4fa100487779a975c319199569f31440cda3150",
+      "glob_sha256": "bea69113ced1c78add32b1bd6b8747118e444b2984a2daf938e34bce8366b53b",
+      "comment_blocks": 1,
+      "max_comment_depth": 1,
+      "suspicious_tokens": [],
+      "glob_global_axioms": [],
+      "section_context_tokens": [],
+      "section_context_policy": "Explicit generalized theorem premises are allowed; fresh compiled Print Assumptions must be closed.",
+      "validation_source_hash_matches": true
+    },
+    {
+      "module": "MachineRoundTotality",
+      "source": "formal/theories/MachineRoundTotality.v",
+      "source_ready": true,
+      "statements": [
+        {
+          "kind": "Lemma",
+          "name": "machine_round_read_total",
+          "name_byte_start": 579,
+          "name_byte_end": 602,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundTotality.machine_round_read_total",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_round_operand_total",
+          "name_byte_start": 1005,
+          "name_byte_end": 1031,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundTotality.machine_round_operand_total",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_round_evaluation_total",
+          "name_byte_start": 1399,
+          "name_byte_end": 1428,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundTotality.machine_round_evaluation_total",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_round_advance_total",
+          "name_byte_start": 2447,
+          "name_byte_end": 2473,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundTotality.machine_round_advance_total",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Lemma",
+          "name": "machine_round_advance_retirement_count",
+          "name_byte_start": 3495,
+          "name_byte_end": 3532,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundTotality.machine_round_advance_retirement_count",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_round_retirements_count",
+          "name_byte_start": 4366,
+          "name_byte_end": 4396,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundTotality.machine_round_retirements_count",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_round_prepare_issue_total",
+          "name_byte_start": 5607,
+          "name_byte_end": 5639,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundTotality.machine_round_prepare_issue_total",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_prepare_round_total_when_reusable",
+          "name_byte_start": 6408,
+          "name_byte_end": 6448,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundTotality.machine_prepare_round_total_when_reusable",
+          "assumption_dependencies": []
+        },
+        {
+          "kind": "Theorem",
+          "name": "machine_prepare_round_total",
+          "name_byte_start": 9098,
+          "name_byte_end": 9124,
+          "glob_kind": "prf",
+          "fully_qualified": "WcetProof.MachineRoundTotality.machine_prepare_round_total",
+          "assumption_dependencies": []
+        }
+      ],
+      "statement_count": 9,
+      "example_count": 0,
+      "copied_source_matches": true,
+      "glob_ready": true,
+      "sha256": "2488edd8a46cab8024368ccf0b5a4919dd05be50b153bf58b5b0ccf63db67d59",
+      "glob_sha256": "8ed4836ab9620684fc87198ee13ee3a406bc4a7fafdd96b41b6826154abd8a15",
+      "comment_blocks": 1,
+      "max_comment_depth": 1,
+      "suspicious_tokens": [],
+      "glob_global_axioms": [],
+      "section_context_tokens": [],
+      "section_context_policy": "Explicit generalized theorem premises are allowed; fresh compiled Print Assumptions must be closed.",
+      "validation_source_hash_matches": true
+    }
+  ],
+  "pending": [],
+  "errors": [],
+  "baseline_validation_sha256": "6753f68d8de7930ddc3b2865fe59430482a9e6b5752fe0450811253dfb665644",
+  "baseline_module_count": 164,
+  "baseline_sources_unchanged": true,
+  "assumptions_ready": true,
+  "validation_ready": true,
+  "validation_kernel_checked": true,
+  "validation_sha256": "4d218b36f8787fabb707fcb70233670db4c10350d72040281ae5ba8cb639900e",
+  "assumptions_json_sha256": "a066ece60774398203661fc49840479d92996cdd0d16b305e6957ae1523a6524",
+  "full_build_audited_statements": 3296,
+  "build_py_sha256": "f52c4781ee4dcbf3490e941086487966607ea224cbabba7e1fb16c5199ab56f0",
+  "total_statements": 155,
+  "total_examples": 69,
+  "independent_rocq_assumptions_ready": true,
+  "independent_rocq_assumptions": {
+    "checked": 155,
+    "closed": 155,
+    "nonclosed": {},
+    "log": "/tmp/wcetac-machine-program-independent-assumptions.log",
+    "log_sha256": "fb9253cdc4a3fc0c21d8a438955bf107cdce1c60e013bd5df75ffbb5c0285474",
+    "source": "/tmp/wcetac-machine-program-independent-audit/MachineProgramIndependentAssumptions.v",
+    "source_sha256": "f49681b2576a973841118faa2d73889ca69966f9d6d556e83a549c0edf35e29b",
+    "receipt_sha256": "23d72dcecfea462d71cf2c74188eff623ebe8ab48d3635cc5dc218221ee0c6c2"
+  },
+  "complete": true
+}

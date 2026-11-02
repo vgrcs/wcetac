@@ -1,0 +1,24 @@
+{
+  "scope": "Existing Haskell regression route; collecting finite extraction recorded separately",
+  "regression": {
+    "exit_code": 0,
+    "log_sha256": "e13b3baa1fedb821a3519c3ad57f2701f03548825a1b52f7eb44780e6d4f7c8d",
+    "result": "All regression tests passed, including CLI certificate and one-pass integration"
+  },
+  "reference_cli": {
+    "exit_code": 0,
+    "passed": 11,
+    "total": 11,
+    "scope": "Five freshly generated v21 certificates independently validated with extracted component checks, plus missing-kernel rejection; not promotion of the collecting route",
+    "results": "cli-results.json"
+  },
+  "cabal_check": {
+    "exit_code": 0,
+    "warnings": 0,
+    "log": "cabal-check.log"
+  },
+  "whitespace": {
+    "tracked_diff_check": true,
+    "all_29_new_proof_modules_checked": true
+  }
+}

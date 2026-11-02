@@ -1,0 +1,88 @@
+{
+  "scope": "Termination and explicit drained completion of the independently constructed dense ordinary numeric program profile, under the explicit LR server and event observation assumptions. No WCET certificate acceptance claim.",
+  "baseline": "Commit 8674546; all 164 existing proof modules preserved byte-for-byte.",
+  "new_sources": [
+    "tests/MachineProgramProgressTests.v",
+    "tests/MachineProgramPublicTerminationTests.v",
+    "tests/MachineProgramTerminationTests.v",
+    "tests/MachineProgramTests.v",
+    "tests/MachineRankedRunsTests.v",
+    "tests/MachineRoundProgressTests.v",
+    "tests/MachineRoundTotalityTests.v",
+    "theories/MachineProgram.v",
+    "theories/MachineProgramProgress.v",
+    "theories/MachineProgramPublicTermination.v",
+    "theories/MachineProgramTermination.v",
+    "theories/MachineRankedRuns.v",
+    "theories/MachineRoundProgress.v",
+    "theories/MachineRoundTotality.v"
+  ],
+  "key_theorems": [
+    "WcetProof.MachineProgramProgress.machine_program_prepare_total",
+    "WcetProof.MachineProgramProgress.machine_program_rank_decreases",
+    "WcetProof.MachineProgramTermination.machine_program_completion_exists",
+    "WcetProof.MachineProgramPublicTermination.machine_program_public_covers_success",
+    "WcetProof.MachineProgramPublicTermination.machine_program_public_no_infinite_run",
+    "WcetProof.MachineProgramPublicTermination.machine_program_public_maximal_terminates",
+    "WcetProof.MachineProgramPublicTermination.machine_program_public_completion_exists"
+  ],
+  "established": [
+    "A dense typed program independently determines its immutable image; source cursor and supported explicit exit are checked",
+    "Numeric evaluation, all admitted stages and preparation succeed under derived fetch support; MEM occupancy rules out simultaneous retirement",
+    "Actual oldest-DI arbitration and dependencies yield logical stage progress, with no supplied schedule",
+    "Every nonterminal preparation strictly decreases 5*remainingInstructions+remainingStageWork; no execution-time meaning is assigned to the rank",
+    "A terminal boundary has reached the declared exit with no live instructions; the last retirement publishes its effects before stopping",
+    "Completed-round runs preserve representation, cursor and LR history, exclude infinite rounds, and obtain completion from pending service",
+    "Public begin/await/resume runs preserve recomputed pending-phase consistency and decrease a rank counting both phase and stage changes",
+    "Forward executable correspondence and converse coverage include every successful admitted wrapper transition, with actual observed departure and service premises",
+    "Under the external service contract on generated prefixes, finite maximal public runs terminate at the explicit drained exit, infinite public runs are impossible, and a terminal run exists constructively"
+  ],
+  "premises": [
+    "Finite dense straight-line typed numeric program, no PC destination, admitted instruction operands, aligned entry and supported exit",
+    "Independent positive LR rate and request size, nonnegative latency, coherent unique causal departures with required timestamp visibility",
+    "The original owner-prefix packetized pending-service contract for requested operations along generated prefixes",
+    "Initial word-file admission; stronger arbitrary-state theorems state representation, cursor, history and public-phase hypotheses explicitly",
+    "Server quantification over generated prefixes is an execution-model condition, not a producer or annotation-reachability requirement"
+  ],
+  "limits": [
+    "Polling or mismatched input yielding Success None is no transition and does not establish termination",
+    "Arbitrary structurally admitted Await states need not have pending-phase consistency; initial public executions derive it, future annotation checking must validate it",
+    "Logical-work rank is not a time charge, optimized WCET or count argument for programs with loops",
+    "Source parsing/loading/CFG, full control/flags/memory/call-return support and architectural result correspondence remain open",
+    "Phase-age order, operand/snapshot provenance, full finite-capacity cache representation and coordinated normalization remain open",
+    "Independently scheduled actual/calculated timing, charge/count/flow instantiation and complete format-3 acceptance remain open",
+    "Paper maximal busy-period and fluid/partial-service correspondence remains distinct from the declared packetized pending-service contract",
+    "Dense list lookup has no constant-time array refinement or overall verified consumer complexity claim"
+  ],
+  "runtime": "New pure Rocq typed-program wrapper. No Haskell, extracted component behavior, certificate-format or default-profile change.",
+  "validation": {
+    "kernel_checked_modules": 178,
+    "project_statements": 2939,
+    "vendor_statements": 357,
+    "new_statements_closed": 155,
+    "new_global_assumptions": [],
+    "new_theory_statements": 83,
+    "new_formal_regression_statements": 72,
+    "fresh_runtime_packet_tests": 30,
+    "fresh_extracted_helper_tests": "20 extracted helper checks passed",
+    "fresh_component_cli_checks": 11,
+    "haskell_regression": "Prior validated full suite reused from 8674546; reference-regression.log. No Haskell/native implementation changes; extracted consumer sources remain identical.",
+    "extracted_sources_unchanged": {
+      "kernel.ml": true,
+      "kernel.mli": true,
+      "driver.ml": true
+    },
+    "cabal_check": "No errors or warnings",
+    "whitespace": "Authored sources checked; tool logs retained verbatim"
+  },
+  "documentation_sha256": {
+    "formal/README.md": "700bf5fc9026d18a35aa1fa218b2bf64fa323d1fa3b1109e86996ff3aed905f8",
+    "formal/LR_EMBEDDING.md": "7bf81df604557e88b0a7144d2615330433c19756c11b81ee39ed381203421711",
+    "formal/LR_MACHINE_EVENTS.md": "111e60d70abe71d2860a9d484997cef4a187d1f534cc65eef53ed51f8c65c831",
+    "formal/reuse.json": "ff1bfa8bbd5570d04f1047fe7dbf7fc5b7825aa44fa70d7aafd43077fd767abd",
+    "docs/ANALYZER_SOUNDNESS.md": "58d3a5bf1e57ec8ec4362bb413e92f89e49ae03d84429ac8ef128e24809c6d25",
+    "docs/LR_COMPOSITION_ARGUMENT.md": "aaf79f3fa6cf77e968f0d3fb1275345680f032068dae8b6f909d6415b17252b0",
+    "wcetac.cabal": "9e3ceb16a9f4838a34f9ee301a57d306e1c3299bc4647f54bf2c7b8534162ddd",
+    "formal/build.py": "f52c4781ee4dcbf3490e941086487966607ea224cbabba7e1fb16c5199ab56f0"
+  }
+}

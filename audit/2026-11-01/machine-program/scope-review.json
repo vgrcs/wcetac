@@ -1,0 +1,53 @@
+{
+  "reviewer": "round_totality subagent",
+  "authorship_disclosure": "Reviewer authored MachineRoundTotality and MachineProgramTests, but did not author or edit MachineProgram, MachineRankedRuns or MachineRoundProgress.",
+  "review_kind": "read-only interface and proof-scope review; independent compiled tests checked separately",
+  "source_sha256": {
+    "formal/theories/MachineProgram.v": "d5b26d4ec76c5d8924b2ae0523fb6550f214953e027435be25712bf8151c3a75",
+    "formal/theories/MachineRankedRuns.v": "701be0723af748b86b9c7f31d6b1c9308a22795f24a5775c5a506b55f86ea561",
+    "formal/theories/MachineRoundProgress.v": "c56e5287a2e7c6bfe98abaafe4fa100487779a975c319199569f31440cda3150",
+    "formal/tests/MachineProgramTests.v": "caf2c917b1e746537a6d8e87d95988cf12e2c159c9ba85ea94aafe0b3afb2762",
+    "formal/theories/MachineProgramProgress.v": "9355b4d74b353172104262829d44a3f557100ee28586707c1c24aee7ffe82b8f",
+    "formal/theories/MachineProgramTermination.v": "320c108d86c572b4d1d7a710d7bbc1d148f150bd10db04867d4ff66b1c807dec",
+    "formal/theories/MachineProgramPublicTermination.v": "28ded0a872852f6ee51fa5fae7f504bc4f56a6819dd289b264969a0ef53ed8d7"
+  },
+  "material_issue_found": false,
+  "findings": [
+    "Program/model construction replaces the parameter image with the dense independently supplied program; a missing arbitrary parameter image cannot erase a program instruction.",
+    "Admission includes aligned nonnegative entry and a supported exit address, so the highest standalone supported instruction is deliberately excluded when its next exit address is unsupported.",
+    "Core terminal boolean is not itself validity or completion: machine_program_transition checks program/model/core/cursor admission before stopping a boundary. Await state must remain distinct.",
+    "RoundCoreSuccess None also denotes no transition for polling or mismatched input. A theorem must not infer termination solely from that return value; the nonterminal await witness preserves this distinction.",
+    "Explicit drained terminal requires every slot reusable. The final MEM retirement commits values and advances its clock before the following boundary stops.",
+    "Stage work counts remaining operational stages for well-foundedness; its constants are not execution-time charges or per-instruction WCET constants.",
+    "Ranked-run results keep preservation, decrease and local progress as explicit hypotheses and separately exclude infinite completed-transition runs. They do not infer pending-service completion from rank decrease.",
+    "Program prepare totality derives valid fetch support from the dense cursor and admission rather than assuming successful preparation.",
+    "Cursor preservation and rank decrease quantify over arbitrary admitted cores satisfying the cursor; they do not require reachability or producer generation.",
+    "Program termination local progress preserves an explicit premise for a pending request service contract. Request completion is obtained from the existing pending-service theorem.",
+    "Rooted-wf is used only to carry the server execution assumption over generated finite prefixes; annotation representation admission remains separate.",
+    "Completed-round path excludes terminal cores and counts successful complete logical rounds. Its maximality theorem by itself does not yet cover arbitrary public Begin/Await/Resume executions.",
+    "Public terminal is explicitly false for every Await state; a structurally terminal core cannot turn polling into source completion.",
+    "Public-wf adds a nonterminal pending-request witness for Await. It is established from initialization and preserved by Begin/Resume; it is not inferred merely from core representation admission or arbitrary annotation reachability.",
+    "Public stage rank is twice completed-round rank plus a Boundary phase bit. Begin strictly decreases the phase bit; Tick and Resume decrease completed-round work. Its initial bound10*n+1 counts transitions and is not elapsed time.",
+    "machine_program_public_executable maps every proof step to a successful public API transition. The added converse machine_program_public_covers_success covers every successful public transition from public-wf under observed departures and the explicit Await service premise.",
+    "machine_program_public_prefix_covers_success discharges the Await service premise from the generated-prefix server contract and extends every covered successful API prefix, preserving public-wf. Thus the proof relation is not a selected terminating subset of the admitted public steps.",
+    "Polling/mismatched inputs return no successor and are not operational self-loops. The pending-service theorem provides an actual departure witness and a deadline bound, rather than assuming that polling eventually succeeds.",
+    "Public no-infinite-run and maximal-terminal theorems apply to the explicit independent-server-admitted transition relation. This is distinct from an assertion about arbitrary external departure inputs or ill-formed Await annotations."
+  ],
+  "remaining_boundaries": [
+    "Program profile is dense straight-line ordinary numeric code. Loading/parser/CFG/control/data-memory correspondence remains outside these modules.",
+    "No invariant-annotation successor validation, charge/LP connection, format-3 extraction or end-to-end WCET certificate claim follows yet.",
+    "Representation admission and stage progress do not prove operand/snapshot provenance or sequential program result correctness for arbitrary supplied states.",
+    "Dense list image lookup is executable but no constant-time indexing or end-to-end sparse consumer complexity result is asserted here.",
+    "The new Await phase witness is proof-only and established for generated executions; it has not yet been implemented as arbitrary format-3 annotation admission.",
+    "Public transition bounds are logical operation bounds for this finite ordinary profile. Timing domination and the complete WCET certificate acceptance theorem remain separate obligations."
+  ],
+  "review_frozen": true,
+  "pending_review": [],
+  "review_complete": true,
+  "compilation_receipt": "Root notified that all public definitions, proofs and tests compiled and all14 new sources are frozen; complete independent build audit is recorded separately.",
+  "resolved_review_issue": {
+    "issue": "Initial public draft only proved relation-to-executable direction, which could have allowed omitted executable steps.",
+    "resolution": "Added executable-to-relation converse and generated-prefix coverage lift; final read-only review verifies their observed-departure and explicit server premises.",
+    "reviewer_contribution": "Reviewer identified the missing coverage direction. Implementation was authored by the termination agent; reviewer did not edit the public proof."
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "status": "review_complete",
+  "material_issue_found": false,
+  "review_kind": "Read-only final semantic and documentation scope review after source freeze; integrated build validation is recorded separately.",
+  "source_sha256": {
+    "formal/theories/MachineProgram.v": "d5b26d4ec76c5d8924b2ae0523fb6550f214953e027435be25712bf8151c3a75",
+    "formal/theories/MachineProgramProgress.v": "9355b4d74b353172104262829d44a3f557100ee28586707c1c24aee7ffe82b8f",
+    "formal/theories/MachineProgramTermination.v": "320c108d86c572b4d1d7a710d7bbc1d148f150bd10db04867d4ff66b1c807dec",
+    "formal/theories/MachineProgramPublicTermination.v": "28ded0a872852f6ee51fa5fae7f504bc4f56a6819dd289b264969a0ef53ed8d7",
+    "formal/theories/MachineRankedRuns.v": "701be0723af748b86b9c7f31d6b1c9308a22795f24a5775c5a506b55f86ea561",
+    "formal/theories/MachineRoundProgress.v": "c56e5287a2e7c6bfe98abaafe4fa100487779a975c319199569f31440cda3150",
+    "formal/theories/MachineRoundTotality.v": "2488edd8a46cab8024368ccf0b5a4919dd05be50b153bf58b5b0ccf63db67d59",
+    "docs/ANALYZER_SOUNDNESS.md": "58d3a5bf1e57ec8ec4362bb413e92f89e49ae03d84429ac8ef128e24809c6d25",
+    "docs/LR_COMPOSITION_ARGUMENT.md": "aaf79f3fa6cf77e968f0d3fb1275345680f032068dae8b6f909d6415b17252b0",
+    "formal/LR_EMBEDDING.md": "7bf81df604557e88b0a7144d2615330433c19756c11b81ee39ed381203421711",
+    "formal/LR_MACHINE_EVENTS.md": "111e60d70abe71d2860a9d484997cef4a187d1f534cc65eef53ed51f8c65c831",
+    "formal/README.md": "700bf5fc9026d18a35aa1fa218b2bf64fa323d1fa3b1109e86996ff3aed905f8",
+    "formal/reuse.json": "ff1bfa8bbd5570d04f1047fe7dbf7fc5b7825aa44fa70d7aafd43077fd767abd",
+    "wcetac.cabal": "9e3ceb16a9f4838a34f9ee301a57d306e1c3299bc4647f54bf2c7b8534162ddd"
+  },
+  "authorship_disclosure": {
+    "authored_in_this_iteration": [
+      "formal/theories/MachineRoundProgress.v",
+      "formal/tests/MachineRoundProgressTests.v",
+      "formal/tests/MachineProgramProgressTests.v"
+    ],
+    "independently_reviewed_theories": [
+      "formal/theories/MachineProgram.v",
+      "formal/theories/MachineProgramProgress.v",
+      "formal/theories/MachineProgramTermination.v",
+      "formal/theories/MachineProgramPublicTermination.v",
+      "formal/theories/MachineRankedRuns.v",
+      "formal/theories/MachineRoundTotality.v"
+    ],
+    "scope": "Semantic review of RoundProgress includes self-review; the other six theory modules and all seven documentation/manifest/package edits were not authored by this reviewer."
+  },
+  "findings": [],
+  "checked_arguments": [
+    {
+      "topic": "Independent program and preparation",
+      "assessment": "The typed dense list constructs the immutable image; cursor and admission establish fetch support, instruction availability or exact exit, and issue-counter bounds. Preparation totality is proved rather than assumed."
+    },
+    {
+      "topic": "Logical rank",
+      "assessment": "FI/DI/EX/MEM weights 4/3/2/1 bound remaining logical stages. Actual oldest-DI arbitration and empty EX/MEM reservations force progress when all other active stages fail to move. A fresh issue consumes one remaining instruction weighted five and introduces at most four stage units. These weights are never used as elapsed costs."
+    },
+    {
+      "topic": "Generic termination",
+      "assessment": "RankedRuns separates preservation, strict decrease, and local progress. It constructively excludes infinite successful-step runs and proves finite maximal endpoints terminal; no choice or fixed-point stabilization premise substitutes for progress."
+    },
+    {
+      "topic": "Pending public phases",
+      "assessment": "Public well-formedness retains a nonterminal incoming core and recomputable pending request for Await. It is derived from initial Boundary and preserved by executable steps. Pending LR service and visibility derive a real deadline-bounded departure and executable resume."
+    },
+    {
+      "topic": "Coverage of public execution",
+      "assessment": "The executable and converse-success theorems cover both directions under independent observed-departure/service assumptions. Prefix coverage extends every successful admitted executable transition, avoiding restriction to a convenient terminating subset. The augmented rank also decreases on begin-to-Await steps."
+    },
+    {
+      "topic": "None and termination",
+      "assessment": "RoundCoreSuccess None from Await polling is explicitly excluded from execution steps and does not imply the public terminal predicate. Only a drained MachineBoundary at the exact declared exit is terminal; retained OldDone is reusable, while a final issued instruction must still retire."
+    },
+    {
+      "topic": "Scope and complexity",
+      "assessment": "Documentation identifies the dense straight-line numeric profile as an intermediate result, keeps the existing unrestricted round core and consumers unchanged, and disclaims constant-time list lookup or new consumer linearity claims."
+    },
+    {
+      "topic": "Reuse and outstanding work",
+      "assessment": "The reuse manifest records both completed-round and public coverage/termination adapters. Docs retain stronger machine provenance, cache representation, source/CFG, control/memory, abstract scheduler timing, count/charge/flow and full acceptance obligations."
+    }
+  ],
+  "limits": [
+    "The termination theorem is conditional on program/model admission, coherent unique departure observations, departure visibility, and the explicit pending-service contract on generated prefixes.",
+    "Public paths represent actual successful operational transitions. Repeated polling, rejected inputs, and external driver behavior are not modeled as elapsed execution steps.",
+    "The public Await invariant is proved for generated phases and is not yet an executable arbitrary-annotation admission test.",
+    "The dense numeric profile is not a source parser, CFG realization, proof of sequential architectural results, or replacement for the planned full machine instance.",
+    "Phase-age ordering, operand/snapshot provenance, finite-capacity cache representation, and independently scheduled abstract timing correspondence remain open.",
+    "Logical rank bounds successful transitions; it is not a WCET bound, an instruction timing constant, a loop-count certificate, or final LP evidence.",
+    "Full immutable invariant/count/timing/LP instantiation, verified decoding, array refinement and extracted Accepted(B) consumer remain incomplete.",
+    "This scope review does not independently assert the current integrated build passed; build, kernel and assumption audit receipts remain separate."
+  ]
+}

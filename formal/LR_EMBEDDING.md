@@ -353,10 +353,10 @@ not impose the calculated blocking guard `previousEnvelope <= arrival` on
 actual executions. The packetized-service convention and separate paper
 maximal-period obligation above are unchanged.
 
-The integrated fragment covers finite ordinary numeric prefixes without PC
-destinations. Full machine well-formedness preservation, source and cache-key
+At that stage, the integrated fragment covered finite ordinary numeric prefixes
+without PC destinations. Full machine well-formedness preservation, source and cache-key
 correspondence, control boundaries, richer ISA operations, terminal progress
-and machine-to-checker instantiation remain open. There is no halt constructor
+and machine-to-checker instantiation remained open. That fragment had no halt constructor
 yet; idle ticks after image exhaustion do not establish termination. No
 producer or optimizer correctness premise is introduced.
 
@@ -368,5 +368,50 @@ stage and result-buffer admission conditions. A separate age/value predicate
 is retained for current and saved caches. Finite initial executions therefore
 preserve both these representation conditions and the generated LR history;
 service projection and timing still use their original external model contract.
-This does not establish snapshot/operand provenance, complete cache or source
+Representation preservation alone does not establish snapshot/operand provenance, complete cache or source
 representation, progress at unsupported addresses, or whole-machine termination.
+
+The finite ordinary-program profile subsequently closes a separate progress
+obligation. It validates a dense typed program with a supported explicit exit,
+drains all live instructions, and combines a decreasing logical-work rank with
+the existing pending-service completion theorem. The server condition remains
+an external assumption over generated prefixes. Public begin/await/resume
+progress additionally preserves phase consistency; unsuccessful polling is not
+an execution step or a terminal certificate. This supplies finite completion
+for that restricted operational profile without interpreting the rank as time.
+The LR adjunction, transformer and packetized-service premises are unchanged.
+Paper-service correspondence, actual/abstract scheduler timing, source/CFG
+interpretation and the whole certificate acceptance theorem remain open.
+
+## Reusable service and normalization interface
+
+`ServiceInterfaces` now packages the representation adjunction and calculated
+transformer containment separately from a pending-service completion interface.
+`LRServiceInterface` supplies those obligations from the existing LR embedding
+and departure-witness proofs. No checker result is needed to instantiate it;
+neither best abstraction nor a finite execution trace replaces pending service.
+
+`LRNormalization` translates the actual clock, virtual busy-period base and
+envelope by one common offset. Work and request size are preserved. The initial
+zero-work sentinel is translated too; resetting a nonempty envelope to zero
+would change the service interpretation. `LRHistoryNormalization` translates
+arrival and departure timestamps and observes the old trace at the translated
+time. It preserves identities, owner-filtered service, FIFO, causality,
+completion and the owner-filtered pending-service inequality. Transport of the
+complete machine pending-contract predicate is still separate. Historical timestamps
+may become negative when the new origin is the current boundary.
+
+The normalized LR run theorem transports entry coverage and bounds the original
+clock relative to that origin. `LRRoundNormalization` additionally proves that
+the arrival partition commutes with translation and retains owner identities.
+Its origin-aware active block agrees with the original history relation at
+origin zero. After translation, the empty sentinel retains the translated
+origin rather than silently restarting the service history.
+
+`MachineHistoryNormalization` transports all fields of the machine history
+invariant, including freshness, past arrivals and completed prior requests.
+Machine field-preservation adapters retain the source cursor and elapsed
+differences. These are service/history and coordinate results, not yet a
+bisimulation of complete machine rounds or an occurrence-renaming theorem.
+The paper's maximal-period correspondence and its packetized-service hypotheses
+remain separate obligations.

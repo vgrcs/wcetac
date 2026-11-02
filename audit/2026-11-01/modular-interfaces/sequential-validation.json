@@ -1,0 +1,12 @@
+{
+  "formal/theories/MachineProgramSequential.v": {
+    "statements": 8,
+    "sha256": "09cff81ec1a6f1e3df7c495e713dc9b3eaeeb680a5989532a714bc960b950719",
+    "compiled_source_matches": true
+  },
+  "formal/tests/MachineProgramSequentialTests.v": {
+    "statements": 11,
+    "sha256": "ebebbcecf490a8252db5ea4ea038828c129efa35dcf278cd44ab33425e17ef36",
+    "compiled_source_matches": true
+  }
+}

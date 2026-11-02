@@ -1,0 +1,74 @@
+{
+  "reviewer": "/root/round_totality",
+  "review_type": "Final read-only proof scope, premise and documentation review. No source changes made during review.",
+  "reviewed_file_sha256": {
+    "formal/theories/MachineProgramSequential.v": "09cff81ec1a6f1e3df7c495e713dc9b3eaeeb680a5989532a714bc960b950719",
+    "formal/tests/MachineProgramSequentialTests.v": "ebebbcecf490a8252db5ea4ea038828c129efa35dcf278cd44ab33425e17ef36",
+    "formal/theories/MachineProgramRetirement.v": "79912649ffbc6bbb2c0591dd29fc2538341f81fe4c9a973a7ff5dc74195685c7",
+    "formal/theories/MachineNumericInvariant.v": "e94b0356a5b2aaf3e784bbca1b947bc926bde1ec30275bffa780e00fadb3eb10",
+    "formal/theories/MachineSnapshotProvenance.v": "688d4e9fa459d2305539a8bfea7eb8b7b6a40824071f6b20c9727c25633153cf",
+    "formal/tests/MachineSnapshotProvenanceTests.v": "fe384f0a9180b44ca2e42b3b9130ef5b9b6c27f315130b64fa0a3e14ef5ee015",
+    "formal/theories/MachineHistoryNormalization.v": "28e7d9a635a64c48c7ee9f1ec1e968293d6c2c61164da721c6c19530fffc82da",
+    "formal/tests/MachineHistoryNormalizationTests.v": "f99cbb4f7190782e4663efbae0d71a10ab5f2a4511171ffe5ddf520d0bf671b8",
+    "formal/README.md": "4db28bbe9121d0b7d9e0a238cdc49a762c5d86769fcb02cb8f15980dc256cfe4",
+    "formal/LR_MACHINE_EVENTS.md": "f48e065b4caf08c8a0b21c01f063336bd5753406d48d8aff0e9a060750b0ffea",
+    "formal/LR_EMBEDDING.md": "2cbad5b0bc407b6da838ea71bebf97fff39d1acee404c02d1bc3851603ac62fa",
+    "docs/ANALYZER_SOUNDNESS.md": "218fb20421712265d1afe042741b9e4e46f34803a2c21be67c38d232ff990177",
+    "formal/reuse.json": "22c4cd92660c2e542b42a247b3ac0f619c5391bdac4e89dedaade1d55e81865b"
+  },
+  "authorship_disclosure": "Reviewer authored MachineSnapshotProvenance and its tests, CacheRepresentation, MachineRoundExactCache, MachineOperandProvenance, LRRoundNormalization and their tests. Review of those files is a disclosed author self-check; MachineProgramSequential, MachineProgramRetirement, MachineNumericInvariant and MachineHistoryNormalization were authored by other agents and independently reviewed here. Documentation and reuse manifest were authored by root.",
+  "baseline": {
+    "manifest": "/tmp/wcetac-formal-machine-program-build/validation.json",
+    "manifest_sha256": "4d218b36f8787fabb707fcb70233670db4c10350d72040281ae5ba8cb639900e",
+    "modules": 178,
+    "changed_or_missing": []
+  },
+  "blocking_findings": [],
+  "resolved_documentation_findings": [
+    "Current remaining-obligation table now distinguishes established ordinary numeric operand/snapshot/source properties from broader ISA, abstract annotation and public/completed-run integration.",
+    "Historical termination-stage paragraphs are qualified to avoid contradicting later sequential correspondence.",
+    "LRHistoryNormalization claim names the owner-filtered pending-service inequality and explicitly excludes transport of the full machine pending-contract predicate.",
+    "Source-prefix witnesses are explicitly proof-only execution instrumentation, not annotation admission requirements."
+  ],
+  "proof_scope": {
+    "sequential": [
+      "The independent deterministic sequential prefix uses the dense typed numeric program image, shared numeric instruction meaning and the declared occurrence-address+4 PC convention.",
+      "Local retirement correspondence derives source identity, current operands, writes and PC from ordering, live ownership, source alignment and preserved operand invariants. No source result or compatible schedule is supplied as an authority.",
+      "The terminal theorem quantifies over machine_admitted_run of completed rounds from initialized state, assumes its endpoint is terminal and derives the complete source result. It does not itself prove every arbitrary public path terminates or supplies the public/completed-run adapter.",
+      "The sequential provenance relation is not a new admission condition for all represented abstract states; the universal local transformer obligations remain separately stated."
+    ],
+    "snapshot": [
+      "The table invariant gives exact live support and each active occurrence serial its stored cache value. Successful preparations derive freshness from existing IDs, insert the actual computed post-access cache and remove actual retired owners.",
+      "Retirement cache payload is proved equal to its incoming owner-table entry. Distinct occurrences at the same address remain separate; survivors retain their own historical snapshot rather than replacing it with the current global cache.",
+      "Public begin-to-Await leaves the table unchanged; successful resume publishes the prepared update. Ghost execution constructors require actual successful transition equalities.",
+      "A converse lifting theorem constructs a ghost execution for every actual successful public path, eliminating a separate compatible-table-history premise. Initialization supplies the empty table, deriving causal provenance.",
+      "Snapshot provenance is independent of LR delay/service validity and claims no timing bound. It adds no runtime state fields or consumer callback; ghost witnesses are used only in proofs."
+    ],
+    "history_normalization": [
+      "All eight legacy machine-history fields transport to the explicit-origin relation; coherent departure prefixes provide extensionality at rationally equivalent observation times.",
+      "Clock origin, prior arrivals and empty sentinel are shifted consistently. Current normalized clock zero does not imply history origin zero. Whole operational bisimulation and full pending-contract transport remain open."
+    ],
+    "documentation": [
+      "The current README says milestones A/B are in progress, keeps independent actual/calculated scheduler realization open, and explicitly states milestone C typed numeric WCET acceptance and format-3 route are not implemented.",
+      "Current docs preserve generic fixed-point checker premises, service-model assumptions, program/annotation distinctions, exact-cache versus must-cache scope and arithmetic/representation complexity qualifications.",
+      "The reuse manifest distinguishes independent/adapted project proofs from direct imported mathematical components; no producer correctness or optimization search is added as a checker premise."
+    ]
+  },
+  "remaining_limits": [
+    "Public Boundary/Await execution versus completed-round architectural composition.",
+    "Full executable scheduler-observation realization and independently evolving actual/calculated timing.",
+    "Abstract snapshot inclusion, full operational clock normalization and independent abstract occurrence renaming.",
+    "Concrete invariant/count/charge/flow instance, full format-3 decoding, array/runtime refinement and final arbitrary-certificate WCET theorem.",
+    "Broader assembly, control, flag, memory, call and CFG profiles; the current source theorem is the ordinary numeric checkpoint."
+  ],
+  "validation_status": {
+    "snapshot_component_receipt": "/tmp/wcetac-snapshot-provenance-validation.json",
+    "snapshot_kernel_exit_code": 0,
+    "snapshot_closed_statements": 42,
+    "prior_normalization_review": "/tmp/wcetac-modular-independent-review.json",
+    "history_review": "/tmp/wcetac-machine-history-normalization-review.json",
+    "integrated_build": "/tmp/wcetac-formal-modular-final-build",
+    "integrated_receipt_pending": true,
+    "note": "This scope review does not replace integrated compilation, kernel checking, extraction, assumption or runtime receipts."
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "status": "passed_independent_source_scope_review",
+  "reviewer": "/root/round_totality",
+  "authorship": "Reviewer did not author these files.",
+  "sources": [
+    {
+      "path": "/home/victorr/Workspace/WcetAI/wcetac/formal/theories/NumericInputWire.v",
+      "sha256": "849ee2fb66c74db32b034801c8ec2e545d715799cf1c17e8064c891a87d6e979",
+      "statements": [
+        "numeric_register_parse_literal",
+        "numeric_binary_parse_literal",
+        "numeric_shift_parse_literal",
+        "numeric_operand_parse_literal",
+        "numeric_instruction_parse_literal",
+        "numeric_instruction_opcode_known",
+        "numeric_instruction_roundtrip",
+        "numeric_document_consumes_all",
+        "numeric_admit_raw_preserves_literal_fields",
+        "numeric_success_admitted",
+        "numeric_admission_components",
+        "numeric_register_preserves_literal",
+        "numeric_instructions_preserve_frames",
+        "numeric_success_independent_literals",
+        "numeric_input_image_is_independent_program",
+        "numeric_binary_preserves_literal",
+        "numeric_shift_preserves_literal",
+        "numeric_operand_preserves_literal",
+        "numeric_z_preserves_literal",
+        "numeric_instruction_preserves_literal",
+        "numeric_decoded_instruction_exact",
+        "numeric_decoded_instructions_exact",
+        "numeric_success_code_literals"
+      ]
+    },
+    {
+      "path": "/home/victorr/Workspace/WcetAI/wcetac/formal/tests/NumericInputWireTests.v",
+      "sha256": "575050e255e7c163bceaae43b5831a7643547fd4f09910f23c62a08e01d6e77d",
+      "statements": [
+        "ni_independent_streams_decode",
+        "ni_fresh_inputs_have_admission",
+        "ni_program_trailing_tokens_invalid",
+        "ni_model_trailing_tokens_invalid",
+        "ni_missing_register_invalid",
+        "ni_zero_denominator_invalid",
+        "ni_zero_rate_invalid",
+        "ni_negative_latency_invalid",
+        "ni_unsupported_pc_destination",
+        "ni_unsupported_known_numeric_form",
+        "ni_unknown_opcode",
+        "ni_unknown_version",
+        "ni_bad_register_tag",
+        "ni_bad_instruction_frame",
+        "ni_oversized_container",
+        "ni_noninteger_byte_invalid",
+        "ni_alias_and_huge_literal_preserved",
+        "ni_all_numeric_forms_literal_roundtrip",
+        "ni_invalid_model_overrides_unknown_code",
+        "ni_negative_entry_invalid",
+        "ni_misaligned_entry_invalid",
+        "ni_overflow_exit_invalid",
+        "ni_later_invalid_overrides_unsupported",
+        "ni_arbitrary_success_preserves_instruction"
+      ]
+    },
+    {
+      "path": "/home/victorr/Workspace/WcetAI/wcetac/formal/extraction/ExtractNumericInput.v",
+      "sha256": "f4ce0114176bc81a6a6f8af22b18b2132768217a679fe481b36d1836325f9fba",
+      "statements": []
+    },
+    {
+      "path": "/home/victorr/Workspace/WcetAI/wcetac/formal/runtime/numeric_input_tests.ml",
+      "sha256": "454a5a76b3713ae9aa9b041d07a6105050704f21f738a73f233fe21b0b1c7e14",
+      "statements": []
+    },
+    {
+      "path": "/home/victorr/Workspace/WcetAI/wcetac/formal/test_numeric_input.py",
+      "sha256": "23e89168842ba0b0e65a64f164b3c2bbc0d6bfa9567855375fb0b834a6d4445b",
+      "statements": []
+    }
+  ],
+  "findings": [],
+  "checked_scope": [
+    "Successful program/model decoding consumes both complete token streams with distinct magic/version identities.",
+    "Known instruction frames consume all tokens and successful arbitrary parsing is proved to equal canonical literal token encoding; forward roundtrip is separate.",
+    "Entry/model raw structural checks precede unsupported code classification; malformed known encodings and trailing tokens are Invalid. Unknown opcodes/versions and well-formed unsupported operations remain Unsupported.",
+    "Input image derives independently from typed program; raw model cannot override code. Initial values and arbitrary-precision rational fields are preserved.",
+    "No certificate evidence is decoded and no Accepted WCET theorem is claimed. Typed numeric transport is separate from assembly parsing/loading/CFG verification.",
+    "Extraction recipe preserves arbitrary-precision integer/natural quantities; runtime primitive bindings and OCaml compiler remain declared assumptions, not verified extraction/compiler correspondence.",
+    "Runtime script generates only scratch artifacts and exercises literal fidelity, error classification and exact large numbers. It does not change consumer/default checking."
+  ],
+  "limits": [
+    "No operation-budget or linear complexity theorem follows from the list-based parser/test extraction.",
+    "No assembly grammar, text-to-source refinement, whole machine timing, full certificate theorem or general ISA support is established here."
+  ],
+  "author_validation": {
+    "kernel_log": "/tmp/wcetac-numeric-input-kernel.log",
+    "extraction_receipt": "/tmp/wcetac-numeric-input-extraction.json",
+    "runtime_checks": 26,
+    "rocq_tests": 24
+  }
+}

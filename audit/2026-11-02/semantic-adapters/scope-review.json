@@ -1,0 +1,41 @@
+{
+  "reviewer": "/root/termination_review",
+  "review_time_utc": "2026-11-02T00:25:06.992279+00:00",
+  "read_only": true,
+  "source_sha256": {
+    "formal/README.md": "9edea8004967a9ddfd7fa2c15ca87ea129bb7193c3b7d3404f6835cbfd73ba57",
+    "formal/LR_MACHINE_EVENTS.md": "c40f777994aed85d46d2e7a4e7537aec284f24ea8ec9f337dd1b6786444cb3e9",
+    "formal/reuse.json": "3dc7bd4559f4137223715d7a4d27c9459b8471c1a8c939a9ff14d960b9ec9d62",
+    "docs/ANALYZER_SOUNDNESS.md": "2cd433224560a51af83c94c574028795fe5bf8173d576b66cd1e49b18f229170",
+    "wcetac.cabal": "29bea914ebc07cd284d65799dfd4a3640b7b851303c6c9b6ceb0a2887258777f"
+  },
+  "material_findings": [],
+  "scope": "Final semantic-adapter documentation/reuse/package scope checked against published startup, snapshot and clock-operation theorem interfaces",
+  "conclusions": [
+    "Startup claims are restricted to the same admitted canonical consecutive-ID entry phase seed, sufficient available source, and observations through its first retirement. Future cache choices and resource masks may differ; independently related entry seeds and subsequent retirement boundaries remain open.",
+    "The canonical representation adapter from arbitrary well-formed machine annotations is explicitly listed as remaining; no implicit annotation-reachability requirement or universal machine-instantiated startup theorem is claimed.",
+    "Snapshot expansion derives live ownership/support and successful computation from actual prefixes with incoming owned support. This is explicitly distinguished from cache value containment, concrete/must equality or equal hit classification.",
+    "Calculated retirement payloads preserve the actual LR/cache run because its concrete retirement transition ignores those payloads. This does not establish a separately scheduled calculated run, common timed word or finishing-time domination.",
+    "Clock operations cover successful local preparation and blocking begin/resume/public successors under common state/input translation, origin<=incoming clock, unchanged non-service publications and Qeq service coordinates. Full finite-run bisimulation, converse/failure transport and occurrence renaming remain open.",
+    "Typed numeric WCET acceptance, invariant/count/charge instantiation, format-3 evidence integration and independently scheduled timing remain explicitly unimplemented. Existing reference runtime behavior is unchanged.",
+    "The semantic-adapter audit prose accurately distinguishes complete repeated kernel checking and new-statement assumption checks from reuse of unchanged compiled objects and prior assumption reports. Earlier residual-prefix audit prose remains explicitly attached to its prior snapshot.",
+    "Reuse manifest names the proved adapters and retains the complete LR service, mathematical-library and extraction/runtime boundaries; no new external analyzer or imported processor theorem is asserted.",
+    "Cabal includes new theory/test sources through existing globs and the semantic-adapter audit JSON/log paths. Actual source-package and proof-build success are separate validation evidence."
+  ],
+  "theorem_interfaces_checked": [
+    "MachineResidualStartup.residual_startup_observations_exact",
+    "MachineResidualStartup.residual_startup_word_independent",
+    "MachineResidualStartup.residual_source_prefix_realized",
+    "MachineResidualSnapshots.machine_program_trace_snapshot_expands",
+    "MachineResidualSnapshots.machine_fetch_run_repayload",
+    "MachineResidualSnapshots.machine_prepared_expansion_actual_run",
+    "MachineClockOperations.machine_normalize_transition",
+    "MachineClockOperations.machine_core_observation_preserves_elapsed"
+  ],
+  "related_reviews": [
+    "/tmp/wcetac-residual-startup-scope-review.json",
+    "/tmp/wcetac-clock-operations-review.json",
+    "/tmp/wcetac-residual-prefix-scope-review.json"
+  ],
+  "validation_status": "Final 241-module audit was running when this source review was issued. The previous 235-module full regression, 20 helper checks and 11 fresh CLI checks passed; unchanged runtime is not re-tested by this receipt. No completed final build or full WCET acceptance is claimed."
+}

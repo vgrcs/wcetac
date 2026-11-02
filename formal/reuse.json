@@ -28,7 +28,17 @@
         "MachineOwnership.frame_admitted_spec / normalize_frame_wf",
         "MachineInstructions.machine_numeric_instruction_contains",
         "MachineGuards signed backward comparison containment",
-        "MachineRetirement.retirement_execution_contains / retirement_same_image_effects"
+        "MachineRetirement.retirement_execution_contains / retirement_same_image_effects",
+        "NumericInputWire full-consumption and literal instruction decoding",
+        "ExtractNumericInput separate arbitrary-precision transport extraction",
+        "CollectingCache/CollectingSlots/CollectingRound: same-case must-cache and full round containment",
+        "CollectingFinite/CollectingReification: finite nonleast annotations, sufficient inclusion and conservative reification",
+        "LocalRoundTiming/LocalMachineProgram: rational bounded local service, completed-round charges and numeric progress",
+        "CollectingInvariant/CollectingGraph: instantiate existing fixed-point validation and bind every generated successor to checked count/flow evidence",
+        "CollectingExecution/CollectingCertificate/CollectingFiniteCertificate: reuse CountFlow and exact LP theorem for arbitrary finite typed-certificate acceptance",
+        "CollectingInputWire/CollectingCertificateWire: reuse verified numeric framing, exact rational/decimal parsing, complete consumption and literal-token binding",
+        "CollectingIndexed: reuse InvariantArray, CountArray, CountFlowArray and FlowArray; compose their existing semantic theorems with one kernel-derived successor pass and exact visit bounds",
+        "CollectingBudget/CollectingEmpty/CollectingByteConsumer: fail-closed structural limits, independently proved zero-execution case and arbitrary-byte acceptance bound"
       ]
     },
     {
@@ -92,7 +102,11 @@
       ],
       "hypotheses": "An LR server definition is not identified with a different service-curve notion without an adapter theorem.",
       "adapters": [
-        "LRService: independent proof from the original LR service inequality"
+        "LRService: independent proof from the original LR service inequality",
+        "ServiceInterfaces pending_service_interface: separate contract, completion witness and deadline",
+        "LRServiceInterface.lr_interface_pending_embedding",
+        "LRHistoryNormalization.lr_shift_owner_pending_service",
+        "LRRoundNormalization explicit-origin history matching and owner-partition translation"
       ]
     },
     {
@@ -166,9 +180,60 @@
         "MachineRoundStructure.machine_prepare_round_structure_and_freshness",
         "MachineRoundCache.machine_prepare_round_caches_wf",
         "MachineRoundPreservation.machine_prepare_round_representation_wf",
-        "MachineBlockingPreservation.machine_generated_initial_preserves_representation_and_history"
+        "MachineBlockingPreservation.machine_generated_initial_preserves_representation_and_history",
+        "MachineRoundTotality.machine_prepare_round_total_when_reusable",
+        "MachineRoundProgress.machine_prepare_round_work_bound",
+        "MachineProgram.machine_program_instruction_at",
+        "MachineProgram.machine_program_terminal_stops",
+        "MachineProgramProgress.machine_program_prepare_total",
+        "MachineProgramProgress.machine_program_rank_decreases",
+        "MachineRankedRuns.machine_ranked_no_infinite_run",
+        "MachineRankedRuns.machine_ranked_terminal_path_exists",
+        "MachineProgramTermination.machine_program_maximal_terminates",
+        "MachineProgramPublicTermination.machine_program_public_covers_success",
+        "MachineProgramPublicTermination.machine_program_public_prefix_covers_success",
+        "MachineProgramPublicTermination.machine_program_public_no_infinite_run",
+        "MachineProgramPublicTermination.machine_program_public_maximal_terminates",
+        "LRServiceInterface.lr_service_embedding_laws / lr_pending_service_interface_laws",
+        "LRNormalization.lr_normalized_run_coverage",
+        "LRHistoryNormalization.lr_shift_owner_pending_service",
+        "MachineRoundOrdering.machine_prepare_round_preserves_ordering",
+        "MachineRoundPrefix.machine_round_observed_retires_exact",
+        "MachineRoundOwnership.machine_prepare_round_preserves_live_interval",
+        "CacheRepresentation.cache_exact_access_preserves",
+        "MachineRoundExactCache.machine_admitted_run_preserves_exact_caches",
+        "MachineOperandProvenance.machine_round_capture_postretirement_evaluation",
+        "MachineStructuralInvariant.machine_admitted_run_preserves_structural_wf",
+        "MachineClockNormalization.machine_clock_normalize_elapsed",
+        "MachineProgramInterface.machine_program_interface_maximal_terminal",
+        "LRRoundNormalization.lr_round_history_matches_at_shift",
+        "MachineHistoryNormalization.machine_history_wf_at_shift",
+        "MachineRoundReservations.machine_prepare_round_reservations_separated",
+        "MachineOperandInvariant.machine_prepare_round_preserves_operands_current",
+        "MachineOperandInvariant.machine_round_mem_current_evaluation",
+        "MachineNumericInvariant.machine_admitted_run_preserves_numeric_wf",
+        "MachineProgramOccurrences.machine_program_aligned_instruction",
+        "MachineProgramRetirement.machine_program_observed_retirement_effect",
+        "MachineProgramSequential.machine_program_terminal_sequential_result",
+        "MachineSnapshotProvenance.machine_actual_initial_path_has_snapshot_provenance",
+        "MachineProgramComposition.machine_program_public_path_projects",
+        "MachineProgramComposition.machine_program_interface_maximal_sequential",
+        "MachineProgramComposition.machine_program_public_entry_embedding",
+        "MachineRoundObservations.machine_observed_dependency_guard",
+        "MachineResidualSeed.machine_residual_first_retirement",
+        "NumericInputWire.numeric_success_independent_literals",
+        "NumericInputWire.numeric_decoded_instruction_exact",
+        "MachineResidualSchedule.machine_residual_run_permutation",
+        "MachineResidualProjection.machine_program_residual_run",
+        "MachineResidualProjection.machine_program_public_prefix_residual",
+        "MachineClockOperations.machine_normalize_transition",
+        "MachineClockOperations.machine_core_observation_preserves_elapsed",
+        "MachineResidualSnapshots.machine_program_trace_snapshot_expands",
+        "MachineResidualSnapshots.machine_prepared_expansion_actual_run",
+        "MachineResidualStartup.residual_startup_observations_exact",
+        "MachineResidualStartup.residual_startup_word_independent"
       ],
-      "remaining": "Stronger semantic machine invariants (phase/age order and captured-operand/snapshot provenance), full finite-capacity LRU representation, control/flag/memory integration, typed source image/CFG and cache-key correspondence, terminal progress and common-clock/occurrence normalization. Existing representation admission preservation does not imply source progress or reachability. Independently scheduled actual/calculated prefix timing alignment remains open even though the generated actual word has an LRU shadow bound. The owner-prefix pending-service contract is explicit; its derivation from the paper continuing-stream/maximal-period guarantee remains separate. Instantiate invariant/count/flow, charges, decoding and the full extracted consumer without producer or optimizer correctness premises."
+      "remaining": "Independently scheduled actual/calculated timing and seeded common event-word comparison; complete operational common-clock/occurrence normalization; concrete invariant/count/flow/charge instantiation and format-3 certificate decoding/acceptance. Broader control/flag/memory/call and assembly/CFG integration remain later profiles. Ordinary numeric phase order, contiguous live serials, finite exact-cache representation, resource separation, operand lifetime and source-aligned retirement are proved for arbitrary consistent entries. Completed terminal numeric runs agree with an independent deterministic source-prefix relation; that proof-only relation is not an annotation-reachability requirement. Actual successful public paths derive their owned fetch/retirement snapshot tables. Full LR history matching, owner partition and pending observations translate with an explicit origin, but this is not full machine-round bisimulation. The dense list lookup and finite cache admission still have no constant-time/linear consumer claim. The explicit packetized owner-prefix pending-service contract and qualified paper maximal-period correspondence remain separate. Public paths now project to completed rounds, including open request prefixes; maximal public numeric executions have the full sequential result under explicit service. Independently supplied typed program/model bytes have exact field-preserving decoding, but this is not certificate format 3 or a verified WCET result. Operational observation guards and entry-phase inventory are derived; Actual whole-prefix residual scheduler realization is now derived from execution; a seeded common event word and retimed actual/calculated domination remain open. Successful local blocking transitions now transport under common-clock/input translation up to rational equality; finite-run/converse transport and abstract occurrence renaming remain. Source-tagged actual prefixes derive computed must-snapshot support and permit calculated retirement payloads without changing the actual LR run. Canonical admitted entry seeds have exact first-retirement observations independent of future cache choices, under a sufficient-source premise. Constructing canonical seeds from all machine annotations, recurring common event words and independently timed domination remain open."
     },
     {
       "project": "Verasco",
@@ -179,9 +244,12 @@
       "used": [
         "semantic interfaces and separately proved abstract transformers"
       ],
-      "hypotheses": "Current project machine semantics must be proved separately.",
+      "hypotheses": "Methodological reuse only. The generic invariant contract states initial containment, sufficient inclusion and every computed successor containment over all represented states of every admitted annotation. The existing fixed-point theorem is reused; the full concrete machine annotation instance remains open.",
       "adapters": [
-        "Invariant explicit semantic interface"
+        "Invariant explicit semantic interface",
+        "SemanticInterfaces.semantic_invariant_contract",
+        "SemanticInterfaces.semantic_checked_invariant_sound",
+        "MachineProgramInterface.machine_program_interface_laws"
       ]
     },
     {
@@ -218,6 +286,48 @@
         "Flow exact witness checker",
         "Wire component decoding"
       ]
+    },
+    {
+      "project": "Gruin et al. pipeline monotonicity",
+      "revision": "MEMOCODE 2024, Modelling and proving the monotonicity of processor pipelines in Coq, pp. 12-21",
+      "reuse": "adapted proof organization; independent project proofs, no source import",
+      "license": "Publication reference only; no upstream implementation copied or relicensed",
+      "url": "https://web.eng.fiu.edu/gaquan/Papers/ESWEEK24Papers/CPS-Proceedings/pdfs/MEMOCODE/780200a012/780200a012.pdf",
+      "used": [
+        "separation of valid pipeline states, local progress and timing monotonicity obligations"
+      ],
+      "hypotheses": "Our three-slot scheduling, dependency and publication rules require their own invariant and progress proofs. No theorem about another processor is used as an axiom. An upstream proof artifact revision/license has not been established for direct reuse.",
+      "adapters": [
+        "MachineRoundOrdering.machine_prepare_round_preserves_ordering",
+        "MachineRoundOwnership.machine_prepare_round_preserves_live_interval",
+        "MachineProgramInterface separate structural and scoped progress laws",
+        "MachineRoundReservations.machine_prepare_round_reservations_separated",
+        "MachineOperandInvariant.machine_prepare_round_preserves_operands_current",
+        "MachineRoundObservations derived capacity/frontier/resource guards",
+        "MachineResidualSeed entry-phase inventory without past timestamps",
+        "MachineResidualSchedule executable phase-inventory scheduling",
+        "MachineResidualProjection derivation from admitted actual/public prefixes",
+        "MachineResidualStartup exact first-retirement prefix from admitted canonical seeds"
+      ],
+      "remaining": "Use the derived actual residual run to establish seeded common event words and finishing-time domination against independently evolving calculated schedules. Identical hit/miss labels are not assumed."
+    },
+    {
+      "project": "SIC",
+      "revision": "Hahn and Reineke, Design and Analysis of SIC: A Provably Timing-Predictable Pipelined Processor Core, RTSS 2018",
+      "reuse": "finishing-time domination methodology; no implementation or theorem import",
+      "license": "Publication reference only; no code or publication text copied",
+      "url": "https://embedded.cs.uni-saarland.de/publications/SIC-RTSS2018.pdf",
+      "used": [
+        "compare completion observations under ordered delays while retaining pipeline configurations"
+      ],
+      "hypotheses": "The project does not identify its pipeline with SIC. Timing monotonicity and actual/calculated scheduling correspondence must be established for the declared transitions. No uniform actual per-request latency or fixed opcode charge is inferred.",
+      "adapters": [
+        "PipelineSchedule",
+        "LRPipelineObserved",
+        "MachineRoundPrefix actual decode/retirement observations"
+      ],
+      "remaining": "Discharge operational schedule premises from arbitrary admitted entry configurations."
     }
-  ]
+  ],
+  "dependency_boundaries": "proof_layers.json is enforced transitively against compiled Rocq .glob references by build.py; generic checking, independent LR mathematics and upper-bound independence from TU are audited separately."
 }

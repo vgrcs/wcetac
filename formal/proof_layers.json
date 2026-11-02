@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "boundaries": [
+    {
+      "name": "generic checking and semantic interfaces",
+      "roots": ["Invariant", "InvariantArray", "Count", "CountArray", "CountFlow", "CountFlowArray", "Flow", "FlowArray", "Certificate", "CertificateFlow", "SemanticInterfaces", "ServiceInterfaces"],
+      "forbidden_prefixes": ["Machine", "Pipeline", "LR", "Cache", "Word", "Register"]
+    },
+    {
+      "name": "independent LR mathematics",
+      "roots": ["LRRepresentation", "LRBoundDomain", "LRArithmetic", "LRService", "LRCompletion", "LRHistory", "LRSemantics", "LRStateDomain", "LRAbstraction", "LRPendingEvents", "LRPendingOwnership", "LRPendingStreams", "LRPendingWork", "LRDepartureIdentity", "LRStreamRecurrence", "LRNormalization", "LRHistoryNormalization", "LRRoundNormalization"],
+      "forbidden_prefixes": ["Machine", "Pipeline", "Cache", "Word", "Register", "Invariant", "Count", "Flow", "Certificate"]
+    },
+    {
+      "name": "upper bound independent of integrality",
+      "roots": ["Flow", "FlowArray", "CountFlow", "CountFlowArray", "CertificateFlow", "CollectingCertificate", "CollectingFiniteCertificate", "CollectingIndexed", "CollectingByteConsumer"],
+      "forbidden_prefixes": ["Network", "FlowIntegral", "FlowArrayIntegral", "MathCompBridge", "WcetPolyhedra."]
+    }
+  ]
+}

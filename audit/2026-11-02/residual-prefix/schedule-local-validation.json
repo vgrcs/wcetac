@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "scratch_only": true,
+  "statement_count": 21,
+  "sources": {
+    "/tmp/wcetac-residual-schedule-build/MachineResidualSchedule.v": "208454d24c4ba6f966a647d3053b5e427105e3776b36bcb8d356db725655fb8d",
+    "/tmp/wcetac-residual-schedule-build/MachineResidualScheduleTests.v": "e65c905170a5ece2970f0ebf7021d6360a6873e5ca2df8ac7ec15507deff0e03"
+  },
+  "kernel": "/tmp/wcetac-residual-schedule-kernel.log",
+  "assumptions": "/tmp/wcetac-residual-schedule-assumptions.log",
+  "all_assumptions_closed": true,
+  "scope": "Executable residual logical scheduler, exact local event guards, and phase inventory permutation invariance for one step and finite runs. Actual machine projection, timed cache-classification retiming, no-anomaly recurrence and final WCET soundness are separate and not claimed."
+}

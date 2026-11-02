@@ -1,0 +1,16 @@
+{
+  "scope": "Independent typed numeric transport extraction; no WCET certificate claim",
+  "passed": true,
+  "output": "numeric input extraction smoke: 26 checks passed\n",
+  "source_sha256": {
+    "/home/victorr/Workspace/WcetAI/wcetac/formal/extraction/ExtractNumericInput.v": "f4ce0114176bc81a6a6f8af22b18b2132768217a679fe481b36d1836325f9fba",
+    "/home/victorr/Workspace/WcetAI/wcetac/formal/runtime/numeric_input_tests.ml": "454a5a76b3713ae9aa9b041d07a6105050704f21f738a73f233fe21b0b1c7e14",
+    "/home/victorr/Workspace/WcetAI/wcetac/formal/test_numeric_input.py": "23e89168842ba0b0e65a64f164b3c2bbc0d6bfa9567855375fb0b834a6d4445b"
+  },
+  "proof_sha256": "3ee71d5050c16621bb6fecd80941bdca86d11acd01f43c9220c3b0fbbe8809e0",
+  "generated_sha256": {
+    "numeric_input.ml": "aa87b807afdb70a9717de5b166321b0b768d95cb4772015d0c1f336a15a555e0",
+    "numeric_input.mli": "02fdcf6082ad893743ca6bd46416855ce26952e2042838b7771345b22ed020bf",
+    "numeric-input-tests": "b33e50bdd7632a2db680110155c8fcbe948c711dc2891b160cea12b41a6500bc"
+  }
+}

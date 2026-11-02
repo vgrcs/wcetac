@@ -549,3 +549,179 @@ past decode. Those stronger semantic invariants remain explicit obligations.
 At the highest supported occurrence address a successful fetch may leave an
 unsupported next address; the next preparation is Unknown, so no universal
 progress or source termination claim follows from preservation.
+
+## Finite ordinary programs and completion
+
+`MachineProgram` supplies an independent dense instruction list and an explicit
+exit to a separate executable profile. It constructs the lookup image from that
+list; an absent entry in an arbitrary parameter image cannot erase an
+instruction or declare a source exit. Admission checks ordinary numeric
+operations without PC destinations, aligned nonnegative entry, and a supported
+exit address. This deliberately excludes a last instruction whose following
+exit would be outside the core's supported PC range.
+
+The cursor equates the fetch address with `entry + 4 * nextIssue` and bounds
+`nextIssue` by the program length. Totality of numeric evaluation and stage
+updates, together with the existing MEM occupancy bound, derives successful
+preparation. The cursor is preserved; the only fresh issue consumes one list
+entry. Reusable slots have stage rank zero; FI/DI/EX/MEM have ranks 4/3/2/1.
+If no instruction is issued and work remains, the actual oldest-DI/dependency
+rules force some existing stage to progress. Thus
+`5 * remainingInstructions + remainingStageWork` strictly decreases on every
+nonterminal preparation. This is a logical termination measure and is never
+used as a time charge.
+
+The boundary stops only when the cursor reaches the declared exit and every
+slot is reusable. An issued final instruction must still execute and retire;
+retained Done is already retired and contributes no pending work. Polling an
+Await state returns no transition, not a terminal result. Public-transition
+proofs retain an additional phase invariant: Await has a nonterminal core and
+an actually recomputable pending request. The external pending-service and
+visibility premises then supply a real resume event. A decreasing public rank
+also counts the begin-to-await phase change, so an infinite sequence of
+successful public steps cannot hide between completed logical rounds.
+
+The environmental service condition is imposed on generated execution prefixes.
+It does not require every unreachable annotation to share one impossible
+arrival/departure history. Structural admission, preparation and rank decrease
+continue to apply to arbitrary admitted cores. These termination modules alone
+do not prove sequential source results, full control/data-memory behavior, cache capacity,
+operand/snapshot provenance, abstract-scheduler timing correspondence or checked
+WCET acceptance. The typed list image has no constant-time lookup claim, and
+the profile is not promoted to the Haskell or format-3 consumer.
+
+## Structural interfaces and direct prefix observations
+
+`MachineRoundOrdering` defines phase/age ordering independently of reachability,
+proves an executable check equivalent to that predicate, and proves preservation
+by successful preparation. It derives oldest-DI selection, discharges older
+dependencies from the ordering and identifies MEM retirement as oldest.
+`MachineRoundPrefix` projects actual decode guards and retirement events from
+the executable updates. A preparation retained in Await has not published those
+events; the completed begin/resume adapters respect that distinction.
+
+`MachineRoundOwnership` adds a proof-only retired cursor. Live serials are
+exactly the interval from that cursor to `nextIssue`; each emitted retirement
+advances its lower endpoint. Fresh issue, survival and retirement at the lower
+endpoint follow from the real slot operations. No retired counter is added to
+the executable core. The concrete `nextIssue` remains the program cursor and
+must not be silently reused as a normalized abstract occurrence name.
+
+`CacheRepresentation` strengthens the concrete exact-LRU universe with unique
+ages, a gap-free resident prefix and the capacity bound. Empty caches, hits,
+misses and zero capacity are covered. `MachineRoundExactCache` preserves this
+predicate for the global cache and each owned saved snapshot through ordinary
+preparation and public execution. This is a concrete representation theorem,
+not a new may-cache analysis or a restriction to producer-generated states.
+Its finite-list admission check currently has quadratic uniqueness work.
+
+`MachineOperandProvenance` derives the local connection between captured reads
+and the architectural file after a simultaneous retirement: cleared dependency
+checks exclude relevant writes by the retiring task. PC reads keep the
+immutable occurrence-address-plus-four rule. `MachineRoundReservations` proves
+that successful preparation establishes disjoint EX/MEM dependency sets.
+`MachineOperandInvariant` uses that separation to preserve captured source reads
+through execution and derive the current-state result at retirement. Irrelevant
+captured registers may remain stale. `MachineNumericInvariant` composes these
+facts with the owned structural invariant across public transitions and runs.
+
+`MachineProgramOccurrences` checks and preserves source serial/address alignment;
+the concrete cursor remains unchanged. `MachineProgramRetirement` combines
+alignment, live ownership and operand lifetime: an emitted retirement executes
+the source instruction at the retired-prefix cursor and publishes its complete
+register result followed by the declared sequential PC. These are explicit
+consistency predicates, not requirements that annotations be reachable.
+
+`MachineProgramSequential` composes retirement with an independent sequential
+prefix relation. For a completed admitted run from initialization that ends at
+the drained exit, the final register file equals the deterministic full numeric
+source result. Its retired-prefix relation is proof instrumentation used for
+run induction, not a restriction on arbitrary annotation states.
+`MachineProgramComposition` now projects every public Boundary/Await prefix to
+completed admitted rounds: Begin contributes no completed event; tick and
+resume contribute their computed events. Composing this with the maximal-run
+termination theorem yields the full numeric sequential result for every
+maximal public execution under the explicit service contract. Public-prefix LR
+embedding also follows, including nonempty histories, along the actual event
+word. This does not establish independent calculated-schedule domination.
+
+`MachineSnapshotProvenance` records exact live ownership in a ghost snapshot
+table. Fetch inserts the computed post-access cache; emitted retirement retrieves
+its own entry and removes it. Survivors retain the same cache and occurrence.
+Await keeps the incoming table, and successful resume publishes the prepared
+changes once. A converse lifting theorem constructs this instrumentation for
+every actual successful public path, without a supplied compatible schedule.
+The initial-path theorem derives causal snapshot provenance. The local
+preservation theorem accepts any consistent incoming table, independently of
+reachability or producer origin.
+
+`MachineStructuralInvariant` combines representation, ordering and exact-cache
+preservation. `MachineClockNormalization` preserves these components, cursor and
+elapsed differences under the coordinated LR translation. `MachineProgramInterface`
+packages the actual restricted machine with structural laws, scoped service
+progress and termination; `SemanticInterfaces` reuses the existing fixed-point
+validation theorem with explicit initial/inclusion/successor containment
+obligations. These results start the modular plan. Independently evolving
+actual/calculated timing, concrete invariant
+operations, checked charges and the typed numeric acceptance theorem remain open.
+
+`LRRoundNormalization` transports request ownership and the computed partition,
+including endpoint ties. `MachineHistoryNormalization` transports every field
+of the full machine request-history invariant. Its explicit source origin is
+shifted together with the clock; a zero current clock does not justify replacing
+that origin with zero. This extends service-coordinate preservation without
+claiming full operational round equivalence under normalization.
+
+The next prefix adapters are `MachineRoundObservations` and
+`MachineResidualSeed`. They derive issue capacity, decoded serial intervals,
+source-dependent resource guards and residual phase progress from ordinary
+machine transitions. The phase seed describes live entry tasks without
+assigning them fictitious issue/decode timestamps. A numeric-well-formed MEM
+entry with two reusable slots retires before its second younger issue; the
+old empty-start canonical schedule requires the opposite event-order fact.
+Its theorem is still valid in its original scope.
+
+`MachineResidualSchedule` supplies an executable scheduler over the live phase
+inventory. `MachineResidualProjection` proves that actual source-aligned
+ordinary runs realize it, with the same issue/decode and retirement events up
+to slot permutation. The public-prefix corollary includes an Await endpoint:
+beginning an unresolved request creates no fictitious completed round. The
+offered fetch and its classification come from the actual source/cache state
+before capacity selection. The theorem does not copy the selected issue as an
+assumption. Entry pipelines may be nonempty, and no future completion or past
+schedule is supplied.
+
+This establishes actual prefix realization. Comparing independently evolving
+actual and calculated executions still requires a seeded common-word and
+finishing-time argument, coordinated must-cache snapshot inclusion and the
+existing LR clock/envelope induction. Equal hit classifications are not an
+assumption available for that comparison.
+
+The first seeded scheduling case is now calculated by `MachineResidualStartup`.
+For a canonical serial-ordered, admitted entry phase list, it derives the exact
+first retirement and preceding fetch word from executable residual steps.
+Different future cache choices and younger resource masks do not change that
+word. The theorem assumes enough remaining source instructions to fill the
+available startup slots. It does not yet construct this canonical seed from
+every machine annotation, compare different entry seeds, or prove the recurring
+word through subsequent retirements.
+
+`MachineResidualSnapshots` derives source-addressed issue and retirement words
+and the success of deterministic must-snapshot expansion over actual finite
+preparation prefixes. Entry support is expressed by the live occurrence interval;
+it does not require producer origin or reachability. Retiring an occurrence
+uses its calculated saved value and removes ownership. Concrete cache/service
+runs can be instrumented with those calculated retirement operands because
+the concrete retirement operation ignores that payload. This does not equate
+concrete and must snapshots or assume identical cache classifications. The
+remaining comparison must align corresponding retirements in independently
+timed runs, derive their common nonidle word, then apply cache containment and
+LR clock/envelope domination.
+
+`MachineClockOperations` additionally proves successful preparation and public
+blocking-step correspondence under common-clock translation. Recomputed issue,
+decode, cache and architectural effects agree; the pending request arrival and
+observed departure shift together. LR results use rational equality, and elapsed
+differences are preserved. This extends the earlier history transport with a
+local operational result. Full finite-run equivalence and abstract occurrence
+renaming remain separate obligations.

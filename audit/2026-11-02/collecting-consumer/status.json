@@ -1,0 +1,62 @@
+{
+  "date": "2026-11-02",
+  "milestone": "Format-3 collecting numeric file consumer and explicit CLI migration",
+  "implemented": [
+    "Independent typed program/local-model byte decoding and literal certificate binding",
+    "Complete finite certificate parser/serializer and roundtrip proofs",
+    "Array-backed semantic/invariant/count/charge/projection/sparse-LP checker",
+    "Budget checks before parsing and graph-array allocation",
+    "Empty-program zero-time acceptance without artificial flow edges",
+    "Separate untrusted general straight-line collecting producer",
+    "Explicit --profile collecting-numeric generation and --verify integration"
+  ],
+  "acceptance_theorem": "CollectingByteConsumer.collecting_bytes_accepted_sound",
+  "scope": "Typed straight-line numeric programs, interval initial registers, cold instruction cache, zero initial clock, existing three-slot pipeline, collecting hit/miss alternatives and bounded local-memory completed-round semantics.",
+  "semantic_guarantee": [
+    "Every admitted finite maximal completed-round execution drains and has final clock at most accepted bound",
+    "No infinite admitted completed-round execution",
+    "A drained terminal execution exists from every admitted initial state"
+  ],
+  "proof_validation": {
+    "modules": 282,
+    "project_statements": 4250,
+    "vendor_statements": 357,
+    "new_modules": 12,
+    "new_statements": 243,
+    "new_closed_statements": 180,
+    "new_existing_primitive_dependent_statements": 63,
+    "new_project_axioms": 0,
+    "all_modules_independently_kernel_checked": true,
+    "unchanged_compilation_reuse": 270,
+    "assumption_report_reuse": "Hash-bound prior reports for unchanged objects; all new statements freshly audited",
+    "dependency_boundaries": "proof-layers.json"
+  },
+  "executable_validation": {
+    "new_file_consumer_checks": 43,
+    "actual_cli_checks": 20,
+    "mock_cli_checks": 34,
+    "typed_reference_checks": 31,
+    "independent_numeric_input_checks": 26,
+    "component_runtime_checks": 30,
+    "reference_cli_checks": 11,
+    "full_haskell_regression": "passed",
+    "cabal_check": "passed",
+    "source_package": "source-package.json"
+  },
+  "complexity": "Proved annotation/coverage/count/projection/flow visit bounds and exact accepted annotation/coverage visits. Array conversions/shape/vertex scans linear in explicit representations. Dense count obligations, decoder suffix scans, source/image/reification lookup, finite-cache domain operations and arithmetic bit costs are separate; no unconditional linear wall-time or compact-evidence claim.",
+  "remaining": [
+    "Assembly frontend",
+    "Flags/control, loops, calling contexts and data memory",
+    "Normalization and checked progress/count adapters for cyclic programs",
+    "LR service integration and independent paper correspondence",
+    "Public pending arrival/wait/departure semantics; current final theorem is over completed rounds"
+  ],
+  "unchanged_boundaries": [
+    "Haskell v21 remains the default development reference",
+    "--formal-components remains a component-only reference route; its binary is byte-identical to baseline",
+    "No uniform per-request LR bound or TDM-controller verification is inferred",
+    "No producer or optimizer correctness premise",
+    "TU/integrality remains outside upper-bound acceptance dependency chain"
+  ],
+  "trust": "Rocq kernel, extraction/toolchain, exact integer/rational runtime and existing primitive-array/Uint63 specifications; no new project axiom."
+}

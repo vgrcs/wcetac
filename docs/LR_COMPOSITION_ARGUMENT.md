@@ -460,3 +460,15 @@ Operational representation preservation does not assume the service bound;
 timing and completion still require it. Neither preservation nor the finite-run
 embedding establishes source progress, terminal exits, phase/operand provenance
 or correspondence of independently scheduled abstract executions.
+
+The finite ordinary-program profile adds explicit completion rather than
+inferring it from image exhaustion. Its independently constructed instruction
+list has a checked cursor and a drained exit. A natural stage/issue rank proves
+finite operational progress; the existing LR pending contract supplies the
+actual departure needed for each miss. Public begin/await/resume transitions
+retain phase consistency, and only successful transitions count in a run.
+The rank's small integers are logical work weights, never instruction costs.
+This profile leaves the representation adjunction, packetized-service
+assumptions and generated-history timing theorem unchanged. Full source and
+architectural correspondence, calculated-scheduler alignment and checked
+timing/count/LP composition remain required for WCET certification.

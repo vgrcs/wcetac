@@ -1,0 +1,1783 @@
+{
+  "version": 1,
+  "boundaries": [
+    {
+      "boundary": "generic checking and semantic interfaces",
+      "roots": [
+        "WcetProof.Invariant",
+        "WcetProof.InvariantArray",
+        "WcetProof.Count",
+        "WcetProof.CountArray",
+        "WcetProof.CountFlow",
+        "WcetProof.CountFlowArray",
+        "WcetProof.Flow",
+        "WcetProof.FlowArray",
+        "WcetProof.Certificate",
+        "WcetProof.CertificateFlow",
+        "WcetProof.SemanticInterfaces",
+        "WcetProof.ServiceInterfaces"
+      ],
+      "transitive_modules": [
+        "WcetProof.Certificate",
+        "WcetProof.CertificateFlow",
+        "WcetProof.Count",
+        "WcetProof.CountArray",
+        "WcetProof.CountFlow",
+        "WcetProof.CountFlowArray",
+        "WcetProof.Flow",
+        "WcetProof.FlowArray",
+        "WcetProof.Invariant",
+        "WcetProof.InvariantArray",
+        "WcetProof.SemanticInterfaces",
+        "WcetProof.ServiceInterfaces"
+      ],
+      "passed": true
+    },
+    {
+      "boundary": "independent LR mathematics",
+      "roots": [
+        "WcetProof.LRRepresentation",
+        "WcetProof.LRBoundDomain",
+        "WcetProof.LRArithmetic",
+        "WcetProof.LRService",
+        "WcetProof.LRCompletion",
+        "WcetProof.LRHistory",
+        "WcetProof.LRSemantics",
+        "WcetProof.LRStateDomain",
+        "WcetProof.LRAbstraction",
+        "WcetProof.LRPendingEvents",
+        "WcetProof.LRPendingOwnership",
+        "WcetProof.LRPendingStreams",
+        "WcetProof.LRPendingWork",
+        "WcetProof.LRDepartureIdentity",
+        "WcetProof.LRStreamRecurrence",
+        "WcetProof.LRNormalization",
+        "WcetProof.LRHistoryNormalization",
+        "WcetProof.LRRoundNormalization"
+      ],
+      "transitive_modules": [
+        "WcetProof.LRAbstraction",
+        "WcetProof.LRArithmetic",
+        "WcetProof.LRBoundDomain",
+        "WcetProof.LRCompletion",
+        "WcetProof.LRDepartureIdentity",
+        "WcetProof.LRHistory",
+        "WcetProof.LRHistoryEmbedding",
+        "WcetProof.LRHistoryNormalization",
+        "WcetProof.LRNormalization",
+        "WcetProof.LRPendingEvents",
+        "WcetProof.LRPendingOwnership",
+        "WcetProof.LRPendingStreams",
+        "WcetProof.LRPendingWork",
+        "WcetProof.LRRepresentation",
+        "WcetProof.LRRoundHistory",
+        "WcetProof.LRRoundNormalization",
+        "WcetProof.LRSemantics",
+        "WcetProof.LRService",
+        "WcetProof.LRStateDomain",
+        "WcetProof.LRStreamRecurrence"
+      ],
+      "passed": true
+    },
+    {
+      "boundary": "upper bound independent of integrality",
+      "roots": [
+        "WcetProof.Flow",
+        "WcetProof.FlowArray",
+        "WcetProof.CountFlow",
+        "WcetProof.CountFlowArray",
+        "WcetProof.CertificateFlow"
+      ],
+      "transitive_modules": [
+        "WcetProof.Certificate",
+        "WcetProof.CertificateFlow",
+        "WcetProof.Count",
+        "WcetProof.CountArray",
+        "WcetProof.CountFlow",
+        "WcetProof.CountFlowArray",
+        "WcetProof.Flow",
+        "WcetProof.FlowArray"
+      ],
+      "passed": true
+    }
+  ],
+  "direct_dependencies": {
+    "WcetPolyhedra.extra_matrix": [
+      "WcetPolyhedra.extra_misc"
+    ],
+    "WcetPolyhedra.extra_misc": [],
+    "WcetPolyhedra.inner_product": [
+      "WcetPolyhedra.extra_matrix"
+    ],
+    "WcetPolyhedra.row_submx": [
+      "WcetPolyhedra.extra_matrix",
+      "WcetPolyhedra.extra_misc",
+      "WcetPolyhedra.inner_product",
+      "WcetPolyhedra.vector_order"
+    ],
+    "WcetPolyhedra.simplex": [
+      "WcetPolyhedra.extra_matrix",
+      "WcetPolyhedra.extra_misc",
+      "WcetPolyhedra.inner_product",
+      "WcetPolyhedra.row_submx",
+      "WcetPolyhedra.vector_order"
+    ],
+    "WcetPolyhedra.vector_order": [
+      "WcetPolyhedra.extra_misc",
+      "WcetPolyhedra.inner_product"
+    ],
+    "WcetProof.CacheLRU": [
+      "WcetProof.LRCache"
+    ],
+    "WcetProof.CacheLRUTests": [
+      "WcetProof.CacheLRU",
+      "WcetProof.LRCache"
+    ],
+    "WcetProof.CacheRepresentation": [
+      "WcetProof.CacheLRU"
+    ],
+    "WcetProof.CacheRepresentationTests": [
+      "WcetProof.CacheLRU",
+      "WcetProof.CacheRepresentation"
+    ],
+    "WcetProof.Certificate": [],
+    "WcetProof.CertificateFlow": [
+      "WcetProof.Certificate",
+      "WcetProof.Flow"
+    ],
+    "WcetProof.Count": [],
+    "WcetProof.CountArray": [
+      "WcetProof.Count"
+    ],
+    "WcetProof.CountArrayTests": [
+      "WcetProof.Count",
+      "WcetProof.CountArray"
+    ],
+    "WcetProof.CountFlow": [
+      "WcetProof.Count",
+      "WcetProof.Flow"
+    ],
+    "WcetProof.CountFlowArray": [
+      "WcetProof.Count",
+      "WcetProof.CountArray",
+      "WcetProof.CountFlow",
+      "WcetProof.Flow",
+      "WcetProof.FlowArray"
+    ],
+    "WcetProof.CountFlowArrayTests": [
+      "WcetProof.Count",
+      "WcetProof.CountArray",
+      "WcetProof.CountFlow",
+      "WcetProof.CountFlowArray",
+      "WcetProof.CountFlowTests",
+      "WcetProof.Flow",
+      "WcetProof.FlowArray"
+    ],
+    "WcetProof.CountFlowTests": [
+      "WcetProof.Count",
+      "WcetProof.CountFlow",
+      "WcetProof.Flow"
+    ],
+    "WcetProof.CountTests": [
+      "WcetProof.Count"
+    ],
+    "WcetProof.Flow": [],
+    "WcetProof.FlowArray": [
+      "WcetProof.CountArray",
+      "WcetProof.Flow"
+    ],
+    "WcetProof.FlowArrayIntegral": [
+      "WcetProof.Flow",
+      "WcetProof.FlowArray",
+      "WcetProof.FlowIntegral"
+    ],
+    "WcetProof.FlowArrayTests": [
+      "WcetProof.Flow",
+      "WcetProof.FlowArray"
+    ],
+    "WcetProof.FlowIntegral": [
+      "WcetPolyhedra.inner_product",
+      "WcetPolyhedra.vector_order",
+      "WcetProof.Flow",
+      "WcetProof.MathCompBridge",
+      "WcetProof.NetworkFlowIntegral",
+      "WcetProof.NetworkTU"
+    ],
+    "WcetProof.FlowIntegralTests": [
+      "WcetProof.Flow",
+      "WcetProof.FlowArray",
+      "WcetProof.FlowArrayIntegral",
+      "WcetProof.FlowIntegral"
+    ],
+    "WcetProof.FlowTests": [
+      "WcetProof.Flow"
+    ],
+    "WcetProof.Invariant": [],
+    "WcetProof.InvariantArray": [
+      "WcetProof.CountArray",
+      "WcetProof.Invariant"
+    ],
+    "WcetProof.InvariantArrayTests": [
+      "WcetProof.CountArray",
+      "WcetProof.Invariant",
+      "WcetProof.InvariantArray"
+    ],
+    "WcetProof.InvariantTests": [
+      "WcetProof.Certificate",
+      "WcetProof.Invariant"
+    ],
+    "WcetProof.LRAbstraction": [
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRRepresentation",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.LRStateDomain"
+    ],
+    "WcetProof.LRAbstractionTests": [
+      "WcetProof.LRAbstraction",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRSemanticsTests",
+      "WcetProof.LRService",
+      "WcetProof.LRStateDomain"
+    ],
+    "WcetProof.LRArithmetic": [],
+    "WcetProof.LRBoundDomain": [
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRRepresentation"
+    ],
+    "WcetProof.LRBoundDomainTests": [
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRBoundDomain"
+    ],
+    "WcetProof.LRCache": [],
+    "WcetProof.LRClock": [
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LRCompletion": [
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LRCompletionTests": [
+      "WcetProof.LRCompletion",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LRControlBoundary": [
+      "WcetProof.CacheLRU",
+      "WcetProof.LRControlSnapshots",
+      "WcetProof.LRFetchLRU",
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRFetchSnapshots",
+      "WcetProof.LRSemantics",
+      "WcetProof.PipelineControlTasks"
+    ],
+    "WcetProof.LRControlBoundaryTests": [
+      "WcetProof.CacheLRU",
+      "WcetProof.CacheLRUTests",
+      "WcetProof.LRControlBoundary",
+      "WcetProof.LRControlSnapshots",
+      "WcetProof.LRFetchLRU",
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRFetchSnapshots",
+      "WcetProof.LRHistory",
+      "WcetProof.LRHistoryEmbedding",
+      "WcetProof.LRHistoryEmbeddingTests",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.PipelineControlTasks"
+    ],
+    "WcetProof.LRControlServiceTests": [
+      "WcetProof.CacheLRU",
+      "WcetProof.LRControlSnapshots",
+      "WcetProof.LRControlTiming",
+      "WcetProof.LRControlWords",
+      "WcetProof.LRControlWordsTests",
+      "WcetProof.LRFetchAlignment",
+      "WcetProof.LRFetchLRU",
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRFetchSnapshots",
+      "WcetProof.LRPipelineTiming",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.PipelineEmission",
+      "WcetProof.PipelineSchedule"
+    ],
+    "WcetProof.LRControlSnapshots": [
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRFetchSnapshots"
+    ],
+    "WcetProof.LRControlSnapshotsTests": [
+      "WcetProof.LRControlSnapshots",
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRFetchSnapshots"
+    ],
+    "WcetProof.LRControlTiming": [
+      "WcetProof.CacheLRU",
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRControlSnapshots",
+      "WcetProof.LRControlWords",
+      "WcetProof.LRFetchAlignment",
+      "WcetProof.LRFetchLRU",
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRFetchSnapshots",
+      "WcetProof.LRPipelineTiming",
+      "WcetProof.PipelineControlTasks",
+      "WcetProof.PipelineControlTiming",
+      "WcetProof.PipelineSchedule"
+    ],
+    "WcetProof.LRControlTimingTests": [
+      "WcetProof.CacheLRU",
+      "WcetProof.LRControlBoundaryTests",
+      "WcetProof.LRControlSnapshots",
+      "WcetProof.LRControlTiming",
+      "WcetProof.LRControlWords",
+      "WcetProof.LRFetchAlignment",
+      "WcetProof.LRFetchLRU",
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRFetchSnapshots",
+      "WcetProof.LRPipelineTiming",
+      "WcetProof.LRPipelineTimingTests",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.PipelineControlTasks",
+      "WcetProof.PipelineControlTiming",
+      "WcetProof.PipelineSchedule"
+    ],
+    "WcetProof.LRControlWords": [
+      "WcetProof.LRControlSnapshots",
+      "WcetProof.LRFetchAlignment",
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRFetchSnapshots",
+      "WcetProof.LRPipelineTiming",
+      "WcetProof.PipelineEmission",
+      "WcetProof.PipelinePrefix",
+      "WcetProof.PipelineSchedule",
+      "WcetProof.PipelineSnapshotAdmission"
+    ],
+    "WcetProof.LRControlWordsTests": [
+      "WcetProof.LRControlSnapshots",
+      "WcetProof.LRControlWords",
+      "WcetProof.LRFetchAlignment",
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRFetchSnapshots",
+      "WcetProof.LRPipelineTiming",
+      "WcetProof.PipelineEmission",
+      "WcetProof.PipelineSchedule"
+    ],
+    "WcetProof.LRDepartureIdentity": [
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LRDepartureIdentityTests": [
+      "WcetProof.LRDepartureIdentity",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LREvidence": [
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRCompletion",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LREvidenceTests": [
+      "WcetProof.LRArithmetic",
+      "WcetProof.LREvidence"
+    ],
+    "WcetProof.LRFetchAlignment": [
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRClock",
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRSemantics"
+    ],
+    "WcetProof.LRFetchAlignmentTests": [
+      "WcetProof.LRFetchAlignment",
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRSemantics"
+    ],
+    "WcetProof.LRFetchClassification": [
+      "WcetProof.LRFetchAlignment",
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRPipelineTiming",
+      "WcetProof.PipelineSchedule"
+    ],
+    "WcetProof.LRFetchClassificationTests": [
+      "WcetProof.CacheLRU",
+      "WcetProof.LRFetchAlignment",
+      "WcetProof.LRFetchClassification",
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRPipelineTiming",
+      "WcetProof.LRPipelineTimingTests",
+      "WcetProof.LRSemantics",
+      "WcetProof.PipelineSchedule"
+    ],
+    "WcetProof.LRFetchLRU": [
+      "WcetProof.CacheLRU",
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRClock",
+      "WcetProof.LRFetchAlignment",
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LRFetchLRUTests": [
+      "WcetProof.CacheLRU",
+      "WcetProof.CacheLRUTests",
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRClock",
+      "WcetProof.LRFetchAlignment",
+      "WcetProof.LRFetchLRU",
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRFetchSemanticsTests",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LRFetchSemantics": [
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRClock",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LRFetchSemanticsTests": [
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRClock",
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LRFetchSnapshots": [
+      "WcetProof.LRFetchAlignment",
+      "WcetProof.LRFetchSemantics"
+    ],
+    "WcetProof.LRFetchSnapshotsTests": [
+      "WcetProof.LRFetchAlignment",
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRFetchSnapshots"
+    ],
+    "WcetProof.LRHistory": [
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LRHistoryEmbedding": [
+      "WcetProof.LRAbstraction",
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRHistory",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LRHistoryEmbeddingTests": [
+      "WcetProof.LRAbstraction",
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRHistory",
+      "WcetProof.LRHistoryEmbedding",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.LRStateDomain"
+    ],
+    "WcetProof.LRHistoryNormalization": [
+      "WcetProof.LRCompletion",
+      "WcetProof.LRNormalization",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LRHistoryTests": [
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRHistory",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LRNormalization": [
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRCompletion",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LRNormalizationTests": [
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRCompletion",
+      "WcetProof.LRHistoryNormalization",
+      "WcetProof.LRNormalization",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LRObservedCoverage": [
+      "WcetProof.LRFetchAlignment",
+      "WcetProof.LRFetchClassification",
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRFetchSnapshots",
+      "WcetProof.LRPipelineTiming",
+      "WcetProof.PipelineEmission",
+      "WcetProof.PipelinePrefix",
+      "WcetProof.PipelineSchedule"
+    ],
+    "WcetProof.LRObservedCoverageTests": [
+      "WcetProof.CacheLRU",
+      "WcetProof.LRFetchAlignment",
+      "WcetProof.LRFetchClassification",
+      "WcetProof.LRFetchClassificationTests",
+      "WcetProof.LRObservedCoverage",
+      "WcetProof.LRPipelineTimingTests",
+      "WcetProof.PipelineEmission",
+      "WcetProof.PipelineSchedule"
+    ],
+    "WcetProof.LRPendingEvents": [
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRCompletion",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LRPendingEventsTests": [
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRCompletion",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LRPendingOwnership": [
+      "WcetProof.LRCompletion",
+      "WcetProof.LRHistory",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LRPendingOwnershipTests": [
+      "WcetProof.LRCompletion",
+      "WcetProof.LRHistory",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRPendingEventsTests",
+      "WcetProof.LRPendingOwnership",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LRPendingStreams": [
+      "WcetProof.LRCompletion",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRPendingOwnership",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LRPendingStreamsTests": [
+      "WcetProof.LRCompletion",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRPendingOwnership",
+      "WcetProof.LRPendingStreams",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LRPendingWork": [
+      "WcetProof.LRCompletion",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRPendingOwnership",
+      "WcetProof.LRPendingStreams"
+    ],
+    "WcetProof.LRPendingWorkTests": [
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRPendingOwnership",
+      "WcetProof.LRPendingStreams",
+      "WcetProof.LRPendingWork",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LRPipelineObserved": [
+      "WcetProof.CacheLRU",
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRFetchAlignment",
+      "WcetProof.LRFetchClassification",
+      "WcetProof.LRFetchLRU",
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRFetchSnapshots",
+      "WcetProof.LRObservedCoverage",
+      "WcetProof.LRPipelineTiming",
+      "WcetProof.PipelineEmission",
+      "WcetProof.PipelineEmissionPrefix",
+      "WcetProof.PipelinePrefix",
+      "WcetProof.PipelineSchedule",
+      "WcetProof.PipelineSnapshotAdmission"
+    ],
+    "WcetProof.LRPipelineObservedTests": [
+      "WcetProof.CacheLRU",
+      "WcetProof.LRFetchAlignment",
+      "WcetProof.LRFetchClassification",
+      "WcetProof.LRFetchLRU",
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRFetchSnapshots",
+      "WcetProof.LRPipelineObserved",
+      "WcetProof.LRPipelineTiming",
+      "WcetProof.LRSemantics",
+      "WcetProof.PipelineEmission",
+      "WcetProof.PipelineSchedule"
+    ],
+    "WcetProof.LRPipelineTiming": [
+      "WcetProof.CacheLRU",
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRFetchAlignment",
+      "WcetProof.LRFetchLRU",
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRFetchSnapshots",
+      "WcetProof.PipelinePrefix",
+      "WcetProof.PipelineSchedule"
+    ],
+    "WcetProof.LRPipelineTimingTests": [
+      "WcetProof.CacheLRU",
+      "WcetProof.LRFetchAlignment",
+      "WcetProof.LRFetchLRU",
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRFetchSnapshots",
+      "WcetProof.LRPipelineTiming",
+      "WcetProof.LRSemantics",
+      "WcetProof.PipelinePrefix",
+      "WcetProof.PipelineSchedule"
+    ],
+    "WcetProof.LRPrefixControl": [
+      "WcetProof.LRControlSnapshots",
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRFetchSnapshots",
+      "WcetProof.LRPrefixProduct",
+      "WcetProof.LRSemantics",
+      "WcetProof.PipelineControlTasks",
+      "WcetProof.PipelineObserved",
+      "WcetProof.PipelineSelectedPrefix"
+    ],
+    "WcetProof.LRPrefixControlTests": [
+      "WcetProof.LRControlSnapshots",
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRFetchSnapshots",
+      "WcetProof.LRPrefixControl",
+      "WcetProof.LRPrefixProduct",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.PipelineControlTasks",
+      "WcetProof.PipelineObserved",
+      "WcetProof.PipelineSelectedPrefix"
+    ],
+    "WcetProof.LRPrefixProduct": [
+      "WcetProof.LRFetchAlignment",
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRFetchSnapshots",
+      "WcetProof.PipelineObserved"
+    ],
+    "WcetProof.LRPrefixProductTests": [
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRFetchSnapshots",
+      "WcetProof.LRPrefixProduct",
+      "WcetProof.PipelineObserved"
+    ],
+    "WcetProof.LRRegression": [
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRCache",
+      "WcetProof.LRClock",
+      "WcetProof.LRRepresentation",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LRRepresentation": [],
+    "WcetProof.LRRoundHistory": [
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRCompletion",
+      "WcetProof.LRDepartureIdentity",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRPendingOwnership",
+      "WcetProof.LRPendingStreams",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.LRStreamRecurrence"
+    ],
+    "WcetProof.LRRoundHistoryTests": [
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRCompletion",
+      "WcetProof.LRDepartureIdentity",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRPendingOwnership",
+      "WcetProof.LRPendingStreams",
+      "WcetProof.LRRoundHistory",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.LRStreamRecurrence"
+    ],
+    "WcetProof.LRRoundNormalization": [
+      "WcetProof.LRHistoryNormalization",
+      "WcetProof.LRNormalization",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRPendingOwnership",
+      "WcetProof.LRPendingStreams",
+      "WcetProof.LRRoundHistory",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.LRStreamRecurrence"
+    ],
+    "WcetProof.LRRoundNormalizationTests": [
+      "WcetProof.LRHistoryNormalization",
+      "WcetProof.LRNormalization",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRPendingOwnership",
+      "WcetProof.LRPendingStreams",
+      "WcetProof.LRRoundHistory",
+      "WcetProof.LRRoundNormalization",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.LRStreamRecurrence"
+    ],
+    "WcetProof.LRScheduledEmbedding": [
+      "WcetProof.LRAbstraction",
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRHistory",
+      "WcetProof.LRHistoryEmbedding",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.LRStateDomain"
+    ],
+    "WcetProof.LRScheduledEmbeddingTests": [
+      "WcetProof.LRAbstraction",
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRHistory",
+      "WcetProof.LRHistoryEmbedding",
+      "WcetProof.LRHistoryEmbeddingTests",
+      "WcetProof.LRScheduledEmbedding",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.LRStateDomain"
+    ],
+    "WcetProof.LRSemantics": [
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LRSemanticsTests": [
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LRService": [
+      "WcetProof.LRArithmetic"
+    ],
+    "WcetProof.LRServiceInterface": [
+      "WcetProof.LRAbstraction",
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRCompletion",
+      "WcetProof.LRDepartureIdentity",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRPendingOwnership",
+      "WcetProof.LRPendingStreams",
+      "WcetProof.LRRoundHistory",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.LRStateDomain",
+      "WcetProof.LRStreamRecurrence",
+      "WcetProof.SemanticInterfaces",
+      "WcetProof.ServiceInterfaces"
+    ],
+    "WcetProof.LRServiceInterfaceTests": [
+      "WcetProof.LRAbstraction",
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRRoundHistory",
+      "WcetProof.LRRoundHistoryTests",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.LRServiceInterface",
+      "WcetProof.LRStateDomain",
+      "WcetProof.SemanticInterfaces",
+      "WcetProof.ServiceInterfaces"
+    ],
+    "WcetProof.LRStateDomain": [
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRRepresentation"
+    ],
+    "WcetProof.LRStateDomainTests": [
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRStateDomain"
+    ],
+    "WcetProof.LRStreamRecurrence": [
+      "WcetProof.LRAbstraction",
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRCompletion",
+      "WcetProof.LRDepartureIdentity",
+      "WcetProof.LRHistory",
+      "WcetProof.LRHistoryEmbedding",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRPendingOwnership",
+      "WcetProof.LRPendingStreams",
+      "WcetProof.LRPendingWork",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.LRStreamRecurrenceTests": [
+      "WcetProof.LRAbstraction",
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRCompletion",
+      "WcetProof.LRDepartureIdentity",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRPendingOwnership",
+      "WcetProof.LRPendingStreams",
+      "WcetProof.LRPendingStreamsTests",
+      "WcetProof.LRPendingWork",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.LRStateDomain",
+      "WcetProof.LRStreamRecurrence"
+    ],
+    "WcetProof.MachineBlocking": [
+      "WcetProof.LRDepartureIdentity",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRPendingOwnership",
+      "WcetProof.LRPendingStreams",
+      "WcetProof.LRRoundHistory",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.LRStreamRecurrence",
+      "WcetProof.MachineRoundCore"
+    ],
+    "WcetProof.MachineBlockingPreservation": [
+      "WcetProof.LRDepartureIdentity",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRPendingStreams",
+      "WcetProof.LRRoundHistory",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineBlockingSoundness",
+      "WcetProof.MachineRoundCache",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundFacts",
+      "WcetProof.MachineRoundPreservation"
+    ],
+    "WcetProof.MachineBlockingPreservationTests": [
+      "WcetProof.CacheLRU",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRRoundHistory",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineBlockingPreservation",
+      "WcetProof.MachineBlockingSoundness",
+      "WcetProof.MachineBlockingSoundnessTests",
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineRequestTrace",
+      "WcetProof.MachineRetirement",
+      "WcetProof.MachineRoundCache",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundPreservation",
+      "WcetProof.RegisterIdentity",
+      "WcetProof.Word32"
+    ],
+    "WcetProof.MachineBlockingSoundness": [
+      "WcetProof.LRAbstraction",
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRCompletion",
+      "WcetProof.LRDepartureIdentity",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRPendingOwnership",
+      "WcetProof.LRPendingStreams",
+      "WcetProof.LRRoundHistory",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.LRStateDomain",
+      "WcetProof.LRStreamRecurrence",
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineRequestTrace",
+      "WcetProof.MachineRoundCore"
+    ],
+    "WcetProof.MachineBlockingSoundnessTests": [
+      "WcetProof.LRAbstraction",
+      "WcetProof.LRCompletion",
+      "WcetProof.LRDepartureIdentity",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRPendingOwnership",
+      "WcetProof.LRPendingStreams",
+      "WcetProof.LRRoundHistory",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.LRStateDomain",
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineBlockingSoundness",
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineRequestTrace",
+      "WcetProof.MachineRetirement",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineBlockingTests": [
+      "WcetProof.CacheLRU",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRRoundHistory",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineRetirement",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.RegisterIdentity",
+      "WcetProof.Word32"
+    ],
+    "WcetProof.MachineClockNormalization": [
+      "WcetProof.LRArithmetic",
+      "WcetProof.LRHistoryNormalization",
+      "WcetProof.LRNormalization",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRRoundHistory",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineOwnership",
+      "WcetProof.MachineProgram",
+      "WcetProof.MachineRoundCore"
+    ],
+    "WcetProof.MachineClockNormalizationTests": [
+      "WcetProof.LRNormalization",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.MachineClockNormalization",
+      "WcetProof.MachineProgram",
+      "WcetProof.MachineRoundCore"
+    ],
+    "WcetProof.MachineGuards": [
+      "WcetProof.MachineInstructions",
+      "WcetProof.RegisterIdentity",
+      "WcetProof.Word32"
+    ],
+    "WcetProof.MachineGuardsTests": [
+      "WcetProof.MachineGuards",
+      "WcetProof.MachineInstructions",
+      "WcetProof.RegisterIdentity",
+      "WcetProof.Word32"
+    ],
+    "WcetProof.MachineHistoryNormalization": [
+      "WcetProof.LRHistoryNormalization",
+      "WcetProof.LRNormalization",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRRoundHistory",
+      "WcetProof.LRRoundNormalization",
+      "WcetProof.LRSemantics",
+      "WcetProof.MachineBlockingSoundness",
+      "WcetProof.MachineClockNormalization",
+      "WcetProof.MachineRoundCore"
+    ],
+    "WcetProof.MachineHistoryNormalizationTests": [
+      "WcetProof.LRHistoryNormalization",
+      "WcetProof.LRNormalization",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRRoundHistory",
+      "WcetProof.LRRoundNormalization",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.MachineBlockingSoundness",
+      "WcetProof.MachineClockNormalization",
+      "WcetProof.MachineHistoryNormalization",
+      "WcetProof.MachineRequestTrace",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundCoreTests"
+    ],
+    "WcetProof.MachineInstructions": [
+      "WcetProof.RegisterIdentity",
+      "WcetProof.Word32",
+      "WcetProof.WordBits",
+      "WcetProof.WordShifts"
+    ],
+    "WcetProof.MachineInstructionsTests": [
+      "WcetProof.MachineInstructions",
+      "WcetProof.RegisterIdentity",
+      "WcetProof.Word32",
+      "WcetProof.WordShifts"
+    ],
+    "WcetProof.MachineNumericInvariant": [
+      "WcetProof.LRSemantics",
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineBlockingPreservation",
+      "WcetProof.MachineBlockingSoundness",
+      "WcetProof.MachineClockNormalization",
+      "WcetProof.MachineOperandInvariant",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundOwnershipTransitions",
+      "WcetProof.MachineRoundPrefix",
+      "WcetProof.MachineRoundReservations",
+      "WcetProof.MachineStructuralInvariant"
+    ],
+    "WcetProof.MachineOperandInvariant": [
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineBlockingPreservation",
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineOperandProvenance",
+      "WcetProof.MachineRetirement",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundFacts",
+      "WcetProof.MachineRoundOrdering",
+      "WcetProof.MachineRoundReservations",
+      "WcetProof.RegisterIdentity",
+      "WcetProof.Word32"
+    ],
+    "WcetProof.MachineOperandInvariantTests": [
+      "WcetProof.LRSemantics",
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineOperandInvariant",
+      "WcetProof.MachineOperandProvenanceTests",
+      "WcetProof.MachineRetirement",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundReservations",
+      "WcetProof.RegisterIdentity",
+      "WcetProof.Word32"
+    ],
+    "WcetProof.MachineOperandProvenance": [
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineRetirement",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundFacts",
+      "WcetProof.RegisterIdentity",
+      "WcetProof.Word32"
+    ],
+    "WcetProof.MachineOperandProvenanceTests": [
+      "WcetProof.LRSemantics",
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineOperandProvenance",
+      "WcetProof.MachineRetirement",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.RegisterIdentity",
+      "WcetProof.Word32"
+    ],
+    "WcetProof.MachineOwnership": [
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineOwnershipTests": [
+      "WcetProof.MachineOwnership",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineProgram": [
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineRetirement",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineProgramInterface": [
+      "WcetProof.LRDepartureIdentity",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRRoundHistory",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineBlockingPreservation",
+      "WcetProof.MachineBlockingSoundness",
+      "WcetProof.MachineProgram",
+      "WcetProof.MachineProgramProgress",
+      "WcetProof.MachineProgramPublicTermination",
+      "WcetProof.MachineProgramTermination",
+      "WcetProof.MachineRankedRuns",
+      "WcetProof.MachineRequestTrace",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundPreservation",
+      "WcetProof.RegisterIdentity",
+      "WcetProof.SemanticInterfaces"
+    ],
+    "WcetProof.MachineProgramInterfaceTests": [
+      "WcetProof.LRDepartureIdentity",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineProgram",
+      "WcetProof.MachineProgramInterface",
+      "WcetProof.MachineProgramPublicTermination",
+      "WcetProof.MachineProgramPublicTerminationTests",
+      "WcetProof.MachineProgramTests",
+      "WcetProof.MachineRankedRuns",
+      "WcetProof.MachineRequestTrace",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.SemanticInterfaces"
+    ],
+    "WcetProof.MachineProgramOccurrences": [
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineBlockingPreservation",
+      "WcetProof.MachineBlockingSoundness",
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineProgram",
+      "WcetProof.MachineProgramProgress",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundFacts",
+      "WcetProof.MachineRoundOrdering",
+      "WcetProof.MachineRoundOwnership",
+      "WcetProof.MachineRoundPrefix",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineProgramOccurrencesTests": [
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineProgram",
+      "WcetProof.MachineProgramOccurrences",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundCoreTests",
+      "WcetProof.MachineRoundOrdering",
+      "WcetProof.MachineRoundOwnership",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineProgramProgress": [
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineProgram",
+      "WcetProof.MachineRetirement",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundFacts",
+      "WcetProof.MachineRoundPreservation",
+      "WcetProof.MachineRoundProgress",
+      "WcetProof.MachineRoundTotality",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineProgramProgressTests": [
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineProgram",
+      "WcetProof.MachineProgramProgress",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundCoreTests",
+      "WcetProof.MachineRoundProgress",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineProgramPublicTermination": [
+      "WcetProof.LRDepartureIdentity",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineBlockingPreservation",
+      "WcetProof.MachineBlockingSoundness",
+      "WcetProof.MachineProgram",
+      "WcetProof.MachineProgramProgress",
+      "WcetProof.MachineProgramTermination",
+      "WcetProof.MachineRankedRuns",
+      "WcetProof.MachineRequestTrace",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundPreservation"
+    ],
+    "WcetProof.MachineProgramPublicTerminationTests": [
+      "WcetProof.LRDepartureIdentity",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineBlockingPreservation",
+      "WcetProof.MachineProgram",
+      "WcetProof.MachineProgramProgress",
+      "WcetProof.MachineProgramPublicTermination",
+      "WcetProof.MachineProgramTermination",
+      "WcetProof.MachineProgramTerminationTests",
+      "WcetProof.MachineProgramTests",
+      "WcetProof.MachineRankedRuns",
+      "WcetProof.MachineRequestTrace",
+      "WcetProof.MachineRoundCore"
+    ],
+    "WcetProof.MachineProgramRetirement": [
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineOperandInvariant",
+      "WcetProof.MachineProgram",
+      "WcetProof.MachineProgramOccurrences",
+      "WcetProof.MachineRetirement",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundFacts",
+      "WcetProof.MachineRoundOrdering",
+      "WcetProof.MachineRoundOwnership",
+      "WcetProof.MachineRoundPrefix",
+      "WcetProof.RegisterIdentity",
+      "WcetProof.Word32"
+    ],
+    "WcetProof.MachineProgramRetirementTests": [
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineOperandInvariant",
+      "WcetProof.MachineProgram",
+      "WcetProof.MachineProgramOccurrences",
+      "WcetProof.MachineProgramOccurrencesTests",
+      "WcetProof.MachineProgramRetirement",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundCoreTests",
+      "WcetProof.MachineRoundOrdering",
+      "WcetProof.MachineRoundOwnership",
+      "WcetProof.MachineRoundPrefix",
+      "WcetProof.RegisterIdentity",
+      "WcetProof.Word32"
+    ],
+    "WcetProof.MachineProgramSequential": [
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineBlockingPreservation",
+      "WcetProof.MachineBlockingSoundness",
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineNumericInvariant",
+      "WcetProof.MachineOperandInvariant",
+      "WcetProof.MachineOperandProvenance",
+      "WcetProof.MachineProgram",
+      "WcetProof.MachineProgramOccurrences",
+      "WcetProof.MachineProgramRetirement",
+      "WcetProof.MachineRetirement",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundFacts",
+      "WcetProof.MachineRoundOrdering",
+      "WcetProof.MachineRoundOwnership",
+      "WcetProof.MachineRoundOwnershipTransitions",
+      "WcetProof.MachineRoundPrefix",
+      "WcetProof.MachineStructuralInvariant",
+      "WcetProof.RegisterIdentity",
+      "WcetProof.Word32"
+    ],
+    "WcetProof.MachineProgramSequentialTests": [
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRSemantics",
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineBlockingSoundness",
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineOperandInvariant",
+      "WcetProof.MachineProgram",
+      "WcetProof.MachineProgramOccurrences",
+      "WcetProof.MachineProgramSequential",
+      "WcetProof.MachineProgramTests",
+      "WcetProof.MachineRetirement",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundOrdering",
+      "WcetProof.MachineRoundOwnership",
+      "WcetProof.MachineRoundPrefix",
+      "WcetProof.RegisterIdentity",
+      "WcetProof.Word32"
+    ],
+    "WcetProof.MachineProgramTermination": [
+      "WcetProof.LRDepartureIdentity",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineBlockingPreservation",
+      "WcetProof.MachineBlockingSoundness",
+      "WcetProof.MachineProgram",
+      "WcetProof.MachineProgramProgress",
+      "WcetProof.MachineRankedRuns",
+      "WcetProof.MachineRequestTrace",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundPreservation"
+    ],
+    "WcetProof.MachineProgramTerminationTests": [
+      "WcetProof.LRDepartureIdentity",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineBlockingSoundness",
+      "WcetProof.MachineProgram",
+      "WcetProof.MachineProgramProgress",
+      "WcetProof.MachineProgramTermination",
+      "WcetProof.MachineProgramTests",
+      "WcetProof.MachineRankedRuns",
+      "WcetProof.MachineRequestTrace",
+      "WcetProof.MachineRoundCore"
+    ],
+    "WcetProof.MachineProgramTests": [
+      "WcetProof.LRSemantics",
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineProgram",
+      "WcetProof.MachineRetirement",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.RegisterIdentity",
+      "WcetProof.Word32"
+    ],
+    "WcetProof.MachineRankedRuns": [],
+    "WcetProof.MachineRankedRunsTests": [
+      "WcetProof.MachineRankedRuns"
+    ],
+    "WcetProof.MachineRequestTrace": [
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRPendingOwnership",
+      "WcetProof.LRPendingStreams",
+      "WcetProof.LRPendingWork",
+      "WcetProof.LRRoundHistory",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService"
+    ],
+    "WcetProof.MachineRequestTraceTests": [
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRPendingOwnership",
+      "WcetProof.LRPendingStreams",
+      "WcetProof.LRRoundHistory",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.MachineRequestTrace"
+    ],
+    "WcetProof.MachineRetirement": [
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineOwnership",
+      "WcetProof.RegisterIdentity",
+      "WcetProof.Word32",
+      "WcetProof.WordBits"
+    ],
+    "WcetProof.MachineRetirementTests": [
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineOwnership",
+      "WcetProof.MachineRetirement",
+      "WcetProof.RegisterIdentity",
+      "WcetProof.Word32"
+    ],
+    "WcetProof.MachineRoundCache": [
+      "WcetProof.CacheLRU",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundFacts",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineRoundCacheTests": [
+      "WcetProof.CacheLRU",
+      "WcetProof.MachineRoundCache",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundCoreTests",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineRoundCore": [
+      "WcetProof.CacheLRU",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineOwnership",
+      "WcetProof.MachineRetirement",
+      "WcetProof.RegisterIdentity",
+      "WcetProof.Word32"
+    ],
+    "WcetProof.MachineRoundCoreTests": [
+      "WcetProof.CacheLRU",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineRetirement",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.RegisterIdentity",
+      "WcetProof.Word32"
+    ],
+    "WcetProof.MachineRoundExactCache": [
+      "WcetProof.CacheLRU",
+      "WcetProof.CacheRepresentation",
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineBlockingPreservation",
+      "WcetProof.MachineBlockingSoundness",
+      "WcetProof.MachineRoundCache",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundFacts",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineRoundExactCacheTests": [
+      "WcetProof.CacheLRU",
+      "WcetProof.CacheRepresentation",
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineBlockingPreservation",
+      "WcetProof.MachineBlockingSoundness",
+      "WcetProof.MachineBlockingSoundnessTests",
+      "WcetProof.MachineRoundCache",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundExactCache",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineRoundFacts": [
+      "WcetProof.MachineRoundCore"
+    ],
+    "WcetProof.MachineRoundFetch": [
+      "WcetProof.CacheLRU",
+      "WcetProof.LRDepartureIdentity",
+      "WcetProof.LRFetchLRU",
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRRoundHistory",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineBlockingSoundness",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineRoundFetchTests": [
+      "WcetProof.CacheLRU",
+      "WcetProof.LRFetchLRU",
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.LRRoundHistory",
+      "WcetProof.LRSemantics",
+      "WcetProof.LRService",
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineBlockingSoundness",
+      "WcetProof.MachineBlockingSoundnessTests",
+      "WcetProof.MachineBlockingTests",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundFetch",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineRoundOrdering": [
+      "WcetProof.CacheLRU",
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundFacts",
+      "WcetProof.MachineRoundPreservation",
+      "WcetProof.MachineRoundProgress",
+      "WcetProof.MachineRoundStructure",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineRoundOrderingTests": [
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundCoreTests",
+      "WcetProof.MachineRoundOrdering",
+      "WcetProof.MachineRoundProgressTests",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineRoundOwnership": [
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineOwnership",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundFacts",
+      "WcetProof.MachineRoundOrdering",
+      "WcetProof.MachineRoundPrefix",
+      "WcetProof.MachineRoundPreservation",
+      "WcetProof.MachineRoundStructure",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineRoundOwnershipTests": [
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundCoreTests",
+      "WcetProof.MachineRoundOrdering",
+      "WcetProof.MachineRoundOrderingTests",
+      "WcetProof.MachineRoundOwnership",
+      "WcetProof.MachineRoundPrefix",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineRoundOwnershipTransitions": [
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineBlockingPreservation",
+      "WcetProof.MachineBlockingSoundness",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundOrdering",
+      "WcetProof.MachineRoundOwnership",
+      "WcetProof.MachineRoundPrefix"
+    ],
+    "WcetProof.MachineRoundOwnershipTransitionsTests": [
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineBlockingPreservation",
+      "WcetProof.MachineBlockingTests",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundOrdering",
+      "WcetProof.MachineRoundOwnership",
+      "WcetProof.MachineRoundOwnershipTransitions"
+    ],
+    "WcetProof.MachineRoundPrefix": [
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundFacts",
+      "WcetProof.MachineRoundOrdering",
+      "WcetProof.MachineRoundStructure",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineRoundPrefixTests": [
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundCoreTests",
+      "WcetProof.MachineRoundOrdering",
+      "WcetProof.MachineRoundOrderingTests",
+      "WcetProof.MachineRoundPrefix",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineRoundPreservation": [
+      "WcetProof.MachineRoundCache",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundFacts",
+      "WcetProof.MachineRoundStructure",
+      "WcetProof.MachineRoundValues",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineRoundProgress": [
+      "WcetProof.CacheLRU",
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundFacts",
+      "WcetProof.MachineRoundStructure",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineRoundProgressTests": [
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundCoreTests",
+      "WcetProof.MachineRoundProgress",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineRoundReservations": [
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineBlockingPreservation",
+      "WcetProof.MachineBlockingSoundness",
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineOperandProvenance",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundFacts",
+      "WcetProof.MachineRoundOrdering",
+      "WcetProof.MachineRoundPrefix",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineRoundReservationsTests": [
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineRetirement",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundCoreTests",
+      "WcetProof.MachineRoundOrdering",
+      "WcetProof.MachineRoundOwnership",
+      "WcetProof.MachineRoundReservations",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineRoundStructure": [
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineOwnership",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundFacts",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineRoundStructureTests": [
+      "WcetProof.MachineBlockingTests",
+      "WcetProof.MachineOwnership",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundStructure",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineRoundTotality": [
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundFacts",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineRoundTotalityTests": [
+      "WcetProof.LRSemantics",
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineRetirement",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundTotality",
+      "WcetProof.RegisterIdentity",
+      "WcetProof.Word32"
+    ],
+    "WcetProof.MachineRoundValues": [
+      "WcetProof.CacheLRU",
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineRetirement",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundFacts",
+      "WcetProof.RegisterIdentity",
+      "WcetProof.Word32",
+      "WcetProof.WordBits",
+      "WcetProof.WordShifts"
+    ],
+    "WcetProof.MachineRoundValuesTests": [
+      "WcetProof.LRSemantics",
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineRetirement",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundValues",
+      "WcetProof.RegisterIdentity",
+      "WcetProof.Word32"
+    ],
+    "WcetProof.MachineSnapshotProvenance": [
+      "WcetProof.CacheLRU",
+      "WcetProof.LRFetchSnapshots",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineInstructions",
+      "WcetProof.MachineOwnership",
+      "WcetProof.MachineRankedRuns",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundFacts",
+      "WcetProof.MachineRoundOrdering",
+      "WcetProof.MachineRoundPrefix",
+      "WcetProof.MachineRoundStructure",
+      "WcetProof.MachineRoundTotality",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineSnapshotProvenanceTests": [
+      "WcetProof.CacheLRU",
+      "WcetProof.LRPendingEvents",
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineRankedRuns",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundCoreTests",
+      "WcetProof.MachineRoundOrdering",
+      "WcetProof.MachineSnapshotProvenance",
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.MachineStructuralInvariant": [
+      "WcetProof.LRSemantics",
+      "WcetProof.MachineBlocking",
+      "WcetProof.MachineBlockingPreservation",
+      "WcetProof.MachineBlockingSoundness",
+      "WcetProof.MachineClockNormalization",
+      "WcetProof.MachineRoundCore",
+      "WcetProof.MachineRoundExactCache",
+      "WcetProof.MachineRoundOrdering",
+      "WcetProof.MachineRoundOwnership",
+      "WcetProof.MachineRoundOwnershipTransitions",
+      "WcetProof.MachineRoundPrefix",
+      "WcetProof.MachineRoundPreservation"
+    ],
+    "WcetProof.MathCompBridge": [],
+    "WcetProof.MathCompBridgeTests": [
+      "WcetProof.MathCompBridge"
+    ],
+    "WcetProof.NetworkFlowIntegral": [
+      "WcetPolyhedra.inner_product",
+      "WcetPolyhedra.simplex",
+      "WcetPolyhedra.vector_order",
+      "WcetProof.NetworkIntegral",
+      "WcetProof.NetworkOptimal",
+      "WcetProof.NetworkTU"
+    ],
+    "WcetProof.NetworkIntegral": [
+      "WcetProof.NetworkTU"
+    ],
+    "WcetProof.NetworkOptimal": [
+      "WcetPolyhedra.extra_matrix",
+      "WcetPolyhedra.inner_product",
+      "WcetPolyhedra.row_submx",
+      "WcetPolyhedra.simplex",
+      "WcetProof.NetworkIntegral",
+      "WcetProof.NetworkTU"
+    ],
+    "WcetProof.NetworkTU": [],
+    "WcetProof.NetworkTests": [
+      "WcetProof.NetworkIntegral",
+      "WcetProof.NetworkTU"
+    ],
+    "WcetProof.NumericalBridge": [],
+    "WcetProof.NumericalBridgeTests": [
+      "WcetProof.NumericalBridge"
+    ],
+    "WcetProof.PipelineControlTasks": [],
+    "WcetProof.PipelineControlTasksTests": [
+      "WcetProof.PipelineControlTasks"
+    ],
+    "WcetProof.PipelineControlTiming": [
+      "WcetProof.PipelineControlTasks",
+      "WcetProof.PipelinePrefix",
+      "WcetProof.PipelineSchedule"
+    ],
+    "WcetProof.PipelineControlTimingTests": [
+      "WcetProof.PipelineControlTasks",
+      "WcetProof.PipelineControlTiming",
+      "WcetProof.PipelineSchedule"
+    ],
+    "WcetProof.PipelineEmission": [
+      "WcetProof.LRFetchAlignment",
+      "WcetProof.LRFetchSnapshots",
+      "WcetProof.LRPipelineTiming",
+      "WcetProof.PipelineEventOrder",
+      "WcetProof.PipelinePrefix",
+      "WcetProof.PipelineSchedule"
+    ],
+    "WcetProof.PipelineEmissionPrefix": [
+      "WcetProof.LRPipelineTiming",
+      "WcetProof.PipelineEmission",
+      "WcetProof.PipelinePrefix",
+      "WcetProof.PipelineSchedule"
+    ],
+    "WcetProof.PipelineEmissionPrefixTests": [
+      "WcetProof.LRPipelineTiming",
+      "WcetProof.PipelineEmission",
+      "WcetProof.PipelineEmissionPrefix",
+      "WcetProof.PipelinePrefix",
+      "WcetProof.PipelinePrefixTests",
+      "WcetProof.PipelineSchedule"
+    ],
+    "WcetProof.PipelineEmissionTests": [
+      "WcetProof.LRFetchSnapshots",
+      "WcetProof.LRPipelineTiming",
+      "WcetProof.PipelineEmission",
+      "WcetProof.PipelineEventOrder",
+      "WcetProof.PipelinePrefix",
+      "WcetProof.PipelineSchedule"
+    ],
+    "WcetProof.PipelineEventOrder": [
+      "WcetProof.PipelinePrefix",
+      "WcetProof.PipelineSchedule"
+    ],
+    "WcetProof.PipelineEventOrderTests": [
+      "WcetProof.PipelineEventOrder",
+      "WcetProof.PipelinePrefix",
+      "WcetProof.PipelineSchedule",
+      "WcetProof.PipelineScheduleTests"
+    ],
+    "WcetProof.PipelineObserved": [
+      "WcetProof.PipelineSchedule"
+    ],
+    "WcetProof.PipelineObservedTests": [
+      "WcetProof.PipelineObserved",
+      "WcetProof.PipelineSchedule"
+    ],
+    "WcetProof.PipelinePrefix": [
+      "WcetProof.PipelineSchedule"
+    ],
+    "WcetProof.PipelinePrefixTests": [
+      "WcetProof.PipelinePrefix",
+      "WcetProof.PipelineSchedule"
+    ],
+    "WcetProof.PipelineSchedule": [],
+    "WcetProof.PipelineScheduleTests": [
+      "WcetProof.PipelineSchedule"
+    ],
+    "WcetProof.PipelineSelectedPrefix": [
+      "WcetProof.PipelineControlTasks",
+      "WcetProof.PipelineObserved"
+    ],
+    "WcetProof.PipelineSelectedPrefixTests": [
+      "WcetProof.PipelineControlTasks",
+      "WcetProof.PipelineObserved",
+      "WcetProof.PipelineSelectedPrefix"
+    ],
+    "WcetProof.PipelineSnapshotAdmission": [
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRFetchSnapshots",
+      "WcetProof.LRPipelineTiming",
+      "WcetProof.PipelineEmission",
+      "WcetProof.PipelinePrefix",
+      "WcetProof.PipelineSchedule"
+    ],
+    "WcetProof.PipelineSnapshotAdmissionTests": [
+      "WcetProof.LRFetchSemantics",
+      "WcetProof.LRFetchSnapshots",
+      "WcetProof.LRPipelineTiming",
+      "WcetProof.PipelineEmission",
+      "WcetProof.PipelinePrefix",
+      "WcetProof.PipelineSchedule",
+      "WcetProof.PipelineScheduleTests",
+      "WcetProof.PipelineSnapshotAdmission"
+    ],
+    "WcetProof.RegisterIdentity": [],
+    "WcetProof.RegisterIdentityTests": [
+      "WcetProof.RegisterIdentity"
+    ],
+    "WcetProof.SemanticInterfaces": [
+      "WcetProof.Invariant"
+    ],
+    "WcetProof.SemanticInterfacesTests": [
+      "WcetProof.Invariant",
+      "WcetProof.SemanticInterfaces"
+    ],
+    "WcetProof.ServiceInterfaces": [],
+    "WcetProof.ServiceInterfacesTests": [
+      "WcetProof.ServiceInterfaces"
+    ],
+    "WcetProof.Wire": [
+      "WcetProof.Count",
+      "WcetProof.CountArray",
+      "WcetProof.CountFlow",
+      "WcetProof.CountFlowArray",
+      "WcetProof.Flow",
+      "WcetProof.FlowArray",
+      "WcetProof.LRArithmetic"
+    ],
+    "WcetProof.Word32": [],
+    "WcetProof.Word32Tests": [
+      "WcetProof.Word32"
+    ],
+    "WcetProof.WordBits": [
+      "WcetProof.Word32"
+    ],
+    "WcetProof.WordBitsTests": [
+      "WcetProof.Word32",
+      "WcetProof.WordBits"
+    ],
+    "WcetProof.WordMemory": [
+      "WcetProof.Word32"
+    ],
+    "WcetProof.WordMemoryTests": [
+      "WcetProof.Word32",
+      "WcetProof.WordMemory"
+    ],
+    "WcetProof.WordShifts": [
+      "WcetProof.Word32",
+      "WcetProof.WordBits"
+    ],
+    "WcetProof.WordShiftsTests": [
+      "WcetProof.Word32",
+      "WcetProof.WordBits",
+      "WcetProof.WordShifts"
+    ]
+  }
+}

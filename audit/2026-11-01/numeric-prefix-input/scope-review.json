@@ -1,0 +1,41 @@
+{
+  "reviewer": "termination_review",
+  "scope": "Read-only scope and integration review of numeric-prefix documentation, reuse declarations, dependency-layer audit and standalone input-transport extraction wiring",
+  "source_sha256": {
+    "formal/README.md": "e090e230e881ae796e3a86d81ac889506a5ca6766695e1d701f0a10d4168e458",
+    "docs/ANALYZER_SOUNDNESS.md": "2eb8e382f2076cfe144b85036c75ae8b51c039ce87e3e5d9538769e49b35666a",
+    "formal/LR_MACHINE_EVENTS.md": "8d194b1d921fa98ea44b78f7cc2e8e1dea6b51a5402a3922e6a04d433f7c7cd2",
+    "formal/reuse.json": "a9836baf67ca00ce889c6abb076181a5cbf2a41b0ee8fce35f277d0bb0d6a97a",
+    "formal/build.py": "1d7541d09258a18cd853a57a7e4558cc522d9712efeeabb35684dcf94f35d577",
+    "formal/proof_layers.py": "55bf955a3952cca0163a789633c65d4aea8044680ccb51dda1879d3ab5458901",
+    "formal/proof_layers.json": "07b8c1f1cfc8cfe9803eab39bf0345a69c72eff0a3ac67550cf1f1e111391ce5",
+    "formal/test_proof_layers.py": "4d38c72b95cf841eee4984e6d1a7980186f82f9128eb706a25bd23b2e562983b",
+    "formal/test_numeric_input.py": "23e89168842ba0b0e65a64f164b3c2bbc0d6bfa9567855375fb0b834a6d4445b",
+    "formal/extraction/ExtractNumericInput.v": "f4ce0114176bc81a6a6f8af22b18b2132768217a679fe481b36d1836325f9fba",
+    "formal/runtime/numeric_input_tests.ml": "454a5a76b3713ae9aa9b041d07a6105050704f21f738a73f233fe21b0b1c7e14"
+  },
+  "read_only": true,
+  "material_findings": [],
+  "conclusions": [
+    "Current implemented-boundaries and analyzer soundness text explicitly retain independently scheduled timing, concrete invariant/count/charge instantiation, format-3 evidence decoding/binding and full verified WCET acceptance as open.",
+    "Maximal numeric sequential-result wording corresponds to initialized admitted public paths under explicit prefix service; it does not constrain arbitrary annotations to be reachable. The source-prefix witness is explicitly proof-only.",
+    "Public-prefix projection and LR coverage remain tied to the actual derived event word, including open requests and nonempty incoming history; independently evolving calculated timing is not claimed.",
+    "Entry-aware scheduler counterexample is described as an empty-start interface mismatch, not a demonstrated timing anomaly.",
+    "NumericInputWire transport version 1 is kept distinct from component format 2 and certificate format 3; decoder outcomes expose no Accepted WCET result.",
+    "Repeated read_size scans, cache admission complexity, dense source lookup and unproved resource budgets are excluded from a new linear-consumer claim.",
+    "Build executes standalone extraction smoke only after compilation/kernel checking and assumption/import audits, before writing validation.json; failures abort validation publication. Existing extracted component entry points remain unchanged.",
+    "Build binds standalone recipe sources by hashes; standalone script leaves supplied proof build and reference component kernel unchanged.",
+    "Reuse manifest separates direct imported mathematics from methodological references and independently authored adapters; it does not import another processor proof as an assumption.",
+    "Dependency-layer audit checks compiled transitive references, and the upper-bound layer remains independent of TU/integral-optimum proofs.",
+    "Reviewed subsequent README numeric-prefix/input audit link; it distinguishes the current proof/decoder snapshot from the retained earlier modular-interface snapshot without changing semantic claims."
+  ],
+  "evidence_interfaces": [
+    "MachineProgramComposition.machine_program_interface_maximal_sequential",
+    "MachineProgramComposition.machine_program_public_entry_embedding",
+    "MachineResidualSeed.machine_residual_first_retirement",
+    "NumericInputWire.numeric_success_code_literals",
+    "NumericInputWire.numeric_success_independent_literals"
+  ],
+  "disclosure": "Reviewer authored NumericInputWire and its standalone smoke recipe; those proof/artifact files were separately reviewed by round_totality in /tmp/wcetac-numeric-input-scope-review.json. This receipt independently reviews parent-authored boundary documentation/build integration, not external literature or a full theorem re-audit.",
+  "remaining_validation": "Full frozen snapshot build and queued regression/helper/fresh CLI integration are running separately; this receipt does not assert their completion."
+}

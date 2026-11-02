@@ -1,0 +1,22 @@
+{
+  "scope": "Independent typed numeric input transport; not assembly parsing, format-3 certificate validation or accepted WCET",
+  "files": {
+    "formal/theories/NumericInputWire.v": "849ee2fb66c74db32b034801c8ec2e545d715799cf1c17e8064c891a87d6e979",
+    "formal/tests/NumericInputWireTests.v": "575050e255e7c163bceaae43b5831a7643547fd4f09910f23c62a08e01d6e77d",
+    "formal/extraction/ExtractNumericInput.v": "f4ce0114176bc81a6a6f8af22b18b2132768217a679fe481b36d1836325f9fba",
+    "formal/runtime/numeric_input_tests.ml": "454a5a76b3713ae9aa9b041d07a6105050704f21f738a73f233fe21b0b1c7e14",
+    "formal/test_numeric_input.py": "23e89168842ba0b0e65a64f164b3c2bbc0d6bfa9567855375fb0b834a6d4445b"
+  },
+  "theory_statements": 23,
+  "regression_witnesses": 24,
+  "compiled": true,
+  "independently_kernel_checked": true,
+  "kernel_log": "/tmp/wcetac-numeric-input-kernel.log",
+  "extraction_report": "/tmp/wcetac-numeric-input-extraction.json",
+  "review_receipt": "/tmp/wcetac-numeric-input-scope-review.json",
+  "limits": [
+    "No resource budgets or linear decoder runtime claimed",
+    "Pending full snapshot audit",
+    "Existing extraction/runtime assumptions remain"
+  ]
+}
