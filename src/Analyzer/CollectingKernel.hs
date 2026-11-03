@@ -6,6 +6,7 @@
 module Analyzer.CollectingKernel
   ( CollectingKernelResult(..)
   , checkCollectingCertificate
+  , checkAssemblyCertificate
   , generateCollectingCertificate
   ) where
 
@@ -28,7 +29,17 @@ data CollectingKernelResult
 -- an acceptance decision. Rational output is parsed without floating point.
 checkCollectingCertificate :: FilePath -> FilePath -> FilePath -> FilePath
                           -> IO CollectingKernelResult
-checkCollectingCertificate executable program model certificate =
+checkCollectingCertificate = checkProfileCertificate "collecting-numeric-local-v1"
+
+-- The assembly profile uses the extracted lexer/parser/loader; the process
+-- adapter never translates assembly into an authoritative typed input.
+checkAssemblyCertificate :: FilePath -> FilePath -> FilePath -> FilePath
+                         -> IO CollectingKernelResult
+checkAssemblyCertificate = checkProfileCertificate "collecting-assembly-local-v1"
+
+checkProfileCertificate :: String -> FilePath -> FilePath -> FilePath -> FilePath
+                        -> IO CollectingKernelResult
+checkProfileCertificate expectedProfile executable program model certificate =
   catch invoke unavailable
   where
     invoke = do
@@ -41,7 +52,8 @@ checkCollectingCertificate executable program model certificate =
           bound = field "ACCEPTED_BOUND=" >>= exactBound
           details = unlines (filter (not . null) [output, errors])
       case (status, field "PROFILE=", field "CHECK_RESULT=", bound) of
-        (ExitSuccess, Just "collecting-numeric-local-v1", Just "Accepted", Just value) ->
+        (ExitSuccess, Just actualProfile, Just "Accepted", Just value)
+          | actualProfile == expectedProfile ->
           return (CollectingKernelAccepted value rows)
         (_, _, Just "InvalidEvidence", _) ->
           return (CollectingKernelInvalid details)

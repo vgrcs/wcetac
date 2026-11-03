@@ -1,0 +1,4 @@
+Warning: /tmp/wcetac-formal-assembly-build/polyhedra was previously bound to
+         WcetProof.polyhedra; it is remapped to WcetPolyhedra
+Warning: /tmp/wcetac-formal-assembly-build/menhirlib was previously bound to
+         WcetProof.menhirlib; it is remapped to MenhirLib

@@ -2,7 +2,7 @@
   "schema": 1,
   "project_license": "BSD-3-Clause; dependencies retain their own licenses",
   "lock": "dependencies.lock contains exact transitive versions, package metadata and source archive checksums",
-  "import_inventory": "The external build imported-references.json records every compiled reference, library/revision/license and adapter modules; imported theorem entries include Rocq-printed types and hypotheses. assumptions.log and logical-assumptions.json record theorem dependencies, enforced by assumptions.json.",
+  "import_inventory": "The external build imported-references.json records every compiled reference, library/revision/license and adapter modules; imported theorem entries include Rocq-printed types and hypotheses. assumptions.log and logical-assumptions.json record theorem dependencies, enforced by assumptions.json. Menhir functor members are inventoried separately with the checked parser adapter types; their module-signature parameters are not global axioms.",
   "items": [
     {
       "project": "Rocq and Stdlib",
@@ -90,6 +90,31 @@
       ],
       "port": "vendor/coq-polyhedra/PORT.md",
       "provenance": "vendor/coq-polyhedra/provenance.json"
+    },
+    {
+      "project": "Menhir",
+      "revision": "20260209; commit 0c6d021629bafa2fa32302d01d9594d2a026ec75",
+      "source_sha256": "69f0414b047d1d5b3507eb8277cd328a60d430bdff51de912b47adb2c25de4f3",
+      "reuse": "Direct imports of eleven unchanged verified-parser library modules under MenhirLib; generated grammar-specific parser with an explicit checked module-packaging adapter",
+      "license": "Library LGPL-3.0-or-later; unchanged LICENSE and source headers retained under vendor/coq-menhirlib. Generator GPL-2.0-only is a build dependency. Project grammar, lexer and adapters retain BSD-3-Clause.",
+      "url": "https://gitlab.inria.fr/fpottier/menhir/-/tree/20260209/coq-menhirlib",
+      "used": [
+        "Main.Make.parse_correct: every successful parse has a grammar tree with its returned semantic value and consumed token prefix",
+        "Generated safety validator proof; executable interpreter with explicit timeout",
+        "Grammar parse trees and token-buffer decomposition for complete-input parsing"
+      ],
+      "hypotheses": "The generated automaton passes the library safety validator. The project uses --coq-no-complete; parser completeness is neither required nor claimed. Complete input consumption is a separate proved property. A separate Rocq lexer relates tokens to bytes; the project grammar and STOP sentinel prove complete input consumption. Project layout, instruction admission and program/model binding are checked separately. Timeout returns Unknown. The generator is untrusted because its generated parser and theorems are independently kernel-checked. Twenty-two module-signature parameters are instantiated interfaces; generated theorem assumption reports are closed. The independent parser consumer retains the extraction and runtime assumptions.",
+      "adapters": [
+        "AssemblyParser.safe / document_correct",
+        "AssemblyLex byte-token interpretation",
+        "AssemblyParse complete-input sentinel and grammar-tree correspondence",
+        "AssemblyLayout typed instruction and layout interpretation",
+        "AssemblyModel independent image-base and entry binding",
+        "CollectingAssemblyConsumer arbitrary-byte acceptance theorem reusing the collecting numeric checker"
+      ],
+      "port": "vendor/coq-menhirlib/README.md",
+      "provenance": "vendor/coq-menhirlib/provenance.json",
+      "compatibility": "The generator remains pinned to20260209. Rocq9.1.1 requires expanding the generated Main.Make module alias to an explicit Include for standalone checker compatibility. Exact regeneration and both generated hashes are audited; no parser table, semantic action or theorem statement changes. The generated parser omits unused completeness tables, while all eleven unchanged generic library modules still undergo full recursive kernel checking."
     },
     {
       "project": "NCCoq-Prosa",

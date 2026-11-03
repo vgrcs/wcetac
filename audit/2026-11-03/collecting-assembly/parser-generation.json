@@ -1,0 +1,18 @@
+{
+  "generator": "menhir, version 20260209",
+  "generator_flags": [
+    "--coq",
+    "--coq-no-complete"
+  ],
+  "proof_scope": "Parser soundness; the project separately proves complete input consumption. Parser completeness is not used.",
+  "grammar_sha256": "23f3cb9e1fed960b9c7213420ec00f2341e2f90eb1b46c8ad905578528ffe147",
+  "raw_generated_sha256": "8565f7fb9ecdb3de272329989f665f634a5949419a0db5fa339f3667d8139948",
+  "checked_generated_sha256": "e37dc5818fbd6cf33f6734738e545c28239e034479e4a22959ea382c7f565cc7",
+  "adapter": {
+    "reason": "Rocq9.1.1 standalone checker rejects the generated Main.Make module alias; an explicit Include passes full recursive checking.",
+    "replace": "Module MenhirLibParser := MenhirLib.Main.Make Aut.",
+    "with": "Module MenhirLibParser.\nInclude MenhirLib.Main.Make Aut.\nEnd MenhirLibParser.",
+    "changes": "Module packaging only; no automaton, semantic action, or theorem statement changes."
+  },
+  "committed_source_equal": true
+}

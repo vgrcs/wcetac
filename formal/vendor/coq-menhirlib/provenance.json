@@ -1,0 +1,165 @@
+{
+  "upstream": "https://gitlab.inria.fr/fpottier/menhir",
+  "revision": "0c6d021629bafa2fa32302d01d9594d2a026ec75",
+  "release": "20260209",
+  "license": "LGPL-3.0-or-later",
+  "logical_namespace": "MenhirLib",
+  "source_archive": {
+    "url": "https://gitlab.inria.fr/fpottier/menhir/-/archive/20260209/archive.tar.gz",
+    "sha256": "69f0414b047d1d5b3507eb8277cd328a60d430bdff51de912b47adb2c25de4f3",
+    "sha512": "aafad186f328ae8dd4cc69af0f30c1a0b208cf5148a7a94c150099be03838503c5ec12918de26cd7f794b5a72f114bc1bae8d81058bd0ea10372a3b06818687e",
+    "bytes": 1612814,
+    "retrieval": "Existing opam download cache; archive checksum checked against the already locked Menhir 20260209 source."
+  },
+  "modifications": [],
+  "generator": {
+    "package": "menhir",
+    "version": "20260209",
+    "lock": "../../dependencies.lock"
+  },
+  "compatibility": {
+    "rocq-core": "9.1.1",
+    "rocq-stdlib": "9.0.0",
+    "ocaml": "4.14.2",
+    "mathcomp": "2.6.0",
+    "method": "Compile unchanged sources with rocq makefile; independent rocq check of generated grammar and imported library."
+  },
+  "files": {
+    "Alphabet.v": {
+      "upstream_path": "coq-menhirlib/src/Alphabet.v",
+      "upstream_sha256": "407536dd86312af3c6eecde819c615262164f97a1591adff52ab897fbdfe8f3b",
+      "adapted_sha256": "407536dd86312af3c6eecde819c615262164f97a1591adff52ab897fbdfe8f3b"
+    },
+    "Automaton.v": {
+      "upstream_path": "coq-menhirlib/src/Automaton.v",
+      "upstream_sha256": "c0cf962ae8e0f90721dfe1710c1ef945150484212b2ff2779ba2fcef43025ad8",
+      "adapted_sha256": "c0cf962ae8e0f90721dfe1710c1ef945150484212b2ff2779ba2fcef43025ad8"
+    },
+    "Grammar.v": {
+      "upstream_path": "coq-menhirlib/src/Grammar.v",
+      "upstream_sha256": "95dcae0c2362121518ae7d3d60ecd8d9e4beb224c7d8e08344acd41dd072c6a1",
+      "adapted_sha256": "95dcae0c2362121518ae7d3d60ecd8d9e4beb224c7d8e08344acd41dd072c6a1"
+    },
+    "Interpreter.v": {
+      "upstream_path": "coq-menhirlib/src/Interpreter.v",
+      "upstream_sha256": "4891ad9d65843fefa4d9d424e0d065e241760f705464efc233796d445b16294f",
+      "adapted_sha256": "4891ad9d65843fefa4d9d424e0d065e241760f705464efc233796d445b16294f"
+    },
+    "Interpreter_complete.v": {
+      "upstream_path": "coq-menhirlib/src/Interpreter_complete.v",
+      "upstream_sha256": "5f8fc100c0058b87787f96ca529decf9f52b3c36d4ffd3dc39d4dff06e1ead85",
+      "adapted_sha256": "5f8fc100c0058b87787f96ca529decf9f52b3c36d4ffd3dc39d4dff06e1ead85"
+    },
+    "Interpreter_correct.v": {
+      "upstream_path": "coq-menhirlib/src/Interpreter_correct.v",
+      "upstream_sha256": "d18e9ae38aff5d248975995bc215ab902cbc7ff7bbe08a0fd58111badd453ce3",
+      "adapted_sha256": "d18e9ae38aff5d248975995bc215ab902cbc7ff7bbe08a0fd58111badd453ce3"
+    },
+    "LICENSE": {
+      "upstream_path": "coq-menhirlib/LICENSE",
+      "upstream_sha256": "218c42550a9b4ff6e48bf38218908755fe156b2e5c586531c2eb8893248a102d",
+      "adapted_sha256": "218c42550a9b4ff6e48bf38218908755fe156b2e5c586531c2eb8893248a102d"
+    },
+    "Main.v": {
+      "upstream_path": "coq-menhirlib/src/Main.v",
+      "upstream_sha256": "60a12aa75f505b4beac075eb4c5e4cdbf113ed872b446149263adf21c96a3a8d",
+      "adapted_sha256": "60a12aa75f505b4beac075eb4c5e4cdbf113ed872b446149263adf21c96a3a8d"
+    },
+    "Validator_classes.v": {
+      "upstream_path": "coq-menhirlib/src/Validator_classes.v",
+      "upstream_sha256": "eeeac3525034b6f848b57c67f925f22351561a86e990d68b13fd4a187d42c084",
+      "adapted_sha256": "eeeac3525034b6f848b57c67f925f22351561a86e990d68b13fd4a187d42c084"
+    },
+    "Validator_complete.v": {
+      "upstream_path": "coq-menhirlib/src/Validator_complete.v",
+      "upstream_sha256": "c7e1f4f25be2a4371d06dd1d01ea2adb21d889c1c18739ebf74afca8408b4f64",
+      "adapted_sha256": "c7e1f4f25be2a4371d06dd1d01ea2adb21d889c1c18739ebf74afca8408b4f64"
+    },
+    "Validator_safe.v": {
+      "upstream_path": "coq-menhirlib/src/Validator_safe.v",
+      "upstream_sha256": "8ccb355851f85c51e52b74eb5d48454fcf6979949d8403a846f22c89ba81d9cf",
+      "adapted_sha256": "8ccb355851f85c51e52b74eb5d48454fcf6979949d8403a846f22c89ba81d9cf"
+    },
+    "Version.v": {
+      "upstream_path": "coq-menhirlib/src/Version.v",
+      "upstream_sha256": "3746feeefa899fe0d43e4db0ec53f2d7ddd72076d9fab29cdcc9ecb0250072e6",
+      "adapted_sha256": "3746feeefa899fe0d43e4db0ec53f2d7ddd72076d9fab29cdcc9ecb0250072e6"
+    }
+  },
+  "module_signature_parameters": {
+    "Alphabet.v": [
+      "ComparableM.t"
+    ],
+    "Automaton.v": [
+      "AutInit.noninitstate",
+      "AutInit.initstate",
+      "AutInit.last_symb_of_non_init_state",
+      "T.start_nt",
+      "T.action_table",
+      "T.goto_table",
+      "T.past_symb_of_non_init_state",
+      "T.past_state_of_non_init_state",
+      "T.items_of_state",
+      "T.nullable_nterm",
+      "T.first_nterm"
+    ],
+    "Grammar.v": [
+      "Alphs.terminal",
+      "Alphs.nonterminal",
+      "T.symbol_semantic_type",
+      "T.production",
+      "T.prod_lhs",
+      "T.prod_rhs_rev",
+      "T.prod_action",
+      "T.token",
+      "T.token_term",
+      "T.token_sem"
+    ]
+  },
+  "assumption_policy": "Only the enumerated module-signature parameters are permitted. They are interfaces, not global assumptions. Project instantiated parser theorems must report Closed under the global context.",
+  "functor_proof_scopes": {
+    "Alphabet.v": [
+      "OrderedTypeAlt_from_ComparableM"
+    ],
+    "Interpreter.v": [
+      "Make"
+    ],
+    "Interpreter_complete.v": [
+      "Make"
+    ],
+    "Interpreter_correct.v": [
+      "Make"
+    ],
+    "Main.v": [
+      "Make"
+    ],
+    "Validator_complete.v": [
+      "Make"
+    ],
+    "Validator_safe.v": [
+      "Make"
+    ]
+  },
+  "generated_source_adapter": {
+    "reason": "Rocq9.1.1 standalone checker rejects the generated Main.Make module alias; an explicit Include passes full recursive checking.",
+    "replace": "Module MenhirLibParser := MenhirLib.Main.Make Aut.",
+    "with": "Module MenhirLibParser.\nInclude MenhirLib.Main.Make Aut.\nEnd MenhirLibParser.",
+    "changes": "Module packaging only; no automaton, semantic action, or theorem statement changes."
+  },
+  "project_parser_generation": {
+    "grammar": "grammar/AssemblyParser.vy",
+    "flags": [
+      "--coq",
+      "--coq-no-complete"
+    ],
+    "retained_proofs": [
+      "safe",
+      "document_correct"
+    ],
+    "omitted_proofs": [
+      "complete",
+      "document_complete"
+    ],
+    "reason": "Only parser soundness is needed. Complete byte consumption is proved independently in AssemblyParse. Omitting unused completeness tables avoids expensive instantiated completeness checking; unchanged generic library completeness proofs remain checked."
+  }
+}

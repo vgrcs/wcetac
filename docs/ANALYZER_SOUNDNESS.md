@@ -12,6 +12,12 @@ array refinement and `--profile collecting-numeric --verify` are implemented.
 The opt-in profile uses independent typed program/local-model files and a
 separate extracted consumer; v21's status and default route remain unchanged.
 See [usage](COLLECTING_NUMERIC_USAGE.md) for the supported file interface.
+The same numeric machine is now reachable through `--profile collecting-assembly`:
+verified lexing, Menhir parsing, complete consumption and loading connect a
+restricted assembly file to that theorem. Its separate profile checks image
+base and named entry explicitly; a nonempty image must start at the entry.
+See [assembly usage and proof boundary](COLLECTING_ASSEMBLY_USAGE.md). This
+frontend does not extend the accepted control-flow, memory or LR semantics.
 
 Model v21 follows the thesis's coordinated must-cache and pipeline calculation.
 The v20 repair removed the experimental v19 may-residency field and automatic hit/miss

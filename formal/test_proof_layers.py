@@ -33,6 +33,17 @@ class ProofLayersTests(unittest.TestCase):
         self.assertEqual(module_dependencies(glob, "WcetProof.Invariant"),
                          {"WcetProof.Adapter", "WcetProof.Helper"})
 
+    def test_parser_vendor_edges_cannot_hide_unaudited_dependencies(self):
+        dependencies = module_dependencies("R1:2 MenhirLib.Main Make parse_correct thm",
+                                           "WcetProof.AssemblyParser")
+        self.assertEqual(dependencies, {"MenhirLib.Main"})
+        policy = {"version": 1, "boundaries": [{"name": "generic", "roots": ["Invariant"],
+                                                 "forbidden_prefixes": ["MenhirLib."]}]}
+        graph = {"WcetProof.Invariant": {"WcetProof.AssemblyParser"},
+                 "WcetProof.AssemblyParser": dependencies, "MenhirLib.Main": set()}
+        with self.assertRaisesRegex(ValueError, "prohibited dependency"):
+            check_boundaries(graph, policy)
+
 
 if __name__ == "__main__":
     unittest.main()

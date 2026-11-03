@@ -1,0 +1,108 @@
+{
+  "passed": true,
+  "checks": 20,
+  "records": [
+    {
+      "name": "empty-generation",
+      "result": "Accepted",
+      "exit": 0
+    },
+    {
+      "name": "empty-verify-only",
+      "result": "Accepted",
+      "exit": 0
+    },
+    {
+      "name": "move-generation",
+      "result": "Accepted",
+      "exit": 0
+    },
+    {
+      "name": "move-verify-only",
+      "result": "Accepted",
+      "exit": 0
+    },
+    {
+      "name": "dependent-generation",
+      "result": "Accepted",
+      "exit": 0
+    },
+    {
+      "name": "dependent-verify-only",
+      "result": "Accepted",
+      "exit": 0
+    },
+    {
+      "name": "overlap-generation",
+      "result": "Accepted",
+      "exit": 0
+    },
+    {
+      "name": "overlap-verify-only",
+      "result": "Accepted",
+      "exit": 0
+    },
+    {
+      "name": "alias-pc-generation",
+      "result": "Accepted",
+      "exit": 0
+    },
+    {
+      "name": "alias-pc-verify-only",
+      "result": "Accepted",
+      "exit": 0
+    },
+    {
+      "name": "different-program",
+      "result": "InvalidEvidence",
+      "exit": 1
+    },
+    {
+      "name": "different-model",
+      "result": "InvalidEvidence",
+      "exit": 1
+    },
+    {
+      "name": "zero-denominator",
+      "result": "InvalidEvidence",
+      "exit": 1
+    },
+    {
+      "name": "understated-cost",
+      "result": "InvalidEvidence",
+      "exit": 1
+    },
+    {
+      "name": "wrong-version",
+      "result": "Unknown",
+      "exit": 1
+    },
+    {
+      "name": "huge-count-metadata",
+      "result": "Unknown",
+      "exit": 1
+    },
+    {
+      "name": "producer-budget",
+      "result": "Unknown",
+      "exit": 1
+    },
+    {
+      "name": "missing-certificate",
+      "result": "Unknown",
+      "exit": 1
+    },
+    {
+      "name": "reference-generate",
+      "result": "reference",
+      "exit": 0
+    },
+    {
+      "name": "reference-verify",
+      "result": "reference",
+      "exit": 0
+    }
+  ],
+  "runtime_directory": "/tmp/wcetac-assembly-numeric-regression",
+  "executable": "/tmp/wcetac-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/x/wcetac/build/wcetac/wcetac"
+}

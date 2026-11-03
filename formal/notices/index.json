@@ -258,5 +258,12 @@
     "package": "MathComp 2.6.0",
     "notice": "mathcomp-2.6.0--INITIAL_AUTHORS.md.txt",
     "sha256": "5b681d548a59caebf80d1d25b900d7e82e069e633de177e937e7755ba6a93e2f"
+  },
+  {
+    "package": "coq-menhirlib.20260209 (vendored, not installed into the opam switch)",
+    "notice": "coq-menhirlib.20260209--LICENSE.txt",
+    "sha256": "218c42550a9b4ff6e48bf38218908755fe156b2e5c586531c2eb8893248a102d",
+    "provenance": "../vendor/coq-menhirlib/provenance.json",
+    "license": "LGPL-3.0-or-later"
   }
 ]

@@ -1,5 +1,12 @@
 WCETAC is a research prototype of a Worst-Case Execution Time analyzer/checker.
 
+The isolated Rocq consumer has explicit collecting-numeric and
+collecting-assembly profiles for the proved straight-line numeric model.
+The assembly profile includes verified lexing, parsing and loading. See
+docs/COLLECTING_ASSEMBLY_USAGE.md and formal/COLLECTING_PROFILE.md for their
+scope, independent model inputs and exact acceptance theorem. The reference
+analyzer described below remains the default.
+
 The recovery iteration builds with GHC 9.8.4, Cabal 3.10 and GLPK 5.0.
 Install the GLPK and zlib development headers/libraries, then run:
 

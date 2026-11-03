@@ -13,7 +13,7 @@ def module_dependencies(glob_text, own_module):
         if len(fields) != 5 or not fields[0].startswith("R"):
             continue
         dependency = fields[1]
-        if dependency != own_module and dependency.startswith(("WcetProof.", "WcetPolyhedra.")):
+        if dependency != own_module and dependency.startswith(("WcetProof.", "WcetPolyhedra.", "MenhirLib.")):
             dependencies.add(dependency)
     return dependencies
 
@@ -27,7 +27,7 @@ def check_boundaries(graph, policy):
     results = []
     for boundary in policy["boundaries"]:
         roots = ["WcetProof." + name for name in boundary["roots"]]
-        forbidden = tuple(name if name.startswith("WcetPolyhedra.") else "WcetProof." + name
+        forbidden = tuple(name if name.startswith(("WcetPolyhedra.", "MenhirLib.")) else "WcetProof." + name
                           for name in boundary["forbidden_prefixes"])
         visited = set()
         queue = deque((root, [root]) for root in roots)

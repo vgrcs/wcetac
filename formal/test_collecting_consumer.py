@@ -116,7 +116,8 @@ def main():
         parser.error("runtime artifacts must stay outside formal sources")
     workspace.mkdir(parents=True, exist_ok=True)
     sources = [ROOT / "extraction/ExtractCollectingConsumer.v",
-               ROOT / "runtime/collecting_driver.ml", ROOT / "runtime/collecting_producer.ml"]
+               ROOT / "runtime/collecting_driver.ml", ROOT / "runtime/collecting_producer.ml",
+               ROOT / "runtime/collecting_producer_core.ml"]
     for source in sources:
         shutil.copy2(source, workspace / source.name)
     load = ["-Q", str(build), "WcetProof", "-Q", str(build / "polyhedra"), "WcetPolyhedra"]
@@ -132,7 +133,10 @@ def main():
     checker = workspace / "wcetac-collecting-checker"
     producer = workspace / "wcetac-collecting-producer"
     subprocess.run([*common, "collecting_driver.ml", "-o", str(checker)], cwd=workspace, check=True)
-    subprocess.run([*common, "collecting_producer.ml", "-o", str(producer)], cwd=workspace, check=True)
+    subprocess.run([*common[:-2], "-open", "Collecting_consumer", "-c", "collecting_producer_core.ml"],
+                   cwd=workspace, check=True)
+    subprocess.run([*common[:-2], "collecting_consumer.cmx", "collecting_producer_core.cmx",
+                    "collecting_producer.ml", "-o", str(producer)], cwd=workspace, check=True)
     records = []
 
     def check(name, p, m, c, expected):

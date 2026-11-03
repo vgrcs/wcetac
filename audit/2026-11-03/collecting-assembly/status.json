@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-03",
+  "baseline_commit": "7063c44",
+  "milestone": "Verified assembly frontend for the completed collecting numeric consumer",
+  "main_theorem": "CollectingAssemblyConsumer.collecting_assembly_bytes_accepted_sound",
+  "scope": "Restricted straight-line numeric assembly; independently supplied image base, named entry, register intervals, cache capacity and bounded local delay; completed-round machine semantics.",
+  "kernel_checked_modules": 304,
+  "audited_direct_statements": 4821,
+  "kernel_checked_functor_statements": 65,
+  "new_statements": 214,
+  "new_closed_statements": 211,
+  "new_existing_primitive_dependent_statements": 3,
+  "new_logical_assumptions": [],
+  "proof_reuse": "282 byte-identical baseline proof sources and artifacts reused; all304 modules independently kernel checked; baseline assumption reports hash-bound and every new statement freshly audited.",
+  "parser": "Pinned Menhir20260209, soundness generation without unused completeness tables, verified lexical and full-input consumption adapters, verified numeric layout. No unchecked parser callback.",
+  "source_identity": "Canonical typed tokens computed inside the kernel; literal independent assembly model tokens; format3 profile2.",
+  "checks": {
+    "assembly_executable": 82,
+    "assembly_cli": 19,
+    "numeric_executable": 43,
+    "typed_collecting_reference": 31,
+    "numeric_input": 26,
+    "numerical_components": 30,
+    "reference_cli": 11,
+    "numeric_mock_cli": 34,
+    "numeric_runtime_cli": 20,
+    "haskell_regression": "passed"
+  },
+  "unchanged_component_binary_sha256": "56d04d518820bdfd6919c653c0c866e370d19bd2ecbd2705b4ade014dda3d756",
+  "trust_boundary": "Existing Rocq primitive array/Uint63 specifications, extraction, OCaml/Zarith/runtime and process/file I/O; no producer or optimizer correctness premise.",
+  "remaining": [
+    "Broader assembly forms, flags/control, loops, calls and data memory need separate semantic and accounting adapters.",
+    "LR service and independently scheduled timing arguments remain separate.",
+    "Public theorem quantifies completed rounds; a separate public pending/wait transition system is not added.",
+    "Compact count evidence and linear source/decoder wall-clock cost are not claimed."
+  ],
+  "default_profile": "Unchanged v21 reference route; collecting-assembly explicitly selected."
+}

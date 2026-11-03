@@ -1,0 +1,10 @@
+GENERATED untrusted assembly collecting evidence: bound=10/1 annotations=29 edges=28
+PROFILE=collecting-assembly-local-v1
+ANNOTATION_VISITS=29
+COVERAGE_VISITS=28
+COUNT_VISITS=1624
+PROJECTION_VISITS=58
+FLOW_VISITS=28
+CHECK_RESULT=Accepted
+ACCEPTED_BOUND=10/1
+CERTIFICATE VALIDATION: OK (verified collecting-assembly-local-v1; bound 10/1)

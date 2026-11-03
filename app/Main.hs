@@ -81,8 +81,8 @@ data WCETAC = WCETAC { file :: FilePath,
 wcetav = WCETAC {
          graph = "dependency.graphml" &= typFile &= help "export graph to <file>",
          file = def &= args &= typFile,
-         profile = "reference" &= typ "PROFILE" &= help "reference (assembly) or collecting-numeric (verified typed numeric profile)",
-         modelfile = "" &= name "model-file" &= typFile &= help "independent model input for --profile collecting-numeric",
+         profile = "reference" &= typ "PROFILE" &= help "reference, collecting-numeric (typed), or collecting-assembly (verified numeric assembly)",
+         modelfile = "" &= name "model-file" &= typFile &= help "independent model input for a verified collecting profile",
          datadir = "../share/wcetac-1.0.0/" &= name "d" &= typDir &= help "benchmarks location <datadir>/",
          tdm = def  &= help "use the optional two-slot TDM comparator",
          lr = True &= help "use the LR-rate server abstraction",
@@ -101,6 +101,8 @@ wcetav = WCETAC {
          summary "WCETAC v1.0.0, Vitor Rodrigues" &=
          details ["--profile collecting-numeric requires a full typed program path and --model-file; generation always validates its format-3 certificate",
                   "The collecting profile invokes wcetac-collecting-checker (WCETAC_COLLECTING_KERNEL) and wcetac-collecting-producer (WCETAC_COLLECTING_PRODUCER)",
+                  "--profile collecting-assembly requires a full source path and profile-2 --model-file; parsing and loading occur inside the verified consumer",
+                  "The assembly profile invokes wcetac-assembly-checker (WCETAC_ASSEMBLY_KERNEL) and wcetac-assembly-producer (WCETAC_ASSEMBLY_PRODUCER)",
                   "To analyze the WCET of an assembler <file> (without extension) use [FILE]",
                   "To generate and check the WCET estimate use --check or -c",
                   "To independently check an existing certificate use --verify certificate.bin; use the same service contract and --noreduce mode as generation",
@@ -122,11 +124,19 @@ main = do
        when (flowbudget line <= 0) (error "--flow-budget must be a positive integer")
        case profile line of
          "collecting-numeric" -> runCollectingProfile rawArguments line
+         "collecting-assembly" -> runCollectingProfile rawArguments line
          "reference" -> runReferenceProfile line
          other -> profileFailure ("unknown profile: " ++ other)
 
 runCollectingProfile rawArguments line = do
-       let optionName = takeWhile (/= '=')
+       let assemblyProfile = profile line == "collecting-assembly"
+           marker = if assemblyProfile then "collecting-assembly-local-v1" else "collecting-numeric-local-v1"
+           consumerName = if assemblyProfile then "wcetac-assembly-checker" else "wcetac-collecting-checker"
+           consumerEnv = if assemblyProfile then "WCETAC_ASSEMBLY_KERNEL" else "WCETAC_COLLECTING_KERNEL"
+           producerName = if assemblyProfile then "wcetac-assembly-producer" else "wcetac-collecting-producer"
+           producerEnv = if assemblyProfile then "WCETAC_ASSEMBLY_PRODUCER" else "WCETAC_COLLECTING_PRODUCER"
+           checkEvidence = if assemblyProfile then checkAssemblyCertificate else checkCollectingCertificate
+           optionName = takeWhile (/= '=')
            incompatible = ["--tdm", "-t", "--lr", "--lr-latency", "--lrlatency",
                            "--lr-rate", "--lrrate", "--one-pass", "--onepass", "-o",
                            "--formal-components", "--formalcomponents", "--noreduce", "-n"]
@@ -138,15 +148,15 @@ runCollectingProfile rawArguments line = do
          ("these options belong to the reference profile: " ++ unwords supplied)
        when (tdm line || onepass line || formalcomponents line || noreduce line ||
              not (lr line) || lrlatency line /= "1" || lrrate line /= "1/2") $
-         profileFailure "reference-profile timing or analysis flags cannot select collecting-numeric semantics"
+         profileFailure ("reference-profile timing or analysis flags cannot select " ++ profile line ++ " semantics")
        when (null (file line)) $ profileFailure
-         "collecting-numeric requires the full typed program file path"
+         (profile line ++ if assemblyProfile then " requires the full assembly source path" else " requires the full typed program file path")
        when (null (modelfile line)) $ profileFailure
-         "collecting-numeric requires an independent --model-file"
-       consumer <- fromMaybe "wcetac-collecting-checker" <$> lookupEnv "WCETAC_COLLECTING_KERNEL"
+         (profile line ++ " requires an independent --model-file")
+       consumer <- fromMaybe consumerName <$> lookupEnv consumerEnv
        let evidence = if null (verifyfile line) then certificate line else verifyfile line
        when (null (verifyfile line)) $ do
-         producer <- fromMaybe "wcetac-collecting-producer" <$> lookupEnv "WCETAC_COLLECTING_PRODUCER"
+         producer <- fromMaybe producerName <$> lookupEnv producerEnv
          generated <- generateCollectingCertificate producer (file line) (modelfile line)
            evidence (flowbudget line)
          case generated of
@@ -154,11 +164,11 @@ runCollectingProfile rawArguments line = do
              putStrLn ("CERTIFICATE GENERATION: UNKNOWN: " ++ reason)
              exitFailure
            Right () -> return ()
-       result <- checkCollectingCertificate consumer (file line) (modelfile line) evidence
+       result <- checkEvidence consumer (file line) (modelfile line) evidence
        case result of
          CollectingKernelAccepted bound rows -> do
            mapM_ putStrLn rows
-           putStrLn ("CERTIFICATE VALIDATION: OK (verified collecting-numeric-local-v1; bound " ++
+           putStrLn ("CERTIFICATE VALIDATION: OK (verified " ++ marker ++ "; bound " ++
              show (numerator bound) ++ "/" ++ show (denominator bound) ++ ")")
          CollectingKernelInvalid reason -> do
            putStrLn ("CERTIFICATE VALIDATION: INVALID EVIDENCE: " ++ reason)
@@ -173,7 +183,7 @@ profileFailure message = do
 
 runReferenceProfile line = do
        unless (null (modelfile line)) $
-         profileFailure "--model-file requires --profile collecting-numeric"
+         profileFailure "--model-file requires --profile collecting-numeric or collecting-assembly"
        when (file line == "") (error $ "missing benchmark name (without .s extension)\n" ++
                                        "use 'wcetac <benchmark> --datadir <directory>'" )
        let directory = datadir line

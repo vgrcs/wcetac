@@ -13,7 +13,7 @@
     },
     {
       "name": "upper bound independent of integrality",
-      "roots": ["Flow", "FlowArray", "CountFlow", "CountFlowArray", "CertificateFlow", "CollectingCertificate", "CollectingFiniteCertificate", "CollectingIndexed", "CollectingByteConsumer"],
+      "roots": ["Flow", "FlowArray", "CountFlow", "CountFlowArray", "CertificateFlow", "CollectingCertificate", "CollectingFiniteCertificate", "CollectingIndexed", "CollectingByteConsumer", "CollectingAssemblyConsumer"],
       "forbidden_prefixes": ["Network", "FlowIntegral", "FlowArrayIntegral", "MathCompBridge", "WcetPolyhedra."]
     }
   ]

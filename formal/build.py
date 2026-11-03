@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import sys
 from proof_layers import check_boundaries, module_dependencies
+from menhir_generation import regenerate_assembly
 
 ROOT = Path(__file__).resolve().parent
 
@@ -97,20 +98,29 @@ def main():
     if version.split()[0] != "9.1.1":
         parser.error("expected locked Rocq 9.1.1; got " + version)
     sources = sorted((ROOT / "theories").glob("*.v")) + sorted((ROOT / "tests").glob("*.v"))
-    vendor_sources = sorted((ROOT / "vendor" / "coq-polyhedra").glob("*.v"))
-    provenance = json.loads((ROOT / "vendor" / "coq-polyhedra" / "provenance.json").read_text())
-    for source in vendor_sources:
-        expected = provenance["files"][source.name]["adapted_sha256"]
-        if hashlib.sha256(source.read_bytes()).hexdigest() != expected:
-            parser.error("vendor source differs from recorded port: " + str(source))
+    polyhedra_sources = sorted((ROOT / "vendor" / "coq-polyhedra").glob("*.v"))
+    menhir_sources = sorted((ROOT / "vendor" / "coq-menhirlib").glob("*.v"))
+    vendor_sources = polyhedra_sources + menhir_sources
+    vendor_provenance = {}
+    for directory in ["coq-polyhedra", "coq-menhirlib"]:
+        provenance = json.loads((ROOT / "vendor" / directory / "provenance.json").read_text())
+        vendor_provenance[directory] = provenance
+        for name, record in provenance["files"].items():
+            source = ROOT / "vendor" / directory / name
+            if hashlib.sha256(source.read_bytes()).hexdigest() != record["adapted_sha256"]:
+                parser.error("vendor source differs from recorded port: " + str(source))
     sources += vendor_sources
-    copied = {p: Path("polyhedra") / p.name if p in vendor_sources else Path(p.name)
+    copied = {p: Path("polyhedra") / p.name if p in polyhedra_sources else
+                 Path("menhirlib") / p.name if p in menhir_sources else Path(p.name)
               for p in sources}
-    logical = {p: ("WcetPolyhedra." if p in vendor_sources else "WcetProof.") + p.stem
+    logical = {p: ("WcetPolyhedra." if p in polyhedra_sources else
+                  "MenhirLib." if p in menhir_sources else "WcetProof.") + p.stem
                for p in sources}
     load_path = ["-Q", ".", "WcetProof"]
-    if vendor_sources:
+    if polyhedra_sources:
         load_path += ["-Q", "polyhedra", "WcetPolyhedra"]
+    if menhir_sources:
+        load_path += ["-R", "menhirlib", "MenhirLib"]
     if not sources:
         parser.error("no theory sources")
     for source in sources:
@@ -125,6 +135,7 @@ def main():
         shutil.copy2(source, destination)
     with (build / "build.log").open("w") as log:
         run([sys.executable, ROOT / "test_proof_layers.py"], cwd=build, log=log)
+        parser_generation = regenerate_assembly(ROOT, build, run, log)
         ordered = run([rocq, "dep", "-sort"] + load_path +
                       [copied[p] for p in sources], cwd=build, log=log, capture=True).split()
         for source in ordered:
@@ -142,6 +153,8 @@ def main():
         layer_audit = check_boundaries(layer_graph, json.loads((ROOT / "proof_layers.json").read_text()))
         (build / "proof-layers.json").write_text(json.dumps(layer_audit, indent=2) + "\n")
         declarations = []
+        functor_declarations = []
+        signature_parameters = {}
         for source in sources:
             # .glob retains nested module scopes and includes regression
             # examples.  Textual declaration matching loses vendor scopes.
@@ -149,10 +162,28 @@ def main():
             for line in (build / copied[source].with_suffix(".glob")).read_text().splitlines():
                 fields = line.split()
                 if fields and fields[0] == "ax":
-                    raise ValueError("project or vendored global axiom in " + str(source) + ": " + line)
+                    if source not in menhir_sources or len(fields) != 4:
+                        raise ValueError("project or vendored global axiom in " + str(source) + ": " + line)
+                    member = fields[2] + "." + fields[3]
+                    allowed = vendor_provenance["coq-menhirlib"]["module_signature_parameters"].get(source.name, [])
+                    if member not in allowed:
+                        raise ValueError("unapproved Menhir signature parameter: " + member)
+                    signature_parameters.setdefault(source.name, []).append(member)
                 if proof_declaration(fields, source_bytes):
                     _, _, scope, name = fields
-                    declarations.append(".".join(x for x in (logical[source], scope, name) if x != "<>"))
+                    qualified = ".".join(x for x in (logical[source], scope, name) if x != "<>")
+                    if source in menhir_sources and scope in vendor_provenance["coq-menhirlib"]["functor_proof_scopes"].get(source.name, []):
+                        functor_declarations.append(qualified)
+                    else:
+                        declarations.append(qualified)
+        if signature_parameters != vendor_provenance["coq-menhirlib"]["module_signature_parameters"]:
+            raise ValueError("Menhir module-signature inventory differs from provenance")
+        (build / "functor-interfaces.json").write_text(json.dumps({
+            "signature_parameters": signature_parameters,
+            "kernel_checked_functor_statements": functor_declarations,
+            "instantiated_parser_adapters": ["WcetProof.AssemblyParser." + name for name in
+                                            ["safe", "document_correct"]],
+        }, indent=2) + "\n")
         audit = "Require Import " + " ".join(modules) + ".\n"
         for name in declarations:
             audit += ("Check " + name + ".\n"
@@ -199,6 +230,8 @@ def main():
                     if key not in declarations and len(candidates) == 1:
                         key = candidates[0]
                 imports.setdefault(key, {"kind": kind, "used_by": []})
+                if module.startswith("MenhirLib.") and scope != "<>":
+                    imports[key]["functor_member"] = True
                 if source.stem not in imports[key]["used_by"]:
                     imports[key]["used_by"].append(source.stem)
         reuse = json.loads((ROOT / "reuse.json").read_text())
@@ -206,15 +239,18 @@ def main():
         for name, entry in imports.items():
             library = ("MathComp" if name.startswith("mathcomp.") else
                        "Coq-Polyhedra" if name.startswith("WcetPolyhedra.") else
+                       "Menhir" if name.startswith("MenhirLib.") else
                        "Rocq and Stdlib")
             metadata = libraries[library]
             entry.update(library=library, revision=metadata["revision"],
                          license=metadata["license"], reuse=metadata["reuse"],
                          adapter_modules=entry["used_by"])
         imported_theorems = [name for name, entry in imports.items()
-                             if entry["kind"] in {"thm", "prf"}]
+                             if entry["kind"] in {"thm", "prf"} and not entry.get("functor_member")]
+        parser_adapters = ["WcetProof.AssemblyParser." + name for name in
+                           ["safe", "document_correct"]]
         import_audit = "Require Import " + " ".join(modules) + ".\n"
-        for name in imported_theorems:
+        for name in imported_theorems + parser_adapters:
             import_audit += ('Goal True. idtac "WCETAC_IMPORT_BEGIN ' + name +
                              '". exact I. Qed.\nCheck ' + name + '.\n'
                              'Goal True. idtac "WCETAC_IMPORT_END". exact I. Qed.\n')
@@ -222,12 +258,22 @@ def main():
         imported_types = run([rocq, "c"] + load_path + ["ImportedTheorems.v"],
                              cwd=build, log=log, capture=True)
         (build / "imported-theorems.log").write_text(imported_types)
+        adapter_types = {}
         for name, body in re.findall(
                 r"^WCETAC_IMPORT_BEGIN (\S+)\n(.*?)^WCETAC_IMPORT_END$",
                 imported_types, flags=re.M | re.S):
-            imports[name]["type_and_hypotheses"] = body.strip()
+            if name in parser_adapters:
+                adapter_types[name] = body.strip()
+            else:
+                imports[name]["type_and_hypotheses"] = body.strip()
         if any("type_and_hypotheses" not in imports[name] for name in imported_theorems):
             raise ValueError("incomplete imported theorem inventory")
+        if set(adapter_types) != set(parser_adapters):
+            raise ValueError("incomplete instantiated Menhir adapter inventory")
+        for entry in imports.values():
+            if entry.get("functor_member") and entry["kind"] in {"thm", "prf"}:
+                entry["type_and_hypotheses"] = "Functor-scoped theorem: its module parameters are instantiated by the checked assembly parser; see adapter theorem types."
+                entry["instantiated_adapter_theorems"] = adapter_types
         (build / "imported-references.json").write_text(
             json.dumps(imports, indent=2, sort_keys=True) + "\n")
         extraction = ROOT / "extraction" / "Extract.v"
@@ -250,15 +296,20 @@ def main():
              "--report", build / "collecting-extraction.json"], cwd=build, log=log)
         run([sys.executable, ROOT / "test_collecting_consumer.py", build,
              "--report", build / "collecting-consumer-extraction.json"], cwd=build, log=log)
+        run([sys.executable, ROOT / "test_assembly_consumer.py", build,
+             "--report", build / "assembly-consumer-extraction.json"], cwd=build, log=log)
         manifest = {
             "rocq": version, "kernel_checked": True,
             "dependencies": sorted(locked),
             "dependency_lock_sha256": hashlib.sha256((build / "dependencies.lock").read_bytes()).hexdigest(),
             "project_theorems": [d for d in declarations if d.startswith("WcetProof.")],
-            "vendor_theorems": [d for d in declarations if d.startswith("WcetPolyhedra.")],
+            "vendor_theorems": [d for d in declarations if d.startswith(("WcetPolyhedra.", "MenhirLib."))],
+            "vendor_functor_statements": functor_declarations,
+            "menhir_signature_parameters": signature_parameters,
+            "parser_generation": parser_generation,
             "source_sha256": {str(p.relative_to(ROOT)): hashlib.sha256((build / copied[p]).read_bytes()).hexdigest()
                               for p in sources},
-            "scope": "format-3 collecting numeric byte/indexed consumer and separate reference components; inspect COLLECTING_PROFILE.md for model and migration limits",
+            "scope": "format-3 collecting numeric and assembly byte/indexed consumers, with a verified soundness-only assembly parser and separate reference components; inspect COLLECTING_PROFILE.md for model and migration limits",
             "assumption_policy_sha256": hashlib.sha256((ROOT / "assumptions.json").read_bytes()).hexdigest(),
             "tooling_sha256": {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
                                for name in ["build.py", "bootstrap.py", "test_runtime.py", "reuse.json",
@@ -269,7 +320,12 @@ def main():
                                             "runtime/collecting_tests.ml",
                                             "test_collecting_consumer.py", "extraction/ExtractCollectingConsumer.v",
                                             "runtime/collecting_driver.ml", "runtime/collecting_producer.ml",
-                                            "vendor/coq-polyhedra/provenance.json", "notices/index.json"]},
+                                            "runtime/collecting_producer_core.ml",
+                                            "test_assembly_consumer.py", "extraction/ExtractAssemblyConsumer.v",
+                                            "runtime/assembly_driver.ml", "runtime/assembly_producer.ml",
+                                            "vendor/coq-polyhedra/provenance.json",
+                                            "vendor/coq-menhirlib/provenance.json", "menhir_generation.py",
+                                            "grammar/AssemblyParser.vy", "notices/index.json"]},
             "logical_assumptions": sorted({a for dependencies in audited_assumptions.values()
                                             for a in dependencies}),
         }

@@ -25,6 +25,12 @@ reference theorem with verified parsing and the indexed semantic checker.
 The Haskell v21 and extracted numerical component routes retain their existing
 status and remain the default. See [usage and file formats](../docs/COLLECTING_NUMERIC_USAGE.md).
 
+The same theorem is also instantiated through a verified restricted assembly
+frontend as `--profile collecting-assembly`. Its lexer, Menhir parser, full
+consumption check and loader execute inside the extracted consumer. See
+[assembly scope, format and proof boundary](../docs/COLLECTING_ASSEMBLY_USAGE.md).
+This frontend preserves the machine and timing contract below.
+
 ## Machine and timing contract
 
 The structural machine retains `MachineRoundCore`'s scheduling, incoming-state
@@ -187,7 +193,7 @@ reuse of unchanged baseline proof objects. Extraction retains arbitrary
 precision. The Rocq kernel, extraction, OCaml toolchain and numerical runtime
 assumptions remain explicit; regressions do not replace the proofs.
 
-Remaining extensions are assembly, flags/control, loops, calls, data memory
+Remaining extensions are broader assembly, flags/control, loops, calls, data memory
 and LR service through their separate interfaces and proofs. Warm initial-cache
 lemmas exist below the final theorem, whose initialization is currently cold
 only. Loops additionally require normalization and a checked count/progress

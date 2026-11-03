@@ -8,6 +8,13 @@ integration are implemented. The existing Haskell v21 consumer remains the
 development reference. `--formal-components` adds extracted Rocq numerical
 checks to that route; it does not label a result as verified WCET.
 
+The restricted assembly frontend now composes verified lexing, Menhir parsing,
+full-input consumption and loading with that same theorem. It is exposed as
+`--profile collecting-assembly`, with a distinct format-3 profile and independent
+image-base/entry model fields. See [assembly usage](../docs/COLLECTING_ASSEMBLY_USAGE.md).
+The extensions described historically below retain their own stated scopes;
+the new frontend does not add control flow, memory accesses or LR timing.
+
 The proof-carrying target is quantified over **arbitrary supplied certificates**:
 `check(P, M, C) = Accepted(B)` implies that all executions admitted by `P, M`
 terminate within `B`. There is no premise that `C` is the output of a correct

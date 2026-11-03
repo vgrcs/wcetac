@@ -15,7 +15,7 @@ data-files: bs.c bs.s bsort.c bsort.s cnt.c cnt.s cover.c cover.s
             mainwhile.c mainwhile.s matmult.c matmult.s minmax.c minmax.s
             nested.c nested.s prime.c prime.s ud.c ud.s
 data-dir: data
-extra-source-files: docs/manual.pdf docs/REPRODUCIBILITY.md docs/RECOVERY_RESULTS.md
+extra-source-files: README docs/manual.pdf docs/REPRODUCIBILITY.md docs/RECOVERY_RESULTS.md
                     docs/MANUSCRIPT_REVIEW.md docs/PROOF_CODE_MAP.md
                     docs/LP_CERTIFICATE_ARGUMENT.md docs/LOOP_BOUND_AUDIT.md
                     docs/LOOP_COUNT_CONTRACT.md
@@ -30,7 +30,7 @@ extra-source-files: docs/manual.pdf docs/REPRODUCIBILITY.md docs/RECOVERY_RESULT
                     docs/FETCH_TIMING_ARGUMENT.md docs/LR_ABSTRACTION_REASSESSMENT.md
                     docs/LR_COMPOSITION_ARGUMENT.md
                     docs/CALCULATIONAL_PIPELINE_AUDIT.md
-                    docs/COLLECTING_NUMERIC_USAGE.md
+                    docs/COLLECTING_NUMERIC_USAGE.md docs/COLLECTING_ASSEMBLY_USAGE.md
                     formal/README.md formal/LR_EMBEDDING.md formal/LR_MACHINE_EVENTS.md
                     formal/COLLECTING_PROFILE.md
                     formal/LICENSE formal/Makefile
@@ -42,6 +42,11 @@ extra-source-files: docs/manual.pdf docs/REPRODUCIBILITY.md docs/RECOVERY_RESULT
                     formal/vendor/coq-polyhedra/*.v formal/vendor/coq-polyhedra/PORT.md
                     formal/vendor/coq-polyhedra/LICENSE formal/vendor/coq-polyhedra/COPYRIGHT.yaml
                     formal/vendor/coq-polyhedra/provenance.json
+                    formal/grammar/*.vy
+                    formal/vendor/coq-menhirlib/*.v formal/vendor/coq-menhirlib/*.py
+                    formal/vendor/coq-menhirlib/README.md formal/vendor/coq-menhirlib/LICENSE
+                    formal/vendor/coq-menhirlib/provenance.json
+                    formal/vendor/coq-menhirlib/smoke/*.vy
                     audit/2026-10-31/formal/*.json
                     audit/2026-10-31/formal/*.log
                     audit/2026-11-01/pcc-consumer/*.json
@@ -80,6 +85,8 @@ extra-source-files: docs/manual.pdf docs/REPRODUCIBILITY.md docs/RECOVERY_RESULT
                     audit/2026-11-02/collecting/*.log
                     audit/2026-11-02/collecting-consumer/*.json
                     audit/2026-11-02/collecting-consumer/*.log
+                    audit/2026-11-03/collecting-assembly/*.json
+                    audit/2026-11-03/collecting-assembly/*.log
                     audit/2026-10-30/calculational-pipeline/*.md
                     audit/2026-10-30/calculational-pipeline/*.json
                     audit/2026-10-30/calculational-pipeline/*.log

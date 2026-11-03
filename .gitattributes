@@ -2,3 +2,7 @@
 audit/**/*.log whitespace=-blank-at-eof
 # The external research report is retained verbatim, including blank-line spaces.
 audit/2026-10-29/lr-reassessment/consensus-review.md -whitespace
+# Keep the two trailing comment spaces in the hash-pinned upstream library.
+formal/vendor/coq-menhirlib/Interpreter.v whitespace=-blank-at-eol
+# Preserve the exact compiler/assumption audit capture, including printed spaces.
+audit/2026-11-03/collecting-assembly/*.log whitespace=-blank-at-eof,-blank-at-eol
