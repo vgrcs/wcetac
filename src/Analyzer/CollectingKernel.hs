@@ -6,6 +6,7 @@
 module Analyzer.CollectingKernel
   ( CollectingKernelResult(..)
   , checkCollectingCertificate
+  , checkMemoryCertificate
   , checkAssemblyCertificate
   , generateCollectingCertificate
   ) where
@@ -36,6 +37,11 @@ checkCollectingCertificate = checkProfileCertificate "collecting-numeric-local-v
 checkAssemblyCertificate :: FilePath -> FilePath -> FilePath -> FilePath
                          -> IO CollectingKernelResult
 checkAssemblyCertificate = checkProfileCertificate "collecting-assembly-local-v1"
+
+-- The memory CFG profile accepts independently supplied typed program input.
+checkMemoryCertificate :: FilePath -> FilePath -> FilePath -> FilePath
+                       -> IO CollectingKernelResult
+checkMemoryCertificate = checkProfileCertificate "cfg-memory-local-v3"
 
 checkProfileCertificate :: String -> FilePath -> FilePath -> FilePath -> FilePath
                         -> IO CollectingKernelResult

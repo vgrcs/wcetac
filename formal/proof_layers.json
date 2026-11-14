@@ -2,19 +2,842 @@
   "version": 1,
   "boundaries": [
     {
+      "name": "count and progress checking independent of proposal generators",
+      "roots": [
+        "AssemblyPotential",
+        "AssemblyProgress",
+        "AssemblyAffinePotential",
+        "AssemblyAffineProgress",
+        "AssemblyOrderPotential",
+        "AssemblyOrderSourceCount",
+        "AssemblyOrderProgress",
+        "AssemblyOrderTermination",
+        "AssemblyOrderSourceTermination",
+        "AssemblyLocationEffects",
+        "AssemblyLocationPotential",
+        "AssemblyLocationTermination",
+        "AssemblyLocationSourceCount",
+        "AssemblyLocationSourceTermination",
+        "AssemblyProductBridge",
+        "AssemblyProductSource",
+        "AssemblyPolynomialSource",
+        "AssemblyPolynomialRelationalSource",
+        "AssemblyPolynomialReflectedSource",
+        "AssemblyOrderIndexed",
+        "AssemblyPolynomialIndexed",
+        "DenseLookup",
+        "AssemblyPolynomialDense",
+        "WordIntervalDomain",
+        "AssemblyIntervalDomain"
+      ],
+      "forbidden_prefixes": [
+        "AssemblyPotentialInference",
+        "AssemblyProgressInference",
+        "AssemblyAffineInference",
+        "AssemblyValueThresholds",
+        "AssemblyOrderValueInference",
+        "AssemblyOrderInference",
+        "AssemblyOrderSourceInference",
+        "AssemblyOrderProgressInference",
+        "AssemblyOrderSourceTotalInference"
+      ]
+    },
+    {
+      "name": "standalone potential counts independent of timing and optimization",
+      "roots": [
+        "AssemblyPotential",
+        "AssemblyPotentialInference",
+        "AssemblyProgress",
+        "AssemblyProgressInference",
+        "AssemblyAffineForm",
+        "AssemblyAffinePotential",
+        "AssemblyAffineProgress",
+        "AssemblyAffineInference",
+        "AssemblyOrderPotential",
+        "AssemblyOrderInference",
+        "AssemblyOrderTermination",
+        "AssemblyOrderProgressInference",
+        "AssemblyLocationEffects",
+        "AssemblyLocationPotential",
+        "AssemblyLocationTermination",
+        "AssemblyProductBridge",
+        "AssemblyPolynomial",
+        "AssemblyPolynomialPotential",
+        "AssemblyPolynomialTermination",
+        "AssemblyPolynomialRewrite",
+        "AssemblyPolynomialCertificate",
+        "AssemblyPolynomialRelationalTermination",
+        "AssemblyPolynomialIdentity",
+        "AssemblyPolynomialReflected",
+        "AssemblyOrderIndexed",
+        "DenseLookup",
+        "WordIntervalDomain",
+        "AssemblyIntervalDomain"
+      ],
+      "forbidden_prefixes": [
+        "AssemblyLoop",
+        "Machine",
+        "Pipeline",
+        "LR",
+        "Cache",
+        "Flow",
+        "Network",
+        "Collecting",
+        "Certificate",
+        "WcetPolyhedra."
+      ]
+    },
+    {
+      "name": "standalone value fixed point independent of counts and timing",
+      "roots": [
+        "AssemblyValueSemantics",
+        "AssemblyValues",
+        "AssemblyValueAnalysis",
+        "AssemblyValueThresholds",
+        "AssemblyOrderSemantics",
+        "AssemblyOrderValues",
+        "AssemblyOrderInvariant",
+        "AssemblyBackward",
+        "AssemblyControlSegments",
+        "AssemblyOrderValueInference"
+      ],
+      "forbidden_prefixes": [
+        "Potential",
+        "Count",
+        "AssemblyLoop",
+        "AssemblyPotential",
+        "AssemblyProgress",
+        "Machine",
+        "Pipeline",
+        "LR",
+        "Cache",
+        "Flow",
+        "Network",
+        "Collecting",
+        "Certificate",
+        "WcetPolyhedra.",
+        "AssemblyAffine",
+        "AssemblyOrderPotential",
+        "AssemblyOrderInference",
+        "AssemblyOrderSourceCount",
+        "AssemblyOrderSourceInference",
+        "AssemblyOrderProgress",
+        "AssemblyOrderTermination",
+        "AssemblyOrderSourceTermination",
+        "AssemblyOrderSourceTotalInference",
+        "AssemblyLocation",
+        "AssemblyProduct"
+      ]
+    },
+    {
       "name": "generic checking and semantic interfaces",
-      "roots": ["Invariant", "InvariantArray", "Count", "CountArray", "CountFlow", "CountFlowArray", "Flow", "FlowArray", "Certificate", "CertificateFlow", "SemanticInterfaces", "ServiceInterfaces"],
-      "forbidden_prefixes": ["Machine", "Pipeline", "LR", "Cache", "Word", "Register"]
+      "roots": [
+        "Invariant",
+        "InvariantCoveragePositions",
+        "InvariantArray",
+        "Count",
+        "CountArray",
+        "CountFlow",
+        "CountFlowArray",
+        "Flow",
+        "FlowArray",
+        "Certificate",
+        "CertificateFlow",
+        "SemanticInterfaces",
+        "ServiceInterfaces",
+        "PotentialCount",
+        "CountProgress",
+        "NestedProduct",
+        "LabelledFlow"
+      ],
+      "forbidden_prefixes": [
+        "Machine",
+        "Pipeline",
+        "LR",
+        "Cache",
+        "Word",
+        "Register"
+      ]
+    },
+    {
+      "name": "standalone assembly count independent of timing and optimization",
+      "roots": [
+        "AssemblyLoopBounds",
+        "PotentialCount"
+      ],
+      "forbidden_prefixes": [
+        "Machine",
+        "Pipeline",
+        "LR",
+        "Cache",
+        "Flow",
+        "Network",
+        "Collecting",
+        "Certificate",
+        "WcetPolyhedra."
+      ]
     },
     {
       "name": "independent LR mathematics",
-      "roots": ["LRRepresentation", "LRBoundDomain", "LRArithmetic", "LRService", "LRCompletion", "LRHistory", "LRSemantics", "LRStateDomain", "LRAbstraction", "LRPendingEvents", "LRPendingOwnership", "LRPendingStreams", "LRPendingWork", "LRDepartureIdentity", "LRStreamRecurrence", "LRNormalization", "LRHistoryNormalization", "LRRoundNormalization"],
-      "forbidden_prefixes": ["Machine", "Pipeline", "Cache", "Word", "Register", "Invariant", "Count", "Flow", "Certificate"]
+      "roots": [
+        "LRRepresentation",
+        "LRBoundDomain",
+        "LRArithmetic",
+        "LRService",
+        "LRCompletion",
+        "LRHistory",
+        "LRSemantics",
+        "LRStateDomain",
+        "LRAbstraction",
+        "LRPendingEvents",
+        "LRPendingOwnership",
+        "LRPendingStreams",
+        "LRPendingWork",
+        "LRDepartureIdentity",
+        "LRStreamRecurrence",
+        "LRNormalization",
+        "LRHistoryNormalization",
+        "LRRoundNormalization"
+      ],
+      "forbidden_prefixes": [
+        "Machine",
+        "Pipeline",
+        "Cache",
+        "Word",
+        "Register",
+        "Invariant",
+        "Count",
+        "Flow",
+        "Certificate"
+      ]
     },
     {
       "name": "upper bound independent of integrality",
-      "roots": ["Flow", "FlowArray", "CountFlow", "CountFlowArray", "CertificateFlow", "CollectingCertificate", "CollectingFiniteCertificate", "CollectingIndexed", "CollectingByteConsumer", "CollectingAssemblyConsumer"],
-      "forbidden_prefixes": ["Network", "FlowIntegral", "FlowArrayIntegral", "MathCompBridge", "WcetPolyhedra."]
+      "roots": [
+        "Flow",
+        "FlowArray",
+        "CountFlow",
+        "CountFlowArray",
+        "CertificateFlow",
+        "CollectingCertificate",
+        "CollectingFiniteCertificate",
+        "CollectingIndexed",
+        "CollectingByteConsumer",
+        "CollectingAssemblyConsumer",
+        "CollectingJoint"
+      ],
+      "forbidden_prefixes": [
+        "Network",
+        "FlowIntegral",
+        "FlowArrayIntegral",
+        "MathCompBridge",
+        "WcetPolyhedra."
+      ]
+    },
+    {
+      "name": "interval hull mathematics independent of assembly instance",
+      "roots": [
+        "WordIntervalDomain"
+      ],
+      "forbidden_prefixes": [
+        "Assembly",
+        "LR",
+        "Invariant",
+        "Count",
+        "Flow",
+        "Certificate"
+      ]
+    },
+    {
+      "name": "semantic completion independent of machine and checking",
+      "roots": [
+        "SemanticHull",
+        "CollectingDomain"
+      ],
+      "forbidden_prefixes": [
+        "Assembly",
+        "Cache",
+        "Pipeline",
+        "Machine",
+        "LR",
+        "Count",
+        "Flow",
+        "Invariant",
+        "CollectingSlots",
+        "CollectingRound",
+        "CollectingTimed",
+        "Certificate"
+      ]
+    },
+    {
+      "name": "cache abstraction independent of pipeline and count checking",
+      "roots": [
+        "CacheDomain"
+      ],
+      "forbidden_prefixes": [
+        "Assembly",
+        "Pipeline",
+        "Machine",
+        "Collecting",
+        "Count",
+        "Flow",
+        "Invariant",
+        "Certificate",
+        "LRService",
+        "LRSemantics",
+        "LRAbstraction"
+      ]
+    },
+    {
+      "name": "assembly retirement bridge independent of timing certificates and optimization",
+      "roots": [
+        "AssemblyTimingBridge"
+      ],
+      "forbidden_prefixes": [
+        "Collecting",
+        "Flow",
+        "Network",
+        "Certificate",
+        "AssemblyTimingCertificate"
+      ]
+    },
+    {
+      "name": "traversal-length flow bridge independent of machine and count producers",
+      "roots": [
+        "CountTraversalBound"
+      ],
+      "forbidden_prefixes": [
+        "Assembly",
+        "Machine",
+        "Pipeline",
+        "Cache",
+        "LR",
+        "Collecting",
+        "Network",
+        "FlowIntegral"
+      ]
+    },
+    {
+      "name": "clock-free pipeline containment independent of count inference and optimization",
+      "roots": [
+        "CollectingClockFree"
+      ],
+      "forbidden_prefixes": [
+        "Assembly",
+        "Flow",
+        "Count",
+        "Potential",
+        "TU"
+      ]
+    },
+    {
+      "name": "occurrence coordinates independent of count inference and optimization",
+      "roots": [
+        "MachineOccurrenceNames",
+        "MachineOccurrenceArbitration",
+        "MachineOccurrenceTransition",
+        "MachineOccurrenceAdmission",
+        "CollectingNormalized",
+        "PositionedProgram"
+      ],
+      "forbidden_prefixes": [
+        "Assembly",
+        "Flow",
+        "Count",
+        "Potential",
+        "TU"
+      ]
+    },
+    {
+      "name": "conditional continuation independent of inference and optimization",
+      "roots": [
+        "CollectingBranchBoundary",
+        "ControlBranchRetirement",
+        "BranchControlEffects",
+        "BranchFlagDependencies",
+        "MachineComparisonCommit"
+      ],
+      "forbidden_prefixes": [
+        "AssemblyOrderInference",
+        "AssemblyOrderValueInference",
+        "AssemblyPolynomial",
+        "Flow",
+        "Count",
+        "TU"
+      ]
+    },
+    {
+      "name": "control-round charges independent of inference and optimization",
+      "roots": [
+        "ControlRoundCharges"
+      ],
+      "forbidden_prefixes": [
+        "Assembly",
+        "Flow",
+        "Count",
+        "Potential",
+        "TU"
+      ]
+    },
+    {
+      "name": "architectural local fixed-point closure independent of counts and pipeline timing",
+      "roots": [
+        "OrderLocalClosure"
+      ],
+      "forbidden_prefixes": [
+        "Count",
+        "Potential",
+        "Flow",
+        "TU",
+        "LR",
+        "Pipeline",
+        "MachineRound",
+        "AssemblyOrderInference",
+        "AssemblyOrderPotential",
+        "AssemblyPolynomial"
+      ]
+    },
+    {
+      "name": "clock-free pipeline closure independent of traversal bounds and optimization",
+      "roots": [
+        "CollectingLocalClosure"
+      ],
+      "forbidden_prefixes": [
+        "Count",
+        "Potential",
+        "Flow",
+        "TU",
+        "AssemblyOrderInference",
+        "AssemblyPolynomial"
+      ]
+    },
+    {
+      "name": "branch decode value containment independent of traversal and optimization",
+      "roots": [
+        "BranchDecodeValues"
+      ],
+      "forbidden_prefixes": [
+        "Count",
+        "Potential",
+        "Flow",
+        "TU",
+        "AssemblyOrderInference",
+        "AssemblyPolynomial"
+      ]
+    },
+    {
+      "name": "collecting comparison publication independent of traversal bounds and optimization",
+      "roots": [
+        "CollectingComparisonCommit"
+      ],
+      "forbidden_prefixes": [
+        "Count",
+        "Potential",
+        "Flow",
+        "TU",
+        "AssemblyOrderInference",
+        "AssemblyPolynomial"
+      ]
+    },
+    {
+      "name": "comparison round independent of traversal and optimization",
+      "roots": [
+        "ComparisonRound"
+      ],
+      "forbidden_prefixes": [
+        "Count",
+        "Potential",
+        "Flow",
+        "TU",
+        "AssemblyOrderInference",
+        "AssemblyPolynomial"
+      ]
+    },
+    {
+      "name": "collecting comparison phases independent of traversal and optimization",
+      "roots": [
+        "CollectingComparisonStages"
+      ],
+      "forbidden_prefixes": [
+        "Count",
+        "Potential",
+        "Flow",
+        "TU",
+        "AssemblyOrderInference",
+        "AssemblyPolynomial"
+      ]
+    },
+    {
+      "name": "countdown CFG transition independent of traversal bounds and optimization",
+      "roots": [
+        "CfgRound"
+      ],
+      "forbidden_prefixes": [
+        "Count",
+        "Potential",
+        "Flow",
+        "TU",
+        "AssemblyOrderInference",
+        "AssemblyPolynomial"
+      ]
+    },
+    {
+      "name": "CFG collecting closure independent of traversal inference and optimization",
+      "roots": [
+        "CfgCollecting",
+        "CfgLocalClosure",
+        "CfgCollectingSound"
+      ],
+      "forbidden_prefixes": [
+        "Count",
+        "Potential",
+        "Flow",
+        "TU",
+        "AssemblyOrderInference",
+        "AssemblyPolynomial"
+      ]
+    },
+    {
+      "name": "CFG occurrence renaming independent of traversal and optimization",
+      "roots": [
+        "CfgOccurrenceNames"
+      ],
+      "forbidden_prefixes": [
+        "Count",
+        "Potential",
+        "Flow",
+        "TU",
+        "AssemblyOrderInference",
+        "AssemblyPolynomial"
+      ]
+    },
+    {
+      "name": "CFG freshness independent of traversal counts and optimization",
+      "roots": [
+        "CfgFreshness"
+      ],
+      "forbidden_prefixes": [
+        "Count",
+        "Potential",
+        "Flow",
+        "TU",
+        "AssemblyOrderInference",
+        "AssemblyPolynomial"
+      ]
+    },
+    {
+      "name": "Normalized CFG invariant checker independent of traversal counts and optimization",
+      "roots": [
+        "CfgCanonical",
+        "CfgCheckedInvariant",
+        "CfgExecutionCoverage",
+        "CfgTimingCoverage",
+        "CfgTimingPaths"
+      ],
+      "forbidden_prefixes": [
+        "Count",
+        "Potential",
+        "Flow",
+        "TU",
+        "AssemblyOrderInference",
+        "AssemblyPolynomial"
+      ]
+    },
+    {
+      "name": "CFG buffered effects independent of traversal counts and optimization",
+      "roots": [
+        "CfgBufferedEffects"
+      ],
+      "forbidden_prefixes": [
+        "Count",
+        "Potential",
+        "Flow",
+        "TU",
+        "AssemblyOrderInference",
+        "AssemblyPolynomial"
+      ]
+    },
+    {
+      "name": "CFG operand protection independent of traversal counts and optimization",
+      "roots": [
+        "CfgOperandProtection"
+      ],
+      "forbidden_prefixes": [
+        "Count",
+        "Potential",
+        "Flow",
+        "TU",
+        "AssemblyOrderInference",
+        "AssemblyPolynomial"
+      ]
+    },
+    {
+      "name": "CFG resource separation and operand lifetime independent of traversal counts and optimization",
+      "roots": [
+        "CfgResourceSeparation"
+      ],
+      "forbidden_prefixes": [
+        "Count",
+        "Potential",
+        "Flow",
+        "TU",
+        "AssemblyOrderInference",
+        "AssemblyPolynomial"
+      ]
+    },
+    {
+      "name": "CFG occurrence identity and branch lifetime independent of traversal counts and optimization",
+      "roots": [
+        "CfgOccurrenceOrigin",
+        "CfgBranchDecision"
+      ],
+      "forbidden_prefixes": [
+        "Count",
+        "Potential",
+        "Flow",
+        "TU",
+        "AssemblyOrderInference",
+        "AssemblyPolynomial"
+      ]
+    },
+    {
+      "name": "CFG phase ordering independent of traversal counts and optimization",
+      "roots": [
+        "CfgPipelineOrder"
+      ],
+      "forbidden_prefixes": [
+        "Count",
+        "Potential",
+        "Flow",
+        "TU",
+        "AssemblyOrderInference",
+        "AssemblyPolynomial"
+      ]
+    },
+    {
+      "name": "CFG cursor relation independent of traversal counts and optimization",
+      "roots": [
+        "CfgCursorPath"
+      ],
+      "forbidden_prefixes": [
+        "Count",
+        "Potential",
+        "Flow",
+        "TU",
+        "AssemblyOrderInference",
+        "AssemblyPolynomial"
+      ]
+    },
+    {
+      "name": "CFG exact live accounting independent of traversal bounds",
+      "roots": [
+        "CfgLiveAccounting"
+      ],
+      "forbidden_prefixes": [
+        "Count",
+        "Potential",
+        "Flow",
+        "TU",
+        "AssemblyOrderInference",
+        "AssemblyPolynomial"
+      ]
+    },
+    {
+      "name": "CFG unique ownership and strict ordering independent of traversal bounds",
+      "roots": [
+        "CfgLiveUniqueness"
+      ],
+      "forbidden_prefixes": [
+        "Count",
+        "Potential",
+        "Flow",
+        "TU",
+        "AssemblyOrderInference",
+        "AssemblyPolynomial"
+      ]
+    },
+    {
+      "name": "Physical CFG cursor independent of traversal bounds",
+      "roots": [
+        "CfgMachineCursor"
+      ],
+      "forbidden_prefixes": [
+        "Count",
+        "Potential",
+        "Flow",
+        "TU",
+        "AssemblyOrderInference",
+        "AssemblyPolynomial"
+      ]
+    },
+    {
+      "name": "Complete CFG cursor preservation independent of traversal bounds",
+      "roots": [
+        "CfgSequentialCursor"
+      ],
+      "forbidden_prefixes": [
+        "Count",
+        "Potential",
+        "Flow",
+        "TU",
+        "AssemblyOrderInference",
+        "AssemblyPolynomial"
+      ]
+    },
+    {
+      "name": "CFG source invariants and stage progress independent of traversal bounds",
+      "roots": [
+        "CfgTaskAdmission",
+        "CfgStageProgress",
+        "CfgRetirementProgress",
+        "CfgFetchAddresses",
+        "CfgOldestProgress",
+        "CfgRetirementEvents",
+        "CfgLocalTiming",
+        "CfgServiceRealization",
+        "CfgExecutionProgress",
+        "CfgSourceProjection",
+        "CfgObservationAccounting",
+        "CfgExitCorrespondence",
+        "CfgEmptyProgress"
+      ],
+      "forbidden_prefixes": [
+        "Count",
+        "Potential",
+        "Flow",
+        "TU",
+        "AssemblyOrderInference",
+        "AssemblyPolynomial"
+      ]
+    },
+    {
+      "name": "CFG flow binding independent of count inference and integrality",
+      "roots": [
+        "CfgFlowBinding"
+      ],
+      "forbidden_prefixes": [
+        "TU",
+        "Count",
+        "Potential",
+        "AssemblyOrderInference",
+        "AssemblyPolynomial",
+        "WcetPolyhedra."
+      ]
+    },
+    {
+      "name": "CFG local retirement distance independent of count inference and LP",
+      "roots": [
+        "CfgRetirementDistance",
+        "CfgRoundCounting"
+      ],
+      "forbidden_prefixes": [
+        "Count",
+        "Potential",
+        "Flow",
+        "LabelledFlow",
+        "TU",
+        "AssemblyOrderInference",
+        "AssemblyPolynomial",
+        "CfgProgressAccounting"
+      ]
+    },
+    {
+      "name": "CFG round capacity independent of optimization and integrality",
+      "roots": [
+        "CfgRoundCapacity"
+      ],
+      "forbidden_prefixes": [
+        "Flow",
+        "TU",
+        "AssemblyOrderInference",
+        "AssemblyPolynomial"
+      ]
+    },
+    {
+      "name": "CFG capacity and LP composition independent of inference and integrality",
+      "roots": [
+        "CfgFlowCapacity"
+      ],
+      "forbidden_prefixes": [
+        "TU",
+        "WcetPolyhedra.",
+        "AssemblyOrderInference",
+        "AssemblyPolynomialInference",
+        "AssemblyPolynomialSearch"
+      ]
+    },
+    {
+      "name": "CFG bound composition independent of producer and integrality",
+      "roots": [
+        "CfgBoundComposition"
+      ],
+      "forbidden_prefixes": [
+        "TU",
+        "WcetPolyhedra.",
+        "AssemblyOrderInference",
+        "AssemblyPolynomialInference",
+        "AssemblyPolynomialSearch"
+      ]
+    },
+    {
+      "name": "CFG input initialization independent of counts and optimization",
+      "roots": [
+        "CfgInputAdmission",
+        "AssemblyOrderImage"
+      ],
+      "forbidden_prefixes": [
+        "Count",
+        "Potential",
+        "Flow",
+        "TU",
+        "AssemblyOrderInference",
+        "AssemblyPolynomial"
+      ]
+    },
+    {
+      "name": "CFG typed bound checking independent of inference and integrality",
+      "roots": [
+        "CfgInputBound"
+      ],
+      "forbidden_prefixes": [
+        "TU",
+        "WcetPolyhedra.",
+        "AssemblyOrderInference",
+        "AssemblyPolynomialInference"
+      ]
+    },
+    {
+      "name": "CFG finite checking independent of inference and integrality",
+      "roots": [
+        "CfgFiniteCertificate"
+      ],
+      "forbidden_prefixes": [
+        "TU",
+        "WcetPolyhedra.",
+        "AssemblyOrderInference",
+        "AssemblyPolynomialInference"
+      ]
+    },
+    {
+      "name": "architectural word memory values independent of timing and count evidence",
+      "roots": [
+        "WordMemoryValues",
+        "WordMemoryFinite",
+        "WordMemoryAddress",
+        "AssemblyWordMemory",
+        "AssemblyMemoryCFG"
+      ],
+      "forbidden_prefixes": [
+        "Cache",
+        "Pipeline",
+        "MachineRound",
+        "Cfg",
+        "Flow",
+        "Count",
+        "LR",
+        "AssemblyPotential",
+        "AssemblyOrderPotential"
+      ]
     }
   ]
 }

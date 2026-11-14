@@ -292,12 +292,28 @@ def main():
              "--report", build / "numeric-input-extraction.json"], cwd=build, log=log)
         # Preserve the finite typed reference harness and exercise the complete
         # byte/indexed route separately with fresh untrusted production files.
+        run([sys.executable, ROOT / "test_cfg_closure.py", build,
+             "--report", build / "cfg-closure-tests.json"], cwd=ROOT, log=log)
+        # Memory coverage is checked independently of WCET profile promotion.
+        run([sys.executable, ROOT / "test_memory_values.py", build], cwd=ROOT, log=log)
         run([sys.executable, ROOT / "test_collecting.py", build,
              "--report", build / "collecting-extraction.json"], cwd=build, log=log)
         run([sys.executable, ROOT / "test_collecting_consumer.py", build,
              "--report", build / "collecting-consumer-extraction.json"], cwd=build, log=log)
         run([sys.executable, ROOT / "test_assembly_consumer.py", build,
              "--report", build / "assembly-consumer-extraction.json"], cwd=build, log=log)
+        run([sys.executable, ROOT / "test_assembly_values.py", build,
+             "--report", build / "assembly-values-extraction.json"], cwd=build, log=log)
+        run([sys.executable, ROOT / "test_assembly_potential.py", build,
+             "--report", build / "assembly-potential-extraction.json"], cwd=build, log=log)
+        run([sys.executable, ROOT / "test_assembly_order.py", build,
+             "--report", build / "assembly-order-extraction.json"], cwd=build, log=log)
+        run([sys.executable, ROOT / "test_assembly_order_source.py", build,
+             "--report", build / "assembly-order-source-extraction.json"], cwd=build, log=log)
+        run([sys.executable, ROOT / "test_assembly_product.py", build,
+             "--report", build / "assembly-product-extraction.json"], cwd=build, log=log)
+        run([sys.executable, ROOT / "test_assembly_polynomial.py", build,
+             "--report", build / "assembly-polynomial-extraction.json"], cwd=build, log=log)
         manifest = {
             "rocq": version, "kernel_checked": True,
             "dependencies": sorted(locked),
@@ -315,7 +331,14 @@ def main():
                                for name in ["build.py", "bootstrap.py", "test_runtime.py", "reuse.json",
                                             "proof_layers.py", "proof_layers.json", "test_proof_layers.py",
                                             "test_numeric_input.py", "extraction/ExtractNumericInput.v",
+                                            "test_memory_values.py", "extraction/ExtractMemoryValueTests.v",
+                                            "runtime/memory_value_tests.ml",
                                             "runtime/numeric_input_tests.ml",
+                                            "test_assembly_capacity.py", "extraction/ExtractAssemblyCapacity.v",
+                                            "runtime/assembly_capacity_tests.ml",
+                                            "test_assembly_timing.py", "extraction/ExtractAssemblyTiming.v",
+                                            "runtime/assembly_timing_tests.ml",
+                                            "test_cfg_closure.py", "extraction/ExtractCfgClosure.v", "runtime/cfg_closure_demo.ml",
                                             "test_collecting.py", "extraction/ExtractCollecting.v",
                                             "runtime/collecting_tests.ml",
                                             "test_collecting_consumer.py", "extraction/ExtractCollectingConsumer.v",
@@ -323,6 +346,18 @@ def main():
                                             "runtime/collecting_producer_core.ml",
                                             "test_assembly_consumer.py", "extraction/ExtractAssemblyConsumer.v",
                                             "runtime/assembly_driver.ml", "runtime/assembly_producer.ml",
+                                            "test_assembly_values.py", "extraction/ExtractAssemblyValues.v",
+                                            "runtime/assembly_values_driver.ml",
+                                            "test_assembly_potential.py", "extraction/ExtractAssemblyPotential.v",
+                                            "runtime/assembly_potential_driver.ml", "runtime/assembly_potential_checker_tests.ml",
+                                            "test_assembly_order.py", "extraction/ExtractAssemblyOrder.v",
+                                            "runtime/assembly_order_checker_tests.ml",
+                                            "test_assembly_polynomial.py", "extraction/ExtractAssemblyPolynomial.v", "runtime/assembly_polynomial_tests.ml", "runtime/assembly_polynomial_dense_tests.ml", "runtime/assembly_polynomial_reflected_tests.ml", "runtime/assembly_polynomial_search.ml", "runtime/assembly_polynomial_search_tests.ml", "runtime/polynomial_template_solver.py", "extraction/ExtractAssemblyPolynomialValues.v", "runtime/assembly_polynomial_solver.ml", "runtime/assembly_polynomial_driver.ml", "runtime/assembly_polynomial_evidence.ml", "runtime/assembly_polynomial_verify.ml", "runtime/assembly_polynomial_evidence_mutations.ml", "test_polynomial_evidence.py", "../examples/assembly-counts/check-polynomial.py", "../examples/assembly-counts/nested-input.s",
+                                            "test_assembly_product.py", "extraction/ExtractAssemblyProduct.v", "runtime/assembly_product_driver.ml",
+                                            "test_assembly_order_source.py", "extraction/ExtractAssemblyOrderSource.v",
+                                            "runtime/assembly_order_source_driver.ml", "runtime/assembly_order_source_checker_tests.ml",
+                                            "runtime/assembly_order_search.ml", "runtime/assembly_order_search_tests.ml",
+                                            "runtime/assembly_order_evidence.ml", "runtime/assembly_order_verify.ml", "test_assembly_order_evidence.py",
                                             "vendor/coq-polyhedra/provenance.json",
                                             "vendor/coq-menhirlib/provenance.json", "menhir_generation.py",
                                             "grammar/AssemblyParser.vy", "notices/index.json"]},

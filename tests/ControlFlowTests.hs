@@ -19,7 +19,7 @@ import qualified Analyzer.IR as IR
 import Analyzer.Interpreter (PipelineExecution (..), simulateAlternatives)
 import Analyzer.Label
 import Analyzer.Lattice (Lattice (bottom))
-import Analyzer.PipelineModel (WCET, FiveStagePipeline (executeInstr), lrServerOff, prepareBranch)
+import Analyzer.PipelineModel (WCET, FiveStagePipeline (executeInstr), lrServerOff, prepareBranch, pipelineTask)
 import Analyzer.Semantics (Expr (..), Rel (..), St (..))
 import Analyzer.Serializer (sameEvidence)
 import Analyzer.ValueAbstraction (Control (back), Value (..), toInt32)
@@ -170,6 +170,38 @@ testGuardSelection = bracket (readIORef lrServerOff) (writeIORef lrServerOff) $ 
               selected <- setCompl incoming
               let selectedState = alreadyExecuted {regfile = registers (core selected)}
               occurrence <- maybe (fail "decoded branch has no occurrence") pure (taskOccurrence pending)
+              -- Preparation refines an existing guard allocation. It must not
+              -- invent an EX round or erase work in any supported input phase.
+              forM_ [("fetched", DI, Fetched pending stub),
+                     ("decoded", EX, Decoded pending stub),
+                     ("data-stalled", DI, Stalled Data pending stub),
+                     ("fetch-stalled", FI, Stalled Structural pending stub),
+                     ("executed", MEM, task executed)] $ \(name, phase, guardState) -> do
+                let phaseGuard = guard {stage = phase, task = guardState}
+                    install slot | task slot == task guard = phaseGuard
+                                 | otherwise = slot
+                    phaseInput = before {regfile = registers (core selected),
+                                         coords = Coord (Vec.map install slots)}
+                phaseOutput <- prepareBranch occurrence phaseInput
+                let Coord phaseSlots = coords phaseOutput
+                    rebound = [slot | slot <- Vec.toList phaseSlots,
+                              taskOccurrence (pipelineTask (task slot)) == Just occurrence]
+                check (name ++ " preparation changed the surrounding state")
+                  (sameEvidence (phaseOutput {coords = coords phaseInput}) phaseInput)
+                check (name ++ " preparation changed an unrelated slot")
+                  (and (zipWith (\old new ->
+                    taskOccurrence (pipelineTask (task old)) == Just occurrence || sameEvidence old new)
+                    (Vec.toList (case coords phaseInput of Coord xs -> xs)) (Vec.toList phaseSlots)))
+                case rebound of
+                  [slot] -> do
+                    check (name ++ " preparation changed phase or elapsed work")
+                      (stage slot == phase && sameEvidence (property slot) (property phaseGuard))
+                    check (name ++ " preparation changed immutable instruction identity")
+                      (taskInstr (pipelineTask (task slot)) == taskInstr pending &&
+                       taskOccurrence (pipelineTask (task slot)) == taskOccurrence pending)
+                    check (name ++ " preparation did not import the selected register environment")
+                      (sameEvidence (taskRegisters (pipelineTask (task slot))) (registers (core selected)))
+                  _ -> fail (name ++ " preparation lost or duplicated the selected occurrence")
               prepared <- prepareBranch occurrence selectedState
               let Coord preparedSlots = coords prepared
                   changed = [slot | slot <- Vec.toList preparedSlots,

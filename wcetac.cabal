@@ -32,12 +32,17 @@ extra-source-files: README docs/manual.pdf docs/REPRODUCIBILITY.md docs/RECOVERY
                     docs/CALCULATIONAL_PIPELINE_AUDIT.md
                     docs/COLLECTING_NUMERIC_USAGE.md docs/COLLECTING_ASSEMBLY_USAGE.md
                     formal/README.md formal/LR_EMBEDDING.md formal/LR_MACHINE_EVENTS.md
-                    formal/COLLECTING_PROFILE.md
+                    formal/ORDER_EVIDENCE.md formal/PRODUCT_BOUNDS.md formal/ASSEMBLY_DOMAIN_REVIEW.md formal/INTERVAL_ADJUNCTION.md formal/CACHE_PIPELINE_DOMAINS.md formal/ASSEMBLY_TIMING_BRIDGE.md
+                    examples/assembly-counts/*.s examples/assembly-counts/*.py
+                    examples/assembly-counts/*.json examples/assembly-counts/README.md
+                    formal/COLLECTING_PROFILE.md formal/CFG_TRANSITION_CONTRACT.md formal/CFG_PRODUCER.md
+                    formal/examples/cfg/*.program formal/examples/cfg/*.model
+                    audit/2026-11-14/memory-cfg/*.json audit/2026-11-14/memory-cfg/*.log
                     formal/LICENSE formal/Makefile
                     formal/dependencies.lock formal/reuse.json formal/assumptions.json
                     formal/proof_layers.json
                     formal/*.py formal/theories/*.v formal/tests/*.v
-                    formal/extraction/*.v formal/runtime/*.ml formal/notices/*.txt
+                    formal/extraction/*.v formal/runtime/*.ml formal/runtime/*.py formal/notices/*.txt
                     formal/notices/index.json
                     formal/vendor/coq-polyhedra/*.v formal/vendor/coq-polyhedra/PORT.md
                     formal/vendor/coq-polyhedra/LICENSE formal/vendor/coq-polyhedra/COPYRIGHT.yaml

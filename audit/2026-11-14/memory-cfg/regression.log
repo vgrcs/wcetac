@@ -1,0 +1,204 @@
+Build profile: -w ghc-9.8.4 -O1
+In order, the following will be built (use -v for more details):
+ - wcetac-1.0.0 (test:regression) (first run)
+Configuring test suite 'regression' for wcetac-1.0.0..
+Preprocessing test suite 'regression' for wcetac-1.0.0..
+Building test suite 'regression' for wcetac-1.0.0..
+[ 1 of 40] Compiling AluOperandTests  ( tests/AluOperandTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/AluOperandTests.o )
+[ 2 of 40] Compiling CFGAdmissionTests ( tests/CFGAdmissionTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/CFGAdmissionTests.o )
+[ 3 of 40] Compiling CFGCompositionTests ( tests/CFGCompositionTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/CFGCompositionTests.o )
+[ 4 of 40] Compiling CacheTimingTests ( tests/CacheTimingTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/CacheTimingTests.o )
+[ 5 of 40] Compiling CertificateTests ( tests/CertificateTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/CertificateTests.o )
+[ 6 of 40] Compiling ControlFlowTests ( tests/ControlFlowTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/ControlFlowTests.o )
+[ 7 of 40] Compiling CountCertificateTests ( tests/CountCertificateTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/CountCertificateTests.o )
+[ 8 of 40] Compiling FlowCertificateTests ( tests/FlowCertificateTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/FlowCertificateTests.o )
+[ 9 of 40] Compiling GuardProjectionTests ( tests/GuardProjectionTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/GuardProjectionTests.o )
+[10 of 40] Compiling InitializationTests ( tests/InitializationTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/InitializationTests.o )
+[11 of 40] Compiling InstructionEffectTests ( tests/InstructionEffectTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/InstructionEffectTests.o )
+[12 of 40] Compiling InvariantDomainTests ( tests/InvariantDomainTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/InvariantDomainTests.o )
+[13 of 40] Compiling InvariantStateTests ( tests/InvariantStateTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/InvariantStateTests.o )
+
+tests/InvariantStateTests.hs:463:37: warning: [GHC-63394] [-Wx-partial]
+    In the use of ‘head’
+    (imported from Prelude, but defined in GHC.List):
+    "This is a partial function, it throws an error on empty lists. Use pattern matching or Data.List.uncons instead. Consider refactoring to use Data.List.NonEmpty."
+    |
+463 |       testLegacyPhaseWrappers (snd (head examples))
+    |                                     ^^^^
+
+tests/InvariantStateTests.hs:466:28: warning: [GHC-63394] [-Wx-partial]
+    In the use of ‘head’
+    (imported from Prelude, but defined in GHC.List):
+    "This is a partial function, it throws an error on empty lists. Use pattern matching or Data.List.uncons instead. Consider refactoring to use Data.List.NonEmpty."
+    |
+466 |       testNonleastNumeric (head examples)
+    |                            ^^^^
+
+tests/InvariantStateTests.hs:468:24: warning: [GHC-63394] [-Wx-partial]
+    In the use of ‘head’
+    (imported from Prelude, but defined in GHC.List):
+    "This is a partial function, it throws an error on empty lists. Use pattern matching or Data.List.uncons instead. Consider refactoring to use Data.List.NonEmpty."
+    |
+468 |       testLocalBudget (head examples)
+    |                        ^^^^
+[14 of 40] Compiling LPCheckerTests   ( tests/LPCheckerTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/LPCheckerTests.o )
+[15 of 40] Compiling LPMappingTests   ( tests/LPMappingTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/LPMappingTests.o )
+
+tests/LPMappingTests.hs:105:23: warning: [GHC-63394] [-Wx-partial]
+    In the use of ‘head’
+    (imported from Prelude, but defined in GHC.List):
+    "This is a partial function, it throws an error on empty lists. Use pattern matching or Data.List.uncons instead. Consider refactoring to use Data.List.NonEmpty."
+    |
+105 |   let rootEdge = case head one of
+    |                       ^^^^
+
+tests/LPMappingTests.hs:135:15: warning: [GHC-63394] [-Wx-partial]
+    In the use of ‘head’
+    (imported from Prelude, but defined in GHC.List):
+    "This is a partial function, it throws an error on empty lists. Use pattern matching or Data.List.uncons instead. Consider refactoring to use Data.List.NonEmpty."
+    |
+135 |   let first = head actualRelations
+    |               ^^^^
+[16 of 40] Compiling LRCompositionTests ( tests/LRCompositionTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/LRCompositionTests.o )
+
+tests/LRCompositionTests.hs:149:15: warning: [GHC-63394] [-Wx-partial]
+    In the use of ‘head’
+    (imported from Prelude, but defined in GHC.List):
+    "This is a partial function, it throws an error on empty lists. Use pattern matching or Data.List.uncons instead. Consider refactoring to use Data.List.NonEmpty."
+    |
+149 |       first = head (nextHistories theta rho 3 True initialHistory)
+    |               ^^^^
+[17 of 40] Compiling LRServiceTests   ( tests/LRServiceTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/LRServiceTests.o )
+[18 of 40] Compiling LibraryCallTests ( tests/LibraryCallTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/LibraryCallTests.o )
+[19 of 40] Compiling LocalCLIIntegrationTests ( tests/LocalCLIIntegrationTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/LocalCLIIntegrationTests.o )
+[20 of 40] Compiling LoopBoundTests   ( tests/LoopBoundTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/LoopBoundTests.o )
+[21 of 40] Compiling MemoryTests      ( tests/MemoryTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/MemoryTests.o )
+[22 of 40] Compiling OnePassTests     ( tests/OnePassTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/OnePassTests.o )
+[23 of 40] Compiling Paths_wcetac     ( /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/autogen/Paths_wcetac.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/Paths_wcetac.o, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/Paths_wcetac.dyn_o )
+[24 of 40] Compiling CLIIntegrationTests ( tests/CLIIntegrationTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/CLIIntegrationTests.o )
+[25 of 40] Compiling PipelineAlternativesTests ( tests/PipelineAlternativesTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/PipelineAlternativesTests.o )
+
+tests/PipelineAlternativesTests.hs:117:68: warning: [GHC-63394] [-Wx-partial]
+    In the use of ‘head’
+    (imported from Prelude, but defined in GHC.List):
+    "This is a partial function, it throws an error on empty lists. Use pattern matching or Data.List.uncons instead. Consider refactoring to use Data.List.NonEmpty."
+    |
+117 |   check "first successor retains its own complete memory" (memory (head cpus) == memoryA)
+    |                                                                    ^^^^
+
+tests/PipelineAlternativesTests.hs:131:16: warning: [GHC-63394] [-Wx-partial]
+    In the use of ‘head’
+    (imported from Prelude, but defined in GHC.List):
+    "This is a partial function, it throws an error on empty lists. Use pattern matching or Data.List.uncons instead. Consider refactoring to use Data.List.NonEmpty."
+    |
+131 |   let result = head executions
+    |                ^^^^
+[26 of 40] Compiling PipelineCorrespondenceTests ( tests/PipelineCorrespondenceTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/PipelineCorrespondenceTests.o )
+[27 of 40] Compiling PipelineMemoryTests ( tests/PipelineMemoryTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/PipelineMemoryTests.o )
+[28 of 40] Compiling PipelineStateTests ( tests/PipelineStateTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/PipelineStateTests.o )
+[29 of 40] Compiling RegisterDomainTests ( tests/RegisterDomainTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/RegisterDomainTests.o )
+[30 of 40] Compiling SemanticsTests   ( tests/SemanticsTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/SemanticsTests.o )
+[31 of 40] Compiling SourceCFGTests   ( tests/SourceCFGTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/SourceCFGTests.o )
+[32 of 40] Compiling SourceLayoutTests ( tests/SourceLayoutTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/SourceLayoutTests.o )
+[33 of 40] Compiling SourceParserTests ( tests/SourceParserTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/SourceParserTests.o )
+[34 of 40] Compiling TimingCompositionTests ( tests/TimingCompositionTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/TimingCompositionTests.o )
+[35 of 40] Compiling TimingLPTests    ( tests/TimingLPTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/TimingLPTests.o )
+[36 of 40] Compiling TimingRecurrenceTests ( tests/TimingRecurrenceTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/TimingRecurrenceTests.o )
+
+tests/TimingRecurrenceTests.hs:265:53: warning: [GHC-63394] [-Wx-partial]
+    In the use of ‘head’
+    (imported from Prelude, but defined in GHC.List):
+    "This is a partial function, it throws an error on empty lists. Use pattern matching or Data.List.uncons instead. Consider refactoring to use Data.List.NonEmpty."
+    |
+265 |           prefix <- simulateAlternatives (relation [head body]) [withCache promises initial]
+    |                                                     ^^^^
+
+tests/TimingRecurrenceTests.hs:311:52: warning: [GHC-63394] [-Wx-partial]
+    In the use of ‘head’
+    (imported from Prelude, but defined in GHC.List):
+    "This is a partial function, it throws an error on empty lists. Use pattern matching or Data.List.uncons instead. Consider refactoring to use Data.List.NonEmpty."
+    |
+311 |         outputs <- simulateAlternatives (relation [head body]) [input]
+    |                                                    ^^^^
+[37 of 40] Compiling TimingTests      ( tests/TimingTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/TimingTests.o )
+
+tests/TimingTests.hs:72:27: warning: [GHC-63394] [-Wx-partial]
+    In the use of ‘head’
+    (imported from Prelude, but defined in GHC.List):
+    "This is a partial function, it throws an error on empty lists. Use pattern matching or Data.List.uncons instead. Consider refactoring to use Data.List.NonEmpty."
+   |
+72 |               scheduled = head [clock | clock <- [at..], clock `mod` 2 == slot]
+   |                           ^^^^
+[38 of 40] Compiling TransferTimingTests ( tests/TransferTimingTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/TransferTimingTests.o )
+
+tests/TransferTimingTests.hs:94:34: warning: [GHC-63394] [-Wx-partial]
+    In the use of ‘tail’
+    (imported from Prelude, but defined in GHC.List):
+    "This is a partial function, it throws an error on empty lists. Replace it with drop 1, or use pattern matching or Data.List.uncons instead. Consider refactoring to use Data.List.NonEmpty."
+   |
+94 |       differences = zipWith (-) (tail clocks) clocks
+   |                                  ^^^^
+
+tests/TransferTimingTests.hs:503:46: warning: [GHC-63394] [-Wx-partial]
+    In the use of ‘head’
+    (imported from Prelude, but defined in GHC.List):
+    "This is a partial function, it throws an error on empty lists. Use pattern matching or Data.List.uncons instead. Consider refactoring to use Data.List.NonEmpty."
+    |
+503 |      length forward == 2 && executionCharge (head forward) > executionCharge (last forward))
+    |                                              ^^^^
+[39 of 40] Compiling WordSemanticsTests ( tests/WordSemanticsTests.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/WordSemanticsTests.o )
+[40 of 40] Compiling Main             ( tests/Main.hs, /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression-tmp/Main.o )
+[41 of 41] Linking /tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/build/regression/regression
+Running 1 test suites...
+Test suite regression: RUNNING...
+Source layout checks passed (byte order, widths, escapes, partial-word containment, alignment, relocation, metadata and unsupported layouts).
+source occurrence and CFG correspondence tests passed
+Initialization contract tests passed.
+instruction transformer containment and frame tests passed
+invariant domain tests passed
+invariant state normalization tests passed
+Affine traversal-count certificates passed local, tampering and cycle checks.
+one-pass local certificate tests passed
+bounded CFG admission tests passed
+Direct flow certificate checks passed (dense layout, exact duality, sparse work and tampering).
+LP certificate checks passed (valid, tampered, malformed, and nonfinite witnesses).
+LP mapping boundary tests passed.
+Transfer timing LP tests passed.
+Timing composition witness: shared return, LR, NotReduced, clock=427, certified bound=890.0
+Timing composition witness: helper first, LR, NotReduced, clock=273, certified bound=543.0
+Timing composition witness: shared return, LR, Reduced, clock=427, certified bound=890.0
+Timing composition witness: helper first, LR, Reduced, clock=273, certified bound=533.0
+Timing composition witness: shared return, TDM, NotReduced, clock=335, certified bound=790.0
+Timing composition witness: helper first, TDM, NotReduced, clock=211, certified bound=457.0
+Timing composition witness: shared return, TDM, Reduced, clock=335, certified bound=790.0
+Timing composition witness: helper first, TDM, Reduced, clock=211, certified bound=457.0
+Timing composition checks passed (dynamic returns, caller tails, nonzero entry, LP coverage and exact witness checks).
+ALU operand contract checks passed (dependencies, writes, aliases, operand exclusions).
+Semantic regression tests passed (arithmetic, guards, predicated moves, must-cache joins, encoding).
+Word semantics containment checks passed (bitwise, complement, BIC, shifts, signed long multiply).
+register domain tests passed
+Blocking LR/TDM timing and checked-clock regressions passed.
+Exact LR contract, absolute-envelope and blocking specialization regressions passed.
+LR absolute-envelope, retained-history and pipeline composition tests passed.
+Timing recurrence checks passed (ordinary rounds, issued prefixes, fixed-service clocks, control reset and suffix witnesses).
+Cache timing checks passed (coordinated must classification, actual cache updates and retained incoming alternatives).
+Transfer timing witness: first completion clock=11, retired=7, charged=11; two-instruction charge=18.
+Transfer timing checks passed (clock coverage, retirement charges, exact composition, resource import, internal pseudo-instructions, alternatives).
+Library call witness: supplied __divsi3 returns 4 for 8/2, NotReduced.
+Library call witness: supplied __divsi3 returns 4 for 8/2, Reduced.
+Library call checks passed (no automatic summaries, unavailable targets, supplied bodies and return-dependent branches).
+Pipeline exact-state preservation and sequential register retirement checks passed.
+Whole-pipeline concrete word/memory correspondence checks passed.
+Pipeline timing witness: cold 0 -> 11; warm 1 -> 9 (LR, synthetic entry states).
+Plural pipeline execution checks passed (correlations, endpoints, timing reversal, returns, counts, unfinished alternatives, exact frontier union).
+Memory regressions passed.
+Pipeline memory commit and snapshot checks passed.
+Loop-bound regressions passed.
+Control-flow checks passed (CMP-produced complementary guards, source predicates, consecutive and nested branches, selected guards, reduction boundaries, data LDM, actual return target, complete redirects).
+CLI certificate integration checks passed.
+one-pass CLI integration tests passed
+All regression tests passed.
+Test suite regression: PASS
+Test suite logged to:
+/tmp/wcetac-memory-haskell-build/build/x86_64-linux/ghc-9.8.4/wcetac-1.0.0/t/regression/test/wcetac-1.0.0-regression.log
+1 of 1 test suites (1 of 1 test cases) passed.

@@ -41,11 +41,17 @@ class CertificateLayout:
         self.locations["entry"] = self.at
         self.at += 1
         self.count = self.take()
+        self.annotations = []
         for _ in range(self.count):
-            self.vector(2)  # register intervals
-            self.at += 1  # fetch PC
+            nregs = self.take()
+            register_offset = self.at
+            registers = [tokens[self.at + 2*i:self.at + 2*i + 2] for i in range(nregs)]
+            self.at += 2 * nregs
+            pc = self.take()
+            slots = []
             for _ in range(3):
                 tag = self.take()
+                slots.append(tag)
                 if tag == 2:
                     self.at += 4  # serial,address,sequential-PC,phase
                     self.vector(2)
@@ -53,10 +59,13 @@ class CertificateLayout:
                     self.vector(2)
                 elif tag not in (0, 1):
                     raise ValueError("unexpected slot tag")
-            self.at += 2
+            issued = self.take()
+            self.at += 1
             self.vector(2)
             self.locations.setdefault("clock_denominator", self.at + 1)
             self.at += 2
+            self.annotations.append({"registers": registers, "register_offset": register_offset,
+                                     "pc": pc, "slots": slots, "issued": issued})
         for _ in range(self.count):
             n = self.take()
             if n:
@@ -155,6 +164,7 @@ def main():
         ("empty", [], (3, 2), 4, 0),
         ("move", [[1, 0, 1, 7]], (3, 2), 4, 0),
         ("dependent", [[1, 0, 1, 7], [0, 0, 1, 0, 1, 3]], (3, 2), 4, 0),
+        ("interval-dependent", [[1, 0, 0, 2], [0, 0, 1, 0, 1, 3]], (3, 2), 4, 0),
         ("overlap", [[1, 0, 1, 7], [1, 1, 1, 2], [0, 1, 2, 0, 0, 1]], (5, 2), 2, 64),
         ("zero-memory", [[1, 0, 1, 7]], (0, 1), 0, 0),
         ("alias-pc", [[1, 22, 0, 21]], (1, 3), 4, 128),
@@ -169,6 +179,11 @@ def main():
         p, m, c = (workspace / (name + suffix) for suffix in (".program", ".model", ".cert"))
         tokens_file(p, program_tokens(instructions, entry))
         tokens_file(m, model_tokens(delay, capacity))
+        if name == "interval-dependent":
+            intervals = [[0, 0] for _ in range(16)]
+            intervals[2] = [4, 7]
+            tokens_file(m, [57435052, 1, 1, capacity, *delay,
+                            *(value for pair in intervals for value in pair)])
         produced = subprocess.run([str(producer), str(p), str(m), str(c), "2000"],
                                   text=True, capture_output=True, timeout=90)
         if produced.returncode:
@@ -182,6 +197,21 @@ def main():
         if int(fields["FLOW_VISITS"]) != layout.edge_count:
             raise AssertionError((name, "flow visit mismatch"))
         paths[name] = (p, m, c)
+
+    p, m, c = paths["interval-dependent"]
+    original = list(map(int, c.read_text().split()))
+    layout = CertificateLayout(original)
+    terminals = [a for a in layout.annotations
+                 if a["pc"] == 8 and a["issued"] == 2 and all(s != 2 for s in a["slots"])]
+    if not terminals or any(a["registers"][:2] != [[4, 7], [7, 10]] for a in terminals):
+        raise AssertionError(("non-singleton terminal registers", terminals))
+    records.append({"name": "non-singleton-terminal-intervals", "result": "Accepted",
+                    "registers": {"r0": [4, 7], "r1": [7, 10]}, "terminal_rows": len(terminals)})
+    changed = original.copy()
+    changed[terminals[0]["register_offset"] + 3] = 9
+    target = workspace / "interval-terminal-too-small.cert"
+    tokens_file(target, changed)
+    check("interval-terminal-too-small-unchanged-lp", p, m, target, "InvalidEvidence")
 
     p, m, c = paths["move"]
     original = list(map(int, c.read_text().split()))

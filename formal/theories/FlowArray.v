@@ -238,8 +238,9 @@ Definition flow_array_shape_ok (g : flow_graph) (w : flow_array_witness)
   Nat.eqb (flow_array_length (flow_array_balances initial)) (flow_vertices g) &&
   Nat.eqb (flow_array_length (flow_array_seen initial)) (flow_size g).
 
-Definition check_flow_array (g : flow_graph) (w : flow_array_witness) : bool :=
-  let initial := flow_array_initial (flow_vertices g) (flow_size g) in
+(* Reuse the same allocated buffers for admission and the sparse scan. *)
+Definition check_flow_array_from_initial (g : flow_graph) (w : flow_array_witness)
+    (initial : flow_array_scan_result) : bool :=
   let result := flow_array_scan (flow_vertices g) w (flow_edges g) 0 initial in
   Nat.ltb (flow_entry g) (flow_vertices g) &&
   Nat.ltb (flow_exit g) (flow_vertices g) &&
@@ -250,6 +251,9 @@ Definition check_flow_array (g : flow_graph) (w : flow_array_witness) : bool :=
   Qeq_bool (flow_array_primal_sum result)
     (flow_array_p w (flow_entry g) - flow_array_p w (flow_exit g) + flow_array_dual_sum result) &&
   Qeq_bool (flow_array_claimed w) (flow_array_primal_sum result).
+
+Definition check_flow_array (g : flow_graph) (w : flow_array_witness) : bool :=
+  check_flow_array_from_initial g w (flow_array_initial (flow_vertices g) (flow_size g)).
 
 Lemma flow_sum_head n f : flow_sum (S n) f == f 0%nat + flow_sum n (fun i => f (S i)).
 Proof.
@@ -284,7 +288,7 @@ Lemma checked_flow_array_components g w : check_flow_array g w = true ->
     flow_array_p w (flow_entry g) - flow_array_p w (flow_exit g) + flow_array_dual_sum result /\
   flow_array_claimed w == flow_array_primal_sum result.
 Proof.
-  unfold check_flow_array; cbn zeta.
+  unfold check_flow_array, check_flow_array_from_initial; cbn zeta.
   repeat rewrite andb_true_iff.
   intros [[[[[[[Ha Hb] Hneq] Hshape] Hscan] Hbalance] Hobj] Hclaim].
   apply Nat.ltb_lt in Ha; apply Nat.ltb_lt in Hb.
@@ -570,7 +574,7 @@ Definition check_flow_array_detailed_work (g : flow_graph) (w : flow_array_witne
 Theorem check_flow_array_detailed_work_refines g w :
   fst (check_flow_array_detailed_work g w) = check_flow_array g w.
 Proof.
-  unfold check_flow_array_detailed_work, check_flow_array; cbn zeta; cbn [fst].
+  unfold check_flow_array_detailed_work, check_flow_array, check_flow_array_from_initial; cbn zeta; cbn [fst].
   rewrite count_scan_with_work_boolean; reflexivity.
 Qed.
 

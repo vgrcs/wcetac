@@ -79,6 +79,7 @@ def main():
         ("empty-label", "main:\n", (3, 2), 4, 0, "main"),
         ("move", "main:\nmov r0,#7", (3, 2), 4, 0, "main"),
         ("dependent", "main:;mov r0,#7;add r1,r0,#3", (3, 2), 4, 0, "main"),
+        ("interval-dependent", "main:\nmov r0,r2\nadd r1,r0,#3\n", (3, 2), 4, 0, "main"),
         ("overlap", ".text;.align 2;main:;mov r0,#7;mov r1,#2;sub r2,r0,r1",
          (5, 2), 2, 64, "main"),
         ("zero-memory", "main:\nmov r0,#7\n", (0, 1), 0, 0, "main"),
@@ -97,6 +98,12 @@ def main():
         p, m, c = (workspace / (name + suffix) for suffix in (".s", ".model", ".cert"))
         p.write_text(source)
         tokens_file(m, model_tokens(delay, capacity, base=base, entry=entry))
+        if name == "interval-dependent":
+            intervals = [[0, 0] for _ in range(16)]
+            intervals[2] = [4, 7]
+            tokens_file(m, [57435052, 1, 2, capacity, *delay,
+                            *(value for pair in intervals for value in pair),
+                            base, len(entry), *(ord(c) for c in entry)])
         produced = subprocess.run([str(producer), str(p), str(m), str(c), "2000"],
                                   text=True, capture_output=True, timeout=90)
         if produced.returncode:
@@ -113,6 +120,38 @@ def main():
         if int(fields["FLOW_VISITS"]) != layout.edge_count:
             raise AssertionError((name, "flow visit mismatch"))
         paths[name] = (p, m, c)
+
+    p, m, c = paths["interval-dependent"]
+    original = list(map(int, c.read_text().split()))
+    layout = CertificateLayout(original)
+    terminals = [a for a in layout.annotations
+                 if a["pc"] == 8 and a["issued"] == 2 and all(s != 2 for s in a["slots"])]
+    if not terminals or any(a["registers"][:2] != [[4, 7], [7, 10]] for a in terminals):
+        raise AssertionError(("assembly non-singleton terminal registers", terminals))
+    records.append({"name": "assembly-non-singleton-terminal-intervals", "result": "Accepted",
+                    "registers": {"r0": [4, 7], "r1": [7, 10]}, "terminal_rows": len(terminals)})
+    changed = original.copy()
+    changed[terminals[0]["register_offset"] + 3] = 9
+    target = workspace / "interval-terminal-too-small.cert"
+    tokens_file(target, changed)
+    check("assembly-terminal-too-small-unchanged-lp", p, m, target, "InvalidEvidence")
+
+    # Preserve the requested cyclic source as an explicit OPEN milestone.
+    # Unknown is a scope check, not successful loop certification. Do not
+    # replace it with three straight-line copies or a producer depth cutoff.
+    loop_source = workspace / "countdown-pending.s"
+    loop_model = workspace / "countdown-pending.model"
+    loop_certificate = workspace / "countdown-pending.cert"
+    loop_source.write_text("main:\nloop:\nadd r1,r1,#1\nsub r0,r0,#1\ncmp r0,#0\nbne loop\n")
+    tokens_file(loop_model, [57435052, 1, 2, 4, 3, 2, 1, 3, 4, 7,
+                            *([0, 0] * 14), 0, 4, 109, 97, 105, 110])
+    loop_certificate.unlink(missing_ok=True)
+    pending = subprocess.run([str(producer), str(loop_source), str(loop_model),
+                              str(loop_certificate), "2000"], capture_output=True, text=True, timeout=90)
+    if pending.returncode != 2 or loop_certificate.exists():
+        raise AssertionError(("unproved countdown profile admitted", pending.stdout, pending.stderr))
+    records.append({"name": "countdown-milestone-still-unsupported", "result": "Unknown",
+                    "loop_wcet_established": False})
 
     p, m, c = paths["move"]
     original = list(map(int, c.read_text().split()))

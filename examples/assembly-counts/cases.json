@@ -1,0 +1,204 @@
+[
+  {
+    "name": "unconstrained straight line",
+    "source": "straight-line.s",
+    "args": [
+      "0,4",
+      "--termination"
+    ],
+    "result": "TerminatingCountBound",
+    "alternatives": 2,
+    "bound": 2
+  },
+  {
+    "name": "countdown",
+    "source": "countdown.s",
+    "args": [
+      "0",
+      "--initial",
+      "0",
+      "5",
+      "5",
+      "--termination"
+    ],
+    "result": "TerminatingCountBound",
+    "bound": 5,
+    "alternatives": 2
+  },
+  {
+    "name": "countup",
+    "source": "countup.s",
+    "args": [
+      "0",
+      "--initial",
+      "0",
+      "0",
+      "0",
+      "--termination"
+    ],
+    "result": "TerminatingCountBound",
+    "bound": 5
+  },
+  {
+    "name": "negative counter",
+    "source": "negative-counter.s",
+    "args": [
+      "0",
+      "--initial",
+      "0",
+      "-3",
+      "-3",
+      "--termination"
+    ],
+    "result": "TerminatingCountBound",
+    "bound": 3
+  },
+  {
+    "name": "scaled count: two sites per iteration",
+    "source": "countdown.s",
+    "args": [
+      "0,4",
+      "--initial",
+      "0",
+      "5",
+      "5",
+      "--termination"
+    ],
+    "result": "TerminatingCountBound",
+    "bound": 10
+  },
+  {
+    "name": "zero count does not imply termination",
+    "source": "uncounted-cycle.s",
+    "args": [
+      "8",
+      "--initial",
+      "0",
+      "0",
+      "0"
+    ],
+    "result": "PrefixCountBound",
+    "bound": 0
+  },
+  {
+    "name": "reject termination of uncounted cycle",
+    "source": "uncounted-cycle.s",
+    "args": [
+      "8",
+      "--initial",
+      "0",
+      "0",
+      "0",
+      "--termination"
+    ],
+    "result": "Unknown",
+    "reason_contains": "no checked progress rank"
+  },
+  {
+    "name": "cover both initial zero flags",
+    "source": "initial-flag-cycle.s",
+    "args": [
+      "4",
+      "--termination"
+    ],
+    "result": "Unknown",
+    "reason_contains": "no checked progress rank"
+  },
+  {
+    "name": "unsupported memory",
+    "source": "unsupported-memory.s",
+    "args": [
+      "0",
+      "--termination"
+    ],
+    "result": "Unknown",
+    "reason_contains": "outside supported subset"
+  },
+  {
+    "name": "invalid instruction address",
+    "source": "straight-line.s",
+    "args": [
+      "2",
+      "--termination"
+    ],
+    "result": "Unknown",
+    "reason_contains": "count site is not an instruction"
+  },
+  {
+    "name": "invalid initial interval",
+    "source": "straight-line.s",
+    "args": [
+      "0",
+      "--initial",
+      "0",
+      "5",
+      "2",
+      "--termination"
+    ],
+    "result": "Unknown",
+    "reason_contains": "invalid or repeated initial register"
+  },
+  {
+    "name": "nested loop with constant reset",
+    "source": "nested-reset.s",
+    "args": [
+      "4",
+      "--initial",
+      "0",
+      "3",
+      "3",
+      "--initial",
+      "1",
+      "0",
+      "0",
+      "--initial",
+      "2",
+      "0",
+      "0",
+      "--termination"
+    ],
+    "result": "TerminatingCountBound",
+    "bound": 15,
+    "alternatives": 2
+  },
+  {
+    "name": "nested reset with unknown incoming inner counter",
+    "source": "nested-reset.s",
+    "args": [
+      "4",
+      "--initial",
+      "0",
+      "3",
+      "3",
+      "--initial",
+      "2",
+      "0",
+      "0",
+      "--location-potential",
+      "--termination"
+    ],
+    "result": "TerminatingCountBound",
+    "bound": 15,
+    "alternatives": 2
+  },
+  {
+    "name": "input-dependent nested limits",
+    "source": "nested-input.s",
+    "args": [
+      "4",
+      "--initial",
+      "0",
+      "1",
+      "3",
+      "--initial",
+      "2",
+      "1",
+      "5",
+      "--location-potential",
+      "--termination"
+    ],
+    "result": "TerminatingCountBound",
+    "bound": 15,
+    "alternatives": 2
+  }
+]

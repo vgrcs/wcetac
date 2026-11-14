@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "separate_consumer_without_solver": true,
+  "cases": {
+    "increasing": {
+      "producer": "GLPK evidence: annotations=205 edges=208 count=5 bound=54/1",
+      "checker": "Accepted 54/1 profile=cfg-register-local-v3",
+      "bytes": 74633
+    },
+    "countdown": {
+      "producer": "GLPK evidence: annotations=125 edges=128 count=3 bound=34/1",
+      "checker": "Accepted 34/1 profile=cfg-register-local-v3",
+      "bytes": 45692
+    },
+    "straight": {
+      "producer": "GLPK evidence: annotations=24 edges=24 count=2 bound=10/1",
+      "checker": "Accepted 10/1 profile=cfg-register-local-v3",
+      "bytes": 8020
+    },
+    "cyclic_glpk": {
+      "bound": 7,
+      "primal": [
+        "3",
+        "1"
+      ]
+    }
+  }
+}

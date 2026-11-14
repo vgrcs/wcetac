@@ -31,6 +31,18 @@ consumption check and loader execute inside the extracted consumer. See
 [assembly scope, format and proof boundary](../docs/COLLECTING_ASSEMBLY_USAGE.md).
 This frontend preserves the machine and timing contract below.
 
+`CollectingJoint.collecting_bytes_accepted_joint_sound` and
+`collecting_assembly_bytes_accepted_joint_sound` strengthen this boundary with
+one joint result for the **same maximal completed-round execution**:
+architectural agreement with the decoded/loaded program, containment by a
+supplied terminal annotation (registers, cache and drained slots), and final
+clock at most `B`. They retain the existing no-infinite-run and terminal-run
+existence conclusions. `LocalMachineSequential` adapts architectural prefix
+preservation directly to local completed rounds; no LR service assumption or
+second execution is introduced. For empty code, the covering result is the
+initial annotation interpreted semantically, without requiring a certificate
+row. No executable checker or certificate format changes are needed.
+
 ## Machine and timing contract
 
 The structural machine retains `MachineRoundCore`'s scheduling, incoming-state
@@ -193,6 +205,15 @@ reuse of unchanged baseline proof objects. Extraction retains arbitrary
 precision. The Rocq kernel, extraction, OCaml toolchain and numerical runtime
 assumptions remain explicit; regressions do not replace the proofs.
 
+The joint-result regression is `mov r0,r2; add r1,r0,#3` with initial
+`r2` in `[4,7]` and the other initial registers zero. Fresh numeric and assembly
+certificates each have 29 annotations, 28 coverage references, and bound 10
+under capacity 4 and local delay `3/2`. All four terminal alternatives have
+`r0` in `[4,7]` and `r1` in `[7,10]`. Narrowing a required terminal `r1` upper
+bound to 9, with the count/flow/LP evidence untouched, fails semantic checking.
+`CollectingJointTests` separately checks invariant closure and the empty joint
+result in Rocq. These are straight-line results, not bounds for the loop below.
+
 Remaining extensions are broader assembly, flags/control, loops, calls, data memory
 and LR service through their separate interfaces and proofs. Warm initial-cache
 lemmas exist below the final theorem, whose initialization is currently cold
@@ -201,6 +222,34 @@ argument in place of the numeric source-rank termination proof. Simply enabling
 branch opcodes would not establish these obligations. The independently
 scheduled forced-miss proof remains relevant to that abstraction, not a premise
 of the completed same-case collecting profile.
+
+The requested `add; sub; cmp; bne` backward-loop milestone is **not yet an
+accepted profile**. `CountdownDomainTests` checks its three arithmetic/guard
+contexts with the existing word and backward-projection operations and checks
+the four-entry cache after the access word `0,4,8,12`. These are preparatory
+domain witnesses, not a generated loop certificate or an execution-to-flow
+proof. In particular, the repeated-hit witness is conditional on that cache
+annotation; it does not establish the pipeline's actual prefetch state.
+
+The separate `AssemblyLoopBounds`/`AssemblyLoopSource` experiment now proves
+prefix body bounds, exact completed counts, and termination for the sequential
+assembly countdown using static-PC invariants and potentials, without unfolding.
+See the standalone loop-bound section in `README.md`. It does not instantiate
+pipeline control execution or extend this WCET certificate profile.
+
+The immediate open round obligation is to add CMP-produced comparison state
+and BNE consumption to concrete and collecting slots, enforce the SUB-to-CMP
+and CMP-to-BNE dependencies, and prove simultaneous publication/flush/target
+installation containment. The current numeric round cannot execute those
+instructions. `machine_program_cursor` and occurrence alignment also identify
+the dynamic serial with the static source index; they must be replaced for
+cyclic programs without weakening fresh-occurrence ownership. The local
+live-interval invariant must also account for discarded occurrences when a
+branch flushes younger work; a fetch count is not a committed-backedge count.
+The straight-line rank then needs a committed-progress/count replacement. Until
+these steps and their byte/certificate adapters are proved, no loop bound,
+loop terminal annotation coverage or loop certificate mutation acceptance
+claim follows from the domain witnesses.
 
 The result settles the minimal completed-round semantic/checker composition
 and its file consumer. It does not close the separate forced-miss/LR scheduling

@@ -15,6 +15,350 @@ image-base/entry model fields. See [assembly usage](../docs/COLLECTING_ASSEMBLY_
 The extensions described historically below retain their own stated scopes;
 the new frontend does not add control flow, memory accesses or LR timing.
 
+`CollectingJoint` additionally connects architectural source agreement,
+terminal register/cache/pipeline containment and the clock bound for the same
+maximal local run, at both numeric and assembly byte boundaries. Empty code
+retains its row-free canonical certificate. This completes the straight-line
+prerequisite of the backward-loop task; `CMP`/`BNE` pipeline execution and the
+cyclic-source certificate remain open, as detailed in the collecting profile.
+
+## Standalone assembly loop bounds
+
+### Independent value-analysis producer
+
+`AssemblyValueSemantics` now holds the sequential ADD/SUB-immediate,
+CMP-immediate and direct BNE/BEQ semantics shared by value analysis and count proofs.
+`AssemblyValues` reuses the existing canonical register identities and proved
+signed Word32 interval operations. Its state consists only of a static PC,
+register intervals and an exact stored zero flag. Alternatives with different
+flags stay separate; CMP splits the compared interval into equality, below and
+above the signed Word32 interpretation of its immediate. Later ordinary ADD/SUB writes preserve the stored flag, including
+aliased writes. No cache, pipeline, LR, potential or traversal counter is used.
+
+`AssemblyValueAnalysis.value_analyze` computes invariants by repeated propagation
+over static program points, with interval joins or endpoint widening using zero
+as an intermediate threshold. Every successful result passes the separate
+`value_check`: initial inclusion and closure of every supplied row under every
+derived successor. Only the declared exit may have no instruction. The theorem
+`value_analyze_sound` covers every finite execution prefix from a represented
+initial state; `value_check_progress` excludes unsupported stuck states inside
+accepted annotations. Nonleast invariants are accepted. **Neither theorem
+establishes a loop count or termination.** An infinite self-branch is a regression
+case with a valid inductive invariant.
+
+The source-facing tools now use `AssemblyValueThresholds.value_analyze_thresholds`.
+It derives finite thresholds from each CMP immediate's signed Word32 value and
+its neighbors, plus zero. Threshold widening is proved to contain both inputs;
+its successful result still passes the same immutable `value_check`. The original
+zero-threshold API remains available. No change to the value domain or its
+concretization is needed. Thresholds are static source constants, not loop-count
+assumptions, and are not consumed by the count checker.
+
+The analysis budget is a number of propagation rounds, not an execution bound.
+Exhausting it returns `None`/`Unknown`, never an unchecked annotation. The current
+implementation uses finite lists and coverage searches; it does not claim the
+linear-time array-checking complexity of the main certificate work. Widening
+can lose useful value precision, particularly for wrapping accumulators. No
+least-invariant or eventual-success theorem is asserted for this producer.
+
+For the countdown, initial r0 in `[1,3]` yields `[1,3]` at the header and `[0,0]`
+at exit. Initial `[1,1000000]` uses the same static row count and the same
+20-round test budget, without unfolding a million executions. The accumulator
+can widen to the full word range. Count/potential inference is a separate stage,
+described below. The manually proved count instance is retained as a reference,
+including its stronger termination and exact-count results.
+
+The `AssemblyValueSource` adapter is shared with the count checker.
+The value tool reports an invariant for its decoded typed image; the general
+accepted-source correspondence is proved below. Unsupported memory,
+calls, register-to-register comparisons, ordering branches, PC operands and other instruction forms return
+`Unknown`. This does not change either WCET consumer profile.
+
+After building the formal project in `BUILD`, run:
+
+```sh
+OPAMROOT=/tmp/wcetac-formal-opam opam exec --switch=wcetac -- \
+  python3 formal/test_assembly_values.py BUILD
+BUILD/assembly-values-runtime/wcetac-assembly-values loop.s 1 3 0 20
+```
+
+Arguments after the source are initial r0 lower/upper bounds, initial Z flag
+(`0` or `1`), and the analysis-round budget. Other ordinary registers initially
+range over all signed words. The typed Rocq API accepts arbitrary per-register
+intervals. The executable prints checked invariant rows, **not a count or WCET**.
+
+### Signed affine potential checking and bounded inference
+
+`AssemblyAffinePotential` checks an integer affine form
+`sum(c_r * register[r]) + offset(PC)` against independently checked value rows.
+It verifies initialization and value closure, potential nonnegativity on every
+row, the initial upper bound and the local inequality paying each selected
+traversal. Register aliases are normalized and duplicate coefficients combined;
+`affine_normalize_eval` proves that this preserves the expression. The checker
+accepts arbitrary integer coefficients, with no two-register restriction.
+
+Interval lower/upper bounds account for coefficient signs. On a nonwrapping
+write, substitution yields the register difference, combining aliases before
+bounding it; thus self-updates retain their exact weighted change. If wrapping
+is possible, the checker bounds the weighted modular result minus the old
+weighted destination using `value_shift_sound`. It never treats an overflowing
+Word32 instruction as mathematical integer arithmetic. These bounds are
+sufficient, not necessarily optimal for a relational domain: independent
+intervals can lose precision across copies and signed wrap boundaries.
+
+`affine_check_prefix_bound` reuses `PotentialCount.potential_prefix_bound`.
+The counted quantity is visits to the supplied instruction PCs on every finite
+prefix. Duplicate sites do not double charge. Counting a BNE instruction includes
+both taken and untaken executions; it is not a taken-backedge count. No producer
+or optimizer correctness premise occurs in the theorem.
+
+`AssemblyAffineInference` proposes coefficient vectors and relaxes PC offsets.
+The deterministic order is all 15 coefficient-one registers; then coefficient
+-1, 2, -2 singles, each in register order; then distinct register pairs in
+ascending register order with coefficients drawn in order `[1,-1,2,-2]`.
+The default budget is 256 candidate checks, separately from value, offset and
+progress budgets. The entire candidate family has 1740 entries; the default
+therefore covers only a prefix and is biased toward earlier register pairs.
+Every result is independently checked. Failure or budget exhaustion returns
+`None`/`Unknown`; no inference completeness is claimed.
+
+`AssemblyAffineProgress` composes count evidence with the existing independent
+progress checker. `AssemblyAffineSource.affine_source_total_sound` connects
+arbitrary supplied evidence to source termination, exclusion of infinite
+executions and bounds on every maximal finite source execution. Its prefix-only
+counterpart does not assert termination: zero-count divergence remains a
+regression witness. Value stabilization never provides a traversal bound.
+
+Existing `potential_check`, `potential_witness_check`, and their source and
+progress APIs remain available as coefficient-one wrappers. The legacy
+`potential_infer` still searches only coefficient-one forms; the command-line
+producer now uses `affine_infer`. Exact-update compatibility lemmas live in
+`AssemblyPotentialBase`; the active checker uses the proved affine inequalities.
+Existing assignment evidence (copying r1 in `[1,3]` into r0, then counting down)
+still proves a bound of three.
+
+After building the formal project in `BUILD`:
+
+```sh
+OPAMROOT=/tmp/wcetac-formal-opam opam exec --switch=wcetac -- \
+  python3 formal/test_assembly_potential.py BUILD
+BUILD/assembly-potential-runtime/wcetac-assembly-counts loop.s 0 1 3 0 20 4,12 10 10 --candidate-budget 256
+```
+
+Arguments are source, initial register index and bounds, initial Z flag,
+value-round budget, comma-separated counted PCs, offset-round budget and an
+optional progress-round budget. `--candidate-budget N` controls coefficient
+search. Repeated `--initial REGISTER LO HI` options constrain additional distinct
+ordinary registers; unspecified registers range over all signed words. Repeated
+initial-register declarations and malformed ranges are rejected. The wrapper
+passes these independent initial assumptions to the kernel.
+
+Output is `PrefixCountBound` or, with checked progress evidence,
+`TerminatingCountBound`, with `SCOPE=sequential-assembly-source`, `COUNT_PCS`,
+`BOUND`, coefficient lines, offsets and optional ranks. The legacy
+`COUNT_PC` field is retained for one site and `POTENTIAL_REGISTER` for singleton
+coefficient-one results.
+The final check reloads the original source. The separately extracted checker
+contains no value iteration, coefficient search, offset relaxation or optimizer.
+No serialized evidence format or linear-time checker theorem is claimed; the
+value checker still uses list-based coverage searches.
+
+Regressions include a negative counter incrementing to zero (bound 3), two
+counted sites per countdown iteration (bound 6), and two sequential loops
+using a pair potential (bound 5). Tests also cover nonleast invariants, arbitrary
+supplied coefficient 7, duplicate/aliased terms, invalid coefficients and bounds,
+omitted successors, unsigned-sized literals, signed wrap and candidate budgets.
+Neither nested-loop reset support nor general affine synthesis follows from
+these examples; richer templates and memory remain future work.
+
+### Nonzero equality guards and source-derived widening thresholds
+
+`LoopCompareImmediate` compares the register with `word_wrap(immediate)` and
+updates the stored Z flag. `LoopBranchEQ` and `LoopBranchNE` consume that flag;
+ordinary ADD/SUB preserves it, even if the compared register is subsequently
+written. The compatible `LoopCompareZero` constructor remains the decoding of
+`cmp rN,#0`. Register comparisons and ordering branches remain unsupported by this legacy source tool; no
+N/C/V flag semantics is claimed by this subset.
+
+Source decoding and its declarative correspondence now cover the new forms.
+Immediate admission retains `[-2147483648,4294967295]`; for example comparison
+with `4294967295` tests equality with the signed word value `-1`. Mathematical
+interval split endpoints may lie just outside the signed range; clipping makes
+impossible alternatives empty instead of wrapping those endpoints.
+
+Tests establish source count/termination bounds for incrementing to 5,
+decrementing to 2, complementary BEQ/BNE control flow and zero-iteration entry
+at a pretested limit. A limit of 1000000 uses the same value-row count, progress
+cap and analysis budgets as the corresponding limit-5 example. The value checker
+rejects omitted false/equal alternatives, and the count checker rejects stale
+evidence after changes to the constant, branch sense or target. Signed boundary
+constants, stored flags, modular literals and malformed operands are covered.
+These results extend architectural loop bounds, not the WCET pipeline profile.
+
+### Separate progress and terminating-count checking
+
+`AssemblyProgress.progress_check` validates a nonnegative, bounded integer rank
+at each represented PC. Every **uncounted** successor must strictly decrease
+that rank. Successors are computed by the value transformer; a certificate
+cannot omit an inconvenient successor. Counted transitions can reset the rank,
+because the separately checked potential decreases by at least one there.
+The declared exit must actually have no instruction.
+
+The generic `CountProgress.counted_progress_decreases` lemma establishes strict
+decrease of `(cap+1)*potential + rank` on every instruction transition. Together
+with invariant closure and the existing progress theorem, the combined checker
+`assembly_total_check` proves:
+
+- `assembly_total_terminates`: a finite execution reaches the actual declared
+  exit, with the selected-instruction count at most the supplied upper bound.
+- `assembly_total_no_infinite`: there is no infinite admitted execution.
+- `assembly_total_terminal_iff`: represented dead ends are exactly the declared
+  exit, excluding unsupported nonterminal deadlocks and false exit labels.
+- `assembly_total_maximal_finite`: every maximal finite execution reaches that
+  exit and satisfies the count bound.
+- `assembly_total_prefix_length`: every prefix has at most
+  `(cap+1)*upper+cap` **architectural instruction steps**. This is a step count,
+  not a timing constant, cycle estimate or WCET result.
+
+These theorems quantify over arbitrary supplied invariant, potential and rank
+evidence. They reuse the earlier generic well-founded rank and potential
+theorems. No invariant-production, count-inference or rank-search correctness
+premise is assumed. The pure extracted checking kernel contains none of those
+search procedures; its independent tests now include rank/cap corruption,
+false exits and zero-count divergence.
+
+`AssemblyProgressInference` proposes ranks by bounded relaxation, checks them,
+and composes the three separate stages in `assembly_total_analyze`. Its result
+has corresponding termination, no-infinite-execution and maximal-finite-run
+theorems. Exhausting the rank-search budget returns `Unknown`, not a partial
+termination certificate. The current rank template requires the represented
+uncounted-transition graph to be acyclic; some terminating programs need a
+richer rank or a different choice of counted sites and remain unsupported.
+
+Append a progress-search budget to request the stronger result:
+
+```sh
+BUILD/assembly-potential-runtime/wcetac-assembly-counts loop.s 0 1 3 0 20 12 10 10
+```
+
+This reports `TerminatingCountBound` only after the combined check. Omitting the
+last argument preserves the existing `PrefixCountBound` route. The countdown
+uses six value rows and rank cap 3 for both initial upper bounds 3 and 1000000,
+without execution unfolding. Source correspondence for this sequential register
+profile is proved below. Memory/calls, broader potential/rank templates and
+serialized evidence remain separate work. It does
+not extend the WCET consumers or add cache, pipeline or LR state.
+
+### Source correspondence and source-facing checks
+
+`AssemblySourceMeaning` declares source locations, labels, instruction meanings
+and sequential execution independently of the loader. Instructions occupy four
+bytes; labels occupy none. Entry is address zero (the first instruction), not a
+special `main` label. Duplicate label names are rejected; distinct labels may
+share an address, including the exit address. Register aliases are canonicalized.
+The accepted subset is immediate ADD/SUB on ordinary registers, CMP with a word
+literal, and symbolic BNE/BEQ, with the declared literal bounds and exact Word32 semantics.
+
+`AssemblySourceDecode`, `AssemblySourceLayout` and
+`AssemblySourceCorrespondence` prove decoding and layout correspondence. They
+reuse the checked lexer and Menhir full-input parser. Successful loading yields
+a source document meaning, unique label names, exact instruction locations and
+an empty image at the source-defined end. `source_layout_step` and
+`source_layout_paths` give step and counted-path equivalence; dead ends agree.
+This is soundness for accepted documents in the declared grammar and subset,
+not parser completeness, external ARM assembler correspondence, full ISA support
+or C compiler correctness.
+
+`AssemblySourceCount.assembly_source_count_sound` connects arbitrary supplied
+value/potential evidence to bounds on all finite source execution prefixes.
+`assembly_source_total_sound` additionally proves termination at the source end,
+excludes infinite executions and covers every maximal finite execution. Both
+checks require initial PC zero and derive the image and exit from the original
+source. Supplied decoded programs are not authoritative. The extracted count
+tool now performs these source-facing final checks and reports
+`SCOPE=sequential-assembly-source`. The pure kernel contains no producer search.
+
+The new source regression module covers aliases, forward/backward labels, empty
+programs, duplicate/undefined labels, malformed operands, trailing garbage,
+nonzero entry and evidence invalidated by a changed decrement. These proofs do
+not add timing state or extend WCET consumer admission. A serialized external
+evidence format and linear-time checker bound remain open.
+
+### Separate reference count proof objects
+
+`PotentialCount`, `AssemblyLoopBounds`, and `AssemblyLoopSource` now provide a
+separate loop-bound experiment. This does not involve execution time, caches,
+pipelines, LR service, or the count/flow/LP certificate. It does not change the
+accepted instructions of either collecting consumer profile.
+
+The method adapts the local CFG annotation argument from Carbonneaux, Hoffmann,
+Reps and Shao, *Automated Resource Analysis with Coq Proof Objects* (CAV 2017),
+sections 2, 4 and 8. The inspected Pastis `source/coq/CFG.v` artifact revision is
+`caf9914e9eee59e8294d6b81c100ac4122e52381` (`PA_VC` and `ia_sound`). This is an
+independent generalization of the argument, not a direct import or a verified
+port of Pastis's inference engine. The state and step relation are parameters;
+machine arithmetic is not replaced with the artifact's mathematical integers.
+
+The two obligations are deliberately separate:
+
+1. `count_invariant_closed`: each instruction preserves its supplied static-PC
+   invariant. This obligation has no traversal counters or potential functions.
+2. `potential_local`: each instruction's change in potential pays its selected
+   traversal increment. Nonnegative potentials bound **every execution prefix**.
+
+These original count obligations remain Rocq proof objects; the executable
+instantiation above is separate. This reference example's
+invariant and potential are supplied and proved manually. They cover arbitrary
+represented states, including nonleast annotations; there is no reachability or
+producer-origin condition. The number of proof obligations is independent of
+the numerical loop bound. No consumer complexity theorem is claimed here.
+
+The assembly instance has canonical register reads/writes, exact signed Word32
+ADD/SUB, CMP-with-zero updating a stored Z flag, and BNE consuming that flag.
+The immutable image determines the successor. It implements a sequential
+architectural subset with ordinary registers r0..r14, immediate arithmetic,
+direct branches, no memory or calls, and a designated exit at address 16 in the
+example. Missing/unsupported instructions are not generally considered exits.
+
+The source adapter reuses the existing lexer and Menhir parser, resolves labels,
+and checks the exact source `add r1,r1,#1; sub r0,r0,#1; cmp r0,#0; bne loop`
+at addresses 0,4,8,12 with the real backward target 0. Its computed example layout
+is proved equal to the analyzed image. This example regression is retained
+alongside the general accepted-source theorem above. Parser failure, unsupported
+operations and unresolved labels return `None` in the source API; the producer
+CLI reports `Unknown`.
+
+For every initial `1 <= n <= upper <= 2147483647`:
+
+- `countdown_source_prefix_bound` bounds body iterations by `n` on every prefix.
+- `countdown_source_terminates` proves a finite terminal execution with exactly
+  `n` body iterations. The accumulator and initial Z flag are arbitrary.
+- `countdown_no_infinite` excludes infinite instruction executions separately.
+  `countdown_progress` excludes nonterminal deadlocks in the proved invariant.
+- `countdown_backedge_prefix_bound` and `countdown_completed_backedges` give the
+  distinct bound/exact result `n-1` for taken backedges.
+
+The body potential is r0; the backedge potential has a static-PC-dependent
+offset. Here the body counter increments when SUB executes, once per complete
+iteration; it is not a counter of header arrivals or partially started bodies.
+The backedge counter increments only when BNE takes its backward target.
+A separate decreasing rank accounts for the instructions that do not
+increment the selected counter. There are five invariant cases (four PCs and
+exit), not one case per visit. No source unrolling or loop-count-limited search
+is used. Arithmetic preservation proves no wrap for the decrement from the
+invariant; the executable instruction still wraps outside that invariant.
+
+`AssemblyLoopBoundsTests` includes parsed source, an actual 12-step trace from
+n=3/r1=7 to r1=10, a million-iteration bound proved without unfolding, nonleast
+invariants, body/backedge distinction, false potential and insufficient
+invariant refutations, stale flags, wraparound, and malformed/unsupported source.
+The existing `formal/build.py` discovers these modules, kernel-checks them and
+audits their assumptions. Moving these count proofs into the WCET consumer,
+broader assembly support, richer inference templates and serialized external
+evidence remain separate work.
+
+## WCET proof boundary
+
 The proof-carrying target is quantified over **arbitrary supplied certificates**:
 `check(P, M, C) = Accepted(B)` implies that all executions admitted by `P, M`
 terminate within `B`. There is no premise that `C` is the output of a correct
@@ -552,3 +896,361 @@ projection with count bounds and exact sparse LP checking for arbitrary packets.
 Neither graph nor its charges are yet derived from the program inside the
 verified kernel. Program-derived obligations, terminal correspondence and
 timing domination remain required before any whole-program verified result.
+
+### Ordering-branch interval and source-count profile
+
+`AssemblyOrderSemantics`, `AssemblyOrderValues`, `AssemblyOrderInvariant` and
+`AssemblyOrderPotential` extend the existing sequential core with signed LT/LE/GE/GT
+and unsigned LO/LS/HS/HI. CMP stores its signed-less and unsigned-less results;
+ordinary non-flag-setting writes preserve them. These are declared comparison
+semantics, not a proof of a full hardware NZCV implementation.
+
+`AssemblyBackward` restores the explicit calculational route from thesis
+§6.6.4.2 for the supported register/immediate comparisons. The concrete backward
+operation is the preimage of an operand evaluation. Its image/preimage adjunction
+is proved. Interval restriction is calculated as intersection:
+
+```
+gamma(backward_register a r lo hi)
+  = {s in gamma(a) | lo <= read(s,r) <= hi}.
+```
+
+`backward_register_exact` and `backward_condition_exact` prove this equality;
+`backward_condition_best` derives leastness under concretization inclusion.
+These are local exactness results, not completeness of the overall analysis.
+The equality, less-than and greater-than segments are calculated separately.
+`backward_instruction_successors_correct` connects that calculation to the
+existing executable CMP segments. Negative/nonnegative backward restrictions
+further partition the segments for the unsigned Word32 interpretation, without
+losing represented states (`order_compare_segments_exact`). No integer
+subtraction is substituted for wrapped machine arithmetic.
+
+Each segment is retained as a collecting environment carrying saved comparison
+outcomes. Subsequent writes transform that environment normally. A later branch
+selects it using the saved outcome; it does not meet the current register value
+with an obsolete pre-write interval. Aliases use canonical register keys.
+Unknown outcomes at arbitrary entry annotations still cover both possibilities;
+the Boolean fields label control alternatives, not a replacement for backward
+operand restriction. This is the immediate-operand specialization, not an
+established equivalence with the full thesis `Control` representation or its
+register/register comparison calculation.
+
+The immutable checker proves reachability coverage for arbitrary supplied
+inductive annotations, and the affine adapter proves all-prefix traversal bounds
+without inference or convergence premises. Neither theorem claims termination.
+
+`AssemblyOrderTests` includes an independently supplied invariant and affine
+potential for `add r0,r0,#1; cmp r0,#5; blt 0`: starting at zero, visits to ADD
+are bounded by five. It also checks stored flags after writes, signed/unsigned
+boundary cases, nonleast invariants, omitted successors and incorrect bounds.
+
+Ordering source decoding, source correspondence, value production and affine
+count inference are now connected in the separate source-count route below.
+Ordering-specific progress ranks and termination composition remain pending.
+The previous equality-branch source profile remains available unchanged.
+
+`AssemblyBackwardTests` checks filtered intervals, complementary branches,
+unsigned sign crossings, alias operands, overwritten comparison operands and
+empty preimages at Word32 boundaries. The experimental typed checker can be
+extracted and tested, without inference, using:
+
+```
+python3 formal/test_assembly_order.py /path/to/external-formal-build
+```
+
+This checks independently supplied invariants and affine evidence; it is not a
+new source-facing accepted profile.
+
+### Review checkpoint: saved comparison segments
+
+The calculational comparison phase is complete for the declared register/immediate
+subset. `AssemblyControlSegments` supplies a reference record with optional
+interval environments for less-than, equality and greater-than. This specializes
+the saved segments described in thesis §6.6.4.2, pp. 109–113; it intentionally
+omits the thesis control word and fixpoint-stabilization bookkeeping.
+
+- `selected_comparison_exact` and `selected_comparison_complement` prove exact
+  preimage selection for LT/EQ/GT/LE/GE/NE, using the existing interval
+  concretization and backward restriction proofs.
+- `comparison_record_to_executable` connects the reference record's publication
+  to the implemented comparison calculation.
+- `comparison_record_to_order_successors` connects it to the executable ordering
+  CMP transformer, including Word32 literal normalization and sign partitioning.
+- `comparison_advance_distribution` proves that flattening the record commutes
+  with pointwise advancement of its environments. Existing transformer proofs
+  establish containment for the actual instruction operations.
+
+These are representation and local-transformer results. They do not establish
+whole-analysis completeness or equivalence of all thesis/Haskell/Rocq semantics.
+The operand image/preimage adjunction in `AssemblyBackward` is not the interval
+abstraction Galois connection; it justifies backward operand evaluation. Its exact
+interval restriction theorems connect that evaluation to the declared interval
+concretization. No new proof of the complete interval lattice adjunction is
+claimed by this phase.
+
+At this checkpoint, review the retained collecting alternatives and optional
+saved outcome labels before further representation changes. Retaining separate
+segments can be more precise than merging them into one interval environment;
+that difference must not be described as mere storage layout. The numerical
+abstraction remains intervals. Value invariants, affine traversal evidence, and
+termination evidence remain separate. The subsequent ordering source-count
+profile below reuses these results and offers separate termination checking.
+
+### Ordering assembly: traversal bounds and termination
+
+The extracted `wcetac-assembly-order-counts` route accepts the existing ADD/SUB,
+register/immediate CMP, BEQ/BNE subset and BLT/BLE/BGE/BGT/BLO/BLS/BHS/BHI.
+`AssemblyOrderSourceMeaning` declares meaning independently of the loader;
+`AssemblyOrderSourceCorrespondence` proves source/image execution and path
+correspondence. The existing full-input lexer/parser, duplicate-label validation,
+canonical register aliases and exact Word32 literal rules are reused.
+
+The producer first computes and checks interval invariants, using source-constant
+threshold widening and separate stored-outcome alternatives. It then searches
+signed affine potentials and PC offsets against those frozen invariants. Value
+iteration continues until initial inclusion and closure are checked. The
+coefficient candidate budget defaults to 256; exhaustion returns `Unknown`.
+No loop count controls value iteration. The pure checker reloads the original source and checks supplied
+invariant and count evidence; it contains no search or optimizer.
+
+`AssemblyOrderSourceCount.order_source_count_sound` proves an all-prefix bound
+for arbitrary evidence over the accepted original source document. This route
+reports `PrefixCountBound` by default. With `--termination`, it
+reports `TerminatingCountBound` only after checking termination evidence. Neither
+result is a WCET bound. Memory, register/register
+comparisons, calls and unsupported mnemonics return `Unknown`. The older
+`wcetac-assembly-counts` retains its separately proved termination option.
+
+Build/test with the pinned formal environment:
+
+```
+python3 formal/test_assembly_order_source.py /path/to/external-formal-build
+```
+
+For `up.s` containing:
+
+```asm
+loop:
+  add r0,r0,#1
+  cmp r0,#5
+  blt loop
+```
+
+run:
+
+```
+/path/to/external-formal-build/assembly-order-source-runtime/wcetac-assembly-order-counts up.s 0 --initial 0 0 0
+```
+
+The positional argument after the source lists counted instruction addresses.
+All 15 supported registers default to top (every Word32 value), and both zero
+flag values are checked. Saved signed/unsigned outcomes remain unknown.
+The program counter is fixed at the declared entry, address zero.
+Optional `--initial REGISTER LO HI` restricts a register; unspecified registers
+remain top. Optional `--zero-flag 0|1` restricts the initial zero flag.
+`--candidate-budget N` controls coefficient search only.
+
+The example explicitly restricts r0 to zero and reports `BOUND=5`. With no
+restrictions, use `wcetac-assembly-order-counts up.s 0 --termination`.
+This covers a larger initial set and may produce a looser bound or `Unknown`.
+
+The driver checks evidence separately for both initial zero-flag alternatives
+and publishes success only after both succeed. The reported bound is their
+maximum. Failure for either alternative yields `Unknown`; one successful
+initial flag cannot stand for all executions. Output records the number of
+alternatives and whether register constraints were supplied.
+
+Regression coverage includes all ordering mnemonics, negative and increasing
+counters, scaled potentials, zero-trip pretests, aliases, stored comparisons
+across writes, wraparound rejection, missing labels/successors, understated
+bounds, changed source, invalid literals and search exhaustion. Separate OCaml
+checker tests supply evidence without linking the producer.
+
+
+Termination checking uses the optional `--termination` flag. For the example above:
+
+```
+/path/to/external-formal-build/assembly-order-source-runtime/wcetac-assembly-order-counts up.s 0 --initial 0 0 0 --termination
+```
+
+The producer proposes a nonnegative bounded rank at each program point. The
+checker requires strict rank decrease on every uncounted successor. Counted
+steps instead decrease the checked affine potential. Their combined natural
+rank proves termination; value invariant stabilization supplies neither bound.
+Missing ranks, invalid caps or infeasible progress constraints cannot yield a
+termination result. The checker accepts valid nonleast ranks and invariants.
+
+`AssemblyOrderSourceTermination.order_source_total_sound` quantifies over
+arbitrary supplied evidence and every represented initial state. It establishes
+a finite execution to the declared source exit, excludes infinite executions,
+and shows that maximal finite executions cannot stop at a nonterminal dead end.
+The typed theorem also bounds architectural instruction steps by
+`(cap+1)*upper+cap`; these are not timing charges.
+
+The extracted pure checker exports both source count and source termination
+checks and contains no inference. A regression accepts the zero prefix count
+for an unreachable counted instruction after an infinite uncounted loop, while
+rejecting termination for that same program. Further regressions cover all
+eight ordering branches, nonleast evidence, false exits, missing successors,
+negative or insufficient rank caps, and coefficient-search exhaustion.
+
+
+The normal ordering CLI has no round parameters. Its untrusted OCaml producer
+uses the extracted threshold expansion until the immutable invariant checker
+accepts, or until an unchanged proposal fails checking. Rows are grouped by PC,
+zero flag and saved comparison labels; expansion preserves rows and widens
+endpoints outward. There are finitely many instruction/fallthrough/target PCs
+and label combinations. Once a row exists, each changing endpoint is selected
+from the finite source thresholds plus Word32 extrema. Thus expansion has
+finitely many changes. Register functions are materialized over the 15 supported
+registers when comparing proposals. This convergence argument is documented
+here; no new Rocq theorem about producer termination is claimed.
+
+For fixed coefficients, offset requirements have the form
+`offset(src) >= offset(dst) + weight`, with nonnegativity supplying lower
+bounds. Synchronous Bellman–Ford accounts for all simple paths in at most
+`|V|-1` passes; another improvement detects a positive cycle. Progress uses
+the same solver with weight one on uncounted edges and zero lower bounds.
+These are graph-derived algorithm bounds, not user-selected rounds or loop
+unfolding. A detected abstract cycle prevents this progress certificate; it
+does not establish concrete nontermination.
+
+The producer lives in `runtime/assembly_order_search.ml`. Every returned
+proposal passes the existing extracted source checker. The older fuelled Rocq
+proposal functions remain as development references; they do not control this
+CLI. Coefficient selection is still a restricted search, and there is no
+completeness claim for inference. Cancellation remains available at the process
+level. No timing, cache, or pipeline component participates.
+
+
+### Exported standalone ordering certificates
+
+The producer accepts `--export FILE`; `wcetac-assembly-order-verify` checks that
+file against independently supplied source and initial assumptions, without
+linking the producer. See [ORDER_EVIDENCE.md](ORDER_EVIDENCE.md) for usage,
+format version 1, the interval/saved-comparison review, mutation tests and the
+explicit unverified transport boundary. The constant potential is now the first
+candidate, removing the loose bound in the unconstrained straight-line example.
+
+
+### Nested loops with constant resets
+
+The standalone ordering producer now tries source-immediate coefficient hints
+and proves the nested example in `examples/assembly-counts/nested-reset.s` with
+bound 15. The unchanged source checker validates its evidence independently.
+`AssemblyOrderNestedTests.v` supplies a kernel-checked witness and instantiates
+the existing source termination theorem. See [ORDER_EVIDENCE.md](ORDER_EVIDENCE.md)
+for the potential, initial assumptions, search restrictions and deferred general
+nested-loop work. No new abstract domain or certificate version is introduced.
+
+
+### Unknown incoming values at nested resets
+
+Use `--location-potential` to produce version-2 evidence with coefficients that
+vary by program point. The nested reset example now proves bound 15 with only
+r0=3 and r2=0 specified; r1 is unconstrained. Both source count and termination
+checks have corresponding Rocq theorems. The original fixed-coefficient route
+and version-1 evidence remain supported. See [ORDER_EVIDENCE.md](ORDER_EVIDENCE.md)
+for the proof construction, wire changes and restricted inference heuristic.
+
+
+### Input-dependent nested bounds and polynomial groundwork
+
+`nested-input.s` resets the inner counter from an unchanged input register.
+The producer now derives coefficient hints from checked source-register
+intervals as well as instruction constants. Version-2 evidence proves bound 15
+for outer [1,3] and inner-limit [1,5], and 10^12 for both upper bounds 10^6.
+The numeric assembly certificate remains checked by the existing location
+checker. `NestedProduct.v` separately proves symbolic n*m accounting and
+termination for a reset-loop counting model. `AssemblyProductBridge` and
+`AssemblyProductSource` now connect it to the recognized seven-instruction
+assembly program, with a specialized extracted symbolic-product checker.
+General polynomial evidence remains open. See
+[PRODUCT_BOUNDS.md](PRODUCT_BOUNDS.md) for guarantees, commands and limits.
+
+### General polynomial evidence interface
+
+`AssemblyPolynomialSource` now proves count and termination soundness for
+arbitrary supported source programs and supplied location-dependent polynomial
+expressions. Its first inequality rule uses conservative interval bounds;
+it does not yet discharge general nested-loop product identities. The extracted
+library is tested by `test_assembly_polynomial.py`; polynomial inference and a
+standalone evidence codec remain open. See [PRODUCT_BOUNDS.md](PRODUCT_BOUNDS.md).
+
+`AssemblyPolynomialRewrite` now adapts Pastis's nonnegative-rewrite method with
+kernel-checked polynomial identities and a nonwrapping Word32 ADD/SUB bridge.
+It proves relational local obligations that the interval-only checker misses.
+It now feeds whole-source proof-object certificates through
+`AssemblyPolynomialRelationalSource`. Executable identity acceptance remains open; see
+the reuse audit and proof boundary in `PRODUCT_BOUNDS.md`.
+
+`AssemblyPolynomialReflectedSource` now supplies executable relational checks,
+using the pinned Stdlib's verified `EnvRing` normalizer. The extracted library
+checks general supplied polynomial evidence, including the nested product
+example, without per-certificate Rocq tactics. Serialized evidence and automatic
+polynomial inference remain pending; existing root executables are unchanged.
+
+The restricted polynomial producer now infers location-dependent affine and
+pairwise-product potentials from independently checked value rows. It uses
+bounded integer coefficients and optional GLPK search, then requires acceptance
+by the unchanged extracted source checker. The extraction tests discover the
+nested-loop product certificate without supplied potentials, including renamed
+registers. This remains a typed library/test interface; root CLI integration,
+polynomial evidence serialization and broader inference are pending. See
+[PRODUCT_BOUNDS.md](PRODUCT_BOUNDS.md#restricted-automatic-product-template-inference).
+
+The restricted polynomial producer now has a source CLI,
+`wcetac-assembly-polynomial-counts`. It computes value invariants separately,
+infers potentials, and checks all initial alternatives before reporting a count
+or terminating count bound. The 12 file-based examples require no supplied
+invariants or potentials. Usage is documented in
+[the example README](../examples/assembly-counts/README.md#automatic-polynomial-potentials).
+Polynomial evidence serialization and an independent evidence-file CLI remain
+pending; the pure extracted checking API is unchanged.
+
+Polynomial certificates can now be exported with `--export FILE` and replayed
+by the separate `wcetac-assembly-polynomial-verify` command. It requires independent
+source, count sites and initial assumptions, and links no producer or solver.
+The versioned bounded text codec remains explicit runtime glue, outside the
+mechanized typed-input theorem. See the
+[export example](../examples/assembly-counts/README.md#export-and-independently-check-polynomial-evidence).
+The targeted polynomial suite now runs 83 checks, including 24 evidence mutations
+and roundtrip/replay tests.
+
+Polynomial evidence version 2 now supplies explicit coverage indices. The new
+`AssemblyOrderIndexed` adapter reuses the proved immutable array checker and
+its exact N-row/E-reference visit theorem. `AssemblyPolynomialIndexed` proves
+refinement to the previous source consumer and restricts the indexed profile
+to degree two, covering current producer templates. Version 1 and `--reference`
+retain general polynomial checking. Remaining association-list lookups still
+prevent an overall linear bound; see the complexity boundary in PRODUCT_BOUNDS.
+
+The polynomial version-2 replay route now uses `AssemblyPolynomialDense`:
+checked dense program, potential, site and rank tables and at-most-two-entry
+rewrite buckets replace all global semantic association-list searches.
+Source acceptance is proved to refine the reference checker; `LOOKUP_MODE=dense`
+identifies this route. See `PRODUCT_BOUNDS.md` for its structural complexity,
+representation limits and the separate local algebra/bit-cost boundary.
+
+The standalone [assembly domain review](ASSEMBLY_DOMAIN_REVIEW.md) inventories
+intervals, saved comparison results and disjunctive environments; records the
+exact scope of backward-calculation proofs; and separates value, count and
+termination guarantees. Its missing interval-adjunction interface is now supplied by
+[the constructive interval development](INTERVAL_ADJUNCTION.md). The conservative
+branch-precision limitation remains explicit.
+
+### Cache and pipeline domain interfaces
+
+[Cache and pipeline adjunctions](CACHE_PIPELINE_DOMAINS.md) documents the semantic
+completion, finite-representation adapters and their limits. Existing executable
+containment is preserved; neither best executable transformers nor completed
+assembly-to-timing integration is inferred from these adjunctions.
+
+### Joint assembly value/count and local timing instance
+
+[Assembly timing bridge](ASSEMBLY_TIMING_BRIDGE.md) connects ADD/SUB-immediate
+retirements to the existing assembly value/count semantics and composes their
+checked evidence with collecting timing acceptance for the same execution.
+The separate `assembly_capacity_check` route now derives conservative timing-graph
+capacities from checked whole-program traversal bounds and the machine progress
+rank. General loop CFGs and per-edge refinement remain outside this profile.

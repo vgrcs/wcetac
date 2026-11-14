@@ -27,6 +27,10 @@
         "NumericalBridge",
         "MachineOwnership.frame_admitted_spec / normalize_frame_wf",
         "MachineInstructions.machine_numeric_instruction_contains",
+        "LocalMachineSequential.local_machine_terminal_sequential_result reuses checked local preparation and architectural prefix preservation",
+        "CollectingJoint.collecting_indexed_path_covered reuses collecting_checked_invariant_sound and immutable array/list correspondence",
+        "CollectingJoint.collecting_assembly_bytes_accepted_joint_sound composes the same-run architectural, terminal-annotation and timing results",
+        "CountdownDomainTests reuses signed word, backward guard and exact/must-cache operations; no loop execution or WCET theorem is claimed",
         "MachineGuards signed backward comparison containment",
         "MachineRetirement.retirement_execution_contains / retirement_same_image_effects",
         "NumericInputWire full-consumption and literal instruction decoding",
@@ -110,7 +114,8 @@
         "AssemblyParse complete-input sentinel and grammar-tree correspondence",
         "AssemblyLayout typed instruction and layout interpretation",
         "AssemblyModel independent image-base and entry binding",
-        "CollectingAssemblyConsumer arbitrary-byte acceptance theorem reusing the collecting numeric checker"
+        "CollectingAssemblyConsumer arbitrary-byte acceptance theorem reusing the collecting numeric checker",
+        "AssemblySourceCorrespondence.source_load_sound / source_layout_step / source_layout_paths: accepted sequential loop-source correspondence"
       ],
       "port": "vendor/coq-menhirlib/README.md",
       "provenance": "vendor/coq-menhirlib/provenance.json",
@@ -352,6 +357,1983 @@
         "MachineRoundPrefix actual decode/retirement observations"
       ],
       "remaining": "Discharge operational schedule premises from arbitrary admitted entry configurations."
+    },
+    {
+      "project": "Pastis / Automated Resource Analysis with Coq Proof Objects",
+      "revision": "CAV 2017, sections 2, 4, 8; inspected artifact caf9914e9eee59e8294d6b81c100ac4122e52381, source/coq/CFG.v",
+      "reuse": "Adapted local CFG proof argument; independent project implementation, no upstream source import",
+      "license": "No upstream implementation copied or relicensed",
+      "url": "https://www.cs.cmu.edu/~janh/papers/CarbonneauxHRS17.pdf",
+      "used": [
+        "PA_VC / ia_sound local-edge-to-path induction",
+        "Separate qualitative invariant preservation and quantitative potential obligations",
+        "Static-program-point potentials without traversal unfolding"
+      ],
+      "hypotheses": "Invariant initialization and closure, local potential inequality, nonnegative potential. Infinite-execution exclusion additionally requires progress and a decreasing rank. Assembly instance proves these for exact Word32 countdown semantics, stored CMP-immediate zero flag and direct BNE/BEQ. No theorem about integer code is assumed to apply to machine-word code.",
+      "adapters": [
+        "PotentialCount.potential_prefix_bound / potential_prefix_exact",
+        "PotentialCount.ranked_terminal_path / ranked_no_infinite",
+        "AssemblyLoopBounds.countdown_all_prefix_bound / countdown_completed_count / countdown_backedge_prefix_bound / countdown_completed_backedges",
+        "AssemblyLoopBounds.countdown_terminates / countdown_no_infinite",
+        "AssemblyLoopSource.countdown_source_prefix_bound / countdown_source_terminates",
+        "AssemblyPotential.potential_check_prefix_bound",
+        "AssemblyPotentialInference.potential_infer_bound / assembly_count_analyze_bound",
+        "CountProgress.counted_progress_decreases / ranked_prefix_length",
+        "AssemblyProgress.assembly_total_terminates / assembly_total_no_infinite / assembly_total_maximal_finite",
+        "AssemblyProgressInference.assembly_total_analyze_terminates / assembly_total_analyze_no_infinite / assembly_total_analyze_maximal_finite",
+        "AssemblySourceCount.assembly_source_count_sound / assembly_source_total_sound: source-facing composition of separate invariant, potential and progress checks",
+        "AssemblyPotentialBase.potential_update_bound_sound / potential_effect_bound_sound: interval-bounded register assignments composed with existing local potential checking",
+        "AssemblyAffineForm.affine_normalize_eval / affine_bounds: signed forms and interval interpretation",
+        "AssemblyAffinePotential.affine_update_bound_sound / affine_check_prefix_bound: modular substitution and count checking",
+        "AssemblyAffineProgress.affine_total_terminates / affine_total_no_infinite / affine_total_maximal_finite",
+        "AssemblyAffineSource.affine_source_count_sound / affine_source_total_sound: source-level arbitrary-affine-evidence acceptance",
+        "AssemblyValues.value_successors_sound / value_successors_progress: immediate equality and complementary stored-Z branches",
+        "AssemblyValueThresholds.value_widen_thresholds_left / value_widen_thresholds_right / value_analyze_thresholds_sound: source-constant widening without counts"
+      ],
+      "remaining": "Complete affine synthesis, location-dependent coefficients, nested-loop reset summaries, richer progress ranks, serialized evidence and broader instruction/call/memory instances. The checker accepts arbitrary integer affine forms; bounded inference tries signed/scaled singles and pairs. Counts and progress remain separate from value invariants. No WCET integration."
+    },
+    {
+      "project": "Existing WCETAC sequential value and affine count proofs",
+      "revision": "In-tree ordering extension; no external code import",
+      "reuse": "direct theorem reuse",
+      "license": "BSD-3-Clause",
+      "used": [
+        "value_successors_sound and value_successors_progress: base instruction containment and local progress",
+        "value_included_sound: architectural interval inclusion",
+        "word_unsigned_signed and word_unsigned_range: exact Word32 comparison interpretation",
+        "affine_effect_sound and affine_bounds: signed affine modular effects",
+        "potential_prefix_bound: traversal bounds from local inequalities and invariant closure",
+        "Thesis section 6.6.4.2, equations 6.19 and operand backward interpretation: independently implemented register/immediate specialization, not imported code",
+        "AssemblyBackward.backward_operand_adjunction: concrete operand image/preimage adjunction",
+        "AssemblyBackward.backward_interval_exact / backward_register_exact / backward_condition_exact: exact preimages under declared concretizations",
+        "AssemblyBackward.backward_condition_best: leastness under concretization inclusion",
+        "AssemblyBackward.backward_instruction_successors_correct: executable comparison calculation agrees with existing sequential CMP segments"
+      ],
+      "adapters": [
+        "AssemblyOrderValues.order_successors_sound",
+        "AssemblyOrderInvariant.order_check_reachable",
+        "AssemblyOrderPotential.order_potential_prefix_bound",
+        "AssemblyOrderValues.order_compare_segments_exact: sign-band partition preserves represented states",
+        "AssemblyControlSegments.selected_comparison_exact / selected_comparison_complement: exact signed guard selection from calculated register/immediate segments",
+        "AssemblyControlSegments.comparison_record_to_order_successors: executable CMP equals publication of the saved segment record followed by the existing unsigned partition",
+        "AssemblyControlSegments.comparison_advance_distribution: conversion commutes with pointwise advancement of saved environments"
+      ],
+      "hypotheses": "Declared sequential register/immediate comparison semantics and canonical register keys below 15. Backward restrictions represent exact operand preimages; collecting alternatives propagate restrictions through writes. This is not a theorem equating the complete thesis Control datatype or its register/register transformer with this implementation. No source-loader or termination-profile integration yet. The new comparison_segments record models only the elementary saved interval environments; no full Control datatype, stabilization, hardware NZCV, or whole-analysis equivalence is asserted."
+    },
+    {
+      "project": "Existing WCETAC source frontend, threshold widening and affine producer",
+      "revision": "In-tree ordering source adapter",
+      "reuse": "Direct imports plus adapted layout/correspondence proofs",
+      "license": "BSD-3-Clause",
+      "used": [
+        "AssemblyParse.assembly_parse_source_checked / AssemblyLex.assembly_lex_complete_consumption: full-document parser meaning",
+        "AssemblySourceDecode.source_decode_sound / source_decode_complete: existing ADD/SUB/CMP/BEQ/BNE decoding",
+        "AssemblySourceLayout.source_symbols_sound: unique original labels and addresses",
+        "AssemblySourceLayout and AssemblySourceCorrespondence: layout, image and path proofs adapted to order_instruction",
+        "AssemblyValueThresholds.value_merge_thresholds_left / right: widening with program-derived thresholds",
+        "AssemblyAffineInference.affine_candidates / affine_seed: bounded coefficient family and initial offset proposals",
+        "AssemblyOrderPotential.order_potential_prefix_bound: count theorem independent of all proposal generators"
+      ],
+      "adapters": [
+        "AssemblyOrderSourceMeaning.order_source_decode_sound / complete",
+        "AssemblyOrderSourceCorrespondence.order_source_load_sound / order_source_layout_paths",
+        "AssemblyOrderSourceCount.order_source_count_sound",
+        "AssemblyOrderValueInference.order_value_analyze_sound",
+        "AssemblyOrderSourceInference.order_source_analyze_checked"
+      ],
+      "hypotheses": "Declared sequential Word32 subset; source entry zero and four address units per instruction; supported ordering mnemonics BLT/BLE/BGE/BGT/BLO/BLS/BHS/BHI. Initial abstract conditions are explicit. Prefix traversal bounds do not imply termination. Count checker derives program semantics from independent source text and does not import producers."
+    },
+    {
+      "project": "Existing WCETAC generic count/progress and source proofs",
+      "revision": "In-tree ordering termination adapter",
+      "reuse": "Direct generic theorem imports and adapted affine termination proofs",
+      "license": "BSD-3-Clause",
+      "used": [
+        "CountProgress.counted_progress_decreases",
+        "PotentialCount.ranked_terminal_path / ranked_no_infinite / ranked_prefix_length",
+        "AssemblyOrderPotential.order_potential_prefix_bound",
+        "AssemblyOrderSourceCorrespondence.order_source_layout_paths / order_source_layout_deadend"
+      ],
+      "adapters": [
+        "AssemblyOrderProgress.order_progress_uncounted",
+        "AssemblyOrderTermination.order_total_terminates / order_total_no_infinite / order_total_maximal_finite / order_total_prefix_length",
+        "AssemblyOrderSourceTermination.order_source_total_sound",
+        "AssemblyOrderSourceTotalInference.order_source_total_analyze_checked"
+      ],
+      "hypotheses": "Checked initial coverage, every program-derived successor covered by immutable value rows, affine potential nonnegative and paying selected increments, nonnegative bounded PC ranks strictly decreasing on uncounted edges, and only declared exit allowed to be terminal. Applies to arbitrary evidence and all represented initial states; no producer convergence or optimizer premise. Architectural step bounds are not WCET bounds."
+    },
+    {
+      "project": "Existing ordering checker and threshold widening",
+      "revision": "In-tree unbudgeted OCaml producer",
+      "reuse": "Extracted value expansion and immutable checks; independent difference-constraint proposal solver",
+      "license": "BSD-3-Clause",
+      "used": [
+        "AssemblyOrderValueInference.order_value_expand",
+        "AssemblyOrderInvariant.order_check",
+        "AssemblyOrderPotential.order_witness_check",
+        "AssemblyOrderSourceTermination.order_source_total_check"
+      ],
+      "adapters": [
+        "runtime/assembly_order_search.ml: finite-threshold stabilization and synchronous Bellman-Ford offset/progress proposals"
+      ],
+      "hypotheses": "Producer convergence argument documented in README; not a new mechanized theorem. All output passes the existing extracted checker. Coefficient search remains restricted; positive constraint cycles establish infeasibility of these proposals, not concrete nontermination. No checker dependency on the OCaml solver."
+    },
+    {
+      "project": "Existing extracted ordering certificate checks",
+      "revision": "In-tree standalone transport version 1",
+      "reuse": "Unchanged semantic acceptance functions with independently linked CLI",
+      "license": "BSD-3-Clause",
+      "used": [
+        "AssemblyOrderSourceCount.order_source_count_sound",
+        "AssemblyOrderSourceTermination.order_source_total_sound"
+      ],
+      "adapters": [
+        "runtime/assembly_order_evidence.ml",
+        "runtime/assembly_order_verify.ml"
+      ],
+      "hypotheses": "The existing theorems quantify over decoded mathematical inputs. Text decoding, conversion, independent input binding and flag-union maximum handling remain runtime assumptions, not new mechanized byte-level claims."
+    },
+    {
+      "project": "Existing affine ordering source count and progress theorems",
+      "revision": "In-tree constant-reset nested-loop instance",
+      "reuse": "Direct application without changing acceptance definitions",
+      "license": "BSD-3-Clause",
+      "used": [
+        "AssemblyOrderSourceTermination.order_source_total_sound"
+      ],
+      "adapters": [
+        "AssemblyOrderNestedTests.nested_acceptance",
+        "AssemblyOrderNestedTests.nested_source_guarantee"
+      ],
+      "hypotheses": "Supported Word32 subset; outer r0 initially 3, inner r1 initially 0, constant source r2 initially 0, both initial zero flags. Count address 4. Concrete certificate pays inner resets with potential 5*r0+r1+PC offset. Source-derived coefficient hints are untrusted and do not change the theorem or evidence format. General location-dependent/polynomial potentials remain deferred."
+    },
+    {
+      "project": "Existing Word32 affine effects, backward successors and generic potential/progress proofs",
+      "revision": "Location-dependent potential instance",
+      "reuse": "Direct local effect/bounds imports and adapted source count/termination composition",
+      "license": "BSD-3-Clause",
+      "used": [
+        "AssemblyOrderPotential.order_effects_sound",
+        "AssemblyOrderValues.order_successors_sound",
+        "AssemblyAffineForm.affine_bounds",
+        "PotentialCount.potential_prefix_bound / ranked_terminal_path / ranked_no_infinite",
+        "CountProgress.counted_progress_decreases",
+        "AssemblyOrderProgress.order_progress_uncounted"
+      ],
+      "adapters": [
+        "AssemblyLocationEffects.location_effects_sound",
+        "AssemblyLocationPotential.location_potential_prefix_bound",
+        "AssemblyLocationSourceCount.location_source_count_sound",
+        "AssemblyLocationSourceTermination.location_source_total_sound"
+      ],
+      "hypotheses": "Declared supported Word32 source semantics, immutable checked value invariants, valid coefficient forms and initial bound; checked progress ranks additionally required for termination. Post-state form changes bounded on kernel-computed successors. Arbitrary evidence, no producer premise. Version-2 text codec and CLI handling remain runtime assumptions."
+    },
+    {
+      "project": "Existing generic resource/count and progress proofs",
+      "revision": "Input-dependent nested bounds and symbolic product model",
+      "reuse": "Direct generic proof composition; unchanged location-based assembly checker",
+      "license": "BSD-3-Clause",
+      "used": [
+        "PotentialCount.potential_prefix_bound",
+        "PotentialCount.ranked_terminal_path / ranked_no_infinite / counted_path_invariant",
+        "CountProgress.counted_progress_decreases",
+        "AssemblyLocationSourceTermination.location_source_total_sound"
+      ],
+      "adapters": [
+        "NestedProduct.nested_product_prefix / nested_product_terminates / nested_product_no_infinite / nested_product_maximal_finite",
+        "AssemblyInputProductTests.input_product_source_guarantee"
+      ],
+      "hypotheses": "Symbolic model: outer n>=0, invariant inner limit m>=1, arbitrary incoming inner value, explicit reset/tick/finish transitions. Assembly instance: supported seven-instruction program, outer input [1,3], inner-limit input [1,5], unknown inner counter, both zero flags. No assembly refinement of the symbolic model is claimed; executable evidence is numeric affine, with untrusted checked-interval coefficient hints."
+    },
+    {
+      "project": "Existing reset-loop, count/progress and assembly source proofs",
+      "revision": "Assembly symbolic-product refinement",
+      "reuse": "Direct imports and project-specific operational refinement",
+      "license": "BSD-3-Clause",
+      "used": [
+        "NestedProduct.nested_product_prefix / nested_product_terminates / nested_product_no_infinite / nested_product_maximal_finite",
+        "PotentialCount.counted_path_invariant / ranked_terminal_path / ranked_no_infinite",
+        "AssemblyOrderSourceCorrespondence",
+        "Word32 modular arithmetic identities"
+      ],
+      "adapters": [
+        "AssemblyProductBridge.product_step_refines / product_path_projection / product_rank_decreases",
+        "AssemblyProductSource.product_checked_source_bound"
+      ],
+      "hypotheses": "Exact recognized seven-instruction source; PC0; positive signed Word32 r0 and r2; all other registers and flags arbitrary. Source parser and checks extracted, I/O and integer runtime bindings explicit. No producer, polynomial inference, cache or timing premise."
+    },
+    {
+      "project": "Existing immutable invariant and generic count/progress libraries",
+      "revision": "General polynomial evidence interface",
+      "reuse": "Direct reuse of value successor containment, potential induction and progress composition; adapted location-checker proofs",
+      "license": "BSD-3-Clause",
+      "used": [
+        "AssemblyOrderInvariant.order_check_closed",
+        "AssemblyOrderValues.order_successors_sound",
+        "PotentialCount.potential_prefix_bound / ranked_terminal_path / ranked_no_infinite",
+        "CountProgress.counted_progress_decreases",
+        "AssemblyOrderSourceCorrespondence"
+      ],
+      "adapters": [
+        "AssemblyPolynomial.polynomial_bounds_sound / polynomial_substitute_sound",
+        "AssemblyPolynomialPotential.polynomial_potential_prefix_bound",
+        "AssemblyPolynomialSource.polynomial_source_count_sound / polynomial_source_total_sound"
+      ],
+      "hypotheses": "Arbitrary admitted source and supplied polynomial expressions; kernel-generated Word32 successors; independently checked value closure; sufficient interval-only inequalities. Progress additionally checked for termination. No inference premise; interval loss of correlation remains explicit."
+    },
+    {
+      "project": "Pastis polynomial rewrite functions and proof-object validation",
+      "revision": "caf9914e9eee59e8294d6b81c100ac4122e52381 (CAV 2017 artifact)",
+      "url": "https://github.com/academic-archive/cav17-pastis/tree/caf9914e9eee59e8294d6b81c100ac4122e52381/source/coq",
+      "reuse": "Inspected upstream code; independently adapted nonnegative rewrite/product method. Direct reuse of pinned Rocq ring proof generation. No upstream source imported.",
+      "license": "Project adapter BSD-3-Clause; inspected upstream files not copied or relicensed",
+      "inspected_files": [
+        {
+          "path": "source/coq/CFG.v",
+          "sha256": "abc5f2ab21b75a08f281a87d469a4a81e9ec0f17f144c04f7c37b57180b80ef9"
+        },
+        {
+          "path": "source/coq/RewriteF.v",
+          "sha256": "31a4166f20fa925cb4b7b9baae1a7214f4aeaaec7a2f1c23dfe028296aece4ee"
+        },
+        {
+          "path": "source/coq/Tactics.v",
+          "sha256": "0db49080f22896a6e37a4ceb39a3f13e483c1ffad077a7bfe413d673905d4382"
+        },
+        {
+          "path": "source/coq/Pastis.v",
+          "sha256": "1b5969f5d8d8476a4cbb6777d59f0a4c7a73c49c2dab638f8d1cf38a58161259"
+        }
+      ],
+      "used": [
+        "RewriteF.rewrite_ast / interpret / rewrite_ast_semantics: side conditions imply rewrite inequality",
+        "Tactics.use_rewrites: separate validity of rewrite assumptions and conclusions",
+        "Tactics and paper section 8: ring identities and arithmetic proofs checked by Coq",
+        "CFG.PA_VC / ia_sound: existing local-to-path argument"
+      ],
+      "adapters": [
+        "AssemblyPolynomialRewrite.polynomial_rewrite_sound / polynomial_weakening_sound",
+        "AssemblyPolynomialRewrite.polynomial_nonwrap_substitution / polynomial_word_update_weakening",
+        "AssemblyPolynomialRewrite.polynomial_add_step_weakening / polynomial_sub_step_weakening"
+      ],
+      "hypotheses": "Interval leaves independently checked; nonnegative products and integer weights. Algebraic identity supplied as Rocq proof object, not a trusted runtime boolean. Integer substitution requires checked nonwrap for exact Word32 ADD/SUB. No rational weights, max0/binomial rule port, automatic inference or reflection-based identity checker claimed.",
+      "remaining": "Connect relational proof obligations to full source certificates; reuse or port verified algebraic normalization for an extracted identity checker. Preserve separate invariant/count/progress checks."
+    },
+    {
+      "project": "Pastis-style local proof objects and existing generic source/count libraries",
+      "revision": "Complete relational polynomial source-certificate composition",
+      "reuse": "Adapted invariant/potential obligations; direct generic count, progress and source-layout theorem reuse",
+      "license": "BSD-3-Clause; no additional upstream code imported",
+      "used": [
+        "PotentialCount.potential_prefix_bound / ranked_terminal_path / ranked_no_infinite",
+        "CountProgress.counted_progress_decreases",
+        "AssemblyOrderInvariant.order_check_closed / order_check_progress",
+        "AssemblyOrderSourceCorrespondence.order_source_layout_paths / order_source_layout_step / order_source_layout_deadend",
+        "AssemblyPolynomialRewrite.polynomial_word_update_weakening"
+      ],
+      "adapters": [
+        "AssemblyPolynomialCertificate.relational_certificate / relational_prefix_initial",
+        "AssemblyPolynomialRelationalTermination.relational_total_terminates / relational_total_no_infinite",
+        "AssemblyPolynomialRelationalSource.relational_source_count_sound / relational_source_symbolic_count_sound / relational_source_total_sound"
+      ],
+      "hypotheses": "Arbitrary source and proof-object evidence; independently checked value closure; local polynomial proofs quantify over every represented state and actual successor. Progress required separately for total certification. Rocq checks proof objects; no extracted boolean identity acceptance or automatic polynomial inference claimed."
+    },
+    {
+      "project": "Rocq Stdlib EnvRing verified polynomial normalization",
+      "revision": "Pinned Stdlib 9.0.0 / Rocq 9.1.1",
+      "reuse": "Direct theorem and executable-function imports; independent reification and Word32 source adapters",
+      "license": "Stdlib LGPL-2.1; project adapter BSD-3-Clause; retained existing dependency notices; no upstream code copied",
+      "used": [
+        "EnvRing.norm_aux / norm_aux_spec",
+        "EnvRing.Peq / Peq_ok",
+        "InitialRing.Zth / Zsth / Zeqe / Zpower_theory",
+        "Pastis-style nonnegative remainder witnesses from AssemblyPolynomialRewrite"
+      ],
+      "upstream_source_sha256": "3279d94580b77578027f4242d2879e2ad0e99b878eca53e1b9539021fe4f876b",
+      "adapters": [
+        "AssemblyPolynomialIdentity.polynomial_reify_sound / polynomial_identity_check_sound / polynomial_rewrite_identity_check_sound",
+        "AssemblyPolynomialReflected.polynomial_preexpression_sound / reflected_potential_sound",
+        "AssemblyPolynomialReflectedSource.reflected_source_count_certificate / reflected_source_total_certificate / reflected_source_symbolic_count_sound"
+      ],
+      "hypotheses": "Exact integer polynomial evaluation and canonical register reads; actual source/model transitions and checked value invariants; ADD/SUB substitution requires nonwrap. Nonnegativity witnesses and all kernel-generated successor obligations checked. Progress separate. Typed extracted interface; no serialized codec, automatic inference or normalization complexity bound claimed."
+    },
+    {
+      "project": "Pastis restricted template inference",
+      "revision": "CAV 2017 section 6; project-specific shifted affine and pairwise-product subset",
+      "url": "https://www.cs.cmu.edu/~janh/papers/CarbonneauxHRS17.pdf",
+      "reuse": "Adapted inference method; independent untrusted implementation, no upstream code imported",
+      "license": "Project implementation BSD-3-Clause; installed GLPK remains external untrusted solver",
+      "used": [
+        "Program-point basis templates with unknown coefficients",
+        "Instruction substitution and local coefficient identities",
+        "Nonnegative rewrite combinations"
+      ],
+      "adapters": [
+        "runtime/assembly_polynomial_search.ml: infer",
+        "runtime/polynomial_template_solver.py: solve",
+        "AssemblyPolynomialReflectedSource.reflected_source_total_check / reflected_source_count_check"
+      ],
+      "hypotheses": "Supplied value invariants independently checked; extracted nonwrap substitution; every candidate passes unchanged source checker. Affine search then distinct-register product bases; helper coefficient range 0..2. Generic arbitrary-integer checker remains unrestricted. Value inference separate; no pattern recognition or producer correctness premise.",
+      "remaining": "Root CLI and evidence serialization; broader templates, coefficients and automatic value-producer integration."
+    },
+    {
+      "project": "Existing checked assembly values and polynomial source consumer",
+      "revision": "Restricted polynomial source command integration",
+      "reuse": "Direct extraction of existing value operations and reflected consumer; untrusted CLI orchestration",
+      "license": "BSD-3-Clause project adapters; existing dependency boundaries retained",
+      "used": [
+        "AssemblyOrderValueInference.order_value_expand / order_program_thresholds",
+        "AssemblyOrderInvariant.order_check",
+        "AssemblyPolynomialReflectedSource.reflected_source_count_check / reflected_source_total_check"
+      ],
+      "adapters": [
+        "extraction/ExtractAssemblyPolynomialValues.v",
+        "runtime/assembly_polynomial_driver.ml",
+        "runtime/assembly_polynomial_solver.ml"
+      ],
+      "hypotheses": "Independent source parsing and row checks in receiving consumer; exact field conversion; each initial flag checked before union maximum reported. No value-convergence, polynomial-search or solver correctness premise. Tests run source files without supplied rows or potentials.",
+      "remaining": "Polynomial evidence serialization and standalone evidence-file verifier."
+    },
+    {
+      "project": "Existing reflected source theorem and independent-evidence consumer pattern",
+      "revision": "Polynomial evidence format 1 and standalone verifier",
+      "reuse": "Direct reuse of extracted typed consumer; independent bounded text codec and input wrapper",
+      "license": "BSD-3-Clause project glue; unchanged extraction/runtime dependency boundaries",
+      "used": [
+        "AssemblyPolynomialReflectedSource.reflected_source_count_check / reflected_source_total_check",
+        "Independent source/initial-assumption binding from the existing affine evidence workflow"
+      ],
+      "adapters": [
+        "runtime/assembly_polynomial_evidence.ml",
+        "runtime/assembly_polynomial_verify.ml",
+        "test_polynomial_evidence.py"
+      ],
+      "hypotheses": "The proved consumer accepts typed inputs; the OCaml text decoder and CLI wrapper are explicit runtime assumptions. All supplied rows and identities checked. No producer, solver or value convergence linked into standalone verifier. Initial alternatives must match independent requested assumptions.",
+      "remaining": "Mechanized byte decoding and cost/resource bounds for arbitrary polynomial normalization."
+    },
+    {
+      "project": "Existing InvariantArray and reflected polynomial source checker",
+      "revision": "Polynomial evidence version 2, degree-two indexed coverage",
+      "reuse": "Direct reuse of immutable primitive arrays, checked coverage and exact-work theorems",
+      "license": "BSD-3-Clause adapters; pinned Rocq primitive-array/native-index assumptions unchanged",
+      "used": [
+        "InvariantArray.check_invariant_indexed_work_bound / check_invariant_indexed_work_exact",
+        "InvariantArray.invariant_array_of_lists_annotation",
+        "AssemblyPolynomialReflectedSource.reflected_source_count_certificate / reflected_source_total_certificate"
+      ],
+      "adapters": [
+        "AssemblyOrderIndexed.order_indexed_refines / order_indexed_work_exact",
+        "AssemblyPolynomialIndexed.polynomial_indexed_source_refines",
+        "AssemblyPolynomialIndexed.polynomial_indexed_count_sound / polynomial_indexed_total_sound"
+      ],
+      "hypotheses": "Every coverage reference checked against kernel-derived successors and inclusion; arbitrary well-formed supplied evidence, not producer origin. Indexed profile degree at most two. Exact local coverage counters, not a claim of total linear work. Existing array/native-index assumptions and unverified text/CLI glue remain explicit.",
+      "remaining": "Index program, potential, witness, site and rank tables; full operation/bit-cost model."
+    },
+    {
+      "project": "WCETAC dense lookup refinement",
+      "revision": "current repository",
+      "reuse": "direct reuse of CountArray and source-level polynomial certificate theorems",
+      "license": "BSD-3-Clause",
+      "used": [
+        "DenseLookup.dense_build_spec / dense_build_length",
+        "AssemblyPolynomialDense.polynomial_tables_agree / polynomial_tables_bucket_bound",
+        "AssemblyPolynomialDense.polynomial_dense_source_refines",
+        "AssemblyPolynomialDense.polynomial_dense_count_sound / polynomial_dense_total_sound"
+      ],
+      "hypotheses": "Bounded checked integer keys; first-match list semantics; at most two witness records per source PC; current quadratic profile; existing primitive-array/native-index assumptions. No functional extensionality or project semantic axiom added.",
+      "remaining": "Exact normalizer/bit-cost analysis; codec and runtime remain documented trust boundaries."
+    },
+    {
+      "project": "WCETAC constructive interval interface",
+      "revision": "current repository",
+      "reuse": "direct reuse of interval inclusion/hull and backward exactness proofs; project-specific Moore-family adapter",
+      "license": "BSD-3-Clause",
+      "used": [
+        "Word32.interval_join_least / interval_inclusion_sound",
+        "AssemblyBackward.backward_interval_exact",
+        "AssemblyValues.value_shift_sound",
+        "WordIntervalDomain.word_interval_adjunction / word_interval_finite_adjunction",
+        "AssemblyIntervalDomain.assembly_interval_clip_adjunction / assembly_interval_shift_sound"
+      ],
+      "hypotheses": "Concrete sets contain only signed Word32 values. Endpoint order/join/uniqueness have explicit well-formedness premises. General alpha is semantic, not a computable endpoint choice for arbitrary predicates. No new classical or extensionality axioms.",
+      "remaining": "Whole-transformer bestness is not inferred from the adjunction; branch precision and timing integration remain separate."
+    },
+    {
+      "project": "WCETAC cache and collecting semantic interfaces",
+      "revision": "current repository",
+      "reuse": "Direct containment reuse with constructive semantic meet-completion adapters",
+      "license": "BSD-3-Clause",
+      "used": [
+        "CacheRepresentation.cache_exact_access_preserves",
+        "CacheLRU.cache_must_access_contains",
+        "CollectingCacheFinite.collecting_finite_cache_access_contains",
+        "CollectingCacheFinite.collecting_finite_cache_leb_information",
+        "CollectingInvariant.collecting_annotation_leb_contains",
+        "CollectingTimedRound.collecting_timed_prepare_contains"
+      ],
+      "adapters": [
+        "SemanticHull.semantic_adjunction / semantic_transform_best",
+        "CacheDomain.cache_domain_adjunction / cache_domain_access_sound",
+        "CollectingDomain.alternatives_adjunction / alternatives_union_exact",
+        "PipelineCollectingDomain.pipeline_round_domain_sound",
+        "CollectingDomainAdapters.finite_cache_domain_access / pipeline_annotation_domain_inclusion"
+      ],
+      "hypotheses": "Concrete cache sets restricted to exact LRU universe; finite cache access requires duplicate-free keys; pipeline round coverage requires successful preparation. Completion alpha is proof-level and does not claim finite representability. Pipeline component interpretation unchanged; exact-cache adapters require explicit well-formedness. No classical/extensionality or semantic axiom added.",
+      "remaining": "Assembly-count and timing integration; executable optimality not implied."
+    },
+    {
+      "project": "WCETAC common assembly/timing instance",
+      "revision": "current repository",
+      "reuse": "Direct retirement-prefix, value-invariant, potential and collecting acceptance reuse",
+      "license": "BSD-3-Clause",
+      "used": [
+        "MachineProgramSequential.machine_program_sequential_prefix",
+        "CollectingJoint.collecting_check_input_joint_sound",
+        "AssemblyOrderInvariant.order_check_reachable",
+        "AssemblyPolynomialPotential.polynomial_potential_prefix_bound",
+        "CollectingAssemblyConsumer.collecting_assembly_decode_sound"
+      ],
+      "adapters": [
+        "AssemblyTimingBridge.timing_sequential_counted_path / timing_sequential_values",
+        "AssemblyTimingCertificate.timing_count_covers_retirement / assembly_timing_check_sound / assembly_timing_source_sound"
+      ],
+      "hypotheses": "Checked common ADD/SUB-immediate profile, R0--R14, signed Word32 immediates. Initial value assumptions derived from independent timing input. Timing acceptance retains existing primitive-array assumptions. Exact modular effects; no producer or reachability admission premise.",
+      "remaining": "Architectural-count to timing-graph capacity adapter; branches/memory timing; count byte codec and public CLI."
+    },
+    {
+      "project": "WCETAC architecture-derived timing capacities",
+      "revision": "current repository",
+      "reuse": "Direct reuse of ordinary-machine progress rank, assembly potential bounds, machine graph coverage and exact flow duality",
+      "license": "BSD-3-Clause",
+      "used": [
+        "LocalMachineProgram.local_machine_path_rank_bound / local_machine_initial_rank",
+        "AssemblyTimingCertificate.timing_count_covers_retirement",
+        "CollectingExecution.collecting_execution_prefix",
+        "CountFlow.checked_count_prefix_projects",
+        "Flow.checked_flow_bounds_completed_path"
+      ],
+      "adapters": [
+        "CountTraversalBound.count_prefix_length_bound / count_flow_length_bound",
+        "AssemblyRoundCapacity.timing_assembly_round_capacity",
+        "AssemblyCapacityConsumer.assembly_capacity_check_sound / assembly_capacity_source_sound"
+      ],
+      "hypotheses": "Common straight-line ADD/SUB profile; all source instruction addresses covered by checked count sites; ordinary empty-pipeline initialization; independently admitted local model; every timing successor checked. Uniform capacities 5U reconstructed; five bounds logical rounds, not elapsed time. Old graph counter rows and supplied capacities ignored.",
+      "remaining": "Refined per-edge capacities; general loop/control-flow timing; indexed refinement and byte codec."
+    },
+    {
+      "project": "WCETAC clock-free collecting pipeline interface",
+      "revision": "current repository",
+      "reuse": "Direct reuse of collecting round containment, finite core inclusion and local elapsed charges",
+      "license": "BSD-3-Clause",
+      "used": [
+        "CollectingRound.collecting_prepare_valid_contains",
+        "CollectingTimedRound.machine_local_timed_step_charge",
+        "CollectingFinite.collecting_finite_core_leb_contains"
+      ],
+      "adapters": [
+        "CollectingClockFree.collecting_clock_free_step",
+        "CollectingClockFree.collecting_relative_step",
+        "CollectingClockFree.collecting_clock_free_coverage",
+        "CollectingClockFree.collecting_clock_free_inclusion"
+      ],
+      "hypotheses": "Successful preparation in existing completed local-round profile; all represented entry states, arbitrary clocks. Only external accumulated clock erased. No occurrence renaming or LR-history translation.",
+      "remaining": "Occurrence/cursor separation, loop timing instance and executable consumer integration."
+    },
+    {
+      "project": "WCETAC occurrence coordinates",
+      "revision": "current repository",
+      "license": "BSD-3-Clause",
+      "reuse": "Direct reuse of occurrence renaming, rank ordering and existing collecting interpretations",
+      "used": [
+        "MachineOwnership.rename_preserves_pc",
+        "MachineOwnership.occurrence_rank_strict"
+      ],
+      "adapters": [
+        "MachineOccurrenceNames.positioned_legacy_cursor",
+        "MachineOccurrenceNames.collecting_rename_core_contains",
+        "MachineOccurrenceNames.round_name_owner",
+        "MachineOccurrenceNames.round_canonical_order",
+        "MachineOccurrenceNames.round_rename_dependencies"
+      ],
+      "hypotheses": "Coordinated concrete/abstract renaming; strict ordering on finite naming support for ownership preservation. Source position retained independently. No reachability premise.",
+      "remaining": "Transition commutation, admission preservation, fresh-name extension and consumer migration."
+    },
+    {
+      "project": "WCETAC occurrence arbitration and issuance",
+      "revision": "current repository",
+      "license": "BSD-3-Clause",
+      "reuse": "Adapters for executable ordinary-round arbitration and issuance",
+      "used": [
+        "MachineOccurrenceNames.round_rename_instruction",
+        "MachineOccurrenceNames.round_rename_capture",
+        "MachineRoundCore.machine_round_oldest_di",
+        "MachineRoundCore.machine_round_prepare_issue"
+      ],
+      "adapters": [
+        "MachineOccurrenceArbitration.round_rename_decode",
+        "MachineOccurrenceArbitration.round_rename_prepare_issue",
+        "MachineOccurrenceArbitration.round_extend_order"
+      ],
+      "hypotheses": "Order-preserving names on finite support; live names below fresh counter for extension. Independent model unchanged; unsupported preparation remains unsupported.",
+      "remaining": "Stage progression, publication and admission commutation; positioned-transition and consumer integration."
+    },
+    {
+      "project": "WCETAC whole round preparation renaming",
+      "revision": "current repository",
+      "license": "BSD-3-Clause",
+      "reuse": "Direct composition of occurrence evaluation, arbitration, issuance and dependency preservation",
+      "used": [
+        "MachineOccurrenceArbitration.round_rename_decode",
+        "MachineOccurrenceArbitration.round_rename_prepare_issue",
+        "MachineOccurrenceArbitration.round_extend_order",
+        "MachineOccurrenceNames.round_rename_dependencies"
+      ],
+      "adapters": [
+        "MachineOccurrenceTransition.round_rename_advance",
+        "MachineOccurrenceTransition.round_rename_publish",
+        "MachineOccurrenceTransition.round_rename_prepare",
+        "MachineOccurrenceTransition.round_extended_prepare"
+      ],
+      "hypotheses": "Order on current finite support and successor-compatible fresh names, derived using extension with bounded live names. Exact preparation commutation, including failures.",
+      "remaining": "Admission/well-formedness preservation; positioned transitions; normalized consumer integration."
+    },
+    {
+      "project": "WCETAC renaming admission preservation",
+      "revision": "current repository",
+      "license": "BSD-3-Clause",
+      "reuse": "Existing executable core admission and ordered representation, combined with occurrence commutation",
+      "used": [
+        "MachineOwnership.nodup_map_local",
+        "MachineOccurrenceNames.round_name_injective",
+        "MachineOccurrenceTransition.round_rename_prepare",
+        "MachineRoundOrdering.machine_round_ordered_representation_wf"
+      ],
+      "adapters": [
+        "MachineOccurrenceAdmission.round_rename_admitted",
+        "MachineOccurrenceAdmission.round_rename_ordered_representation",
+        "MachineOccurrenceAdmission.round_rename_checked_prepare"
+      ],
+      "hypotheses": "Forward preservation for admitted states under finite-support order. Checked preparation additionally requires fresh-successor compatibility. Existing representation excludes historical provenance and full LRU shape.",
+      "remaining": "Positioned-transition and normalized-consumer integration."
+    },
+    {
+      "project": "WCETAC normalized positioned annotations",
+      "revision": "current repository",
+      "license": "BSD-3-Clause",
+      "reuse": "Existing coordinated renaming, finite reification, inclusion and round preparation commutation",
+      "used": [
+        "MachineOccurrenceNames.collecting_rename_core_contains",
+        "CollectingReification.collecting_reify_contains",
+        "CollectingFinite.collecting_finite_core_leb_contains",
+        "MachineOccurrenceTransition.round_rename_prepare"
+      ],
+      "adapters": [
+        "CollectingNormalized.positioned_normalize_contains",
+        "CollectingNormalized.positioned_inclusion_sound",
+        "CollectingNormalized.positioned_prepare_rename"
+      ],
+      "hypotheses": "Canonical normalization of represented configurations; source-index equality for inclusion. Transition renaming requires finite-support order and fresh-successor compatibility. Independent program cursor admission remains separate.",
+      "remaining": "Cursor/exit preservation, normalized successor closure and full consumer accounting integration."
+    },
+    {
+      "project": "WCETAC drained conditional continuation",
+      "revision": "current repository",
+      "license": "BSD-3-Clause",
+      "reuse": "Existing calculational architectural successor containment/progress; no new guard domain",
+      "used": [
+        "AssemblyOrderValues.order_successors_sound",
+        "AssemblyOrderValues.order_successors_progress",
+        "CollectingProgram.collecting_program_empty_same"
+      ],
+      "adapters": [
+        "CollectingBranchBoundary.branch_continuations_sound",
+        "CollectingBranchBoundary.branch_continuations_progress",
+        "CollectingBranchBoundary.branch_continuation_registers",
+        "PositionedProgram.positioned_cursor_preserved",
+        "PositionedProgram.positioned_terminal_rename"
+      ],
+      "hypotheses": "Supported conditional branch in independent architectural image; drained boundary; matching architectural and fetch PC; conjunctive value/pipeline interpretation. No branch timing or automatic drain assumption.",
+      "remaining": "Control pipeline execution to drained-boundary correspondence, timing charges, coherence and traversal-evidence integration."
+    },
+    {
+      "project": "WCETAC observed control-round accounting",
+      "revision": "current repository",
+      "license": "BSD-3-Clause",
+      "reuse": "Direct reuse of control projection and local-round telescoping",
+      "used": [
+        "PipelineControlTasks.control_driver_final_done",
+        "LocalRoundTiming.local_round_charge_telescoping",
+        "LocalRoundTiming.local_round_sequential_charge"
+      ],
+      "adapters": [
+        "ControlRoundCharges.charged_control_erases",
+        "ControlRoundCharges.charged_control_elapsed",
+        "ControlRoundCharges.charged_control_realize",
+        "ControlRoundCharges.charged_control_selection_composition"
+      ],
+      "hypotheses": "Post-selection control projection; operational observation relation; completed local rounds. Realization additionally requires per-round progress.",
+      "remaining": "Derive observations and projection from executable branch transitions, including first selection/flush and architectural boundary coherence."
+    },
+    {
+      "project": "WCETAC checked control retirement",
+      "revision": "current repository",
+      "license": "BSD-3-Clause",
+      "reuse": "Direct reuse of post-selection driver completion/determinism, branch containment and elapsed composition",
+      "used": [
+        "PipelineControlTasks.control_pending_context_completes",
+        "PipelineControlTasks.control_driver_deterministic",
+        "CollectingBranchBoundary.branch_continuations_sound",
+        "ControlRoundCharges.charged_control_selection_composition"
+      ],
+      "adapters": [
+        "ControlBranchRetirement.control_driver_completion_decodes",
+        "ControlBranchRetirement.control_completed_target",
+        "ControlBranchRetirement.control_branch_retire_boundary",
+        "ControlBranchRetirement.control_branch_retire_covered",
+        "ControlBranchRetirement.control_branch_retire_charged"
+      ],
+      "hypotheses": "Three-slot post-selection driver with idle neighbours; operationally published core; matching source cursor and computed branch target; post-publication containment for abstract coverage. Targets in this projection are natural numbers.",
+      "remaining": "Executable branch stage effects and first-selection projection, operational publication/observation derivation, full looping timing consumer."
+    },
+    {
+      "project": "WCETAC decoded branch effects",
+      "revision": "current repository",
+      "license": "BSD-3-Clause",
+      "reuse": "Architectural order_next reused directly for target computation; existing isolated control driver and checked retirement",
+      "used": [
+        "AssemblyOrderSemantics.order_next",
+        "PipelineControlTasks.control_pending_context_round",
+        "PipelineControlTasks.control_driver_deterministic",
+        "ControlBranchRetirement.control_driver_completion_decodes",
+        "ControlBranchRetirement.control_completed_target"
+      ],
+      "adapters": [
+        "BranchControlEffects.branch_decode_effect_sound",
+        "BranchControlEffects.branch_decoded_target",
+        "BranchControlEffects.branch_decoded_retires"
+      ],
+      "hypotheses": "Dependency-safe captured architectural flags; isolated post-selection EX entry with idle neighbours; published source cursor matches saved occurrence address. Targets must be nonnegative for the legacy control projection.",
+      "remaining": "Derive dependency-safe capture, first-selection update/flush and publication from executable whole-machine steps; derive timing observations and integrate looping consumer."
+    },
+    {
+      "project": "WCETAC branch flag dependency gate",
+      "revision": "current repository",
+      "license": "BSD-3-Clause",
+      "reuse": "Reuse architectural comparison classification, transitions and saved-occurrence branch capture",
+      "used": [
+        "AssemblyOrderSemantics.order_comparison",
+        "AssemblyOrderSemantics.order_next",
+        "BranchControlEffects.branch_decode_effect"
+      ],
+      "adapters": [
+        "BranchFlagDependencies.order_nonwriter_preserves_flags",
+        "BranchFlagDependencies.branch_flags_clear_prefix",
+        "BranchFlagDependencies.branch_capture_decision_stable",
+        "BranchFlagDependencies.branch_machine_flags_clear_active",
+        "BranchFlagDependencies.branch_decode_with_dependencies_checked"
+      ],
+      "hypotheses": "Pending occurrences extracted from all three slots; older retirement steps follow architectural semantics and their occurrence addresses. Initial published flags and occurrence ownership remain machine invariants.",
+      "remaining": "Whole-machine flag publication, scheduler preservation and younger commitment exclusion; architectural register coherence, selection/flush and timing observations."
+    },
+    {
+      "project": "WCETAC machine comparison publication and branch decode",
+      "revision": "current repository",
+      "license": "BSD-3-Clause",
+      "reuse": "Shared comparison classification and sequential semantics, actual machine slots, checked branch dependency gate",
+      "used": [
+        "AssemblyOrderSemantics.order_comparison",
+        "AssemblyOrderSemantics.order_next",
+        "BranchFlagDependencies.branch_decode_with_dependencies_checked",
+        "BranchControlEffects.branch_decode_effect_sound"
+      ],
+      "adapters": [
+        "MachineComparisonCommit.comparison_task_commit_sound",
+        "MachineComparisonCommit.machine_comparison_commit_sound",
+        "MachineComparisonCommit.machine_comparison_commit_once",
+        "MachineComparisonCommit.machine_comparison_then_branch_architecture"
+      ],
+      "hypotheses": "Successful checked MEM comparison retirement from actual slot, oldest pending occurrence, architectural cursor and saved operand agreement; branch DI source alignment and flag dependency admission. Sequential CMP/branch architectural composition additionally requires decoded branch PC to match the published architectural cursor; decode itself no longer requires this equality.",
+      "remaining": "Unified round scheduling and comparison task admission/preservation must establish these checks on admitted executions; first-selection/flush, collecting successors and timing integration remain."
+    },
+    {
+      "project": "WCETAC indexed architectural closure and guard refinement",
+      "revision": "current repository",
+      "license": "BSD-3-Clause",
+      "reuse": "Direct instantiation of generic powerset fixed-point induction and existing backward-calculated architectural successor containment",
+      "used": [
+        "Invariant.checked_prefixed",
+        "Invariant.check_invariant_sound",
+        "Invariant.reachable_fixed",
+        "Invariant.reachable_least_prefixed",
+        "AssemblyOrderValues.order_successors_sound",
+        "AssemblyOrderInvariant.order_included_sound"
+      ],
+      "adapters": [
+        "OrderLocalClosure.order_local_checked_prefixed",
+        "OrderLocalClosure.order_local_checked_reachable",
+        "OrderLocalClosure.order_local_refined_successor",
+        "OrderLocalClosure.order_local_recalculation_contains"
+      ],
+      "hypotheses": "Immutable indexed annotations and checked successor references for the existing ordering instruction semantics; refinement uses sufficient interval/flag inclusion. No count or convergence premise.",
+      "remaining": "Pipeline preparation ownership/frame correspondence, coordinated cache/pipeline closure and instantiated CFG timing consumer; no new extraction route in this change."
+    },
+    {
+      "project": "WCETAC clock-free collecting pipeline closure",
+      "revision": "current repository",
+      "license": "BSD-3-Clause",
+      "reuse": "Direct instantiation of generic fixed-point validation with existing collecting round containment and finite reification",
+      "used": [
+        "Invariant.checked_prefixed",
+        "Invariant.check_invariant_sound",
+        "Invariant.reachable_fixed",
+        "Invariant.reachable_least_prefixed",
+        "CollectingClockFree.collecting_clock_free_step",
+        "CollectingFinite.collecting_finite_core_leb_contains",
+        "CollectingReification.collecting_reify_contains",
+        "CollectingTimedRound.machine_local_timed_step_charge"
+      ],
+      "adapters": [
+        "CollectingLocalClosure.pipeline_local_checked_reachable",
+        "CollectingLocalClosure.pipeline_local_closure_and_charge"
+      ],
+      "hypotheses": "Independent entry region and numeric round model; immutable finite annotations and explicit checked coverage references. No count or convergence premise. Completed-round local timing semantics retains its stated assumptions.",
+      "remaining": "Loader initialization, unified branch rounds, normalization and convergence, local progress and full CFG timing consumer. This result proves coverage, not termination."
+    },
+    {
+      "project": "WCETAC dependency-safe branch decode and calculated value coverage",
+      "revision": "current repository",
+      "license": "BSD-3-Clause",
+      "reuse": "Existing flag-retirement stability and backward-calculated interval/guard successor containment",
+      "used": [
+        "BranchFlagDependencies.branch_capture_decision_stable",
+        "AssemblyOrderValues.order_successors_sound",
+        "BranchControlEffects.branch_decode_effect_sound"
+      ],
+      "adapters": [
+        "MachineComparisonCommit.machine_branch_decode_di_progress",
+        "MachineComparisonCommit.machine_branch_decoded_target_stable",
+        "BranchDecodeValues.machine_branch_decode_values_contains"
+      ],
+      "hypotheses": "DI task read from actual slots; nonnegative fallthrough and target for total supported decode; flag dependencies clear. Older retirement relation lists actual pending occurrences. Value containment uses the existing order_gamma and successful kernel-derived successors, with no drained-pipeline or cursor-equality premise.",
+      "remaining": "Unified round integration and preservation must derive dependency and retirement premises; target stability alone does not authorize flushing older work or committing saved architectural registers."
+    },
+    {
+      "project": "WCETAC collecting comparison publication",
+      "revision": "current repository",
+      "license": "BSD-3-Clause",
+      "reuse": "Direct reuse of calculated comparison partitions and register/cache/slot concretizations; no new abstract domain",
+      "used": [
+        "AssemblyOrderValues.order_successors_sound",
+        "MachineInstructions.machine_register_write_contains",
+        "MachineComparisonCommit.machine_comparison_commit_sound",
+        "CollectingSlots.collecting_core_gamma"
+      ],
+      "adapters": [
+        "CollectingComparisonCommit.collecting_comparison_commit_contains",
+        "CollectingComparisonCommit.collecting_comparison_commit_coverage_and_progress",
+        "MachineComparisonCommit.machine_comparison_commit_progress"
+      ],
+      "hypotheses": "Existing joint architectural/pipeline concretization, successful calculated successor generation. Progress separately requires MEM phase, immutable instruction lookup, regular source, operand provenance, architectural cursor agreement and oldest retirement order. These premises are not assumed consequences of annotation admission.",
+      "remaining": "Derive readiness from unified machine invariants; integrate publication into simultaneous rounds before lifting branch/CMP semantics to collecting CFG closure. No independent time charge is assigned to this component."
+    },
+    {
+      "project": "WCETAC comparison retirement in common-input rounds",
+      "revision": "current repository",
+      "license": "BSD-3-Clause",
+      "reuse": "Direct reuse of three-slot arbitration, numeric advancement, cache issue, common publication and local round timing; reuse of live-slot nonreplacement theorem",
+      "used": [
+        "MachineRoundCore.machine_round_advance_slot",
+        "MachineRoundCore.machine_round_publish_preparation",
+        "MachineRoundStructure.machine_round_reuse_never_selects_active",
+        "MachineComparisonCommit.machine_comparison_commit_sound",
+        "LocalRoundTiming.local_round_charge_sound"
+      ],
+      "adapters": [
+        "ComparisonRound.comparison_round_architectural_publication",
+        "ComparisonRound.comparison_round_commits_current_registers",
+        "ComparisonRound.comparison_round_active_update_visible",
+        "ComparisonRound.comparison_round_pending_comparison_stalls_branch",
+        "ComparisonRound.comparison_round_charge"
+      ],
+      "hypotheses": "Partial executable comparison-retiring round with successful stage operations; comparison commit retains provenance/cursor/order checks. Completed timing uses the existing local-round service contract. Architectural instruction image derives numeric ADD/SUB projection from the same order_program; no supplied schedule or effects.",
+      "remaining": "Comparison fetch/decode/EX, other control phases and whole-round collecting containment/progress/preservation. This partial round has no public admission profile, does not prove general CFG coverage, and must not narrow admitted executions by treating Unknown as infeasible."
+    },
+    {
+      "project": "WCETAC comparison phase progression and collecting containment",
+      "revision": "current repository",
+      "license": "BSD-3-Clause",
+      "reuse": "Shared instruction-derived dependency keys and existing captured-operand/phase/result containment; ordinary three-slot publication and local round timing",
+      "used": [
+        "CollectingSlots.collecting_phase_set_contains",
+        "CollectingSlots.collecting_decoded_contains",
+        "CollectingSlots.collecting_executed_contains",
+        "MachineRoundCore.machine_round_publish_preparation",
+        "LocalRoundTiming.local_round_charge_sound"
+      ],
+      "adapters": [
+        "CollectingComparisonStages.collecting_comparison_clear_same",
+        "CollectingComparisonStages.collecting_comparison_stage_contains",
+        "ComparisonRound.comparison_stage_progress",
+        "ComparisonRound.comparison_round_clear_excludes",
+        "ComparisonRound.comparison_pipeline_architectural_coverage"
+      ],
+      "hypotheses": "Existing collecting core and task concretizations; explicit shared keys and selected decode index. Stage containment includes existence of a corresponding concrete result for every represented state. Pipeline architectural coverage concerns successful partial rounds; full machine preservation is not inferred from it.",
+      "remaining": "Collecting fetch/whole-round composition, invariant-derived comparison readiness, numeric retirement and remaining control transitions in the combined route. Existing consumer profiles unchanged."
+    },
+    {
+      "project": "WCETAC countdown CFG executable integration",
+      "revision": "current repository",
+      "license": "BSD-3-Clause",
+      "reuse": "Existing ordinary arbitration/publication, comparison stages, saved branch decision calculation and architectural order semantics",
+      "used": [
+        "MachineRoundCore.machine_round_publish_preparation",
+        "ComparisonRound.comparison_round_issue",
+        "ComparisonRound.comparison_round_other_slot",
+        "MachineComparisonCommit.machine_comparison_commit_sound",
+        "BranchControlEffects.branch_decode_effect",
+        "AssemblyOrderSemantics.order_next"
+      ],
+      "adapters": [
+        "CfgRound.cfg_retirement_architectural",
+        "CfgRound.cfg_prepare_architectural",
+        "CfgRound.cfg_control_finish_keeps_observations"
+      ],
+      "hypotheses": "Successful partial machine preparation; arithmetic buffer and retired-PC agreement, comparison readiness and saved branch target are checked. Selected control must have no older live work. These checks still require success proofs for the intended machine invariant.",
+      "remaining": "Goal remains count-independent collecting invariant stabilization and immutable local checking of the countdown. Concrete trace execution is not completion. Need whole-round abstract containment/progress, initialization/preservation, normalized convergence and checker instantiation. No verified CFG consumer is exposed."
+    },
+    {
+      "project": "WCETAC integrated CFG collecting closure",
+      "revision": "current repository",
+      "license": "BSD-3-Clause",
+      "reuse": "Existing interval/backward guards, must-cache hit/miss alternatives, collecting publication, occurrence normalization and immutable local checker",
+      "used": [
+        "AssemblyOrderValues.order_successors",
+        "CollectingRound.collecting_publish_preparation",
+        "CollectingNormalized.collecting_normalize_names",
+        "Invariant.check_invariant_with_work"
+      ],
+      "adapters": [
+        "CfgCollecting.acfg_prepare",
+        "CfgLocalClosure.cfg_local_check"
+      ],
+      "hypotheses": "Diagnostic abstract transfer closure only. Architectural/core GP coherence is intended; whole-transition containment, progress and CFG normalization correspondence are not yet proved.",
+      "remaining": "Instantiate concrete machine soundness and establish general convergence. No verified CFG acceptance verdict."
+    },
+    {
+      "project": "WCETAC integrated CFG collecting containment",
+      "revision": "current repository",
+      "license": "BSD-3-Clause",
+      "reuse": "Existing backward-guard containment, interval capture, must-cache update, comparison/numeric stage and simultaneous-publication containment proofs",
+      "used": [
+        "BranchDecodeValues.branch_value_targets_contains",
+        "CollectingSlots.collecting_advance_slot_contains",
+        "CollectingComparisonStages.collecting_comparison_stage_contains",
+        "CollectingRound.collecting_publish_preparation_contains"
+      ],
+      "adapters": [
+        "CfgCollectingSound.acfg_issue_contains",
+        "CfgCollectingSound.acfg_branch_stage_contains",
+        "CfgCollectingSound.acfg_slot_contains",
+        "CfgCollectingSound.acfg_assemble_contains",
+        "CfgCollectingSound.acfg_prepare_nonretiring_contains",
+        "CfgCollectingSound.acfg_commit_registers_contains",
+        "CfgCollectingSound.acfg_retirements_contains",
+        "CfgCollectingSound.acfg_prepare_contains",
+        "CfgCollectingSound.cfg_prepare_preserves_gp_coherence",
+        "CfgCollectingSound.cfg_initial_gp_coherence"
+      ],
+      "hypotheses": "Arbitrary represented incoming values/slots and coherent architectural/pipeline GP files; successful concrete and abstract preparations. The complete-round theorem derives retirement coverage and structural choices, including live pipeline work. GP coherence is proved initially and preserved by successful rounds. No producer provenance, schedule, traversal bound or drained boundary premise.",
+      "remaining": "Progress for every admitted execution, remaining machine preservation and CFG occurrence-normalization correspondence, then concrete fixed-point checker instantiation. Successful-result containment alone does not prove progress."
+    },
+    {
+      "project": "WCETAC integrated CFG occurrence coordinates",
+      "revision": "current repository",
+      "license": "BSD-3-Clause",
+      "reuse": "Existing order-preserving live-name support, arbitration, numerical transition renaming and fresh-name extension",
+      "used": [
+        "MachineOccurrenceArbitration.arbitration_leb",
+        "MachineOccurrenceArbitration.round_rename_decode",
+        "MachineOccurrenceArbitration.round_extend_order",
+        "MachineOccurrenceTransition.round_rename_advance",
+        "MachineOccurrenceTransition.round_rename_publish"
+      ],
+      "adapters": [
+        "CfgOccurrenceNames.cfg_rename_prepare",
+        "CfgOccurrenceNames.cfg_normalize_prepare",
+        "CfgOccurrenceNames.cfg_normalize_architecture"
+      ],
+      "hypotheses": "Renaming is strictly order-preserving on current live/fresh support. General transition theorem requires the next fresh name to map to the successor of current fresh name. Canonical normalization uses the existing extended map, assuming every live name precedes the fresh counter. Preserves both successful and Unknown results.",
+      "remaining": "Preserve the live-before-fresh condition across integrated CFG executions; connect canonicalized successor configurations to immutable fixed-point checking. Remaining progress and machine-preservation obligations still apply."
+    },
+    {
+      "project": "WCETAC CFG freshness preservation",
+      "revision": "current repository",
+      "license": "BSD-3-Clause",
+      "reuse": "Existing integrated round and occurrence-normalization definitions; standard reflexive-transitive closure for finite successful prefixes",
+      "used": [
+        "CfgRound.cfg_prepare",
+        "CfgOccurrenceNames.cfg_normalize_prepare",
+        "MachineOccurrenceNames.round_canonical_order"
+      ],
+      "adapters": [
+        "CfgFreshness.cfg_prepare_preserves_freshness",
+        "CfgFreshness.cfg_normalize_preserves_freshness",
+        "CfgFreshness.cfg_prefix_names_bounded",
+        "CfgFreshness.cfg_prefix_normalization_correspondence"
+      ],
+      "hypotheses": "Finite prefixes contain successful cfg_prepare steps. Freshness is initialized and preserved; no traversal bound, least-invariant or producer-origin premise. Successful prefixes do not by themselves establish progress.",
+      "remaining": "Connect canonicalized successors to immutable invariant checking; finish remaining admission/preservation and progress obligations."
+    },
+    {
+      "project": "WCETAC normalized CFG fixed-point validation",
+      "revision": "current repository",
+      "license": "BSD-3-Clause",
+      "reuse": "Existing powerset fixed-point induction and immutable checker, integrated transformer containment, freshness, and occurrence equivariance",
+      "used": [
+        "Invariant.checked_prefixed",
+        "Invariant.check_invariant_sound",
+        "Invariant.reachable_fixed",
+        "Invariant.reachable_least_prefixed",
+        "CfgCollectingSound.acfg_prepare_contains",
+        "CfgOccurrenceNames.cfg_rename_prepare",
+        "CfgFreshness.cfg_prepare_preserves_freshness"
+      ],
+      "adapters": [
+        "CfgCanonical.cfg_prepare_name_support",
+        "CfgCanonical.cfg_normalized_successor",
+        "CfgCheckedInvariant.cfg_checked_successors_contains",
+        "CfgCheckedInvariant.cfg_checked_prefixed",
+        "CfgCheckedInvariant.cfg_checked_reachability"
+      ],
+      "hypotheses": "Independent entry region and declared drained exit, arbitrary admitted annotations interpreted over normalized coherent/fresh concrete cores. Step relation includes successful cfg_prepare calls before the declared terminal. No producer origin, traversal bounds, least annotations, optimizer or convergence premise.",
+      "remaining": "Progress for every admitted nonterminal execution, remaining preservation obligations, count/charge/LP composition and final WCET acceptance. Successful-prefix coverage alone does not exclude deadlock or infinite execution."
+    },
+    {
+      "project": "CFG numeric buffered-effect preservation",
+      "revision": "repository development",
+      "reuse": "independent BSD proof over existing executable rounds",
+      "license": "BSD-3-Clause",
+      "used": [
+        "MachineRoundCore.machine_round_advance_slot",
+        "ComparisonRound.comparison_round_base_stage",
+        "CfgRound.cfg_prepare",
+        "CfgFreshness.cfg_successful_step"
+      ],
+      "adapters": [
+        "CfgBufferedEffects.cfg_prepare_establishes_numeric_buffers",
+        "CfgBufferedEffects.cfg_prefix_numeric_buffers",
+        "CfgProgressTests.cfg_bad_buffer_is_represented",
+        "CfgProgressTests.cfg_bad_buffer_violates_execution_invariant"
+      ],
+      "hypotheses": "Successful rounds establish numeric MEM results equal to instruction evaluation on immutable saved operands. Initial empty slots satisfy this property. Neither producer origin nor traversal evidence is assumed.",
+      "remaining": "Operand provenance, saved branch-decision coherence, ordering and whole-machine progress. Current representation admission and concretization alone do not imply progress, as witnessed by an admitted represented malformed buffer."
+    },
+    {
+      "project": "Unified CFG simultaneous operand protection",
+      "revision": "repository development",
+      "reuse": "adapted numeric operand-provenance argument to shared comparison/branch rounds",
+      "license": "BSD-3-Clause",
+      "used": [
+        "ComparisonRound.comparison_round_clear_excludes",
+        "CfgCollectingSound.cfg_retirement_gp_coherent",
+        "CfgCollectingSound.cfg_assemble_registers",
+        "MachineOperandProvenance (proof decomposition)"
+      ],
+      "adapters": [
+        "CfgOperandProtection.cfg_prepare_dependency_frame",
+        "CfgOperandProtection.cfg_base_decode_operands_current",
+        "CfgOperandProtection.cfg_slot_base_decode_source"
+      ],
+      "hypotheses": "Arbitrary coherent input state, successful integrated round, general-register key in the actual successful decode guard. Architectural read/write effects derive from the same program as resource extraction. No traversal evidence, producer provenance or drained boundary.",
+      "remaining": "Preservation of separation between decoded live tasks, operand lifetime across EX/MEM, saved branch-decision coherence and total local progress. The successful-round frame theorem alone does not prove defensive retirement checks succeed."
+    },
+    {
+      "project": "Unified CFG resource separation and base operand lifetime",
+      "revision": "repository development",
+      "reuse": "adapted established numeric resource-separation and operand-lifetime proofs to integrated base/control rounds",
+      "license": "BSD-3-Clause",
+      "used": [
+        "MachineRoundOrdering.machine_round_advance_active_shape",
+        "MachineOperandInvariant.machine_round_advance_mem_source",
+        "ComparisonRound.comparison_round_clear_excludes",
+        "CfgOperandProtection.cfg_capture_after_simultaneous_retirement",
+        "MachineComparisonCommit.machine_comparison_commit_progress"
+      ],
+      "adapters": [
+        "CfgResourceSeparation.cfg_prepare_establishes_resource_separation",
+        "CfgResourceSeparation.cfg_prepare_preserves_base_operands",
+        "CfgResourceSeparation.cfg_prefix_base_operand_invariant",
+        "CfgResourceSeparation.cfg_comparison_progress_from_operands"
+      ],
+      "hypotheses": "Arbitrary input state for successful-round resource separation. Operand lifetime preservation requires current general-register coherence, base operand consistency and separated base EX/MEM resources; all hold initially and are preserved along successful prefixes. Comparison progress additionally retains explicit supported-source, PC and oldest-retirement premises. No producer provenance, traversal counts, supplied schedule or drained boundary.",
+      "remaining": "Branch flag/decision lifetime uses the separate older-writer gate. Whole-machine ordering and progress, invariant-universe composition, count/timing/LP acceptance remain open. Successful-prefix invariants do not themselves exclude failed next steps."
+    },
+    {
+      "project": "Unified CFG occurrence identity and branch decision lifetime",
+      "revision": "repository development",
+      "reuse": "composition of existing flag-dependency and calculated branch-effect proofs with integrated executable rounds",
+      "license": "BSD-3-Clause",
+      "used": [
+        "BranchFlagDependencies.branch_flags_clear_retirement",
+        "BranchFlagDependencies.branch_target_only_flags",
+        "BranchControlEffects.branch_decode_effect_sound",
+        "CfgResourceSeparation.cfg_slot_active_shape",
+        "CfgFreshness.cfg_prepare_preserves_freshness"
+      ],
+      "adapters": [
+        "CfgOccurrenceOrigin.cfg_prepare_preserves_identity",
+        "CfgOccurrenceOrigin.cfg_prepare_preserves_branch_gate",
+        "CfgBranchDecision.cfg_prepare_preserves_branch_decisions",
+        "CfgBranchDecision.cfg_prefix_branch_invariant",
+        "CfgBranchDecision.cfg_branch_retirement_progress"
+      ],
+      "hypotheses": "Initialized fresh cores have coherent occurrence-number/address identity. Successful rounds preserve this identity, branch older-writer gates and the target computed at decode. Local branch retirement progress additionally requires MEM phase, oldest occurrence and architectural-PC agreement, but does not assume retirement succeeds. No supplied schedules, loop counts or drained boundaries.",
+      "remaining": "Full scheduling/ordering invariant and whole-round progress, normalization/machine-universe composition, and count/timing/LP acceptance. Identity coherence does not itself prove unique task occupancy or unique retirement."
+    },
+    {
+      "project": "Integrated CFG pipeline phase ordering",
+      "revision": "repository development",
+      "reuse": "adapted ordinary numeric pipeline ordering and oldest-decode proofs to unified CFG transitions",
+      "license": "BSD-3-Clause",
+      "used": [
+        "MachineRoundOrdering.machine_round_advance_active_shape",
+        "MachineRoundOrdering.machine_round_decode_selected_minimum",
+        "MachineRoundOrdering.machine_round_survivors_ordered (adapted argument)",
+        "CfgOccurrenceOrigin.cfg_publish_slot_property",
+        "CfgOccurrenceOrigin.cfg_finish_slot_property",
+        "CfgBranchDecision.cfg_branch_retirement_progress"
+      ],
+      "adapters": [
+        "CfgPipelineOrder.cfg_prepare_preserves_pipeline_order",
+        "CfgPipelineOrder.cfg_prefix_pipeline_order",
+        "CfgPipelineOrder.cfg_ordered_mem_oldest",
+        "CfgPipelineOrder.cfg_ordered_branch_retirement_progress"
+      ],
+      "hypotheses": "Initialization establishes freshness, phase order and one occurrence identity per EX/MEM phase. Successful integrated rounds preserve them; no program-address monotonicity or traversal bounds. Branch retirement progress retains MEM, supported branch and architectural-PC agreement, but oldest-retirement is derived.",
+      "remaining": "Architectural-PC/source-cursor preservation, unique slot occupancy/commitment and whole-round progress; normalization/machine-universe and timing/count/LP composition. Per-phase serial uniqueness is not by itself a proof of unique physical slot occupancy."
+    },
+    {
+      "project": "CFG architectural cursor path",
+      "revision": "repository development",
+      "reuse": "independent cursor-relation proof and adapters for existing fetch, retirement and flush functions",
+      "license": "BSD-3-Clause",
+      "used": [
+        "CfgRound.cfg_retirement_architectural",
+        "CfgOperandProtection.cfg_retirement_source",
+        "ComparisonRound.comparison_round_issue",
+        "CfgRound.cfg_control_finish"
+      ],
+      "adapters": [
+        "CfgCursorPath.cfg_cursor_update_preserves",
+        "CfgCursorPath.cfg_issue_cursor_effect",
+        "CfgCursorPath.cfg_retirement_sequential_cursor",
+        "CfgCursorPath.cfg_control_wait_cursor",
+        "CfgCursorPath.cfg_control_redirect_cursor"
+      ],
+      "hypotheses": "The cursor relation links architectural PC to an ordered queue of live occurrences and ends sequential obligations at the first pending branch. Local update preservation assumes its explicit queue-update relation. Actual fetch/retirement/control adapters derive field effects; no loop counts, supplied costs or instruction-constant timing.",
+      "remaining": "Prove that complete physical three-slot transitions induce the queue updates, including exact survivor accounting, oldest removal and occurrence order. Until that bridge is proved, this is not architectural-PC preservation for cfg_prepare. The queue is proof data, not a new abstract domain, certificate field or trusted producer schedule."
+    },
+    {
+      "project": "Internal integrated CFG live-occurrence accounting",
+      "revision": "repository development",
+      "reuse": "independent exact occurrence-accounting proofs for integrated slot advancement, publication and flushing; reuse of the existing no-overwrite lemma",
+      "license": "BSD-3-Clause",
+      "used": [
+        "MachineRoundStructure.machine_round_reuse_never_selects_active",
+        "CfgRound.cfg_prepare",
+        "CfgRound.cfg_slot",
+        "MachineRoundCore.machine_round_publish_preparation",
+        "CfgRound.cfg_control_finish"
+      ],
+      "adapters": [
+        "CfgLiveAccounting.cfg_prepare_live_exact",
+        "CfgLiveAccounting.cfg_prepare_retains_live"
+      ],
+      "hypotheses": "Successful integrated cfg_prepare only for exact slot accounting. Retention additionally requires a live input slot that is not selected for retirement and is retained by the actual control selection. No reachability, producer schedule, traversal or timing-bound premise.",
+      "remaining": "Connect exact physical-slot accounting to ordered occurrence queues, prove uniqueness and architectural-PC preservation, then discharge progress. These are successful-update laws, not termination or final consumer soundness."
+    },
+    {
+      "project": "CFG unique live ownership and strict ordering",
+      "revision": "repository development",
+      "reuse": "independent indexed ownership preservation, strict-oldest and selected-retirement adapters",
+      "license": "BSD-3-Clause",
+      "used": [
+        "CfgLiveAccounting.cfg_prepare_live_exact",
+        "CfgOccurrenceOrigin.cfg_pending_fresh",
+        "CfgFreshness.cfg_prepare_preserves_freshness",
+        "CfgPipelineOrder.cfg_phase_serial_unique",
+        "CfgBranchDecision.cfg_retirement_is_oldest"
+      ],
+      "adapters": [
+        "CfgLiveUniqueness.cfg_prepare_preserves_live_uniqueness",
+        "CfgLiveUniqueness.cfg_prefix_live_unique",
+        "CfgLiveUniqueness.cfg_control_flush_only_younger",
+        "CfgLiveUniqueness.cfg_phase_unique_slot",
+        "CfgLiveUniqueness.cfg_selected_retirement_same_slot"
+      ],
+      "hypotheses": "Unique ownership and freshness are separate representation invariants. Their local preservation applies to arbitrary satisfying input states and successful executable updates; initialized successful prefixes inherit them. Strict-oldest arguments use the actual selected-control and retirement checks, not supplied schedules. No count or timing-bound premise.",
+      "remaining": "Prove ordered-queue cursor preservation and total progress; current successful-update theorems do not establish that selected-control checks always succeed. No CFG consumer promotion."
+    },
+    {
+      "project": "CFG physical cursor and selected-control preservation",
+      "revision": "repository development",
+      "reuse": "Stdlib permutation and strongly sorted list properties; independent adapter to actual live slots",
+      "license": "BSD-3-Clause project proofs; Stdlib retained dependency license",
+      "used": [
+        "Stdlib.Sorting.Permutation.Permutation_in",
+        "CfgCursorPath.cfg_cursor_head_address",
+        "CfgLiveAccounting.cfg_prepare_live_exact",
+        "CfgLiveUniqueness.cfg_selected_retirement_same_slot",
+        "CfgPipelineOrder.cfg_ordered_mem_oldest"
+      ],
+      "adapters": [
+        "CfgMachineCursor.cfg_cursor_mem_address",
+        "CfgMachineCursor.cfg_prepare_selected_control_cursor"
+      ],
+      "hypotheses": "Cursor witness is a Prop-only permutation of actual pending occurrences ordered by occurrence number, not a supplied schedule. Selected-control preservation requires actual successful cfg_prepare and unique live ownership; waiting case needs no input cursor premise. MEM-PC agreement requires the cursor and pipeline ordering invariants.",
+      "remaining": "Prove unselected-control updates preserve the cursor, then initialized prefix preservation and total progress; no full CFG consumer claim."
+    },
+    {
+      "project": "CFG ordinary updates and complete cursor invariant",
+      "revision": "repository development",
+      "reuse": "Stdlib permutation cancellation and sorted-list induction; existing exact physical accounting and selected-control cursor result",
+      "license": "BSD-3-Clause project proofs; Stdlib retained dependency license",
+      "used": [
+        "Stdlib.Sorting.Permutation.Permutation_cons_inv",
+        "Stdlib.Sorting.Permutation.Permutation_app_tail",
+        "CfgLiveAccounting.cfg_slot_live_exact",
+        "CfgMachineCursor.cfg_prepare_selected_control_cursor",
+        "CfgCursorPath.cfg_retirement_sequential_cursor",
+        "CfgPipelineOrder.cfg_ordered_branch_retirement_progress"
+      ],
+      "adapters": [
+        "CfgSequentialCursor.cfg_unselected_live_balance",
+        "CfgSequentialCursor.cfg_prepare_preserves_machine_cursor",
+        "CfgSequentialCursor.cfg_cursor_invariant_prefix",
+        "CfgSequentialCursor.cfg_initialized_mem_pc",
+        "CfgSequentialCursor.cfg_initialized_branch_retirement_progress"
+      ],
+      "hypotheses": "Local cursor preservation requires freshness, unique live ownership, the physical cursor relation and a successful executable update; no reachability restriction on local input states. Initialization establishes the premises, and induction covers all successful prefixes. Branch-retirement readiness derives its former explicit PC and oldest premises from those invariants. Neither termination nor complete-update progress is assumed or proved by prefix preservation.",
+      "remaining": "Complete-update progress, full normalized annotation-machine instantiation, timing/count/LP composition and arbitrary-certificate CFG consumer theorem remain. No consumer promotion."
+    },
+    {
+      "project": "CFG source support and derived stage/comparison progress",
+      "revision": "repository development",
+      "reuse": "Existing calculated instruction effects, branch decode progress and comparison commit progress; independent source metadata preservation",
+      "license": "BSD-3-Clause",
+      "used": [
+        "CfgOccurrenceOrigin.cfg_assemble_slot_property",
+        "CfgResourceSeparation.cfg_comparison_progress_from_operands",
+        "BranchControlEffects.branch_decode_effect_progress",
+        "CfgMachineCursor.cfg_cursor_mem_address",
+        "CfgSequentialCursor.cfg_cursor_invariant_prefix"
+      ],
+      "adapters": [
+        "CfgTaskAdmission.cfg_prepare_preserves_sources",
+        "CfgStageProgress.cfg_nonretiring_slot_progress",
+        "CfgRetirementProgress.cfg_comparison_retirement_ready",
+        "CfgRetirementProgress.cfg_initialized_comparison_retirement_progress",
+        "CfgStageProgress.cfg_absent_source_issue",
+        "CfgStageProgress.cfg_supported_source_issue_progress"
+      ],
+      "hypotheses": "Live source support and fetched PC-operand identity are preserved from arbitrary satisfying states and initialization. Nonretiring supported stages have successors, including stalls. Comparison retirement derives regular operands, oldest and architectural-PC premises from preserved invariants. No timing constants, traversal bounds or producer schedules.",
+      "remaining": "Numeric retirement readiness, whole-update progress, normalized annotation instantiation and timing/count/LP composition remain. The concrete and collecting no-fetch rules now precede PC-operand validation; the former end-of-image counterexample retires and drains, and present instructions at unsupported addresses still yield Unknown. No consumer promotion."
+    },
+    {
+      "project": "CFG modular numeric retirement readiness",
+      "revision": "repository development",
+      "reuse": "Word32 modular representation, saved-buffer and operand invariants, cursor and phase-order preservation",
+      "license": "BSD-3-Clause",
+      "used": [
+        "Word32.word_wrap_bucket",
+        "CfgBufferedEffects.cfg_prefix_numeric_buffers",
+        "CfgResourceSeparation.cfg_prefix_base_operand_invariant",
+        "CfgSequentialCursor.cfg_cursor_invariant_prefix"
+      ],
+      "adapters": [
+        "CfgStageProgress.cfg_numeric_immediate_semantics",
+        "CfgRetirementProgress.cfg_numeric_buffer_matches_architecture",
+        "CfgRetirementProgress.cfg_numeric_retirement_ready",
+        "CfgRetirementProgress.cfg_initialized_numeric_retirement_progress"
+      ],
+      "hypotheses": "Local numeric retirement is derived for arbitrary states satisfying supported-source, saved-buffer, operand, phase-order and cursor invariants. Initialized-prefix induction supplies these premises. Modular identities hold for arbitrary integer immediates; no nonwrapping restriction, traversal budget or producer correctness premise.",
+      "remaining": "Whole-update progress, eventual advancement/local-transfer termination, normalized annotation instantiation and timing/count/LP composition remain. No CFG consumer promotion."
+    },
+    {
+      "project": "CFG conditional complete-update progress",
+      "revision": "repository development",
+      "reuse": "Supported stage and retirement readiness, physical ownership and phase uniqueness, ordered cursor relation",
+      "license": "BSD-3-Clause",
+      "used": [
+        "CfgStageProgress.cfg_nonretiring_slot_progress",
+        "CfgLiveUniqueness.cfg_phase_unique_slot",
+        "CfgSequentialCursor.cfg_find_none",
+        "CfgMachineCursor.cfg_machine_cursor"
+      ],
+      "adapters": [
+        "CfgRetirementProgress.cfg_supported_retirement_ready",
+        "CfgRetirementProgress.cfg_mem_selector_covers",
+        "CfgRetirementProgress.cfg_assemble_progress",
+        "CfgRetirementProgress.cfg_prepare_progress",
+        "CfgRetirementProgress.cfg_distinct_addresses_make_selection_safe"
+      ],
+      "hypotheses": "Whole-update existence requires preserved machine invariants plus explicit fetch admission and safe control selection. Distinct live source addresses and the cursor relation imply selection safety. Preservation of the address/fetch invariant is not assumed proved. Successful update, producer origin, counts and timing constants are not premises.",
+      "remaining": "Derive the fetch/address invariant from initialization and transitions; close prefix progress, eventual advancement, normalized annotation instantiation and timing/count/LP composition. Cursor-only duplicate-address regression documents the missing premise; no new execution rejection."
+    },
+    {
+      "project": "Initialized CFG update existence from address preservation",
+      "revision": "repository development",
+      "reuse": "Exact occurrence accounting, cursor preservation, stage/retirement readiness and fixed-point-style prefix induction",
+      "license": "BSD-3-Clause",
+      "used": [
+        "CfgSequentialCursor.cfg_assemble_sequential_balance",
+        "CfgMachineCursor.cfg_accounting_selected_wait_single",
+        "CfgMachineCursor.cfg_accounting_selected_retired_empty",
+        "CfgRetirementProgress.cfg_distinct_addresses_make_selection_safe",
+        "CfgRetirementProgress.cfg_prepare_progress"
+      ],
+      "adapters": [
+        "CfgFetchAddresses.cfg_prepare_preserves_addresses",
+        "CfgFetchAddresses.cfg_prefix_addresses",
+        "CfgFetchAddresses.cfg_initialized_selection_safe",
+        "CfgFetchAddresses.cfg_initialized_update_progress"
+      ],
+      "hypotheses": "Local preservation requires address and physical ownership invariants; initialization and successful-prefix induction discharge them. Initialized update existence assumes an independent supported source image, with no requirement at absent locations. This proves a next prepared update, including stalls, not eventual retirement or local service completion.",
+      "remaining": "Discharge supported-source-image admission in the loader bridge, prove eventual advancement/local-transfer termination, connect normalized annotations and timing/count/LP. No general CFG consumer promotion."
+    },
+    {
+      "project": "Oldest CFG occurrence phase progress",
+      "revision": "repository development",
+      "reuse": "Existing oldest-DI selection/minimum lemmas, phase ordering, physical ownership, exact publication and initialized-update existence",
+      "license": "BSD-3-Clause",
+      "used": [
+        "MachineRoundOrdering.machine_round_oldest_di_exact",
+        "MachineRoundOrdering.machine_round_oldest_di_minimum",
+        "CfgLiveUniqueness.cfg_two_oldest_same_slot",
+        "CfgFetchAddresses.cfg_initialized_update_progress",
+        "CfgOccurrenceOrigin.cfg_pending_origins"
+      ],
+      "adapters": [
+        "CfgOldestProgress.cfg_oldest_di_dependencies_clear",
+        "CfgOldestProgress.cfg_oldest_di_prepare_advances",
+        "CfgOldestProgress.cfg_oldest_nonmem_prepare_advances",
+        "CfgOldestProgress.cfg_surviving_oldest_stays_oldest",
+        "CfgOldestProgress.cfg_initialized_oldest_eventually_mem"
+      ],
+      "hypotheses": "Whole-update phase advancement holds under preserved physical ownership, ordering, source and oldest premises. Initialized finite-prefix induction supplies machine invariants, with an independent supported-source-image premise. Eventual MEM proof uses fixed phase distance, not traversal counts or instruction timing constants.",
+      "remaining": "Following retirement-event and completed timed-update/service-progress adapters, local-transfer termination, admission/normalization and timing/count/LP composition remain. No general CFG certified verdict."
+    },
+    {
+      "project": "CFG retirement events and local timed completion",
+      "revision": "repository development",
+      "reuse": "Existing retirement field correspondence, oldest-occurrence progress and local pending-service/telescoping theorems",
+      "license": "BSD-3-Clause",
+      "used": [
+        "CfgCollectingSound.cfg_retirement_fields",
+        "CfgOldestProgress.cfg_initialized_oldest_eventually_mem",
+        "CfgFetchAddresses.cfg_initialized_update_progress",
+        "LocalRoundTiming.local_pending_service_completed_round",
+        "LocalRoundTiming.local_round_charge_telescoping"
+      ],
+      "adapters": [
+        "CfgRetirementEvents.cfg_mem_update_records_retirement",
+        "CfgRetirementEvents.cfg_initialized_oldest_eventually_observed",
+        "CfgLocalTiming.cfg_pending_update_completion",
+        "CfgLocalTiming.cfg_completed_mem_observed",
+        "CfgLocalTiming.cfg_completed_trace_charge",
+        "CfgLocalTiming.cfg_completed_trace_erases"
+      ],
+      "hypotheses": "Retirement events follow actual kernel preparation and preserved invariants. Timed completion additionally requires the existing independent bounded local service and pending membership for the emitted request at the external clock. Completed traces retain operational labels and events; no opcode constants, LR recurrence or supplied traversal capacities.",
+      "remaining": "Instantiate emitted-request pending membership and realize complete retirement prefixes; finish local-transfer termination, source/annotation admission, normalization and timing/count/LP consumer composition."
+    },
+    {
+      "project": "Operational local-service realization for CFG retirement",
+      "revision": "repository development",
+      "reuse": "Existing local pending-service contract, prepared-path retirement and completed-trace telescoping",
+      "license": "BSD-3-Clause",
+      "used": [
+        "CfgLocalTiming.cfg_pending_update_completion",
+        "CfgLocalTiming.cfg_completed_trace_charge",
+        "CfgLocalTiming.cfg_completed_trace_erases",
+        "CfgRetirementEvents.cfg_initialized_oldest_eventually_observed"
+      ],
+      "adapters": [
+        "CfgServiceRealization.cfg_prepare_request_identity",
+        "CfgServiceRealization.cfg_reachable_update_completes",
+        "CfgServiceRealization.cfg_prepared_path_realize",
+        "CfgServiceRealization.cfg_initialized_oldest_timed_retirement"
+      ],
+      "hypotheses": "The independent local pending-service contract is applied to requests emitted by actual preparation after completed prefixes, at the external local clock. It requires bounded departures while pending. Finite timed retirement realization also assumes an independently supported source image; no departure, invariant origin or traversal witness is supplied by the producer.",
+      "remaining": "Universal execution progress and retirement-to-count accounting, terminal/source correspondence, normalized annotation admission and timing/count/LP composition. Finite realization alone is not the full maximal-execution theorem."
+    },
+    {
+      "project": "Universal CFG retirement and independent affine count composition",
+      "revision": "repository development",
+      "reuse": "Existing timed retirement realization, source retirement soundness, and independently checked affine potential prefix bounds",
+      "license": "BSD-3-Clause",
+      "used": [
+        "CfgServiceRealization.cfg_initialized_oldest_timed_retirement",
+        "CfgRound.cfg_retirement_architectural",
+        "AssemblyOrderPotential.order_potential_prefix_bound"
+      ],
+      "adapters": [
+        "CfgExecutionProgress.cfg_oldest_retirement_in_every_long_trace",
+        "CfgSourceProjection.cfg_trace_visits_source_sound",
+        "CfgTraversalAccounting.cfg_source_visits_counted",
+        "CfgTraversalAccounting.cfg_checked_potential_bounds_pipeline_visits"
+      ],
+      "hypotheses": "Universal oldest observation assumes supported source, initialized completed prefix and explicit local pending-service contract. Finite-prefix count composition requires successful completed transitions, accepted affine potential/value evidence and initial value containment; it does not require count input to the pipeline or producer-origin annotations.",
+      "remaining": "Maximal execution/exit arguments, normalized annotation admission and timing graph/capacity/LP composition; adapters for other count evidence. No complete CFG consumer claim."
+    },
+    {
+      "project": "CFG checked exit correspondence",
+      "revision": "repository development",
+      "reuse": "Existing immutable value-invariant closure and no-false-exit result, source visit projection, and physical cursor invariant",
+      "license": "BSD-3-Clause",
+      "used": [
+        "AssemblyOrderInvariant.order_check_closed",
+        "AssemblyOrderInvariant.order_check_no_false_exit",
+        "CfgSourceProjection.cfg_trace_visits_source_sound",
+        "CfgSequentialCursor.cfg_cursor_invariant_prefix",
+        "CfgCursorPath.cfg_cursor_empty_agreement"
+      ],
+      "adapters": [
+        "CfgExitCorrespondence.cfg_completed_trace_value_coverage",
+        "CfgExitCorrespondence.cfg_completed_drained_fetch_is_declared_exit",
+        "CfgExitCorrespondence.cfg_absent_source_has_no_pending_work"
+      ],
+      "hypotheses": "Accepted immutable value annotations and initial containment establish source coverage. Drained fetch correspondence also requires the preserved physical cursor invariant. Absence of architectural source implies draining under cursor and live-source admission invariants. No traversal bound or producer-origin premise.",
+      "remaining": "Universal maximal execution, normalized annotation admission, and timing graph/count/LP composition; absence at fetch alone is not terminal."
+    },
+    {
+      "project": "CFG total architectural visit bound",
+      "revision": "repository development",
+      "reuse": "Existing independently checked affine count/progress rank bound and pipeline source projection",
+      "license": "BSD-3-Clause",
+      "used": [
+        "AssemblyOrderTermination.order_total_prefix_length",
+        "CfgTraversalAccounting.cfg_source_visits_counted",
+        "CfgSourceProjection.cfg_trace_visits_source_sound"
+      ],
+      "adapters": [
+        "CfgProgressAccounting.cfg_checked_progress_bounds_all_visits",
+        "CfgProgressAccounting.cfg_completed_trace_has_bounded_total_visits",
+        "CfgProgressAccounting.cfg_checked_progress_excludes_unbounded_retirements"
+      ],
+      "hypotheses": "Accepted source count/progress evidence, initial value containment and actual completed transitions. Bound counts architectural retirements, including unselected sites; no round/time bound is inferred and no count enters pipeline transitions.",
+      "remaining": "Exclude infinite nonterminal round executions with finitely many retirements using local progress and empty-pipeline refill; normalized invariant admission and timing/count/LP consumer composition remain."
+    },
+    {
+      "project": "Operational retirement observation accounting",
+      "revision": "repository development",
+      "reuse": "Existing executable publication and source visit projection; independently checked total source-step bound",
+      "license": "BSD-3-Clause",
+      "used": [
+        "CfgRound.cfg_control_finish_keeps_observations",
+        "CfgSourceProjection.cfg_trace_visits_source_sound",
+        "CfgProgressAccounting.cfg_checked_progress_bounds_all_visits"
+      ],
+      "adapters": [
+        "CfgObservationAccounting.cfg_prepare_observation_bound",
+        "CfgObservationAccounting.cfg_completed_trace_observations_bounded_by_visits",
+        "CfgProgressAccounting.cfg_checked_progress_bounds_retirement_observations"
+      ],
+      "hypotheses": "Successful completed operational traces; total observed-retirement bound additionally requires accepted source count/progress evidence and initial value containment. Fetch observations are excluded and self-branches retain their retirement.",
+      "remaining": "Infinite-nonterminal-round exclusion including refill, normalized invariant admission, and full timing graph/LP consumer composition."
+    },
+    {
+      "project": "CFG refill and infinite nonterminal execution exclusion",
+      "revision": "repository development",
+      "reuse": "Executable issue/publication, physical cursor ordering, timed oldest-retirement realization, deterministic event-prefix coverage, and independently checked total visit bounds",
+      "license": "BSD-3-Clause",
+      "used": [
+        "CfgServiceRealization.cfg_initialized_oldest_timed_retirement",
+        "CfgExecutionProgress.cfg_completed_trace_event_prefix",
+        "CfgSequentialCursor.cfg_cursor_invariant_prefix",
+        "CfgProgressAccounting.cfg_checked_progress_bounds_retirement_observations"
+      ],
+      "adapters": [
+        "CfgEmptyProgress.cfg_empty_successful_update_refills",
+        "CfgEmptyProgress.cfg_initialized_nonterminal_retirement",
+        "CfgEmptyProgress.cfg_nonterminal_every_long_trace_retires",
+        "CfgInfiniteExecution.cfg_no_infinite_nonterminal_run"
+      ],
+      "hypotheses": "Supported initialized source/model, explicit pending local-service contract, initial value containment, accepted source count/progress evidence, and actual completed updates. Infinite run exclusion concerns runs staying at present source instructions; idle primitive updates after source completion are not a source execution. No round bound or convergence premise.",
+      "remaining": "Full maximal-execution and terminal/admission interface composition, normalized invariant validation, and timing graph/LP consumer instantiation."
+    },
+    {
+      "project": "CFG maximal source execution and timing charges",
+      "revision": "repository development",
+      "reuse": "Supported update existence, local pending completion, checked exit/cursor correspondence, no infinite nonterminal executions, and local trace charge telescoping",
+      "license": "BSD-3-Clause",
+      "used": [
+        "CfgFetchAddresses.cfg_initialized_update_progress",
+        "CfgServiceRealization.cfg_reachable_update_completes",
+        "CfgExitCorrespondence.cfg_completed_trace_no_false_source_exit",
+        "CfgExitCorrespondence.cfg_absent_source_has_no_pending_work",
+        "CfgInfiniteExecution.cfg_no_infinite_nonterminal_run",
+        "CfgLocalTiming.cfg_completed_trace_charge"
+      ],
+      "adapters": [
+        "CfgMaximalExecution.cfg_initialized_nonterminal_successor",
+        "CfgMaximalExecution.cfg_initialized_finite_maximal_is_exit",
+        "CfgMaximalExecution.cfg_initialized_finite_maximal_charge",
+        "CfgMaximalExecution.cfg_no_infinite_running_execution"
+      ],
+      "hypotheses": "Initialized supported machine/source and local pending-service contract; checked immutable values establish finite exit correspondence. Independent total count/progress evidence excludes infinite running executions. Running means architectural source present, so only post-completion idle primitive rounds are outside source execution. No pipeline rule changed.",
+      "remaining": "Normalized collecting invariant admission and coverage, timing-graph capacities and charges, LP and complete verified-consumer instantiation."
+    },
+    {
+      "project": "Normalized immutable coverage of CFG running executions",
+      "revision": "repository development",
+      "reuse": "Existing collecting transformer containment, occurrence normalization and powerset fixed-point induction",
+      "license": "BSD-3-Clause",
+      "used": [
+        "CfgCheckedInvariant.cfg_checked_prefixed",
+        "CfgCheckedInvariant.cfg_checked_successors_contains",
+        "CfgLocalTiming.cfg_completed_update"
+      ],
+      "adapters": [
+        "CfgExecutionCoverage.cfg_present_source_not_terminal",
+        "CfgExecutionCoverage.cfg_running_update_checked",
+        "CfgExecutionCoverage.cfg_checked_running_trace_covered",
+        "CfgExecutionCoverage.cfg_checked_initial_running_trace_covered"
+      ],
+      "hypotheses": "Accepted immutable local evidence and normalized initial containment. Terminal omission additionally requires absent source at the declared exit. Coverage applies through calculated collecting successors without producer-origin, least annotation, count, convergence or timing hypotheses.",
+      "remaining": "Full machine/program initialization binding, admission and timing-graph/count/LP consumer composition; isolated checker does not certify termination or WCET."
+    },
+    {
+      "project": "CFG normalized timing successor containment",
+      "revision": "repository development",
+      "reuse": "Existing collecting same-case containment, occurrence equivariance and local-round charge theorem",
+      "license": "BSD-3-Clause",
+      "used": [
+        "CfgCollectingSound.acfg_prepare_contains",
+        "CfgCanonical.cfg_normalized_successor",
+        "CollectingTimedRound.collecting_prepared_label_contains",
+        "CfgLocalTiming.cfg_completed_update_charge"
+      ],
+      "adapters": [
+        "CfgTimingCoverage.cfg_normalized_successor_timing",
+        "CfgTimingCoverage.cfg_completed_update_timing_contains",
+        "CfgTimingCoverage.cfg_timing_successor_projection",
+        "CfgTimingCoverage.cfg_running_update_timing_successors_contains"
+      ],
+      "hypotheses": "Normalized annotation containment and successful kernel-derived abstract successors; concrete completed updates use the independent local-memory timing relation. All represented states are quantified, with no producer reachability, count bound or drained-entry assumption. Occurrence renaming preserves labels.",
+      "remaining": "Timing graph construction, checked count/capacity projection, whole-consumer admission and LP composition remain open."
+    },
+    {
+      "project": "Checked CFG annotation paths and elapsed accounting",
+      "revision": "repository development",
+      "reuse": "Immutable invariant coverage and operational charge telescoping; generic positional coverage lemma",
+      "license": "BSD-3-Clause",
+      "used": [
+        "Invariant.check_invariant_row",
+        "CfgTimingCoverage.cfg_running_update_timing_successors_contains",
+        "CfgLocalTiming.cfg_completed_trace_charge"
+      ],
+      "adapters": [
+        "InvariantCoveragePositions.checked_labelled_coverage_selected",
+        "CfgTimingPaths.cfg_checked_timing_step",
+        "CfgTimingPaths.cfg_checked_trace_timing_path",
+        "CfgTimingPaths.cfg_checked_initial_timing_charge"
+      ],
+      "hypotheses": "Accepted immutable annotation evidence and normalized independent entry containment. Each derived alternative remains paired with its positional checked coverage reference and label. The running trace supplies operational timing under the independent local-memory relation. No capacities or traversal evidence are consulted.",
+      "remaining": "Executable timing graph/flow projection, independently justified capacities, terminal graph binding and final LP/consumer composition."
+    },
+    {
+      "project": "CFG timing-path binding to network flow",
+      "revision": "repository development",
+      "reuse": "Existing flow_prefix semantics, positional coverage references and completed execution charges; new generic labelled-flow adapter",
+      "license": "BSD-3-Clause",
+      "used": [
+        "Flow.flow_prefix",
+        "CfgTimingPaths.cfg_checked_trace_timing_path",
+        "CfgLocalTiming.cfg_completed_trace_charge"
+      ],
+      "adapters": [
+        "LabelledFlow.labelled_flow_edge_checked",
+        "LabelledFlow.labelled_flow_outputs_selected",
+        "CfgFlowBinding.cfg_timing_edge_flow",
+        "CfgFlowBinding.cfg_timing_path_flow",
+        "CfgFlowBinding.cfg_flow_terminal_binding",
+        "CfgFlowBinding.cfg_terminal_execution_flow"
+      ],
+      "hypotheses": "Independent accepted invariants and flow binding, initial containment, completed running trace and independently established concrete terminal. Every derived successor is paired positionally with a coverage target and bounded flow dimension; endpoints and outward rational-to-integer charge bounds are checked.",
+      "remaining": "Capacities from checked traversal/progress evidence, complete initialization/admission and final LP acceptance. The reference flow_edge_at uses list indexing; array refinement and total work accounting are not claimed by this adapter."
+    },
+    {
+      "project": "Independent retirement bounds imply completed-round capacity",
+      "revision": "repository development",
+      "reuse": "Existing oldest-phase advancement, initialized preservation, retirement observations, empty-pipeline refill and independently checked affine count/progress theorem",
+      "license": "BSD-3-Clause",
+      "used": [
+        "CfgOldestProgress.cfg_oldest_nonmem_prepare_advances",
+        "CfgRetirementEvents.cfg_mem_update_records_retirement",
+        "CfgEmptyProgress.cfg_empty_successful_update_refills",
+        "CfgProgressAccounting.cfg_checked_progress_bounds_retirement_observations"
+      ],
+      "adapters": [
+        "CfgRetirementDistance.cfg_oldest_retirement_free_distance",
+        "CfgRetirementDistance.cfg_nonterminal_retirement_free_distance",
+        "CfgRoundCounting.cfg_round_count_from_retirements",
+        "CfgRoundCapacity.cfg_checked_round_capacity"
+      ],
+      "hypotheses": "Actual completed running traces starting at an initialized reachable configuration, plus independently checked source count/progress and initial value containment for the capacity composition. Phase preservation proves at most four retirement-free rounds; no loop-count unfolding or instruction-constant timing is assumed.",
+      "remaining": "Bound the extracted flow traversal vector by these round capacities and compose with LP. Whole-consumer initialization/admission, maximal-run/terminal composition and linear data refinements remain."
+    },
+    {
+      "project": "CFG count, capacity and exact LP composition for terminal traces",
+      "revision": "repository development",
+      "reuse": "Existing labelled CFG path projection, independently checked total-round capacity and exact flow dual upper-bound theorem",
+      "license": "BSD-3-Clause",
+      "used": [
+        "CfgFlowBinding.cfg_timing_edge_flow",
+        "CfgTimingPaths.cfg_checked_trace_timing_path",
+        "CfgRoundCapacity.cfg_checked_round_capacity",
+        "Flow.checked_flow_bounds_completed_path"
+      ],
+      "adapters": [
+        "CfgFlowCapacity.cfg_bounded_timing_path_flow",
+        "CfgFlowCapacity.cfg_terminal_execution_bounded_flow",
+        "CfgFlowCapacity.cfg_flow_capacity_checked",
+        "CfgFlowCapacity.cfg_checked_terminal_flow_bound"
+      ],
+      "hypotheses": "Accepted independent invariants, graph binding, source count/progress, conservative capacities and exact LP witness; initial value and normalized pipeline containment; initialized reachability; actual running trace ending in a concrete terminal. Every flow visit count is bounded by completed rounds.",
+      "remaining": "Discharge the terminal premise through maximal-execution/progress composition, fully check independent program/model/initialization admission, refine list-backed operations and expose the complete versioned consumer. The first capacity scheme is deliberately coarse; per-edge precision is not claimed."
+    },
+    {
+      "project": "CFG maximal execution bound from checked components",
+      "revision": "repository development",
+      "reuse": "Existing finite-maximal exit theorem, exclusion of infinite running executions and terminal-trace LP bound",
+      "license": "BSD-3-Clause",
+      "used": [
+        "CfgMaximalExecution.cfg_initialized_finite_maximal_is_exit",
+        "CfgMaximalExecution.cfg_no_infinite_running_execution",
+        "CfgFlowCapacity.cfg_checked_terminal_flow_bound"
+      ],
+      "adapters": [
+        "CfgBoundComposition.cfg_bound_components_checked",
+        "CfgBoundComposition.cfg_finished_is_concrete_terminal",
+        "CfgBoundComposition.cfg_checked_finite_maximal_bound",
+        "CfgBoundComposition.cfg_checked_no_infinite_execution"
+      ],
+      "hypotheses": "Combined component predicate accepted; supported source image, independently specified local pending-service contract and initial value/pipeline containment remain explicit semantic premises. The same independent model initializes and executes the machine.",
+      "remaining": "Executable program/model/support admission and initial containment, positive nonempty combined-certificate regression, versioned decoding and sparse-array/work refinement. The existing LP distinct-entry/exit restriction rejects the zero-step smoke fixture; it was not weakened."
+    },
+    {
+      "project": "Positive combined CFG bound regression with a backward branch",
+      "revision": "repository development",
+      "reuse": "Existing increasing-loop affine count/progress fixture, worklist invariant proposal, exact flow witness checking and maximal-execution theorem",
+      "license": "BSD-3-Clause",
+      "used": [
+        "CfgProgressAccountingTests.cfg_up_count_and_progress_accepted",
+        "CfgInfiniteExecutionTests.cfg_up_supported_source",
+        "CfgBoundComposition.cfg_checked_finite_maximal_bound"
+      ],
+      "adapters": [
+        "CfgPositiveBoundFixture.cfg_up_pipeline_initial_contains",
+        "CfgPositiveBoundFixture.cfg_up_count_initial_contains",
+        "CfgPositiveBoundFixture.cfg_up_checked_maximal_bound"
+      ],
+      "hypotheses": "Fixture initializes all ordinary registers to zero and flags false, with the established cold pipeline/cache initialization. The local pending-service contract remains explicit. Untrusted worklist and test-only DAG longest-path proposal produce evidence; extracted component checking decides acceptance.",
+      "remaining": "Generic executable admission for independent programs/models/initial regions; versioned consumer and sparse-array refinements. The proposal generator is deliberately fixture-specific and is not an inference completeness claim."
+    },
+    {
+      "project": "Typed CFG inputs discharge initialization and source support",
+      "revision": "repository development",
+      "reuse": "Finite register interval interpretation, cold collecting initialization, sufficient value inclusion, existing source-code image and maximal-execution composition",
+      "license": "BSD-3-Clause",
+      "used": [
+        "CollectingSlots.collecting_initial_cold_contains",
+        "AssemblyOrderInvariant.order_included_sound",
+        "AssemblyOrderImage.order_code_image",
+        "CfgBoundComposition.cfg_checked_finite_maximal_bound",
+        "CfgBoundComposition.cfg_checked_no_infinite_execution"
+      ],
+      "adapters": [
+        "CfgInputAdmission.cfg_input_pipeline_contains",
+        "CfgInputAdmission.cfg_input_count_initial_contains",
+        "CfgInputAdmission.cfg_code_supported_sound",
+        "CfgInputBound.cfg_input_checked_maximal_bound",
+        "CfgInputBound.cfg_input_checked_no_infinite"
+      ],
+      "hypotheses": "Independent finite code, model, initial PC, 16 register intervals and declared flag region; concrete initial states satisfy that input region. Initial pipeline/cache are empty/cold as specified by this profile. Service progress remains an independent local-memory model contract.",
+      "remaining": "Versioned byte decoding and result classification, general CLI integration, refined sparse-array/work accounting and full migration validation. Typed code uses the existing first-match image semantics; source layout correspondence is provided by the existing verified frontend when that route is integrated."
+    },
+    {
+      "project": "Finite callback-free CFG certificate boundary",
+      "revision": "repository development",
+      "reuse": "Existing finite register/cache/pipeline representations, typed independent-input bound checking and local-model admission",
+      "license": "BSD-3-Clause",
+      "used": [
+        "CfgInputBound.cfg_input_checked_maximal_bound",
+        "CfgInputBound.cfg_input_checked_no_infinite",
+        "CollectingFinite.collecting_finite_registers_admitb",
+        "LocalMachineProgram.local_machine_parameters_admitted"
+      ],
+      "adapters": [
+        "CfgFiniteCertificate.cfg_finite_accepted_refines",
+        "CfgFiniteCertificate.cfg_finite_maximal_bound",
+        "CfgFiniteCertificate.cfg_finite_no_infinite"
+      ],
+      "hypotheses": "Finite independent program/model/initial-region input, finite certificate data, membership in the declared initial region and the local pending-service contract. All annotation/coverage/dimension/projection lookups are derived internally from lists.",
+      "remaining": "Versioned byte decoding with precise result classification, sparse-array refinements, operation accounting and CLI migration. Reference list lookups remain explicit and are not claimed constant-time."
+    },
+    {
+      "project": "Unconditional branch through the existing CFG semantics",
+      "revision": "repository development",
+      "license": "BSD-3-Clause",
+      "reuse": "Existing calculated guards, collecting successors, simultaneous pipeline rounds and source correspondence; Always is true independently of all flags.",
+      "used": [
+        "AssemblyOrderSemantics.order_condition_test",
+        "AssemblyOrderSource.order_source_condition",
+        "CfgFiniteCertificate.cfg_finite_maximal_bound",
+        "CfgFiniteCertificate.cfg_finite_no_infinite"
+      ],
+      "adapters": [
+        "CfgUnconditionalTests.cfg_unconditional_guard_true",
+        "CfgUnconditionalTests.cfg_unconditional_architecture"
+      ],
+      "hypotheses": "The existing supported local-memory CFG profile and its service assumptions are unchanged. Independent count/progress evidence remains necessary for termination.",
+      "remaining": "Versioned byte decoding, indexed/sparse complexity refinement and consumer migration remain outstanding."
+    },
+    {
+      "project": "Indexed value/count composition for finite CFG evidence",
+      "revision": "repository development",
+      "license": "BSD-3-Clause",
+      "reuse": "Existing immutable primitive-array invariant validation and independent affine potential/progress checking",
+      "used": [
+        "AssemblyOrderIndexed.order_indexed_refines",
+        "AssemblyOrderIndexed.order_indexed_work_exact",
+        "AssemblyOrderIndexed.order_indexed_work_bound"
+      ],
+      "adapters": [
+        "AssemblyOrderIndexedTotal.order_indexed_total_refines",
+        "CfgIndexedBound.cfg_input_indexed_bound_refines",
+        "CfgFiniteCertificate.cfg_finite_indexed_refines"
+      ],
+      "hypotheses": "Checked bounded coverage references; primitive arrays and Uint63 retain the existing assumptions and extraction bindings. Count and progress obligations are unchanged.",
+      "remaining": "Full consumer sparse/array and table-lookup refinement, byte decoding, operation accounting and CLI migration."
+    },
+    {
+      "project": "Immutable CFG evidence arrays",
+      "revision": "repository development",
+      "license": "BSD-3-Clause",
+      "reuse": "Existing invariant_array_of_lists conversion, bounded primitive-array lookup and its list-meaning theorems",
+      "used": [
+        "InvariantArray.invariant_array_of_lists_annotation",
+        "InvariantArray.invariant_array_of_lists_coverage",
+        "InvariantArray.invariant_array_of_lists_lengths"
+      ],
+      "adapters": [
+        "InvariantLookup.check_invariant_lookup",
+        "CfgIndexedBound.cfg_flow_binding_lookup",
+        "CfgIndexedBound.cfg_input_indexed_bound_lookup",
+        "CfgFiniteCertificate.cfg_finite_arrays_lookup"
+      ],
+      "hypotheses": "Pointwise lookup equivalence, established by checked array construction. Existing primitive-array/native-index assumptions only; no function-extensionality axiom.",
+      "remaining": "Projection/dimension and flow-edge access, sparse LP integration, table costs, versioned byte decoding and result classification."
+    },
+    {
+      "project": "Sparse LP checking in CFG bound composition",
+      "revision": "repository development",
+      "license": "BSD-3-Clause",
+      "reuse": "Existing FlowArray exact sparse flow validation, validated witness-array conversion and operation counts",
+      "used": [
+        "FlowArray.checked_flow_indexed_bounds_completed_path",
+        "FlowArray.check_flow_indexed_with_work_exact_visits",
+        "FlowArray.check_flow_array_detailed_work_visits"
+      ],
+      "adapters": [
+        "CfgFlowCapacity.cfg_checked_terminal_flow_bound_using",
+        "CfgFlowCapacity.cfg_checked_terminal_flow_bound_indexed",
+        "CfgBoundComposition.cfg_checked_finite_maximal_bound"
+      ],
+      "hypotheses": "An explicit LP checker correctness theorem; instantiated by the existing verified exact sparse checker. No optimizer-correctness or TU premise. Primitive-array and native-index assumptions are unchanged.",
+      "remaining": "Timing graph/capacity and table lookup costs, versioned decoding, full consumer complexity accounting and CLI integration."
+    },
+    {
+      "project": "Timing-edge arrays and capacity scan",
+      "revision": "repository development",
+      "license": "BSD-3-Clause",
+      "reuse": "Existing bounded primitive-array/list conversion and labelled-flow endpoint/charge semantics",
+      "used": [
+        "InvariantArray.invariant_array_of_list_lookup",
+        "LabelledFlow.labelled_flow_edge_checked",
+        "CfgFlowCapacity.cfg_flow_capacity_checked"
+      ],
+      "adapters": [
+        "LabelledFlowArray.labelled_flow_array_edge_refines",
+        "LabelledFlowArray.labelled_flow_array_outputs_refines",
+        "CfgFlowArrayBinding.cfg_flow_binding_indexed_refines",
+        "CfgFlowCapacity.cfg_flow_capacities_visits"
+      ],
+      "hypotheses": "Successful checked edge-array construction and the existing local timing semantics. Array bounds, endpoints and charge inequalities remain checked. No count-driven invariant computation.",
+      "remaining": "Projection/dimension and source/potential/rank lookup costs, complete operation accounting, versioned byte profile and CLI migration."
+    },
+    {
+      "project": "Finite projection and dimension tables",
+      "revision": "repository development",
+      "license": "BSD-3-Clause",
+      "reuse": "Checked optional-entry primitive arrays with pointwise lookup refinement",
+      "used": [
+        "InvariantArray.invariant_array_of_list_lookup",
+        "CountArray.count_array_of_list"
+      ],
+      "adapters": [
+        "FiniteTable.finite_table_lookup_spec",
+        "FiniteTable.finite_table_value_spec",
+        "CfgFlowArrayBinding.cfg_flow_binding_indexed_tables",
+        "CfgIndexedBound.cfg_input_indexed_bound_tables",
+        "CfgFiniteCertificate.cfg_finite_table_checks"
+      ],
+      "hypotheses": "Successful checked table conversion; existing primitive array/native index assumptions. Pointwise equivalence requires no function-extensionality axiom.",
+      "remaining": "Source/potential/rank/site lookup and domain-operation costs, complete operation accounting, byte profile and CLI integration."
+    },
+    {
+      "project": "CFG certificate format 3/profile 2",
+      "revision": "repository development",
+      "license": "BSD-3-Clause",
+      "reuse": "Verified decimal tokenization, bounded list parsing, register tags, finite collecting core encoding, flow graph and exact rational witness parsers",
+      "used": [
+        "Wire.wire_integers",
+        "CollectingCertificateWire.collecting_read_list_literal",
+        "CollectingCertificateWire.collecting_read_core_literal",
+        "CollectingCertificateWire.collecting_read_flow_witness_literal",
+        "CfgFiniteCertificate.cfg_finite_maximal_bound",
+        "CfgFiniteCertificate.cfg_finite_no_infinite"
+      ],
+      "adapters": [
+        "CfgCertificateWire.cfg_certificate_parse_literal",
+        "CfgCertificateWire.cfg_certificate_token_roundtrip",
+        "CfgCertificateWire.cfg_certificate_consumes_all",
+        "CfgCertificateWire.cfg_certificate_bytes_maximal_bound",
+        "CfgCertificateWire.cfg_certificate_bytes_no_infinite"
+      ],
+      "hypotheses": "Independent typed machine/program input and the existing local model service/initial-state assumptions. Decoding does not itself authorize a bound.",
+      "remaining": "Independent input byte transport, identity framing, final result statuses and resource budgets, full complexity accounting and CLI migration."
+    },
+    {
+      "project": "Independent CFG program/model byte inputs",
+      "revision": "repository development",
+      "license": "BSD-3-Clause",
+      "reuse": "Verified document tokenization/full consumption, register codec, exact rationals, finite initial-region codec and existing typed input admission",
+      "used": [
+        "NumericInputWire.numeric_document_consumes_all",
+        "NumericInputWire.numeric_register_parse_literal",
+        "CollectingCertificateWire.collecting_read_list_literal",
+        "CfgCertificateWire.cfg_certificate_bytes_maximal_bound",
+        "CfgCertificateWire.cfg_certificate_bytes_no_infinite"
+      ],
+      "adapters": [
+        "CfgInputWire.cfg_instruction_roundtrip",
+        "CfgInputWire.cfg_code_roundtrip",
+        "CfgInputWire.cfg_admit_input_roundtrip",
+        "CfgInputWire.cfg_program_consumes_all",
+        "CfgInputWire.cfg_model_consumes_all",
+        "CfgInputWire.cfg_input_bytes_maximal_bound",
+        "CfgInputWire.cfg_input_bytes_no_infinite"
+      ],
+      "hypotheses": "Independent decoded typed program/model, initial-region membership and explicit local pending-service assumptions. Unknown opcodes do not suppress malformed known frames.",
+      "remaining": "Exact identity metadata, final statuses/budgets/statistics, source/table cost accounting and CLI integration."
+    },
+    {
+      "project": "Exact CFG certificate identity binding",
+      "revision": "repository development",
+      "license": "BSD-3-Clause",
+      "reuse": "Existing exact integer-list equality, verified token-list parsing and finite certificate/input soundness",
+      "used": [
+        "Wire.wire_integer_list_equal_spec",
+        "CollectingCertificateWire.collecting_read_z_list_literal",
+        "CfgCertificateWire.cfg_certificate_parse_literal",
+        "CfgFiniteCertificate.cfg_finite_maximal_bound",
+        "CfgFiniteCertificate.cfg_finite_no_infinite"
+      ],
+      "adapters": [
+        "CfgBoundWire.cfg_packet_bound_exact",
+        "CfgBoundWire.cfg_packet_roundtrip",
+        "CfgBoundWire.cfg_packet_consumes_all",
+        "CfgBoundWire.cfg_bound_bytes_maximal_bound",
+        "CfgBoundWire.cfg_bound_bytes_no_infinite"
+      ],
+      "hypotheses": "Independent program/model documents, exact token identity and the existing semantic initial-region/service assumptions. No hash collision assumption.",
+      "remaining": "Final statuses, budgets/component/work reporting, complete cost accounting and CLI integration."
+    },
+    {
+      "project": "Diagnostic invariant results and CFG budgets",
+      "revision": "repository development",
+      "license": "BSD-3-Clause",
+      "reuse": "Generic immutable local checking and existing bounded document-prefix guards",
+      "used": [
+        "Invariant.check_invariant",
+        "CollectingBudget.collecting_documents_within_spec",
+        "CfgBoundWire.cfg_bound_bytes_refines"
+      ],
+      "adapters": [
+        "InvariantResult.check_invariant_result_refines",
+        "InvariantResult.check_annotation_unsupported",
+        "CfgBudget.cfg_budgeted_refines",
+        "CfgBudget.cfg_work_bounds_dimensions"
+      ],
+      "hypotheses": "The same semantic transformer obligations as generic invariant checking. Structural-size budgets are resource guards, not traversal bounds or iteration limits.",
+      "remaining": "Compose diagnostic results without duplicate transformer execution; final component/work reports, full costs and CLI integration."
+    },
+    {
+      "project": "CFG diagnostic consumer composition",
+      "revision": "repository development",
+      "license": "BSD-3-Clause",
+      "reuse": "Existing immutable invariant, indexed count, operational timing and sparse LP checkers",
+      "used": [
+        "CfgFiniteCertificate.cfg_finite_maximal_bound",
+        "CfgBoundWire.cfg_bound_bytes_maximal_bound",
+        "CfgBoundWire.cfg_bound_bytes_no_infinite"
+      ],
+      "adapters": [
+        "CfgComponentResult.cfg_count_result_refines",
+        "CfgComponentResult.cfg_timing_result_refines",
+        "CfgComponentResult.cfg_lp_result_refines",
+        "CfgDiagnostic.cfg_diagnostic_finite_refines",
+        "CfgDiagnosticBytes.cfg_diagnostic_bytes_bound_refines"
+      ],
+      "hypotheses": "Unchanged declared local-machine and service-progress assumptions; arbitrary evidence must pass kernel-derived obligations. Diagnostic acceptance refines existing acceptance.",
+      "remaining": "Component/work statistics, operation accounting including separate invariant/timing passes, CLI migration and full acceptance gate."
+    },
+    {
+      "project": "Standalone GLPK-backed CFG producer",
+      "revision": "repository development and system GLPK shared library",
+      "license": "Project producer and consumer BSD-3-Clause; GLPK is an external GPL library used only by the untrusted producer",
+      "reuse": "Reuse assembly_order_search.ml without algorithm changes, retargeting its extracted module at build time; use GLPK simplex and exact refinement for general sparse bounded-flow proposals.",
+      "used": [
+        "AssemblyOrderValueInference.order_value_expand",
+        "AssemblyOrderPotential.order_witness_check",
+        "AssemblyOrderProgress.order_progress_check",
+        "CfgLocalClosure.cfg_local_successors",
+        "CfgDiagnosticBytes.cfg_diagnostic_bytes_bound_refines"
+      ],
+      "adapters": [
+        "formal/build_cfg_producer.py",
+        "formal/runtime/cfg_producer.ml",
+        "formal/runtime/cfg_glpk.py",
+        "formal/runtime/cfg_verify.ml"
+      ],
+      "hypotheses": "GLPK output and all producer search remain untrusted; the separate extracted consumer checks exact rational evidence with unchanged machine/service assumptions.",
+      "remaining": "Main Haskell CLI promotion, broader assembly frontend, full completion audit and deferred checker cost accounting."
+    },
+    {
+      "project": "Architectural numeric memory values",
+      "revision": "repository development",
+      "license": "BSD-3-Clause",
+      "reuse": "Existing WordMemory cell concretization and strong/weak stores, Word32 intervals and inclusion; no new value domain.",
+      "used": [
+        "WordMemory.cell_join_left",
+        "WordMemory.cell_join_right",
+        "WordMemory.store_word_candidates_contains",
+        "Word32.interval_inclusion_sound"
+      ],
+      "adapters": [
+        "WordMemoryValues.cell_interval_gamma",
+        "WordMemoryValues.cell_numeric_includedb_sound",
+        "WordMemoryValues.load_word_candidates_contains",
+        "WordMemoryValues.word_memory_numeric_inclusion"
+      ],
+      "hypotheses": "Numeric word projection only. Load/store candidates must cover concrete effective addresses; uninitialized storage denotes all machine words, not unreachable execution. Tags and provenance are not equated by numeric inclusion.",
+      "remaining": "Finite memory representation, effective-address coverage and initialization adapters, instruction/CFG integration, pipeline/cache access events and calls."
+    },
+    {
+      "project": "Memory architectural CFG and pipeline extension in progress",
+      "revision": "repository development",
+      "license": "BSD-3-Clause",
+      "reuse": "Finite representation of WordMemory; Word32 effective addresses; existing backward-calculated order semantics and Invariant fixed-point theorem; existing slots, issue arbitration, publication and control flushing.",
+      "used": [
+        "Invariant.check_invariant_sound",
+        "AssemblyOrderValues.order_successors_sound",
+        "AssemblyOrderValues.order_successors_progress",
+        "WordMemory.checked_word_index_sound",
+        "CfgRound.cfg_retirement_architectural"
+      ],
+      "adapters": [
+        "WordMemoryFinite.finite_memory_store_contains",
+        "WordMemoryAddress.word_memory_addresses_cover",
+        "AssemblyWordMemory.word_memory_value_next_sound",
+        "AssemblyMemoryCFG.memory_cfg_invariant_sound",
+        "MemoryPipelineEffects.memory_buffered_architectural",
+        "MemoryPipelineRound.memory_pipeline_prepare_architectural",
+        "MemoryPipelineRound.memory_pipeline_clear_protects_memory_reads",
+        "MemoryPipelineCollectingSound.amemory_prepare_contains",
+        "MemoryPipelineNames.memory_normalize_prepare",
+        "MemoryPipelineInvariant.memory_checked_reachability",
+        "MemoryPipelineOperands.memory_initialized_operand_agreement",
+        "MemoryPipelineRetirement.memory_initialized_access_retirement_progress",
+        "MemoryPipelineBuffers.memory_prepare_numeric_buffers",
+        "MemoryPipelineBranches.memory_prefix_branch_invariant",
+        "MemoryPipelineSequential.memory_initialized_mem_pc",
+        "CfgLocalRetirement.cfg_numeric_retirement_ready_local",
+        "CfgLocalRetirement.cfg_comparison_retirement_ready_local",
+        "MemoryPipelineRoundProgress.memory_initialized_branch_retirement_progress",
+        "MemoryPipelineRoundProgress.memory_supported_retirement_ready",
+        "MemoryPipelineRoundProgress.memory_supported_prepare_progress",
+        "MemoryPipelineRoundProgress.memory_initialized_retirement_progress",
+        "MemoryPipelineFetch.memory_initialized_selection_safe",
+        "MemoryPipelineFetch.memory_initialized_update_progress",
+        "MemoryPipelineTiming.memory_completed_trace_charge",
+        "MemoryPipelineService.memory_reachable_update_completes",
+        "MemoryPipelineService.memory_prepared_path_realize",
+        "MemoryPipelineService.memory_initialized_nonterminal_successor",
+        "MemoryPipelineProjection.memory_trace_visits_source_sound",
+        "MemoryPipelineAccounting.memory_completed_trace_observations_bounded_by_visits",
+        "MemoryPipelineCount.memory_potential_bounds_pipeline_visits",
+        "AssemblyMemoryPotential.memory_affine_effects_sound",
+        "AssemblyMemoryPotential.memory_checked_potential_prefix_bound",
+        "MemoryPipelineCount.memory_checked_potential_bounds_pipeline_visits",
+        "AssemblyMemoryPotential.memory_store_registers",
+        "AssemblyMemoryPotential.memory_load_zero_coefficient",
+        "AssemblyMemoryProgress.memory_total_rank_decreases",
+        "AssemblyMemoryProgress.memory_total_no_infinite",
+        "AssemblyMemoryProgress.memory_total_terminates",
+        "AssemblyMemoryProgress.memory_total_prefix_length",
+        "MemoryPipelineCount.memory_checked_total_bounds_retirements",
+        "MemoryPipelineOldest.memory_oldest_di_dependencies_clear",
+        "MemoryPipelineOldest.memory_oldest_di_prepare_advances",
+        "MemoryPipelineOldest.memory_oldest_nonmem_prepare_advances",
+        "MemoryPipelineOldest.memory_surviving_oldest_stays_oldest",
+        "MemoryPipelineOldest.memory_checked_prefix_value_coverage",
+        "MemoryPipelineOldest.memory_checked_oldest_eventually_mem",
+        "MemoryPipelineRetirementEvents.memory_checked_oldest_timed_retirement",
+        "MemoryPipelineRetirementDistance.memory_oldest_retirement_free_distance",
+        "MemoryPipelineRetirementDistance.memory_empty_successful_update_refills",
+        "MemoryPipelineRoundCounting.memory_checked_total_bounds_rounds",
+        "MemoryPipelineRoundCounting.memory_checked_no_infinite_running_trace",
+        "MemoryPipelineMaximal.memory_initialized_finite_maximal_is_exit",
+        "MemoryPipelineMaximal.memory_checked_maximal_execution_accounting",
+        "MemoryPipelineTimingCoverage.memory_running_update_timing_successors_contains",
+        "MemoryPipelineTimingPaths.memory_checked_trace_timing_path",
+        "MemoryPipelineFlowCapacity.memory_checked_terminal_flow_bound_indexed",
+        "MemoryPipelineBound.memory_checked_finite_maximal_bound",
+        "MemoryPipelineBound.memory_checked_no_infinite_execution",
+        "MemoryPipelineInput.memory_input_pipeline_contains",
+        "MemoryPipelineInput.memory_code_supported_sound",
+        "MemoryPipelineInput.memory_input_checked_maximal_bound",
+        "MemoryPipelineInput.memory_input_checked_no_infinite",
+        "MemoryPipelineFinite.memory_finite_accepted_refines",
+        "MemoryPipelineFinite.memory_finite_maximal_bound",
+        "MemoryPipelineFinite.memory_finite_no_infinite",
+        "MemoryPipelineCertificateWire.memory_certificate_token_roundtrip",
+        "MemoryPipelineCertificateWire.memory_certificate_consumes_all",
+        "MemoryPipelineInputWire.memory_input_bytes_maximal_bound",
+        "MemoryPipelineInputWire.memory_input_bytes_no_infinite",
+        "MemoryPipelineBoundWire.memory_packet_bound_exact",
+        "MemoryPipelineBoundWire.memory_bound_bytes_maximal_bound",
+        "MemoryPipelineBoundWire.memory_bound_bytes_no_infinite",
+        "MemoryPipelineDiagnostic.memory_count_result_refines",
+        "MemoryPipelineDiagnostic.memory_diagnostic_finite_refines",
+        "MemoryPipelineBudget.memory_budgeted_refines",
+        "MemoryPipelineDiagnosticBytes.memory_diagnostic_bytes_bound_refines",
+        "MemoryPipelineDiagnosticBytes.memory_diagnostic_bytes_maximal_bound",
+        "MemoryPipelineDiagnosticBytes.memory_diagnostic_bytes_no_infinite"
+      ],
+      "hypotheses": "Aligned supported Word32 LDR/STR and the existing register/control subset; independent architectural initial intervals and finite memory; exact local pending-service guarantee for emitted instruction-fetch requests. The instruction cache is modeled; data accesses use the existing one-cycle Harvard MEM rule. Checked invariant closure establishes coverage, independently checked affine potentials and progress ranks bound architectural retirements, and initialized scheduling invariants bound completed rounds. Kernel-derived timing labels, flow capacities and exact LP checking establish the elapsed upper bound. No producer or optimizer correctness premise. The byte-level bound packet checks independent program/model token identity. No physical-hardware correspondence claim.",
+      "remaining": "Memory admission milestone complete for the supported typed aligned Word32 LDR/STR CFG profile. General memory-certificate producer usability, assembly frontend extension, calls and broader memory operations remain separate work. Full checker cost accounting and arithmetic bit-complexity remain deferred."
     }
   ],
   "dependency_boundaries": "proof_layers.json is enforced transitively against compiled Rocq .glob references by build.py; generic checking, independent LR mathematics and upper-bound independence from TU are audited separately."
