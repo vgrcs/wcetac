@@ -415,3 +415,256 @@ differences. These are service/history and coordinate results, not yet a
 bisimulation of complete machine rounds or an occurrence-renaming theorem.
 The paper's maximal-period correspondence and its packetized-service hypotheses
 remain separate obligations.
+
+## Delivered service units (2026-11-15)
+
+`LRUnitService` separates delivered work from completed-request accounting.
+`delivered r t` can be strictly between zero and the request size; the sum of
+these credits is the service of an owner-period catalogue at time `t`.
+The catalogue may include younger requests beyond the selected prefix.
+
+`unit_prefix_threshold` proves, from bounded per-request credits and FIFO,
+that service at least equal to the selected prefix's total size forces the
+selected request to be fully served. If it were unfinished, FIFO would force
+all younger credits to zero and the preceding credits could not exceed their
+sizes, contradicting the threshold. No completion time is an input.
+
+`unit_lr_completion` combines this fact with the existing pending LR service
+contract. The operational rule that full service produces a departure then
+yields an actual departure witness by `base + theta + prefixWork/rho`.
+`unit_lr_recurrence` rewrites that deadline, using the existing busy-block
+extension theorem, into `max(arrival + theta, previousDeadline) + size/rho`.
+The previous deadline is calculated history, not the previous actual finish.
+All project theorem assumptions remain explicit parameters; these theorems
+are closed under the global context.
+
+The regressions admit partial service before completion, derive a departure
+without a preassigned finish field, and exhibit why younger out-of-order
+service cannot justify completion of an earlier request.
+
+**Boundary:** this is a generic service-unit-to-completion theorem under an
+explicit pending-service contract, not yet a derivation of that contract from
+Akesson's Definitions 9–10. The catalogue must represent the selected owning
+period, and the operational full-service/departure law must be established
+for the machine. The new module does not establish arrival readiness,
+maximal busy-period ownership, discrete clock endpoint/rounding conventions,
+or equivalence between unit service and completed-request service. It does
+not change the current local-memory CFG consumer or claim LR integration.
+
+Akesson, Hansson and Goossens, *Composable Resource Sharing Based on
+Latency-Rate Servers*, DSD 2009, DOI 10.1109/DSD.2009.167, Definitions 2,
+5–6 and 9–10, motivates the distinction. This is an independently written
+proof; no external result has been silently assumed as an axiom.
+
+## Discrete paper-boundary audit and continued service
+
+`LRPaperBusyBoundary` transcribes the **interval scope** of Definition 9 and
+Equation (1) in Akesson/Hansson/Goossens, DSD 2009, pp. 550–551 (PDF pp. 4–5).
+Their interval convention is `w(lo,t) = w(t+1)-w(lo)`. Consequently the busy
+condition is `w(t)-w(lo-1) >= rho*(t-lo+1)`, whereas the provided-service
+condition uses `D(t+1)-D(lo)`. We interpret the checked lower envelope as a
+lower bound on provided service, not as an equality to actual service.
+
+A checked counterexample to deriving completion from this clause **alone**:
+
+- One ready unit request arrives at tick 1: `w(t)=0` before 1, otherwise 1.
+- `rho=1`, `theta=2`. Every positive nonempty busy interval is `[1,1]`, so
+  this is also the unique maximal interval.
+- Schedule its single service unit at tick 4: `D(t)=0` before 5, otherwise 1.
+  Service is monotone, advances by at most one unit per cycle, and has first
+  completion at 5. There is no FIFO conflict or infinite starvation.
+- During `[1,1]`, the required lower envelope is zero, so the literal clause
+  holds. The recurrence gives `max(1+2,0)+1=4`, which is violated.
+
+This is NOT a counterexample to the standard full LR contract, nor proof that
+an actual LR arbiter violates the published recurrence. It establishes that
+the printed interval-only clause cannot, in isolation, discharge our pending
+service premise. Extending the service scope is a substantive assumption,
+not an algebraic consequence. Earlier LR literature and the cited recurrence
+must be consulted for the intended continuation and ownership semantics.
+
+`LRDiscreteService` makes continued service explicit, only at integer ticks
+while the selected owner prefix remains unfinished. Its theorem derives
+completion by `ceil(max(arrival+theta, previousDeadline)+size/rho)` using the
+unit-service FIFO bridge. No rational-time interpolation is assumed, and
+rounding is at the final observation; the retained envelope remains exact.
+An unrounded rational completion bound requires additional conventions or
+proof; it is not silently claimed for this discrete contract. The regression
+shows that the delayed paper-boundary witness fails this continued contract.
+
+Still open: identifying the correct published continuation contract, proving
+computed-owner/maximal-period correspondence for it, and deriving operational
+request readiness and service accounting from the supported machine. The
+local-memory CFG consumer is unchanged.
+
+## Foundational continuation and prefix derivation
+
+Stiliadis and Varma, *Latency-Rate Servers: A General Model for Analysis of
+Traffic Scheduling Algorithms*, IEEE/ACM TON 6(5), 1998, p. 612, Definition 4,
+DOI 10.1109/90.731196, explicitly extends the interval from the busy-period
+start through the departure of the last traffic **belonging to that period**.
+The interval end is not the arrival-defined busy-period end. Service of other
+periods must not be credited to this owner. This is the foundational reason
+for retaining continuation in the abstract contract. The prior counterexample
+only concerned the abbreviated interval scope, not this full definition.
+
+`LROwnerContinuation.lr_owner_continuation` gives an unfinished-history
+formulation: while any owned request is not fully served, the owner's service
+must dominate its LR lower envelope. It does not supply a final departure.
+`lr_completed_period_owner_continuation` proves a precise finite adapter:
+the existing interval service predicate through `lastFinish`, together with
+all owned work being complete after that time, implies owner continuation.
+This is a one-way correspondence for completed periods, not a proof that a
+formula presupposing a finite last departure establishes its existence.
+
+`lr_owner_prefix_pending` derives the service premise for **each prefix**
+from this one owner-wide contract. If total owner service is below a prefix's
+required work, nonnegative younger credits imply insufficient prefix service.
+A finite-list argument supplies an unfinished owned request, so continuation
+applies. This derivation does not require FIFO; FIFO is used later to turn
+sufficient service into completion of the specific selected request.
+`lr_owner_unit_recurrence` composes the result with the checked generic unit
+completion theorem. No last-finish witness is a premise of this theorem.
+
+The owner catalogue in this module is finite but may contain younger work;
+it is not required to be a completed trace. Applying it to a growing stream
+still requires ownership and catalogue-extension correspondence. It must not
+be presented as a theorem for arbitrary infinite owner catalogues.
+
+Remaining qualification: the original packet-accounted service, Akesson's
+service units, their latency calibration and clock endpoints are distinct
+conventions. This module proves the logical interval/prefix bridge for the
+chosen service function; it does not equate those conventions or discharge
+the maximal-busy-period identification. The explicit pending-history service
+assumption is retained, consistent with the agreed independent LR model.
+
+## Rational busy-period right-maximality
+
+`LRBusyMaximality.busy_restart_right_maximal` strengthens the existing busy
+*demand* result: given a generated period and a chronological suffix beginning
+at a strict restart, no later endpoint can extend its arrival-defined busy
+interval. For any proposed later endpoint, a rational point strictly between
+the old endpoint and the next arrival has no new work; its rate demand
+strictly exceeds the old total work. This is a right-maximality argument,
+not a timing/service or completion assumption.
+
+`busy_last_period_right_maximal` handles a final period with no later arrivals.
+`busy_endpoint_tie_continues` proves that an arrival exactly at the computed
+endpoint extends the same period, rather than introducing a spurious gap.
+The regressions cover both integer and fractional endpoint ties, strict gaps,
+and right-maximality with arbitrary unused finish fields in the historical
+representation. `pending_period_virtual_image` obtains period validity from
+the actual pending-request partition using its existing finish-independent
+image theorem, so no actual completion is required to construct the groups.
+
+Scope is precise: time is rational, an arrival is counted at its timestamp,
+and demand includes the period and its given suffix. The restart condition
+and suffix order remain premises of the local maximality theorem. A global
+partition theorem must still establish the adjacent-period boundaries and
+left-boundary/ownership uniqueness, then relate those rational boundaries to
+the chosen published discrete-time convention. This module does not claim
+that those remaining correspondence obligations are discharged.
+
+## Whole-partition separation and maximality
+
+`LRPartitionSeparation` removes the locally supplied restart-gap premise from
+the preceding milestone. An invariant of the actual partition fold proves
+that every earlier group's virtual end is strictly before every later group's
+base (`computed_partition_separated`). The proof covers extension of the
+current group as well as closing it and starting a new group. Only positive
+sizes and rate are needed for separation; actual finishing times are unused.
+The pending-request partition inherits this result through the existing image
+adapter (`pending_partition_separated`).
+
+With chronological arrivals, `computed_partition_right_maximal` now proves
+right-maximality for **every** generated period against its own requests and
+all later groups, obtaining the next-arrival gap from the partition itself.
+`computed_period_ranges_disjoint` also proves that no time belongs to two
+distinct generated groups' closed virtual intervals. This rules out ambiguous
+interval membership among these computed groups; it is not an assertion that
+request identifiers are unique without the separate stable-ID premise.
+
+Regressions cover a three-group partition, a nonadjacent strict gap,
+disjoint ranges and endpoint ties in the pending-request partition.
+These results supersede the preceding section's open adjacent-period-gap
+obligation. Still open are identification/uniqueness of the published left
+boundaries against full arrival-interval demand, the discrete paper index
+translation, service-unit/latency calibration, and the growing-stream adapter.
+
+## Full-trace interval demand and exact ownership
+
+`LRIntervalDemand` defines arrival-interval demand by filtering the **full**
+finite request trace at a proposed lower time bound, then accumulating requests
+that have arrived by the observation time. Both arrival endpoints are inclusive
+in this rational-time convention.
+
+`computed_partition_full_trace_cutoff` proves that filtering from a computed
+period's base gives exactly that group's requests followed by all later groups.
+Every earlier group's arrivals are strictly before the base, by proved
+partition separation and request arrival ranges. Thus old work cannot be
+credited to a later owner, even if its service completion was delayed.
+
+`computed_partition_exact_interval_owner` further filters at the computed end
+and proves equality with the owning group's request **list**, preserving order
+and multiplicity. This is stronger than a set-membership statement.
+`computed_partition_full_trace_right_maximal` now states the arrival-demand
+right-maximality theorem against the full trace's interval demand, removing
+the previous need to express demand using an already selected suffix.
+
+Tests select the middle group of a three-group trace, check its full-trace
+right-maximality, distinguish prior work from owner work, include an arrival
+exactly at the lower endpoint, and exclude arrivals in an open gap.
+
+This closes the full-trace cutoff/owner-selection correspondence for each
+computed interval. It does not yet prove that no arbitrary earlier starting
+time can generate a busy interval containing this group. That stronger
+left-maximality theorem and the translation from inclusive rational intervals
+to the published discrete indices remain outstanding. No service, completion,
+producer or checker premise was introduced.
+
+## Finite rational maximal-period service theorem
+
+`LRLeftMaximality` completes the previously open earlier-left-endpoint argument
+for the declared finite rational convention. Its key lemma,
+`virtual_period_remaining_work`, proves that shifting a starting point inside
+a computed period cannot push the virtual endpoint later: the work excluded
+before that new start compensates for the shift. A separated-chain induction
+then handles starts before the first group, inside earlier groups, and inside
+gaps. It produces a demand-deficit witness before the selected group's base.
+
+`computed_partition_maximal_interval` combines this left-failure theorem with
+full-trace right-maximality. A generated interval satisfies the rate-busy
+condition, and any containing interval satisfying that condition has the same
+endpoints (up to rational equality). This establishes maximality, not a claim
+that every possible empty/degenerate maximal interval denotes a request group.
+
+`LRMaximalService.maximal_service_request_recurrence` now proves the requested
+request bound from a resource contract stated over maximal arrival intervals:
+
+```
+exists f, departure r f /\
+  f <= max(arrival(r) + theta, envelope(before)) + size(r)/rho
+```
+
+The proof derives the computed group's maximality and exact interval owner,
+then obtains period-wide continuation from the resource contract, derives
+prefix service, derives a departure through FIFO service accounting, and
+rewrites the prefix deadline using the existing envelope recurrence. It needs
+neither supplied owner indices nor an assumed finite last departure. The
+historical request representation's finish field is never used as an actual
+completion witness or bound.
+
+The external premises remain explicit: positive rate and sizes, chronological
+finite arrivals, nonnegative latency/selected arrival, the maximal-period
+pending-service continuation contract, per-owner accounting and FIFO, and an
+operational rule connecting fully delivered work to an actual departure.
+The contract does NOT follow from the abbreviated busy-interval-only clause
+previously refuted; it is the unfinished-history continuation formulation.
+
+This supersedes the earlier open finite rational left-maximality obligation.
+It does not establish the discrete Akesson index/latency translation, equality
+between packet-completion service and delivered service units, or extension
+to arbitrary growing/infinite arrival streams. No machine/checker integration
+or physical scheduler proof is claimed. Regression witnesses exercise starts
+inside earlier groups and gaps, attempted merging across a gap, attempted
+right extension to the next arrival, and equal rational endpoint encodings.

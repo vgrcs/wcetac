@@ -2334,6 +2334,131 @@
       ],
       "hypotheses": "Aligned supported Word32 LDR/STR and the existing register/control subset; independent architectural initial intervals and finite memory; exact local pending-service guarantee for emitted instruction-fetch requests. The instruction cache is modeled; data accesses use the existing one-cycle Harvard MEM rule. Checked invariant closure establishes coverage, independently checked affine potentials and progress ranks bound architectural retirements, and initialized scheduling invariants bound completed rounds. Kernel-derived timing labels, flow capacities and exact LP checking establish the elapsed upper bound. No producer or optimizer correctness premise. The byte-level bound packet checks independent program/model token identity. No physical-hardware correspondence claim.",
       "remaining": "Memory admission milestone complete for the supported typed aligned Word32 LDR/STR CFG profile. General memory-certificate producer usability, assembly frontend extension, calls and broader memory operations remain separate work. Full checker cost accounting and arithmetic bit-complexity remain deferred."
+    },
+    {
+      "project": "LR delivered-service-unit completion bridge",
+      "revision": "2026-11-15",
+      "reuse": "Independent proof using existing LRArithmetic, LRService and LRCompletion; Akesson et al. service-unit definitions are a methodological reference, not an imported theorem",
+      "license": "BSD-3-Clause (project proof); no paper code imported",
+      "url": "https://www.akesson.nl/files/pdf/frontend-akesson.pdf",
+      "used": [
+        "LRCompletion.lr_pending_service_reaches_work",
+        "LRService.lr_busy_extend_deadline"
+      ],
+      "adapters": [
+        "LRUnitService.unit_prefix_threshold",
+        "LRUnitService.unit_lr_completion",
+        "LRUnitService.unit_lr_recurrence"
+      ],
+      "hypotheses": "Explicit owner-prefix pending LR service, positive rate, nonnegative latency and prefix work, per-request service accounting and FIFO, and operational full-service-to-departure correspondence. No preassigned finite finish or deadline premise. Mapping maximal discrete paper busy periods to this service contract remains open."
+    },
+    {
+      "project": "Discrete LR service scope and paper boundary audit",
+      "revision": "2026-11-15",
+      "reuse": "Independent transcription of Akesson/Hansson/Goossens Definition 9 and equation (1) interval scope; reuse unit_prefix_threshold and busy-block recurrence algebra",
+      "license": "BSD-3-Clause project proofs; no imported paper code",
+      "url": "https://www.akesson.nl/files/pdf/frontend-akesson.pdf",
+      "used": [
+        "LRUnitService.unit_prefix_threshold",
+        "LRService.lr_busy_extend_deadline",
+        "Stdlib.Qround.Qle_ceiling"
+      ],
+      "adapters": [
+        "LRPaperBusyBoundary.paper_literal_does_not_force_recurrence",
+        "LRDiscreteService.lr_discrete_unit_recurrence"
+      ],
+      "hypotheses": "The literal interval-only clause is insufficient (finite delayed-completion witness). The positive discrete theorem explicitly requires continued service while the selected owner prefix is pending, FIFO/accounting and operational full-service completion. It does not derive continuation from the published clause or identify computed blocks with all maximal published busy periods. Integer-tick observations give an outward-rounded bound."
+    },
+    {
+      "project": "LR whole-owner continuation to prefix completion",
+      "revision": "2026-11-15",
+      "reuse": "Independent continuation formulation motivated by Stiliadis/Varma Definition 4; reuse delivered-unit threshold and recurrence proofs",
+      "license": "BSD-3-Clause project proofs; no source code imported",
+      "url": "https://www.cse.iitb.ac.in/~cs680/resources/lr_server.pdf",
+      "used": [
+        "LRService.lr_server_service",
+        "LRUnitService.unit_service_app",
+        "LRUnitService.unit_lr_recurrence"
+      ],
+      "adapters": [
+        "LROwnerContinuation.lr_owner_prefix_pending",
+        "LROwnerContinuation.lr_completed_period_owner_continuation",
+        "LROwnerContinuation.lr_owner_unit_recurrence"
+      ],
+      "hypotheses": "Whole-owner continuation while an owned request has incomplete service; accounting, FIFO, prefix-work identity, and operational full-service departure law. Finite completed-period adapter additionally assumes a lastFinish and all owned work completed thereafter; this lastFinish is absent from the main recurrence theorem. Maximal-period ownership and packet/unit latency calibration remain external correspondence obligations."
+    },
+    {
+      "project": "Rational LR busy-period right-maximality",
+      "revision": "2026-11-15",
+      "reuse": "Existing LRHistory virtual-period demand and restart-gap proofs, plus LRPendingOwnership partition image",
+      "license": "BSD-3-Clause project proofs",
+      "used": [
+        "LRHistory.lr_virtual_period_busy_demand",
+        "LRHistory.lr_period_restart_has_gap",
+        "LRPendingOwnership.lr_pending_partition_history_image"
+      ],
+      "adapters": [
+        "LRBusyMaximality.busy_restart_right_maximal",
+        "LRBusyMaximality.busy_last_period_right_maximal",
+        "LRBusyMaximality.pending_period_virtual_image"
+      ],
+      "hypotheses": "Positive rate and sizes; a valid generated period; chronological suffix and a strict restart. Rational time with arrivals included at their timestamp, endpoint ties extending the current period. Right-maximality is relative to the period and supplied suffix. Full partition adjacency/left-boundary uniqueness, growing streams, and discrete paper-index correspondence remain open. No completion time premise."
+    },
+    {
+      "project": "Whole LR partition separation and right-maximality",
+      "revision": "2026-11-15",
+      "reuse": "Existing executable history partition, pending partition image and local busy maximality proof",
+      "license": "BSD-3-Clause project proofs",
+      "used": [
+        "LRHistory.lr_history_partition_exact",
+        "LRHistory.lr_period_restart_has_gap",
+        "LRBusyMaximality.busy_period_right_maximal",
+        "LRPendingOwnership.lr_pending_partition_history_image"
+      ],
+      "adapters": [
+        "LRPartitionSeparation.computed_partition_separated",
+        "LRPartitionSeparation.computed_partition_right_maximal",
+        "LRPartitionSeparation.computed_period_ranges_disjoint",
+        "LRPartitionSeparation.pending_partition_separated"
+      ],
+      "hypotheses": "Positive rate and request sizes establish separation; chronological arrivals additionally establish right-maximality against all following groups. No independently supplied gap or finish-time premise. Rational arrival-inclusive convention. Uniqueness of published left boundaries, discrete indexing and service calibration remain open."
+    },
+    {
+      "project": "LR full-trace interval demand and exact owner selection",
+      "revision": "2026-11-15",
+      "reuse": "Existing partition exactness, arrival ranges, separation and right-maximality",
+      "license": "BSD-3-Clause project proofs",
+      "used": [
+        "LRHistory.lr_history_partition_busy_conditions",
+        "LRPartitionSeparation.computed_partition_later_gap",
+        "LRPartitionSeparation.computed_partition_right_maximal"
+      ],
+      "adapters": [
+        "LRIntervalDemand.computed_partition_full_trace_cutoff",
+        "LRIntervalDemand.computed_partition_exact_interval_owner",
+        "LRIntervalDemand.computed_partition_full_trace_right_maximal"
+      ],
+      "hypotheses": "Finite chronological trace, positive request sizes and rate. Rational time; arrival counted at its timestamp. Full-trace filtering from a computed start excludes every earlier group, and filtering through its end yields exactly its ordered request list. Maximality against arbitrary earlier left endpoints and translation to published discrete conventions remain open. No completion or service assumption."
+    },
+    {
+      "project": "Finite rational maximal-period service-to-recurrence theorem",
+      "revision": "2026-11-15",
+      "reuse": "Existing virtual-period induction, partition separation, exact interval ownership, owner continuation and unit-service completion",
+      "license": "BSD-3-Clause project proofs",
+      "used": [
+        "LRHistory.lr_history_request_ownership",
+        "LRHistory.lr_history_step_envelope",
+        "LRIntervalDemand.computed_partition_exact_interval_owner",
+        "LROwnerContinuation.lr_owner_prefix_pending",
+        "LRUnitService.unit_lr_completion"
+      ],
+      "adapters": [
+        "LRLeftMaximality.virtual_period_remaining_work",
+        "LRLeftMaximality.computed_partition_left_maximal",
+        "LRLeftMaximality.computed_partition_maximal_interval",
+        "LRMaximalService.maximal_service_request_recurrence"
+      ],
+      "hypotheses": "Finite chronological rational arrival trace, positive sizes/rate, nonnegative latency and selected arrival; owner service continuation stated for maximal arrival intervals, per-owner service accounting/FIFO, and operational full-service-to-departure law. No supplied computed ownership or final finish witness. Discrete indexing, service calibration and growing-stream extension are not claimed."
     }
   ],
   "dependency_boundaries": "proof_layers.json is enforced transitively against compiled Rocq .glob references by build.py; generic checking, independent LR mathematics and upper-bound independence from TU are audited separately."

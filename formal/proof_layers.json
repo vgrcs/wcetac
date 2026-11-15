@@ -197,7 +197,16 @@
         "LRStreamRecurrence",
         "LRNormalization",
         "LRHistoryNormalization",
-        "LRRoundNormalization"
+        "LRRoundNormalization",
+        "LRUnitService",
+        "LRDiscreteService",
+        "LRPaperBusyBoundary",
+        "LROwnerContinuation",
+        "LRBusyMaximality",
+        "LRPartitionSeparation",
+        "LRIntervalDemand",
+        "LRLeftMaximality",
+        "LRMaximalService"
       ],
       "forbidden_prefixes": [
         "Machine",
