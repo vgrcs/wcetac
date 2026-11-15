@@ -927,3 +927,486 @@ arbitration. All resource/FIFO modules and tests compile and pass independent
 kernel checking and closed-global-context assumption inspection. Dependency
 audits retain separation from cache, pipeline, CFG and certificate modules.
 The machine/consumer adapter remains separate work.
+
+## Unit-owner service from actual round-robin completions
+
+`RoundRobinOwnerService.rr_unit_owner_generic_contract` now instantiates the
+existing `lr_cycle_owner_service` interface for an owner's unit requests.
+It executes the FIFO resource, obtains actual completion boundaries, and
+credits each unit only at its completion. The service sum contains no other
+owner's units. Lists preserve multiplicity; completion observations are used
+as the generic interface's unit descriptors, not as supplied finish guesses.
+They have been derived by the executable resource termination theorem.
+
+The entry conditions are explicit: the initial clock is at most the owner
+base, and unit request i arrives no later than base+N*i (zero-based index).
+Under those conditions, actual unit i completes by base+N*(i+1). If an owned
+unit is pending at integer t, counting the completed units gives
+`t <= base + N*delivered + N - 1`. This establishes the owner envelope with
+rho=1/N, theta=N-1, including the precise inclusive-cycle boundary conversion.
+No pending-service premise or unproved completion premise is used.
+
+`rr_old_owner_finished_before_next` additionally proves that a preceding
+owner's actual last completion is before a later base whenever the preceding
+virtual endpoint is before that base. Older work is discharged using its
+operational deadlines; it is not discarded by changing ownership.
+
+Tests cover endpoint-tied arrivals, rejection of an arrival gap inside the
+same owner, exclusion of earlier-owner work, partial owner service, previous
+owner completion, and the generic service contract with arbitrary competitors.
+The proofs and tests compile, pass independent kernel checking and report no
+global assumptions; the independent-LR dependency audit includes the module.
+
+Remaining boundary: this theorem handles unit requests and a supplied owner
+arrival list satisfying the stated entry conditions. It does not yet derive
+those conditions for every group of the existing `LRHistory` partition, map
+completion-unit observations back to that catalogue's stable request IDs, or
+instantiate `lr_stream_pending_service` for the full continuing trace. The
+owner-service interface is now proved for this admitted owner execution;
+the complete partition/stream adapter must not be inferred from that result.
+Multi-unit requests need a proved unit-expansion correspondence before using
+this particular service-count proof. The previously proved general-size
+FIFO completion theorem remains unchanged.
+
+## Computed owner arrival premises and stable request identities
+
+`RoundRobinOwnerArrival.virtual_period_owner_arrivals` derives the arrival
+condition by induction on the existing `lr_virtual_busy_period` constructors:
+each request arrives by the owner's base plus preceding work divided by rho.
+The rational theorem permits arbitrary sizes. `computed_unit_owner_arrivals`
+converts it to the natural unit-request arrival condition used by the resource.
+No guessed compatible schedule or supplied arrival-bound argument is needed.
+
+`RoundRobinOwnerIdentity` replaces completion-observation descriptors with
+stable unique request IDs. The resource's output list is paired with the
+input IDs; lookup credits a unit at its actual completion. The proof preserves
+the whole service sum and the pending witness. Duplicate IDs are excluded;
+missing IDs receive zero credit. No finish time is supplied as evidence.
+
+`rr_partition_unit_owner_contract` combines these results: an owner group in
+the computed `LRHistory` partition yields the existing generic cycle-owned
+service contract for its stable ID list. Arrival support is now derived from
+partition construction. The remaining entry condition `clock <= owner base`
+is explicit, as are fixed client membership and ID uniqueness.
+
+Tests include endpoint-tied virtual periods, derived arrival support, distinct
+IDs selecting different completions, missing IDs, duplicate-ID exclusion and
+an identified contract under arbitrary competitor readiness. Compilation,
+independent kernel checking, closed-global-context assumption inspection and
+independent-LR dependency checks cover both new modules and their witnesses.
+
+The full objective remains open: connect consecutive owner executions so the
+entry-clock condition follows from earlier operational completion and computed
+partition gaps; prove lookup/credit preservation in the concatenated full
+trace; instantiate the continuing-stream contract. Multi-unit expansion also
+needs its operational correspondence. This section supersedes the earlier
+claim that owner arrival support and local stable-ID attribution are still
+missing, but does not claim the complete resource/stream adapter.
+
+## Consecutive computed owners in one operational execution
+
+`RoundRobinComposition` proves FIFO execution composes by concatenation while
+carrying both the actual final clock and rotating client order. For a chain
+of owners, actual unit deadlines bound the next entry clock. `RoundRobinPartitionExecution`
+derives the chain conditions from the existing computed partition: virtual
+membership supplies arrival support, and partition separation supplies the
+inter-owner gaps. Starting at clock zero, no separate owner-entry clock
+premise remains. `rr_partition_preserves_request_sequence` additionally proves
+that flattening the represented owners preserves the original history.
+
+`RoundRobinGlobalCredits` constructs one catalogue pairing globally unique
+request IDs with the completions of that same execution. It proves each
+owner's local lookup agrees with its lookup in the full catalogue. The sum
+for an owner includes exactly its ID list; earlier and later owners cannot
+be credited to it. The generic cycle-owned service contract is lifted to
+that shared lookup function.
+
+`rr_computed_full_owner_contract` now states the finite unit-profile result:
+from the computed partition representation, ordinary client/ID admission and
+positive history, it obtains one complete executable FIFO run and the generic
+cycle-owned service contract for EVERY computed owner using the SAME global
+completion catalogue. No owner arrival or entry-clock bound, service curve,
+completion bound or supplied schedule is assumed. Competitor readiness is
+still arbitrary, and arbitration continues through idle gaps.
+
+A two-owner regression has arrivals [0,2,7,8], stable IDs [42,7,99,100], and
+saturated two-client departures [2,4,8,10]. Tests derive entry conditions from
+the actual partition, verify idle arbitration, and distinguish old-owner
+credits from the later owner's credits. Compilation, independent kernel
+checking, closed-global-context assumption inspection and dependency audits
+cover all new modules and tests.
+
+This closes finite unit-profile composition across computed owners and shared
+catalogue attribution. Remaining full-objective obligations: connect these
+finite catalogues to one continuing stream's delivery function, address the
+contract's quantification over arbitrary maximal intervals (not just generated
+owners), and prove multi-unit expansion against the existing executable
+resource. The generic growing-stream contract is NOT yet claimed instantiated.
+Machine/consumer integration remains separate.
+
+## One continuing-stream credit function
+
+`RoundRobinStreamCredits` defines `rr_stream_finish` by executing the finite
+prefix ending at the selected stream index. `rr_stream_finish_total` proves
+that every index has a completion when the client population is admitted.
+`rr_stream_finish_prefix` proves agreement with every longer finite execution;
+it applies to arbitrary request sizes and does not assume chronological
+arrivals. The executable function therefore needs neither choice nor a
+supplied completion schedule. Stream indices provide stable identities.
+
+`rr_computed_stream_owner_contract` transfers the proved finite unit-owner
+contract to `rr_stream_credit`, the SAME function for every prefix. Its
+hypotheses bind the computed partition and catalogue indices to the selected
+stream prefix; catalogue lookup agreement is derived rather than assumed.
+The resulting service contract holds at all observation times, including
+after the chosen prefix's final arrival. Later stream entries cannot change
+prior completion times. The regression theorem quantifies over arbitrary
+future requests and competitor readiness, and checks credit before and at
+the departure boundary.
+
+This closes the finite-catalogue/continuing-credit consistency obligation for
+computed unit owners. It does not yet instantiate `lr_stream_pending_service`:
+that interface quantifies over arbitrary maximal intervals, whose correspondence
+to the computed owners still needs proving. Multi-unit service accounting also
+remains open: completion-only unit credit must not be applied to a multi-unit
+request without its operational expansion proof. The stream credit function
+is proof infrastructure, not a new consumer execution algorithm or a claimed
+linear-time implementation.
+
+## Arbitrary maximal intervals are computed owners
+
+`LRCycleConverse.maximal_cycle_is_computed` closes the converse of the earlier
+computed-owner maximality theorem. For positive chronological histories with
+integer arrivals, sizes at least one and `0 < rho <= 1`, every maximal discrete
+busy interval has a computed owner with the same base, last cycle and exact
+ordered request list. The proof does not assume that the interval was generated
+by the partition algorithm. It derives an arrival at the first cycle from
+positive demand, finds its computed owner using partition coverage, and uses
+uniqueness of overlapping maximal intervals. That uniqueness follows from an
+explicit integer-boundary demand-splitting lemma and busy-interval union.
+
+`rr_arbitrary_maximal_stream_owner` composes the converse with the executable
+RR stream contract. It obtains the selected block and its stable request IDs
+for any maximal interval in the encoded prefix, then proves owner service
+using the single stream credit function. No service curve, completion bound
+or compatible schedule is supplied as a premise. This supersedes the earlier
+limitation to generated intervals.
+
+Regressions classify all maximal intervals in a separated-period example
+(including an arrival at a virtual endpoint), exercise fractional endpoints,
+and instantiate RR service for arbitrary maximal intervals with arbitrary
+competitor readiness and future stream entries. New theorems compile and are
+independently kernel-checked; assumption inspection reports closed global
+contexts. Their explicit profile hypotheses remain part of their statements.
+
+Remaining: multi-unit operational expansion/partial-service accounting, and
+packaging the stable stream-index representation into the generic growing-
+stream interface (whose existing request representation is a history record).
+The full generic resource instance is still not claimed complete. These are
+representation and resource-service obligations, not changes to the analyzer
+or its fixed-point checking architecture.
+
+## Operational multi-unit request expansion
+
+`RoundRobinUnits` proves execution fuel irrelevance and service composition:
+serving sizes `s1` then `s2` with the carried clock/order yields the same result
+as serving `s1+s2`. This concerns successful executable `rr_serve` runs, not an
+assumed service trace. The existing request-termination theorem supplies the
+required successful runs for admitted client populations.
+
+`rr_units_execute` and `rr_units_preserve_success` show that the executable
+unit-observation function records precisely the same request completion and
+final rotating order as the original multi-unit service. `rr_units_observations`
+proves each unit is completed after the entry clock, no later than the request
+completion, with the last unit at that completion. `rr_request_unit_expansion`
+then proves that replacing a positive-size FIFO request by same-arrival unit
+requests preserves the final departure and arbiter order, including arbitration
+before its arrival. Global competitor readiness is shared throughout.
+
+Tests include saturated three-unit service with observations [2,4,6], a request
+arriving after idle arbitration with observations [6,8,10], and partial credit
+at time 2 while the original request remains pending until time 6. Thus the
+multi-unit bridge does not mistake completed-request work for delivered work.
+Tests also quantify over arbitrary readiness, arrivals and positive size.
+
+Remaining obligations: lift this per-request expansion to whole FIFO histories
+and prefixes; prove grouped unit credits provide original-request accounting,
+FIFO and owner-service guarantees; compose with the generic growing-stream
+representation. The full generic contract is still open. No analyzer scheduler
+or consumer execution path is changed by these proof modules.
+
+## Whole-history expansion and original-request accounting
+
+`RoundRobinHistoryUnits.rr_history_unit_expansion` lifts unit expansion to every
+successful finite FIFO history of positive-size requests for an admitted client.
+The expanded run retains the same final arbiter order. A proved grouped
+observation relation retains each original request's size and departure: its
+unit group has exactly that size, ends at that departure, and every unit
+completes after both entry and arrival and no later than departure. The next
+request starts from the carried clock/order. No chronological-arrival premise
+is needed for this operational FIFO result.
+
+`RoundRobinUnitAccounting` defines original-request delivered work by summing
+its group's actual unit completions. It proves:
+
+- Group credit lies between zero and the original request size.
+- FIFO: while a group lacks full credit, every younger group has zero credit.
+- Full group credit implies the actual original departure is at or before the
+  observation time; no departure is supplied in advance as an assumption.
+- Grouping preserves total service exactly, and group lengths match original
+  sizes. These are rational-time accounting statements.
+
+The mixed-size regression uses requests [(0,3),(1,2),(10,1)], original
+completions [6,10,12], and unit completions [2,4,6,8,10,12]. Its grouped
+accounting and FIFO properties follow from the whole-history theorem. Partial
+credit is tested before an original request completes.
+
+Remaining: correspondence of original and unit-expanded computed busy-period
+owners, then stable original-request identities and growing-stream composition.
+The current accounting theorem is over the proved unit groups; it does not
+silently identify distinct original requests merely because their arrival and
+size agree. The full generic contract remains open pending those adapters.
+
+## Busy-period ownership and service survive unit expansion
+
+`RoundRobinExpansionDemand` embeds natural arrival/size requests in the existing
+LR history. `rr_expansion_interval_demand` proves exact rational demand equality
+for every interval after replacing each size-s request by s same-arrival units.
+Consequently, `rr_expansion_cycle_busy` and `rr_expansion_cycle_maximal` prove
+bidirectional preservation of busy and maximal busy intervals. These are
+consequences of the existing definitions, without a new partition algorithm
+or any scheduler/service assumption.
+
+`rr_expansion_exact_owner` proves ordered owner selection commutes with
+expansion: filtering an interval then expanding yields exactly the requests
+obtained by expanding then filtering. Multiplicity is preserved, including
+distinct occurrences with identical arrival and size. This closes the earlier
+busy-period ownership obligation for the natural-size profile.
+
+`rr_group_owner_service` transfers the unit service contract to the original
+request groups. A pending group entails a pending unit; total service is
+unchanged by grouping. Rate and latency are unchanged. The regression
+`grouped_service_from_actual_rr_execution` derives service for sizes two and
+one directly from the actual saturated two-client RR run, not from an assumed
+service bound. Additional tests cover a new arrival at a virtual endpoint,
+interval demand before/at that arrival and duplicate request occurrences.
+
+Remaining: assemble original-request stable identities and continuing-stream
+prefixes into the final generic contract. All local ingredients now have
+proofs, but that composition is still required; no fully instantiated generic
+resource theorem is claimed yet. The latest modules and regression proofs
+are independently kernel-checked and have closed global assumption contexts.
+
+## Stable original-request credits on continuing streams
+
+`RoundRobinObservedFIFO` is an executable observation wrapper over the existing
+unit expansion. `rr_observed_fifo_from_execution` proves agreement with actual
+FIFO departures and grouped observations; `rr_observed_fifo_prefix` proves
+later requests cannot revise earlier unit groups. No independent scheduling
+rules or supplied observation trace are introduced.
+
+`RoundRobinRequestCredits` defines `rr_request_units` and `rr_request_credit`
+using the finite prefix ending at a stable original request index. It proves
+agreement with every longer observed prefix, existence and exact size of the
+unit group, credit bounds, FIFO between arbitrary request indices, and actual
+departure from full credit. These results quantify over arbitrary global
+competitor readiness and future request streams with positive integral sizes.
+No choice axiom is used; observations are computed by executable functions.
+
+The tests specifically distinguish two requests both having arrival 0 and size
+2: their observed units are [2,4] and [6,8], and their credits at time 2 are
+respectively one and zero. Other regressions exercise mixed-size grouping and
+accounting/FIFO/departure for arbitrary continuing tails.
+
+Remaining is the owner-service transfer to THIS indexed original-request
+credit function, followed by the generic growing-stream interface instance.
+The earlier owner expansion and grouped service proofs are available, but that
+final identification and composition have not yet been proved. The resource
+contract is therefore still not reported complete.
+
+## Owner service transported to original request indices
+
+`RoundRobinIndexedOwner.owner_transport_contract` is a generic relational
+transport theorem: pointwise size/credit agreement and matching lists preserve
+the owner-service contract. `rr_indexed_owner_correspondence` derives that
+agreement from actual observed prefixes and in-range indices; it does not take
+producer-supplied credit equality on trust. `rr_indexed_owner_service` composes
+this with grouped service, using exactly `rr_request_credit` from the continuing
+stream accounting/FIFO/departure proofs.
+
+`rr_observed_fifo_expanded` additionally proves that executable observed groups
+flatten to the same expanded FIFO execution used by unit-level service proofs.
+The regression `indexed_multi_owner_service` obtains the indexed service
+contract for requests (0,2),(1,1), with arbitrary competitor readiness and
+arbitrary later stream entries. The unit service premise is discharged from
+the executable RR theorem in this regression; no service bound is assumed.
+
+The general transport theorem still explicitly takes the unit-owner service
+contract as its premise. Remaining composition must derive that contract for
+arbitrary maximal owners of arbitrary admitted prefixes, match their unit
+observations to the selected original-index groups, and instantiate the generic
+growing-stream interface. The worked regression is not claimed to replace that
+universal composition theorem. No legacy history finish field has been used as
+an assumed actual departure or silently repurposed as request identity.
+
+## Automatic representation of every unit owner
+
+`RoundRobinPartitionEncoding` removes a representation premise from the unit
+service composition. It proves that every computed partition of natural unit
+arrivals has a block representation, constructs dense occurrence ID ranges,
+and proves the resulting request sequence is the original one. The derivation
+uses partition coverage and virtual-period first-request/base preservation;
+it needs neither a supplied block annotation nor a service assumption.
+
+`rr_automatic_unit_owner_service` now gives service for an arbitrary maximal
+interval of an arbitrary chronological natural unit stream prefix. Its inputs
+are the fixed admitted client population and the actual arrival prefix. It
+derives the partition representation, size consistency, dense IDs and unit
+admission facts before applying the proved execution/service theorem. Other
+client readiness and later stream entries remain arbitrary.
+
+Regression proofs include empty partitions, repeated arrival occurrences,
+separated periods and service for a tied-arrival owner with arbitrary competing
+readiness, without supplying any block representation. New modules compile,
+pass independent kernel checking, and report closed global assumption contexts.
+
+Remaining universal composition: establish that the automatically derived unit
+owner's occurrence list selects exactly the flattened unit observations of the
+selected original request indices, then apply indexed service transport and
+instantiate the growing-stream interface. The earlier multi-unit regression
+alone does not discharge this universal list/identity correspondence. The full
+resource instance remains open until that composition is checked.
+
+## Exact occurrence selection across expansion
+
+`RoundRobinObservationSelection.rr_prefix_owner_observations` proves that
+filtering the expanded unit observations by an arrival predicate gives exactly
+the flattened original groups selected by the corresponding stable prefix
+indices. The only size correspondence comes from actual grouped execution.
+Order and multiplicity are retained; equal arrival/size values do not merge
+occurrences or permit substituting another occurrence's completion.
+
+`rr_selected_component` supplies the generic partition-side bridge: if filtering
+an input sequence selects exactly a component, filtering its positionally
+paired output sequence selects exactly that output component. Equal component
+lengths suffice, and the proof derives exclusion of the surrounding components
+from exact input selection rather than assuming it.
+
+`rr_filtered_owner_stream_service` now composes exact selection with indexed
+service transport. Its remaining premise is the service contract on the
+arrival-filtered unit completions. The next composition must discharge this
+premise for arbitrary maximal owners using automatic partition encoding,
+computed exact ownership and the generic selected-component theorem, then
+connect the result to the generic growing-stream interface. No universal
+resource instance is claimed before that discharge.
+
+Regressions include duplicate arrivals, different original sizes, repeated
+values within a selected component, and rejection of a substituted completion.
+Compilation, independent kernel checks, closed-context assumption inspection
+and the independent LR dependency audit cover the new module.
+
+## Universal multi-unit owner service composition
+
+`RoundRobinFiniteOwnerService.rr_finite_maximal_owner_service` discharges the
+filtered-unit service premise universally. Starting from a chronological unit
+arrival sequence and its executable FIFO run, it derives the partition, finds
+the arbitrary maximal owner, splits the actual completion sequence at that
+owner, and uses exact input/output selection to obtain its service contract.
+No schedule, completion bound or service inequality is assumed.
+
+`RoundRobinMultiOwnerService.rr_original_stream_owner_service` composes this
+with expansion, actual grouped observations and stable-index transport. For
+EVERY positive chronological natural-size prefix and EVERY maximal busy
+interval, it proves `lr_cycle_owner_service` for its selected original request
+indices using the ONE `rr_request_credit` function. Rate is `1/N`, latency is
+`N-1`. Expanded arrival ordering is derived from the original ordering; no
+additional expanded-profile or block representation premise remains. Competing
+readiness and future stream entries are arbitrary.
+
+This closes the previously open universal multi-unit owner-service composition.
+The regression uses two distinct requests with identical arrival 0 and size 2,
+arbitrary competitor readiness and arbitrary continuation; their stable-index
+owner contract follows from the universal theorem, and their partial credits
+remain distinct. Compilation, independent kernel checking and assumption/
+dependency audits cover these results.
+
+Remaining final interface work: adapt this index-based continuing-credit
+contract to the legacy `lr_stream_pending_service` formulation, which represents
+requests as history records and observes integer boundaries rather than cycle
+ends. The index identity must remain explicit so identical arrival/size records
+are not conflated. The already proved FIFO, credit bounds and actual-departure
+lemmas use the same indexed credit function. No full legacy-interface instance
+is yet claimed, and no hardware/analyzer integration is introduced here.
+
+## Completed generic busy-period-owned RR service contract
+
+The standalone requested resource obligation is discharged by
+`RoundRobinGenericService.rr_generic_busy_period_owned_service`. For an admitted
+fixed finite list of N clients, positive integral sizes and chronological
+natural arrivals, it proves the generic pending-service contract with
+rho = 1/N and Theta = N-1, using the SAME executable indexed credit function
+on the continuing execution. All maximal busy intervals and multi-unit owners
+are covered. Other-client readiness is arbitrary. No pending-service bound,
+FIFO credit condition, departure implication, block encoding, compatible
+schedule or supplied completion bound is assumed.
+
+`rr_generic_service_accounting_departure` packages the resource contract with
+credit bounds, FIFO and actual departure from full credit.
+`rr_service_and_completion_recurrence` pairs it with the existing executable
+FIFO proof of actual completion bounded by the LR recurrence. The latter
+reuses the earlier direct RR recurrence derivation; it does not claim a new
+generic completion theorem was proved by silently changing its hypotheses.
+
+The generic interface now explicitly retains stream-index request identities:
+`LRIndexedStream.lr_indexed_stream_pending_service`. Its demand/maximal-period
+projection is unchanged. `lr_cycle_to_boundary_owner` bridges cycle-end
+observations to integer boundaries, including the owner's starting boundary.
+`lr_indexed_legacy_service_equivalence` proves equivalence to the existing
+record-keyed `lr_stream_pending_service` whenever the credit projection is
+compatible. That condition is necessary: two distinct requests with identical
+arrival/size/history records can have different delivered work at the same
+instant. A checked counterexample proves that no record-keyed credit function
+can represent those observations. The RR instance retains such requests; it
+neither assumes unique arrival/size pairs nor repurposes the legacy finish
+field as an identity. The old interface and theorem remain available unchanged.
+
+Model assumptions retained: one grant transfers one unit and consumes one
+cycle; ready clients are scanned in rotating order with no extra scan delay;
+request units may be interleaved between clients; the target stays ready while
+its FIFO head is unfinished; initial clock is zero. This is unit-grant,
+work-conserving RR, not whole-request nonpreemptive arbitration. These are the
+selected resource's executable semantics, not assumptions that the resource
+already satisfies an LR guarantee. Local finiteness of arrivals remains a
+workload condition when applying generic growing-stream theorems; a resource
+cannot establish it for an arbitrary externally supplied stream.
+
+Completion evidence: all standalone RR modules, the maximal-interval converse,
+the indexed generic interface and associated regression modules are rebuilt,
+independently kernel-checked and assumption/dependency-audited. The key new
+project theorems report closed global contexts (their stated model hypotheses
+remain explicit). No admitted project theorem or hidden semantic axiom is
+introduced. This closes the standalone resource/owned-service obligation;
+analyzer integration, physical-hardware correspondence and a wholesale
+migration of legacy record-keyed clients are separate tasks, not claimed here.
+
+Final validation record for this milestone: 40 standalone RR/interface and
+regression modules rebuilt from current repository sources and passed one
+independent `rocq check` invocation. Source/build byte correspondence passed;
+108 printed assumption inspections reported closed global contexts. The scoped
+independent-LR dependency audit, five proof-layer policy tests, `git diff
+--check`, and `cabal check` passed (the latter with no warnings). Cabal source
+globs include all new theory/test files. No extracted consumer behavior changed;
+no full Haskell runtime regression claim is made for this proof-only milestone.
+The external build retains `round-robin-final-validation.json`, its compile/
+kernel log and `round-robin-generic-service-boundary.json`.
+
+Completion audit: the executable RR resource and global-clock FIFO history are
+the authoritative semantics; the multi-unit expansion preserves those runs;
+maximal owner coverage is universal; exact ordered selection preserves request
+occurrences; partial credits, FIFO and departures use one prefix-consistent
+index function; the generic boundary contract is instantiated without assumed
+service; legacy compatibility and its necessary identity condition are proved;
+and actual completions satisfy the established LR recurrence. The separate
+workload local-finiteness condition and explicit resource timing/granularity
+assumptions remain documented. No pending proof is hidden behind a new axiom,
+unique-arrival restriction or a smaller request-size profile.

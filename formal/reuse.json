@@ -2570,6 +2570,280 @@
         "RoundRobinFIFO.rr_fifo_every_stream_request_completes"
       ],
       "hypotheses": "Fixed distinct clients containing target; integral arrivals/unit counts; synchronous unit grants and immediate idle skipping. Global competitor readiness arbitrary. Initial actual clock <= previous envelope. FIFO/idle execution, completion and progress are computed, not external premises. Direct completion-recurrence proof with rho=1/N theta=N-1; does not instantiate generic maximal-owner pending-service contract."
+    },
+    {
+      "project": "Round-robin unit-owner service contract",
+      "revision": "2026-11-15",
+      "reuse": "Tight RR completion, FIFO idle execution, exact cycle-indexed owner-service interface",
+      "license": "BSD-3-Clause project proofs",
+      "used": [
+        "RoundRobinResource.rr_request_tight_completion",
+        "RoundRobinFIFO.rr_idle_population",
+        "LRDiscreteService.lr_cycle_owner_service"
+      ],
+      "adapters": [
+        "RoundRobinOwnerService.rr_unit_owner_execution",
+        "RoundRobinOwnerService.rr_unit_owner_generic_contract",
+        "RoundRobinOwnerService.rr_old_owner_finished_before_next"
+      ],
+      "hypotheses": "Unit-size requests, fixed distinct clients containing target, initial clock <= owner base and indexed owner arrival <= base+N*index. Arbitrary competitor readiness. Owner credits count only its computed unit completions. No assumed final completion or service curve. Deriving arrival/entry conditions for every computed history partition and stable request-identity attribution remain integration obligations; not the full growing-stream contract."
+    },
+    {
+      "project": "Computed owner arrivals and stable service identities",
+      "revision": "2026-11-15",
+      "reuse": "Existing virtual busy-period induction, exact work addition, unit-owner resource execution and generic cycle contract",
+      "license": "BSD-3-Clause project proofs",
+      "used": [
+        "LRHistory.lr_history_partition_virtual",
+        "LRHistory.lr_virtual_busy_period",
+        "RoundRobinOwnerService.rr_unit_owner_generic_contract"
+      ],
+      "adapters": [
+        "RoundRobinOwnerArrival.virtual_period_owner_arrivals",
+        "RoundRobinOwnerArrival.computed_unit_owner_arrivals",
+        "RoundRobinOwnerIdentity.rr_owner_contract_stable_ids",
+        "RoundRobinOwnerIdentity.rr_partition_unit_owner_contract"
+      ],
+      "hypotheses": "Owner drawn from computed partition; natural unit arrivals encoded in the existing history image. Fixed RR clients, unique request IDs, same request/ID list length, clock <= owner base. Arrival condition derived, not assumed. Credits are attributed by unique ID to operational completions. Full-trace entry-clock and identity concatenation, general multi-unit expansion and growing-stream instantiation remain open."
+    },
+    {
+      "project": "Consecutive computed owners and one full service catalogue",
+      "revision": "2026-11-15",
+      "reuse": "Computed partition separation/exactness, virtual-owner arrival derivation, FIFO append composition, operational completion and stable-ID lookup",
+      "license": "BSD-3-Clause project proofs",
+      "used": [
+        "LRHistory.lr_history_partition_exact",
+        "LRPartitionSeparation.computed_partition_separated",
+        "RoundRobinOwnerArrival.computed_unit_owner_arrivals",
+        "RoundRobinOwnerIdentity.rr_lookup_finish_member",
+        "RoundRobinOwnerService.rr_unit_owner_generic_contract"
+      ],
+      "adapters": [
+        "RoundRobinComposition.rr_consecutive_owner_execution",
+        "RoundRobinPartitionExecution.rr_computed_partition_ready",
+        "RoundRobinPartitionExecution.rr_partition_preserves_request_sequence",
+        "RoundRobinGlobalCredits.rr_computed_full_owner_contract"
+      ],
+      "hypotheses": "Finite unit-request history represented by its computed owner blocks, fixed distinct clients containing target, initial clock zero, globally unique request IDs and matching block ID/arrival lengths. All owner entry clocks and arrival premises are derived. One executable flattened run and one global catalogue. Does not yet instantiate arbitrary-maximal-interval growing-stream contract or general-size unit expansion."
+    },
+    {
+      "project": "Continuing round-robin stream credit adapter",
+      "revision": "project-local development",
+      "reuse": "direct reuse of existing proved finite execution and owner contract",
+      "license": "BSD-3-Clause",
+      "used": [
+        "rr_fifo_prefix_stable",
+        "rr_fifo_every_stream_request_completes",
+        "rr_computed_full_owner_contract"
+      ],
+      "adapters": [
+        "rr_stream_finish_prefix",
+        "rr_stream_finish_total",
+        "rr_stream_owner_from_catalogue",
+        "rr_computed_stream_owner_contract"
+      ],
+      "hypotheses": "Fixed admitted RR population and target, arbitrary global competitor readiness, positive unit-request history represented by its computed partition, request IDs equal stream indices and matching finite request prefix. No assumption about later arrivals is needed for completion stability. All-owner service currently applies to computed owners; arbitrary maximal-interval and multi-unit correspondence remain open."
+    },
+    {
+      "project": "Maximal discrete busy-period converse",
+      "revision": "project-local development",
+      "reuse": "direct reuse and independently proved converse",
+      "license": "BSD-3-Clause",
+      "used": [
+        "lr_history_partition_exact",
+        "computed_unit_period_cycle_maximal",
+        "computed_cycle_exact_owner",
+        "unit_period_arrival_margin",
+        "rr_computed_stream_owner_contract"
+      ],
+      "adapters": [
+        "cycle_demand_split",
+        "cycle_maximal_overlap_unique",
+        "maximal_cycle_is_computed",
+        "rr_arbitrary_maximal_stream_owner"
+      ],
+      "hypotheses": "Positive chronological histories, integer arrivals, request sizes at least one and 0 < rho <= 1. RR adapter additionally uses admitted fixed client population, computed unit-block encoding and stream-index identities. No supplied service curve or completion schedule. Multi-unit operational accounting and final generic stream representation adapter remain open."
+    },
+    {
+      "project": "Operational multi-unit RR expansion",
+      "revision": "project-local development",
+      "reuse": "direct reuse of executable resource and proved request progress",
+      "license": "BSD-3-Clause",
+      "used": [
+        "rr_request_tight_completion",
+        "rr_idle_population"
+      ],
+      "adapters": [
+        "rr_serve_more",
+        "rr_serve_fuel_unique",
+        "rr_serve_compose",
+        "rr_units_execute",
+        "rr_units_preserve_success",
+        "rr_units_observations",
+        "rr_request_unit_expansion"
+      ],
+      "hypotheses": "Fixed distinct admitted client population containing target; arbitrary competitor readiness sampled on the same global clock. Expansion theorem requires positive request size. It preserves final elapsed time and rotating order and records actual unit departures. No service curve assumed. Whole-stream expansion, grouping unit credits by original request and final generic interface composition remain open."
+    },
+    {
+      "project": "FIFO history unit expansion and grouped accounting",
+      "revision": "project-local development",
+      "reuse": "direct reuse and project-specific operational adapters",
+      "license": "BSD-3-Clause",
+      "used": [
+        "rr_units_preserve_success",
+        "rr_units_observations",
+        "rr_fifo_append",
+        "unit_service_app",
+        "unit_service_zero"
+      ],
+      "adapters": [
+        "rr_history_unit_expansion",
+        "rr_grouped_fifo",
+        "rr_group_full_credit_departure",
+        "rr_group_service_flatten",
+        "rr_grouped_sizes"
+      ],
+      "hypotheses": "Positive integral request sizes, admitted fixed RR client population, arbitrary global competitor readiness. History expansion preserves the original departures and final order, deriving group accounting and FIFO from actual unit observations. Busy-period ownership under expansion and stable original-request identity/growing-stream packaging remain open."
+    },
+    {
+      "project": "LR ownership and service under unit expansion",
+      "revision": "project-local development",
+      "reuse": "direct generic LR interval definitions and grouped service transfer",
+      "license": "BSD-3-Clause",
+      "used": [
+        "cycle_demand_cons",
+        "interval_demand_app",
+        "rr_group_service_flatten"
+      ],
+      "adapters": [
+        "rr_expansion_interval_demand",
+        "rr_expansion_cycle_maximal",
+        "rr_expansion_exact_owner",
+        "rr_group_owner_service"
+      ],
+      "hypotheses": "Natural arrival/size representation. Demand and interval equivalences require no scheduling or service hypothesis. Grouped service follows from the already proved unit owner contract without changing rate or latency. Final stable original-request stream identity and contract composition remain open."
+    },
+    {
+      "project": "Stable original-request stream credits",
+      "revision": "project-local development",
+      "reuse": "direct reuse of operational unit expansion and accounting proofs",
+      "license": "BSD-3-Clause",
+      "used": [
+        "rr_units_preserve_success",
+        "rr_grouped_fifo",
+        "rr_group_full_credit_departure",
+        "rr_fifo_completion"
+      ],
+      "adapters": [
+        "rr_observed_fifo_from_execution",
+        "rr_observed_fifo_prefix",
+        "rr_request_units_prefix",
+        "rr_request_units_correct",
+        "rr_request_credit_accounting",
+        "rr_request_credit_fifo",
+        "rr_request_credit_departure"
+      ],
+      "hypotheses": "Fixed admitted RR population and target, positive natural request sizes, arbitrary global readiness. Stream index distinguishes requests, including equal arrival/size pairs. No chronological-arrival or locally-finite assumption is needed for these accounting/prefix theorems. Final indexed owner service and generic stream interface composition remain open."
+    },
+    {
+      "project": "Indexed original-request owner service transport",
+      "revision": "project-local development",
+      "reuse": "generic relational transport and existing executable RR service theorem",
+      "license": "BSD-3-Clause",
+      "used": [
+        "rr_group_owner_service",
+        "rr_request_units_prefix",
+        "rr_grouped_index",
+        "rr_units_fifo",
+        "rr_fifo_append"
+      ],
+      "adapters": [
+        "owner_transport_contract",
+        "rr_indexed_owner_correspondence",
+        "rr_indexed_owner_service",
+        "rr_observed_fifo_expanded"
+      ],
+      "hypotheses": "The transport derives size and credit agreement from an actual observed FIFO prefix and in-range owner indices. Its unit-owner service premise remains explicit until composed with the general maximal-owner proof. The multi-unit regression discharges that premise from executable RR for arbitrary competing readiness. Final arbitrary-owner and generic growing-stream composition remain open."
+    },
+    {
+      "project": "Automatic representation of arbitrary unit busy owners",
+      "revision": "project-local development",
+      "reuse": "existing partition exactness and virtual-period proofs; existing universal unit stream service theorem",
+      "license": "BSD-3-Clause",
+      "used": [
+        "lr_history_partition_exact",
+        "lr_history_partition_virtual",
+        "lr_virtual_period_first_request",
+        "rr_arbitrary_maximal_stream_owner"
+      ],
+      "adapters": [
+        "rr_computed_unit_partition_encoding",
+        "rr_unit_encoded_requests",
+        "rr_automatic_unit_owner_service"
+      ],
+      "hypotheses": "For service: distinct fixed client population containing target, chronological natural unit arrivals and a maximal interval. Block representation, dense IDs, positivity, integer arrivals and unit sizes are derived. Matching selected original-request groups to these automatic unit-owner occurrences and generic stream composition remain open."
+    },
+    {
+      "project": "Exact selection of unit observations and original request indices",
+      "revision": "project-local development",
+      "reuse": "generic ordered list correspondence and existing indexed service transport",
+      "license": "BSD-3-Clause",
+      "used": [
+        "rr_grouped_sizes",
+        "rr_prefix_at",
+        "rr_indexed_owner_service"
+      ],
+      "adapters": [
+        "rr_expanded_observation_selection",
+        "rr_prefix_owner_observations",
+        "rr_selected_component",
+        "rr_filtered_owner_stream_service"
+      ],
+      "hypotheses": "Actual grouped observation relation supplies original sizes; no unique-arrival assumption. Selection is a predicate on arrivals, preserves list order/multiplicity, and uses validated prefix indices. The service adapter retains a filtered unit-service premise; its universal discharge using the automatic maximal-owner theorem remains to be composed."
+    },
+    {
+      "project": "Universal multi-unit original-stream owner service",
+      "revision": "project-local development",
+      "reuse": "composition of automatic partition, exact selected observations, operational expansion and indexed credit transport",
+      "license": "BSD-3-Clause",
+      "used": [
+        "maximal_cycle_is_computed",
+        "rr_computed_unit_partition_encoding",
+        "rr_computed_partition_execution",
+        "rr_selected_component",
+        "rr_expansion_cycle_maximal",
+        "rr_filtered_owner_stream_service"
+      ],
+      "adapters": [
+        "rr_finite_maximal_owner_service",
+        "rr_expansion_chronological",
+        "rr_multi_filtered_owner_service",
+        "rr_original_stream_owner_service"
+      ],
+      "hypotheses": "Distinct fixed RR population containing the target; positive natural sizes and chronological arrivals on the selected prefix; arbitrary maximal busy interval. All unit owners, schedules, observations and service are derived. Competitor readiness and later stream entries arbitrary. Legacy history-record generic stream interface still requires an identity-preserving adapter."
+    },
+    {
+      "project": "Identity-preserving generic LR resource instance",
+      "revision": "project-local development",
+      "reuse": "generic pending-service formulation, operational owner service, accounting and existing FIFO completion recurrence",
+      "license": "BSD-3-Clause",
+      "used": [
+        "lr_stream_pending_service",
+        "lr_cycle_owner_service",
+        "rr_original_stream_owner_service",
+        "rr_request_credit_accounting",
+        "rr_request_credit_fifo",
+        "rr_request_credit_departure",
+        "rr_fifo_every_stream_request_completes"
+      ],
+      "adapters": [
+        "lr_indexed_legacy_service_equivalence",
+        "lr_cycle_to_boundary_owner",
+        "rr_generic_busy_period_owned_service",
+        "rr_generic_service_accounting_departure",
+        "rr_service_and_completion_recurrence"
+      ],
+      "hypotheses": "Natural chronological arrivals, positive integral sizes, fixed distinct finite client list containing target; one unit per cycle and work-conserving unit-grant RR as defined by rr_step. Arbitrary other-client readiness. Pending service, FIFO accounting and delivery-to-departure are derived. Local finiteness is a separate workload assumption, not needed for the stronger per-prefix resource service theorem. Legacy equivalence requires credit compatibility because record equality alone loses occurrence identity; no extra uniqueness restriction imposed on RR requests."
     }
   ],
   "dependency_boundaries": "proof_layers.json is enforced transitively against compiled Rocq .glob references by build.py; generic checking, independent LR mathematics and upper-bound independence from TU are audited separately."
