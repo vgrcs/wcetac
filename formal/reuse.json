@@ -2459,6 +2459,82 @@
         "LRMaximalService.maximal_service_request_recurrence"
       ],
       "hypotheses": "Finite chronological rational arrival trace, positive sizes/rate, nonnegative latency and selected arrival; owner service continuation stated for maximal arrival intervals, per-owner service accounting/FIFO, and operational full-service-to-departure law. No supplied computed ownership or final finish witness. Discrete indexing, service calibration and growing-stream extension are not claimed."
+    },
+    {
+      "project": "Inclusive-cycle owner service adapter",
+      "revision": "2026-11-15",
+      "reuse": "Existing owner-prefix accounting, FIFO threshold and discrete rounded completion; inclusive cycle convention from Akesson/Hansson/Goossens DSD 2009, independently implemented",
+      "license": "BSD-3-Clause project proofs",
+      "used": [
+        "LROwnerContinuation.owner_insufficient_service_witness",
+        "LRDiscreteService.lr_discrete_unit_recurrence"
+      ],
+      "adapters": [
+        "LRDiscreteService.lr_cycle_owner_prefix_pending",
+        "LRDiscreteService.lr_cycle_owner_unit_recurrence"
+      ],
+      "hypotheses": "Explicit owner-wide continuation at integer cycle completion boundaries; integral base, positive rate, nonnegative latency/work, per-owner accounting and FIFO, full-service departure law. Does not prove busy-partition equivalence or aggregate-counter ownership."
+    },
+    {
+      "project": "Discrete maximal busy-period correspondence",
+      "revision": "2026-11-15",
+      "reuse": "Existing rational partition maximality and exact integer/rational floor arithmetic; independent formalization of Akesson/Hansson/Goossens DSD 2009 Definition 9 cycle convention",
+      "license": "BSD-3-Clause project proofs",
+      "url": "https://www.akesson.nl/files/pdf/frontend-akesson.pdf",
+      "used": [
+        "LRLeftMaximality.computed_partition_left_maximal",
+        "LRIntervalDemand.computed_partition_full_trace_right_maximal",
+        "LRHistory.lr_virtual_period_first_request",
+        "Stdlib.QArith.Qround.Qfloor_le",
+        "Stdlib.QArith.Qround.Qlt_floor"
+      ],
+      "adapters": [
+        "LRCycleBusy.cycle_busy_iff_span",
+        "LRCycleBusy.computed_period_cycle_maximal",
+        "LRCycleBusy.computed_unit_period_cycle_maximal"
+      ],
+      "hypotheses": "Integer arrival times, chronological finite trace, positive sizes, positive rate. Unit-profile corollary additionally assumes size >= 1 and rho <= 1. Integer period base; no service or completion assumption. Derives maximal discrete intervals from computed periods, not a bijection of all possible discrete intervals or discrete-owner/service composition."
+    },
+    {
+      "project": "Discrete maximal-period ownership and LR completion",
+      "revision": "2026-11-15",
+      "reuse": "Existing rational ownership, virtual-period induction, discrete owner-prefix completion, and envelope recurrence; independent project proofs",
+      "license": "BSD-3-Clause project proofs",
+      "used": [
+        "LRHistory.lr_history_request_ownership",
+        "LRHistory.lr_history_step_envelope",
+        "LRIntervalDemand.computed_partition_full_trace_cutoff",
+        "LRCycleBusy.computed_unit_period_cycle_maximal",
+        "LRDiscreteService.lr_cycle_owner_prefix_pending",
+        "LRDiscreteService.lr_discrete_reaches_work",
+        "LRUnitService.unit_prefix_threshold"
+      ],
+      "adapters": [
+        "LRCycleOwnership.unit_period_arrival_margin",
+        "LRCycleOwnership.computed_cycle_exact_owner",
+        "LRCycleMaximalService.computed_cycle_owner_service",
+        "LRCycleMaximalService.cycle_maximal_service_request_recurrence"
+      ],
+      "hypotheses": "Finite chronological integer arrivals, sizes >= 1, 0 < rho <= 1, nonnegative latency and selected arrival. Pending-service continuation over maximal discrete busy intervals, per-owner accounting/FIFO and operational full-service-to-departure law. Derives actual departure <= ceiling(rational recurrence); no supplied finish or owner index, no service between ticks. Growing streams and aggregate service-counter attribution remain outside this theorem."
+    },
+    {
+      "project": "Locally finite growing-stream LR completion",
+      "revision": "2026-11-15",
+      "reuse": "Finite-prefix partition ownership, discrete maximality/exact owner adapter, FIFO service threshold and rational envelope identity",
+      "license": "BSD-3-Clause project proofs",
+      "used": [
+        "LRHistory.lr_history_request_ownership",
+        "LRHistory.lr_history_step_envelope",
+        "LRCycleBusy.computed_unit_period_cycle_maximal",
+        "LRCycleOwnership.computed_cycle_exact_owner",
+        "LRUnitService.unit_prefix_threshold",
+        "LROwnerContinuation.owner_insufficient_service_witness"
+      ],
+      "adapters": [
+        "LRGrowingStream.growing_stream_request_completion",
+        "LRGrowingStream.growing_stream_owner_stable"
+      ],
+      "hypotheses": "Potentially infinite nat-indexed arrivals, finite arrivals through every finite integer observation boundary, finite-prefix unit profile, nonnegative latency/selected arrival and 0 < rho <= 1. Causal pending-service guarantee for every observation-complete arrival cut on the same continuing execution; accounting/FIFO and full-delivery departure law. No final stream length, no reexecution of a truncated workload, no finite last departure. Does not derive the causal resource contract from busy-only wording or verify a physical scheduler."
     }
   ],
   "dependency_boundaries": "proof_layers.json is enforced transitively against compiled Rocq .glob references by build.py; generic checking, independent LR mathematics and upper-bound independence from TU are audited separately."

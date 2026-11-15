@@ -668,3 +668,164 @@ to arbitrary growing/infinite arrival streams. No machine/checker integration
 or physical scheduler proof is claimed. Regression witnesses exercise starts
 inside earlier groups and gaps, attempted merging across a gap, attempted
 right extension to the next arrival, and equal rational endpoint encodings.
+
+## Inclusive service cycles and owner-wide discrete continuation
+
+`LRDiscreteService.lr_cycle_owner_unit_recurrence` now derives the rounded
+request bound from a single owner-wide discrete service contract. For integer
+period start `base`, service over inclusive cycles `[base, cycle]` is observed
+at boundary `cycle + 1`; its envelope is
+`max(0, rho * (cycle - base + 1 - theta))`. The proof translates that index to
+`rho * (boundary - base - theta)` exactly. At the initial boundary, where no
+cycle has elapsed, accounting nonnegativity discharges the obligation.
+
+The contract continues while any owned request is pending. The proof derives
+each selected prefix's pending-service condition from owner accounting, then
+uses FIFO and the operational full-service-to-departure rule to obtain a real
+departure no later than `ceil(max(arrival + theta, previousEnvelope) + size/rho)`.
+No rational-time service assumption or preassigned last departure is used.
+The previous envelope remains rational: rounding is applied to the final
+observation boundary, not repeatedly inside the recurrence.
+
+Tests distinguish a cycle's start from its completion boundary and show that
+the previously constructed delayed literal-clause witness violates this
+owner-wide continuation contract. The new theorem and regressions compile,
+are independently kernel-checked, and have no global axioms.
+
+This closes the service-cycle index adapter under explicit owner continuation.
+It does not yet identify the paper's discrete maximal busy intervals with the
+rational partition, derive continuation from its abbreviated busy-only clause,
+or identify whole-period owner credits with an undifferentiated global service
+counter when earlier owners are also being served. Those remain separate
+correspondence obligations; no scheduler or CFG consumer claim is added.
+
+## Computed periods are maximal discrete busy intervals
+
+`LRCycleBusy` establishes the cycle-demand correspondence independently of
+service or completion. Integer arrivals make demand constant on each
+half-open interval `[tick, tick+1)`. The theorem `cycle_busy_iff_span` proves
+that the inclusive discrete busy condition on `[lo, hi]`, with required work
+`rho * (tick-lo+1)` at each tick, is equivalent to the rational demand
+condition throughout `[lo, hi+1)`. Arrivals at `hi+1` cannot prematurely
+contribute work to cycle `hi`.
+
+`computed_period_cycle_maximal` then derives discrete maximality from the
+existing left- and right-maximality proofs, with last cycle `floor(end)-1`.
+It requires an integral base and at least one full cycle in the period.
+`computed_unit_period_cycle_maximal` discharges the latter requirement for
+`0 < rho <= 1` and request sizes at least one service unit, matching the
+unit-capacity profile without restricting the general rational LR theory.
+The finite trace is chronological and its arrivals are integral. A containing
+discrete busy interval must have exactly these same integer endpoints.
+
+Regression witnesses include the integral period `[4,5]` giving the single
+busy cycle `[4,4]`, an arrival at a previous virtual endpoint extending the
+same group, and the fractional virtual endpoint `5/2` giving last cycle `1`.
+A later arrival cannot rescue the failed demand condition in an intervening
+cycle. Theorems and witnesses compile and pass independent kernel checking;
+printed assumptions are closed under the global context. The independent-LR
+dependency audit includes the new module.
+
+This closes maximality of generated discrete intervals under these explicit
+unit-profile hypotheses. It does not claim a converse enumeration of all
+maximal intervals. Still to compose: exact request ownership using these
+integer endpoints and the cycle-indexed pending-service contract. In
+particular, maximal arrival intervals alone still do not imply service
+continuation while requests remain pending. Growing streams and integration
+with the machine/checker remain separate work.
+
+## Discrete ownership and service-to-completion composition
+
+`LRCycleOwnership.computed_cycle_exact_owner` proves that filtering the whole
+arrival trace between the integer base and `floor(end)-1` produces exactly the
+computed group's ordered request list. It preserves multiplicity. The key
+new argument is `unit_period_arrival_margin`: each request in a virtual period
+arrives at least one cycle before that period's virtual end under size >= 1
+and 0 < rho <= 1. Integer arrival times therefore put every owned request
+within the discrete interval, including arrivals extending a previous virtual
+endpoint. Partition separation excludes all other owners.
+
+`LRCycleMaximalService.cycle_maximal_service_request_recurrence` composes that
+ownership result and discrete maximality with owner-wide pending service,
+FIFO accounting, the service threshold theorem and the envelope recurrence.
+For a selected request in the finite trace it derives an actual departure f:
+
+```
+exists f, departure r f /\
+  f <= inject_Z (ceiling (max(arrival(r) + theta, envelope(before)) + size(r)/rho))
+```
+
+The period base's integrality is derived from its first request. No supplied
+owner index, guessed completion, service at fractional times, or finite last
+departure is required. The historical finish field is not used as a bound.
+Only the observation boundary is rounded; the internal envelope stays
+rational. A regression uses stored finish 99 yet derives completion by 4 from
+the stated service contract; another derives boundary 3 for a rational 5/2
+deadline. Ownership witnesses cover ties, middle groups, fractional endpoints
+and duplicate list entries.
+
+External premises are explicit: finite chronological integral arrivals,
+request sizes at least one unit, 0 < rho <= 1, nonnegative latency and selected
+arrival, continued service while an owned request is pending, per-owner FIFO
+accounting, and a full-delivery-to-departure operational law. This does not
+infer continuation from the paper's abbreviated busy-interval-only clause.
+Nor does it replace owner service with a global service counter that may
+include earlier periods. No converse enumeration of all maximal intervals is
+needed for this service-to-recurrence implication.
+
+This closes the previously pending discrete ownership/completion composition
+for the declared finite unit profile. Compilation, independent kernel checks,
+closed-global-context assumption reports and the independent-LR dependency
+audit cover the new modules. Growing arrival streams, service-counter
+attribution for a particular resource, and machine/checker integration remain
+separate obligations; no controller implementation is added.
+
+## Growing streams: per-request completion without a final arrival
+
+`LRGrowingStream` admits a potentially infinite sequence of requests. Its
+local-finiteness assumption states that every finite integer observation
+boundary has a finite prefix containing all arrivals through that boundary.
+This permits endlessly arriving work but excludes infinitely many arrivals
+in finite time. Each prefix obeys the previously declared integer-arrival,
+chronological, size-at-least-one profile.
+
+`growing_stream_request_completion` proves, for every index k, an actual
+departure no later than the ceiling of the LR recurrence computed from the
+prefix before k and request k. It chooses a finite observation cut at that
+deadline, applies stable ownership and the proved discrete maximal-period
+correspondence there, and derives a service threshold for the selected owner
+prefix. FIFO prevents younger work from satisfying that threshold while the
+selected request remains pending. No final stream length, finite last
+completion or completion of the whole workload is assumed.
+
+The causal service premise is deliberately explicit: at an observation
+boundary, an arrival cut containing all arrivals through that boundary
+receives the owner LR lower bound while owned work remains pending. Delivered
+service and departures are functions of the SAME continuing execution for
+all cuts. The proof does not run an isolated truncated workload or assume its
+service remains valid after adding interference. A cut may contain additional
+future arrivals; accounting and FIFO are still required on that same
+execution. As before, this causal resource guarantee is not derived from a
+busy-interval-only service clause.
+
+`growing_stream_owner_stable` reuses the existing ownership extension theorem:
+adding any finite suffix preserves the selected request's owning base and
+preceding owner work, while permitting younger requests to extend its period.
+The bound itself refers only to the prefix through the selected request.
+Request data, including the legacy finish field, remain immutable; the finish
+field is never an assumed actual departure or deadline.
+
+Regressions prove local finiteness and the full arrival profile for an infinite
+one-request-per-cycle stream, prove its third request's deadline is 5 at
+latency 2/rate 1, and instantiate the completion theorem under the explicit
+resource premises. They also reject infinitely many simultaneous arrivals
+and check a growing busy period. Compilation, independent kernel checking,
+closed-global-context assumption inspection and independent-LR dependency
+audits cover the new modules.
+
+This establishes per-request completion for the declared locally finite
+stream contract, including streams with no final request. It does not assert
+termination of an infinite workload. The remaining integration obligations
+are relating a resource's delivered-service accounting to this contract and
+connecting it to machine/cache/pipeline executions and the consumer; no
+controller implementation or physical-hardware claim is introduced.

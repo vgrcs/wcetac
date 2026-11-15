@@ -206,7 +206,11 @@
         "LRPartitionSeparation",
         "LRIntervalDemand",
         "LRLeftMaximality",
-        "LRMaximalService"
+        "LRMaximalService",
+        "LRCycleBusy",
+        "LRCycleOwnership",
+        "LRCycleMaximalService",
+        "LRGrowingStream"
       ],
       "forbidden_prefixes": [
         "Machine",
