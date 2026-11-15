@@ -829,3 +829,101 @@ termination of an infinite workload. The remaining integration obligations
 are relating a resource's delivered-service accounting to this contract and
 connecting it to machine/cache/pipeline executions and the consumer; no
 controller implementation or physical-hardware claim is introduced.
+
+## Separate round-robin resource instance
+
+`RoundRobinResource` adds the explicitly selected work-conserving resource:
+a fixed finite list of distinct clients; one unit per grant; one cycle per
+grant; readiness sampled at each cycle's start; no additional time to skip
+idle clients. `rr_pick` chooses the first ready client and `rr_step` rotates
+the list immediately after that winner. This is not a time-division table:
+when competitors are idle, the target can receive service every cycle.
+
+The executable rule preserves the client population and cannot stall when a
+listed client is pending. The rank of a pending target either decreases or
+it receives a unit. Summing this operational potential proves, for every
+continuously backlogged interval of c cycles and g target grants,
+
+```
+max(0, (c - (N-1))/N) <= g
+```
+
+Thus `rr_backlogged_lr_service` derives the strict service curve with
+rho=1/N and theta=N-1 from arbitration rules, instead of assuming that curve.
+The two-client specialization is rho=1/2, theta=1, as in the multicore paper.
+These are service-cycle units; a different grant duration needs an explicit
+clock conversion. Requests spanning multiple units release arbitration
+between units, so this is unit-grant, not whole-request nonpreemptive RR.
+
+`rr_serve` models a selected client's FIFO head request. The selected client
+remains ready until all its units are granted; other clients' readiness may
+change arbitrarily. Its potential proves termination, population preservation
+and completion within `(N-1)+N*size` cycles. `rr_request_completion_lr` states
+that as theta+size/rho. It requires no external pending-service guarantee,
+FIFO assumption or supplied departure: completion is the boundary returned
+by the executable resource. The recursion fuel is a proved sufficient bound,
+not an unproved assumption or an analyzer unfolding limit.
+
+Tests exercise idle-client skipping, rotation, saturation, changing readiness,
+multiple service units and the two-client parameters. Independent kernel and
+assumption checks cover the resource and tests; it imports no machine or
+analyzer. No analyzer default, controller inside the pipeline, or certificate
+format changes.
+
+Scope boundary: this discharges the arbitration service obligation for a
+continuously pending client and proves local head-request completion. The
+existing growing-stream theorem instead accounts service by arrival-defined
+busy-period owner, including transitions between periods and possible older
+pending work. Its full resource adapter is not yet proved; strict backlog
+service must not simply be relabelled as owner service. Repeated-request FIFO
+queue/accounting and busy-period attribution are the remaining bridge, along
+with the independent source of locally finite arrivals. The generic LR
+contract remains explicit until that bridge is instantiated.
+
+## Repeated FIFO requests and persistent stream completion
+
+`rr_request_tight_completion` strengthens the local progress proof to N*size
+cycles. Its measure treats a completed request as finished immediately;
+positive remaining work uses `N*(remaining-1)+rank+1`. This avoids charging a
+fresh theta on each queued request, which would not establish the LR
+recurrence for the sequence.
+
+`RoundRobinFIFO` executes requests in FIFO order. A request becomes eligible
+at `max(arrival, previous actual completion)`. During an arrival gap,
+`rr_idle` executes the same arbiter for competing clients while the target is
+idle. The global clock advances and the rotating client order is preserved
+through every idle and active transition. Readiness of competitors remains
+an arbitrary function of the global cycle and client identity.
+
+`rr_fifo_completion` derives an actual departure for every finite request and
+bounds each departure by the recurrence in `LRArithmetic.lr_finish`, with
+rho=1/N and theta=N-1. There is no external service guarantee, assumed
+completion, FIFO law or optimizer premise in this theorem: those local
+properties follow from the executable resource/FIFO rules. The only initial
+bound requirement is that the actual starting clock is covered by the
+previous envelope; an empty run uses zero for both.
+
+`rr_fifo_prefix_stable` proves appending requests cannot revise already
+computed departures. `rr_fifo_every_stream_request_completes` consequently
+provides a compatible operational departure and LR bound for every indexed
+request of a potentially infinite FIFO sequence. It computes a finite prefix
+for each index; no last request or finite completion of the entire stream is
+assumed. This is a causal resource semantics, not a new analyzer/checker
+algorithm. No claim about arrival-trace local finiteness or infinite-workload
+termination is inferred from this per-index theorem.
+
+This is a DIRECT resource completion adapter, separate from the generic
+maximal-busy-owner service route. It proves the needed LR completion inequality
+for the selected resource without assuming owner service. It does not prove
+that this resource satisfies `lr_stream_pending_service`: that stronger
+contract would additionally require the busy-period-owned accounting bridge.
+The direct recurrence proof is not presented as a proof of that contract.
+
+Tests cover queued arrivals, state evolution during idle gaps, arbitrary
+competitor readiness, prefix stability and an infinite paced stream. In a
+two-client saturation witness, arrivals [0,0,10] finish at [2,4,11], within LR
+envelopes [3,5,13]; the last finish reflects priority retained through idle
+arbitration. All resource/FIFO modules and tests compile and pass independent
+kernel checking and closed-global-context assumption inspection. Dependency
+audits retain separation from cache, pipeline, CFG and certificate modules.
+The machine/consumer adapter remains separate work.

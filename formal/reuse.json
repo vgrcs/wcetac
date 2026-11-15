@@ -2535,6 +2535,41 @@
         "LRGrowingStream.growing_stream_owner_stable"
       ],
       "hypotheses": "Potentially infinite nat-indexed arrivals, finite arrivals through every finite integer observation boundary, finite-prefix unit profile, nonnegative latency/selected arrival and 0 < rho <= 1. Causal pending-service guarantee for every observation-complete arrival cut on the same continuing execution; accounting/FIFO and full-delivery departure law. No final stream length, no reexecution of a truncated workload, no finite last departure. Does not derive the causal resource contract from busy-only wording or verify a physical scheduler."
+    },
+    {
+      "project": "Executable unit-grant work-conserving round robin",
+      "revision": "2026-11-15",
+      "reuse": "Independent list-rotation arbiter; Stdlib permutation, integer and rational arithmetic. Rank-potential service proof; two-client parameters cross-checked against multicore paper section 6.2.",
+      "license": "BSD-3-Clause project proofs",
+      "used": [
+        "Stdlib.Sorting.Permutation.Permutation_NoDup",
+        "Stdlib.Sorting.Permutation.Permutation_length"
+      ],
+      "adapters": [
+        "RoundRobinResource.rr_population_preserved",
+        "RoundRobinResource.rr_pending_progress",
+        "RoundRobinResource.rr_backlogged_lr_service",
+        "RoundRobinResource.rr_request_completion_lr"
+      ],
+      "hypotheses": "Fixed finite duplicate-free client list containing the target; one unit per grant, one cycle per grant, zero extra time to skip idle clients, readiness sampled at cycle boundaries. Continuously backlogged interval theorem assumes target readiness; executable head-request completion maintains it until units are exhausted. Other readiness arbitrary. Derives rho=1/N, theta=N-1; no external LR service or assumed departure premise in request theorem. Full busy-owner growing-stream adapter remains separate."
+    },
+    {
+      "project": "Round-robin FIFO completion and persistent stream adapter",
+      "revision": "2026-11-15",
+      "reuse": "Executable arbiter rank bound, permutation preservation, exact LR arithmetic and list-prefix reasoning",
+      "license": "BSD-3-Clause project proofs",
+      "used": [
+        "RoundRobinResource.rr_round_credit",
+        "RoundRobinResource.rr_population_preserved",
+        "LRArithmetic.lr_finish"
+      ],
+      "adapters": [
+        "RoundRobinResource.rr_request_tight_completion",
+        "RoundRobinFIFO.rr_fifo_completion",
+        "RoundRobinFIFO.rr_fifo_prefix_stable",
+        "RoundRobinFIFO.rr_fifo_every_stream_request_completes"
+      ],
+      "hypotheses": "Fixed distinct clients containing target; integral arrivals/unit counts; synchronous unit grants and immediate idle skipping. Global competitor readiness arbitrary. Initial actual clock <= previous envelope. FIFO/idle execution, completion and progress are computed, not external premises. Direct completion-recurrence proof with rho=1/N theta=N-1; does not instantiate generic maximal-owner pending-service contract."
     }
   ],
   "dependency_boundaries": "proof_layers.json is enforced transitively against compiled Rocq .glob references by build.py; generic checking, independent LR mathematics and upper-bound independence from TU are audited separately."

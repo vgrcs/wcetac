@@ -210,7 +210,9 @@
         "LRCycleBusy",
         "LRCycleOwnership",
         "LRCycleMaximalService",
-        "LRGrowingStream"
+        "LRGrowingStream",
+        "RoundRobinResource",
+        "RoundRobinFIFO"
       ],
       "forbidden_prefixes": [
         "Machine",
