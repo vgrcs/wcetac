@@ -22,7 +22,9 @@ Unset Elimination Schemes.
 
 Inductive token : Type :=
 | STOP : (unit)%type -> token
+| RBRACKET : (unit)%type -> token
 | NAME : (string)%type -> token
+| LBRACKET : (unit)%type -> token
 | INTEGER : (Z)%type -> token
 | HASH : (unit)%type -> token
 | EOL : (unit)%type -> token
@@ -41,7 +43,9 @@ Inductive terminal' : Set :=
 | EOL't
 | HASH't
 | INTEGER't
+| LBRACKET't
 | NAME't
+| RBRACKET't
 | STOP't.
 Definition terminal := terminal'.
 
@@ -53,8 +57,10 @@ Global Program Instance terminalNum : MenhirLib.Alphabet.Numbered terminal :=
     | EOL't => 4%positive
     | HASH't => 5%positive
     | INTEGER't => 6%positive
-    | NAME't => 7%positive
-    | STOP't => 8%positive
+    | LBRACKET't => 7%positive
+    | NAME't => 8%positive
+    | RBRACKET't => 9%positive
+    | STOP't => 10%positive
     end;
     surj := (fun n => match n return _ with
     | 1%positive => COLON't
@@ -63,11 +69,13 @@ Global Program Instance terminalNum : MenhirLib.Alphabet.Numbered terminal :=
     | 4%positive => EOL't
     | 5%positive => HASH't
     | 6%positive => INTEGER't
-    | 7%positive => NAME't
-    | 8%positive => STOP't
+    | 7%positive => LBRACKET't
+    | 8%positive => NAME't
+    | 9%positive => RBRACKET't
+    | 10%positive => STOP't
     | _ => COLON't
     end)%Z;
-    inj_bound := 8%positive }.
+    inj_bound := 10%positive }.
 Global Instance TerminalAlph : MenhirLib.Alphabet.Alphabet terminal := _.
 
 Inductive nonterminal' : Set :=
@@ -105,7 +113,9 @@ Include MenhirLib.Grammar.Symbol.
 Definition terminal_semantic_type (t:terminal) : Type:=
   match t with
   | STOP't => (unit)%type
+  | RBRACKET't => (unit)%type
   | NAME't => (string)%type
+  | LBRACKET't => (unit)%type
   | INTEGER't => (Z)%type
   | HASH't => (unit)%type
   | EOL't => (unit)%type
@@ -135,7 +145,9 @@ Definition token := token.
 Definition token_term (tok : token) : terminal :=
   match tok with
   | STOP _ => STOP't
+  | RBRACKET _ => RBRACKET't
   | NAME _ => NAME't
+  | LBRACKET _ => LBRACKET't
   | INTEGER _ => INTEGER't
   | HASH _ => HASH't
   | EOL _ => EOL't
@@ -147,7 +159,9 @@ Definition token_term (tok : token) : terminal :=
 Definition token_sem (tok : token) : symbol_semantic_type (T (token_term tok)) :=
   match tok with
   | STOP x => x
+  | RBRACKET x => x
   | NAME x => x
+  | LBRACKET x => x
   | INTEGER x => x
   | HASH x => x
   | EOL x => x
@@ -167,6 +181,8 @@ Inductive production' : Set :=
 | Prod'document'0
 | Prod'arguments'1
 | Prod'arguments'0
+| Prod'argument'6
+| Prod'argument'5
 | Prod'argument'4
 | Prod'argument'3
 | Prod'argument'2
@@ -186,11 +202,13 @@ Global Program Instance productionNum : MenhirLib.Alphabet.Numbered production :
     | Prod'document'0 => 8%positive
     | Prod'arguments'1 => 9%positive
     | Prod'arguments'0 => 10%positive
-    | Prod'argument'4 => 11%positive
-    | Prod'argument'3 => 12%positive
-    | Prod'argument'2 => 13%positive
-    | Prod'argument'1 => 14%positive
-    | Prod'argument'0 => 15%positive
+    | Prod'argument'6 => 11%positive
+    | Prod'argument'5 => 12%positive
+    | Prod'argument'4 => 13%positive
+    | Prod'argument'3 => 14%positive
+    | Prod'argument'2 => 15%positive
+    | Prod'argument'1 => 16%positive
+    | Prod'argument'0 => 17%positive
     end;
     surj := (fun n => match n return _ with
     | 1%positive => Prod'statement'1
@@ -203,14 +221,16 @@ Global Program Instance productionNum : MenhirLib.Alphabet.Numbered production :
     | 8%positive => Prod'document'0
     | 9%positive => Prod'arguments'1
     | 10%positive => Prod'arguments'0
-    | 11%positive => Prod'argument'4
-    | 12%positive => Prod'argument'3
-    | 13%positive => Prod'argument'2
-    | 14%positive => Prod'argument'1
-    | 15%positive => Prod'argument'0
+    | 11%positive => Prod'argument'6
+    | 12%positive => Prod'argument'5
+    | 13%positive => Prod'argument'4
+    | 14%positive => Prod'argument'3
+    | 15%positive => Prod'argument'2
+    | 16%positive => Prod'argument'1
+    | 17%positive => Prod'argument'0
     | _ => Prod'statement'1
     end)%Z;
-    inj_bound := 15%positive }.
+    inj_bound := 17%positive }.
 Global Instance ProductionAlph : MenhirLib.Alphabet.Alphabet production := _.
 
 Definition prod_contents (p:production) :
@@ -249,6 +269,16 @@ Definition prod_contents (p:production) :
     (argument'nt, [T NAME't; T NAME't]%list)
     (fun _2 _1 =>
 ( AsmShift _1 (AsmName _2) )
+)
+  | Prod'argument'5 => box
+    (argument'nt, [T RBRACKET't; T NAME't; T LBRACKET't]%list)
+    (fun _3 _2 _1 =>
+( AsmAddress _2 0 )
+)
+  | Prod'argument'6 => box
+    (argument'nt, [T RBRACKET't; T INTEGER't; T HASH't; T COMMA't; T NAME't; T LBRACKET't]%list)
+    (fun _6 _5 _4 _3 _2 _1 =>
+( AsmAddress _2 _5 )
 )
   | Prod'arguments'0 => box
     (arguments'nt, [NT argument'nt]%list)
@@ -333,14 +363,21 @@ Definition nullable_nterm (nt:nonterminal) : bool :=
 Definition first_nterm (nt:nonterminal) : list terminal :=
   match nt with
   | statement'nt => [NAME't]%list
-  | operands'nt => [NAME't; INTEGER't; HASH't]%list
+  | operands'nt => [NAME't; LBRACKET't; INTEGER't; HASH't]%list
   | lines'nt => [NAME't; EOL't]%list
   | document'nt => [NAME't; EOL't; EOF't]%list
-  | arguments'nt => [NAME't; INTEGER't; HASH't]%list
-  | argument'nt => [NAME't; INTEGER't; HASH't]%list
+  | arguments'nt => [NAME't; LBRACKET't; INTEGER't; HASH't]%list
+  | argument'nt => [NAME't; LBRACKET't; INTEGER't; HASH't]%list
   end.
 
 Inductive noninitstate' : Set :=
+| Nis'28
+| Nis'27
+| Nis'26
+| Nis'25
+| Nis'24
+| Nis'23
+| Nis'22
 | Nis'21
 | Nis'20
 | Nis'19
@@ -366,53 +403,67 @@ Definition noninitstate := noninitstate'.
 
 Global Program Instance noninitstateNum : MenhirLib.Alphabet.Numbered noninitstate :=
   { inj := fun x => match x return _ with
-    | Nis'21 => 1%positive
-    | Nis'20 => 2%positive
-    | Nis'19 => 3%positive
-    | Nis'18 => 4%positive
-    | Nis'17 => 5%positive
-    | Nis'16 => 6%positive
-    | Nis'15 => 7%positive
-    | Nis'14 => 8%positive
-    | Nis'13 => 9%positive
-    | Nis'12 => 10%positive
-    | Nis'11 => 11%positive
-    | Nis'10 => 12%positive
-    | Nis'9 => 13%positive
-    | Nis'8 => 14%positive
-    | Nis'7 => 15%positive
-    | Nis'6 => 16%positive
-    | Nis'5 => 17%positive
-    | Nis'4 => 18%positive
-    | Nis'3 => 19%positive
-    | Nis'2 => 20%positive
-    | Nis'1 => 21%positive
+    | Nis'28 => 1%positive
+    | Nis'27 => 2%positive
+    | Nis'26 => 3%positive
+    | Nis'25 => 4%positive
+    | Nis'24 => 5%positive
+    | Nis'23 => 6%positive
+    | Nis'22 => 7%positive
+    | Nis'21 => 8%positive
+    | Nis'20 => 9%positive
+    | Nis'19 => 10%positive
+    | Nis'18 => 11%positive
+    | Nis'17 => 12%positive
+    | Nis'16 => 13%positive
+    | Nis'15 => 14%positive
+    | Nis'14 => 15%positive
+    | Nis'13 => 16%positive
+    | Nis'12 => 17%positive
+    | Nis'11 => 18%positive
+    | Nis'10 => 19%positive
+    | Nis'9 => 20%positive
+    | Nis'8 => 21%positive
+    | Nis'7 => 22%positive
+    | Nis'6 => 23%positive
+    | Nis'5 => 24%positive
+    | Nis'4 => 25%positive
+    | Nis'3 => 26%positive
+    | Nis'2 => 27%positive
+    | Nis'1 => 28%positive
     end;
     surj := (fun n => match n return _ with
-    | 1%positive => Nis'21
-    | 2%positive => Nis'20
-    | 3%positive => Nis'19
-    | 4%positive => Nis'18
-    | 5%positive => Nis'17
-    | 6%positive => Nis'16
-    | 7%positive => Nis'15
-    | 8%positive => Nis'14
-    | 9%positive => Nis'13
-    | 10%positive => Nis'12
-    | 11%positive => Nis'11
-    | 12%positive => Nis'10
-    | 13%positive => Nis'9
-    | 14%positive => Nis'8
-    | 15%positive => Nis'7
-    | 16%positive => Nis'6
-    | 17%positive => Nis'5
-    | 18%positive => Nis'4
-    | 19%positive => Nis'3
-    | 20%positive => Nis'2
-    | 21%positive => Nis'1
-    | _ => Nis'21
+    | 1%positive => Nis'28
+    | 2%positive => Nis'27
+    | 3%positive => Nis'26
+    | 4%positive => Nis'25
+    | 5%positive => Nis'24
+    | 6%positive => Nis'23
+    | 7%positive => Nis'22
+    | 8%positive => Nis'21
+    | 9%positive => Nis'20
+    | 10%positive => Nis'19
+    | 11%positive => Nis'18
+    | 12%positive => Nis'17
+    | 13%positive => Nis'16
+    | 14%positive => Nis'15
+    | 15%positive => Nis'14
+    | 16%positive => Nis'13
+    | 17%positive => Nis'12
+    | 18%positive => Nis'11
+    | 19%positive => Nis'10
+    | 20%positive => Nis'9
+    | 21%positive => Nis'8
+    | 22%positive => Nis'7
+    | 23%positive => Nis'6
+    | 24%positive => Nis'5
+    | 25%positive => Nis'4
+    | 26%positive => Nis'3
+    | 27%positive => Nis'2
+    | 28%positive => Nis'1
+    | _ => Nis'28
     end)%Z;
-    inj_bound := 21%positive }.
+    inj_bound := 28%positive }.
 Global Instance NonInitStateAlph : MenhirLib.Alphabet.Alphabet noninitstate := _.
 
 Definition last_symb_of_non_init_state (noninitstate:noninitstate) : symbol :=
@@ -422,22 +473,29 @@ Definition last_symb_of_non_init_state (noninitstate:noninitstate) : symbol :=
   | Nis'3 => T NAME't
   | Nis'4 => T HASH't
   | Nis'5 => T INTEGER't
-  | Nis'6 => T INTEGER't
-  | Nis'7 => T HASH't
-  | Nis'8 => T INTEGER't
-  | Nis'9 => T COLON't
-  | Nis'10 => NT operands'nt
-  | Nis'11 => NT arguments'nt
-  | Nis'12 => NT argument'nt
-  | Nis'13 => T COMMA't
-  | Nis'14 => NT arguments'nt
-  | Nis'15 => T EOL't
-  | Nis'16 => NT statement'nt
-  | Nis'17 => T EOL't
-  | Nis'18 => NT lines'nt
-  | Nis'19 => NT lines'nt
-  | Nis'20 => NT lines'nt
-  | Nis'21 => T EOF't
+  | Nis'6 => T LBRACKET't
+  | Nis'7 => T NAME't
+  | Nis'8 => T RBRACKET't
+  | Nis'9 => T COMMA't
+  | Nis'10 => T HASH't
+  | Nis'11 => T INTEGER't
+  | Nis'12 => T RBRACKET't
+  | Nis'13 => T INTEGER't
+  | Nis'14 => T HASH't
+  | Nis'15 => T INTEGER't
+  | Nis'16 => T COLON't
+  | Nis'17 => NT operands'nt
+  | Nis'18 => NT arguments'nt
+  | Nis'19 => NT argument'nt
+  | Nis'20 => T COMMA't
+  | Nis'21 => NT arguments'nt
+  | Nis'22 => T EOL't
+  | Nis'23 => NT statement'nt
+  | Nis'24 => T EOL't
+  | Nis'25 => NT lines'nt
+  | Nis'26 => NT lines'nt
+  | Nis'27 => NT lines'nt
+  | Nis'28 => T EOF't
   end.
 
 Inductive initstate' : Set :=
@@ -467,17 +525,18 @@ Definition action_table (state:state) : action :=
   | Init Init'0 => Lookahead_act (fun terminal:terminal =>
     match terminal return lookahead_action terminal with
     | NAME't => Shift_act Nis'1 (eq_refl _)
-    | EOL't => Shift_act Nis'15 (eq_refl _)
+    | EOL't => Shift_act Nis'22 (eq_refl _)
     | EOF't => Reduce_act Prod'lines'0
     | _ => Fail_act
     end)
   | Ninit Nis'1 => Lookahead_act (fun terminal:terminal =>
     match terminal return lookahead_action terminal with
     | NAME't => Shift_act Nis'2 (eq_refl _)
-    | INTEGER't => Shift_act Nis'6 (eq_refl _)
-    | HASH't => Shift_act Nis'7 (eq_refl _)
+    | LBRACKET't => Shift_act Nis'6 (eq_refl _)
+    | INTEGER't => Shift_act Nis'13 (eq_refl _)
+    | HASH't => Shift_act Nis'14 (eq_refl _)
     | EOL't => Reduce_act Prod'operands'0
-    | COLON't => Shift_act Nis'9 (eq_refl _)
+    | COLON't => Shift_act Nis'16 (eq_refl _)
     | _ => Fail_act
     end)
   | Ninit Nis'2 => Lookahead_act (fun terminal:terminal =>
@@ -495,72 +554,101 @@ Definition action_table (state:state) : action :=
     | _ => Fail_act
     end)
   | Ninit Nis'5 => Default_reduce_act Prod'argument'3
-  | Ninit Nis'6 => Default_reduce_act Prod'argument'1
+  | Ninit Nis'6 => Lookahead_act (fun terminal:terminal =>
+    match terminal return lookahead_action terminal with
+    | NAME't => Shift_act Nis'7 (eq_refl _)
+    | _ => Fail_act
+    end)
   | Ninit Nis'7 => Lookahead_act (fun terminal:terminal =>
     match terminal return lookahead_action terminal with
-    | INTEGER't => Shift_act Nis'8 (eq_refl _)
+    | RBRACKET't => Shift_act Nis'8 (eq_refl _)
+    | COMMA't => Shift_act Nis'9 (eq_refl _)
     | _ => Fail_act
     end)
-  | Ninit Nis'8 => Default_reduce_act Prod'argument'2
-  | Ninit Nis'9 => Default_reduce_act Prod'statement'0
-  | Ninit Nis'10 => Default_reduce_act Prod'statement'1
-  | Ninit Nis'11 => Default_reduce_act Prod'operands'1
-  | Ninit Nis'12 => Lookahead_act (fun terminal:terminal =>
+  | Ninit Nis'8 => Default_reduce_act Prod'argument'5
+  | Ninit Nis'9 => Lookahead_act (fun terminal:terminal =>
+    match terminal return lookahead_action terminal with
+    | HASH't => Shift_act Nis'10 (eq_refl _)
+    | _ => Fail_act
+    end)
+  | Ninit Nis'10 => Lookahead_act (fun terminal:terminal =>
+    match terminal return lookahead_action terminal with
+    | INTEGER't => Shift_act Nis'11 (eq_refl _)
+    | _ => Fail_act
+    end)
+  | Ninit Nis'11 => Lookahead_act (fun terminal:terminal =>
+    match terminal return lookahead_action terminal with
+    | RBRACKET't => Shift_act Nis'12 (eq_refl _)
+    | _ => Fail_act
+    end)
+  | Ninit Nis'12 => Default_reduce_act Prod'argument'6
+  | Ninit Nis'13 => Default_reduce_act Prod'argument'1
+  | Ninit Nis'14 => Lookahead_act (fun terminal:terminal =>
+    match terminal return lookahead_action terminal with
+    | INTEGER't => Shift_act Nis'15 (eq_refl _)
+    | _ => Fail_act
+    end)
+  | Ninit Nis'15 => Default_reduce_act Prod'argument'2
+  | Ninit Nis'16 => Default_reduce_act Prod'statement'0
+  | Ninit Nis'17 => Default_reduce_act Prod'statement'1
+  | Ninit Nis'18 => Default_reduce_act Prod'operands'1
+  | Ninit Nis'19 => Lookahead_act (fun terminal:terminal =>
     match terminal return lookahead_action terminal with
     | EOL't => Reduce_act Prod'arguments'0
-    | COMMA't => Shift_act Nis'13 (eq_refl _)
+    | COMMA't => Shift_act Nis'20 (eq_refl _)
     | _ => Fail_act
     end)
-  | Ninit Nis'13 => Lookahead_act (fun terminal:terminal =>
-    match terminal return lookahead_action terminal with
-    | NAME't => Shift_act Nis'2 (eq_refl _)
-    | INTEGER't => Shift_act Nis'6 (eq_refl _)
-    | HASH't => Shift_act Nis'7 (eq_refl _)
-    | _ => Fail_act
-    end)
-  | Ninit Nis'14 => Default_reduce_act Prod'arguments'1
-  | Ninit Nis'15 => Lookahead_act (fun terminal:terminal =>
-    match terminal return lookahead_action terminal with
-    | NAME't => Shift_act Nis'1 (eq_refl _)
-    | EOL't => Shift_act Nis'15 (eq_refl _)
-    | EOF't => Reduce_act Prod'lines'0
-    | _ => Fail_act
-    end)
-  | Ninit Nis'16 => Lookahead_act (fun terminal:terminal =>
-    match terminal return lookahead_action terminal with
-    | EOL't => Shift_act Nis'17 (eq_refl _)
-    | _ => Fail_act
-    end)
-  | Ninit Nis'17 => Lookahead_act (fun terminal:terminal =>
-    match terminal return lookahead_action terminal with
-    | NAME't => Shift_act Nis'1 (eq_refl _)
-    | EOL't => Shift_act Nis'15 (eq_refl _)
-    | EOF't => Reduce_act Prod'lines'0
-    | _ => Fail_act
-    end)
-  | Ninit Nis'18 => Default_reduce_act Prod'lines'2
-  | Ninit Nis'19 => Default_reduce_act Prod'lines'1
   | Ninit Nis'20 => Lookahead_act (fun terminal:terminal =>
     match terminal return lookahead_action terminal with
-    | EOF't => Shift_act Nis'21 (eq_refl _)
+    | NAME't => Shift_act Nis'2 (eq_refl _)
+    | LBRACKET't => Shift_act Nis'6 (eq_refl _)
+    | INTEGER't => Shift_act Nis'13 (eq_refl _)
+    | HASH't => Shift_act Nis'14 (eq_refl _)
     | _ => Fail_act
     end)
-  | Ninit Nis'21 => Default_reduce_act Prod'document'0
+  | Ninit Nis'21 => Default_reduce_act Prod'arguments'1
+  | Ninit Nis'22 => Lookahead_act (fun terminal:terminal =>
+    match terminal return lookahead_action terminal with
+    | NAME't => Shift_act Nis'1 (eq_refl _)
+    | EOL't => Shift_act Nis'22 (eq_refl _)
+    | EOF't => Reduce_act Prod'lines'0
+    | _ => Fail_act
+    end)
+  | Ninit Nis'23 => Lookahead_act (fun terminal:terminal =>
+    match terminal return lookahead_action terminal with
+    | EOL't => Shift_act Nis'24 (eq_refl _)
+    | _ => Fail_act
+    end)
+  | Ninit Nis'24 => Lookahead_act (fun terminal:terminal =>
+    match terminal return lookahead_action terminal with
+    | NAME't => Shift_act Nis'1 (eq_refl _)
+    | EOL't => Shift_act Nis'22 (eq_refl _)
+    | EOF't => Reduce_act Prod'lines'0
+    | _ => Fail_act
+    end)
+  | Ninit Nis'25 => Default_reduce_act Prod'lines'2
+  | Ninit Nis'26 => Default_reduce_act Prod'lines'1
+  | Ninit Nis'27 => Lookahead_act (fun terminal:terminal =>
+    match terminal return lookahead_action terminal with
+    | EOF't => Shift_act Nis'28 (eq_refl _)
+    | _ => Fail_act
+    end)
+  | Ninit Nis'28 => Default_reduce_act Prod'document'0
   end.
 
 Definition goto_table (state:state) (nt:nonterminal) :=
   match state, nt return option { s:noninitstate | NT nt = last_symb_of_non_init_state s } with
-  | Init Init'0, statement'nt => Some (exist _ Nis'16 (eq_refl _))
-  | Init Init'0, lines'nt => Some (exist _ Nis'20 (eq_refl _))
-  | Init Init'0, document'nt => None  | Ninit Nis'1, operands'nt => Some (exist _ Nis'10 (eq_refl _))
-  | Ninit Nis'1, arguments'nt => Some (exist _ Nis'11 (eq_refl _))
-  | Ninit Nis'1, argument'nt => Some (exist _ Nis'12 (eq_refl _))
-  | Ninit Nis'13, arguments'nt => Some (exist _ Nis'14 (eq_refl _))
-  | Ninit Nis'13, argument'nt => Some (exist _ Nis'12 (eq_refl _))
-  | Ninit Nis'15, statement'nt => Some (exist _ Nis'16 (eq_refl _))
-  | Ninit Nis'15, lines'nt => Some (exist _ Nis'19 (eq_refl _))
-  | Ninit Nis'17, statement'nt => Some (exist _ Nis'16 (eq_refl _))
-  | Ninit Nis'17, lines'nt => Some (exist _ Nis'18 (eq_refl _))
+  | Init Init'0, statement'nt => Some (exist _ Nis'23 (eq_refl _))
+  | Init Init'0, lines'nt => Some (exist _ Nis'27 (eq_refl _))
+  | Init Init'0, document'nt => None  | Ninit Nis'1, operands'nt => Some (exist _ Nis'17 (eq_refl _))
+  | Ninit Nis'1, arguments'nt => Some (exist _ Nis'18 (eq_refl _))
+  | Ninit Nis'1, argument'nt => Some (exist _ Nis'19 (eq_refl _))
+  | Ninit Nis'20, arguments'nt => Some (exist _ Nis'21 (eq_refl _))
+  | Ninit Nis'20, argument'nt => Some (exist _ Nis'19 (eq_refl _))
+  | Ninit Nis'22, statement'nt => Some (exist _ Nis'23 (eq_refl _))
+  | Ninit Nis'22, lines'nt => Some (exist _ Nis'26 (eq_refl _))
+  | Ninit Nis'24, statement'nt => Some (exist _ Nis'23 (eq_refl _))
+  | Ninit Nis'24, lines'nt => Some (exist _ Nis'25 (eq_refl _))
   | _, _ => None
   end.
 
@@ -572,34 +660,41 @@ Definition past_symb_of_non_init_state (noninitstate:noninitstate) : list symbol
   | Nis'4 => [T NAME't]%list
   | Nis'5 => [T HASH't; T NAME't]%list
   | Nis'6 => []%list
-  | Nis'7 => []%list
-  | Nis'8 => [T HASH't]%list
-  | Nis'9 => [T NAME't]%list
-  | Nis'10 => [T NAME't]%list
-  | Nis'11 => []%list
-  | Nis'12 => []%list
-  | Nis'13 => [NT argument'nt]%list
-  | Nis'14 => [T COMMA't; NT argument'nt]%list
-  | Nis'15 => []%list
-  | Nis'16 => []%list
-  | Nis'17 => [NT statement'nt]%list
-  | Nis'18 => [T EOL't; NT statement'nt]%list
-  | Nis'19 => [T EOL't]%list
-  | Nis'20 => []%list
-  | Nis'21 => [NT lines'nt]%list
+  | Nis'7 => [T LBRACKET't]%list
+  | Nis'8 => [T NAME't; T LBRACKET't]%list
+  | Nis'9 => [T NAME't; T LBRACKET't]%list
+  | Nis'10 => [T COMMA't; T NAME't; T LBRACKET't]%list
+  | Nis'11 => [T HASH't; T COMMA't; T NAME't; T LBRACKET't]%list
+  | Nis'12 => [T INTEGER't; T HASH't; T COMMA't; T NAME't; T LBRACKET't]%list
+  | Nis'13 => []%list
+  | Nis'14 => []%list
+  | Nis'15 => [T HASH't]%list
+  | Nis'16 => [T NAME't]%list
+  | Nis'17 => [T NAME't]%list
+  | Nis'18 => []%list
+  | Nis'19 => []%list
+  | Nis'20 => [NT argument'nt]%list
+  | Nis'21 => [T COMMA't; NT argument'nt]%list
+  | Nis'22 => []%list
+  | Nis'23 => []%list
+  | Nis'24 => [NT statement'nt]%list
+  | Nis'25 => [T EOL't; NT statement'nt]%list
+  | Nis'26 => [T EOL't]%list
+  | Nis'27 => []%list
+  | Nis'28 => [NT lines'nt]%list
   end.
 Extract Constant past_symb_of_non_init_state => "fun _ -> assert false".
 
 Definition state_set_1 (s:state) : bool :=
   match s with
-  | Init Init'0 | Ninit Nis'15 | Ninit Nis'17 => true
+  | Init Init'0 | Ninit Nis'22 | Ninit Nis'24 => true
   | _ => false
   end.
 Extract Inlined Constant state_set_1 => "assert false".
 
 Definition state_set_2 (s:state) : bool :=
   match s with
-  | Ninit Nis'1 | Ninit Nis'13 => true
+  | Ninit Nis'1 | Ninit Nis'20 => true
   | _ => false
   end.
 Extract Inlined Constant state_set_2 => "assert false".
@@ -620,56 +715,56 @@ Extract Inlined Constant state_set_4 => "assert false".
 
 Definition state_set_5 (s:state) : bool :=
   match s with
-  | Ninit Nis'7 => true
+  | Ninit Nis'6 => true
   | _ => false
   end.
 Extract Inlined Constant state_set_5 => "assert false".
 
 Definition state_set_6 (s:state) : bool :=
   match s with
-  | Ninit Nis'1 => true
+  | Ninit Nis'7 => true
   | _ => false
   end.
 Extract Inlined Constant state_set_6 => "assert false".
 
 Definition state_set_7 (s:state) : bool :=
   match s with
-  | Ninit Nis'12 => true
+  | Ninit Nis'9 => true
   | _ => false
   end.
 Extract Inlined Constant state_set_7 => "assert false".
 
 Definition state_set_8 (s:state) : bool :=
   match s with
-  | Ninit Nis'13 => true
+  | Ninit Nis'10 => true
   | _ => false
   end.
 Extract Inlined Constant state_set_8 => "assert false".
 
 Definition state_set_9 (s:state) : bool :=
   match s with
-  | Ninit Nis'16 => true
+  | Ninit Nis'11 => true
   | _ => false
   end.
 Extract Inlined Constant state_set_9 => "assert false".
 
 Definition state_set_10 (s:state) : bool :=
   match s with
-  | Ninit Nis'17 => true
+  | Ninit Nis'14 => true
   | _ => false
   end.
 Extract Inlined Constant state_set_10 => "assert false".
 
 Definition state_set_11 (s:state) : bool :=
   match s with
-  | Ninit Nis'15 => true
+  | Ninit Nis'1 => true
   | _ => false
   end.
 Extract Inlined Constant state_set_11 => "assert false".
 
 Definition state_set_12 (s:state) : bool :=
   match s with
-  | Init Init'0 => true
+  | Ninit Nis'19 => true
   | _ => false
   end.
 Extract Inlined Constant state_set_12 => "assert false".
@@ -681,6 +776,41 @@ Definition state_set_13 (s:state) : bool :=
   end.
 Extract Inlined Constant state_set_13 => "assert false".
 
+Definition state_set_14 (s:state) : bool :=
+  match s with
+  | Ninit Nis'23 => true
+  | _ => false
+  end.
+Extract Inlined Constant state_set_14 => "assert false".
+
+Definition state_set_15 (s:state) : bool :=
+  match s with
+  | Ninit Nis'24 => true
+  | _ => false
+  end.
+Extract Inlined Constant state_set_15 => "assert false".
+
+Definition state_set_16 (s:state) : bool :=
+  match s with
+  | Ninit Nis'22 => true
+  | _ => false
+  end.
+Extract Inlined Constant state_set_16 => "assert false".
+
+Definition state_set_17 (s:state) : bool :=
+  match s with
+  | Init Init'0 => true
+  | _ => false
+  end.
+Extract Inlined Constant state_set_17 => "assert false".
+
+Definition state_set_18 (s:state) : bool :=
+  match s with
+  | Ninit Nis'27 => true
+  | _ => false
+  end.
+Extract Inlined Constant state_set_18 => "assert false".
+
 Definition past_state_of_non_init_state (s:noninitstate) : list (state -> bool) :=
   match s with
   | Nis'1 => [state_set_1]%list
@@ -689,21 +819,28 @@ Definition past_state_of_non_init_state (s:noninitstate) : list (state -> bool) 
   | Nis'4 => [state_set_3; state_set_2]%list
   | Nis'5 => [state_set_4; state_set_3; state_set_2]%list
   | Nis'6 => [state_set_2]%list
-  | Nis'7 => [state_set_2]%list
-  | Nis'8 => [state_set_5; state_set_2]%list
-  | Nis'9 => [state_set_6; state_set_1]%list
-  | Nis'10 => [state_set_6; state_set_1]%list
-  | Nis'11 => [state_set_6]%list
-  | Nis'12 => [state_set_2]%list
-  | Nis'13 => [state_set_7; state_set_2]%list
-  | Nis'14 => [state_set_8; state_set_7; state_set_2]%list
-  | Nis'15 => [state_set_1]%list
-  | Nis'16 => [state_set_1]%list
-  | Nis'17 => [state_set_9; state_set_1]%list
-  | Nis'18 => [state_set_10; state_set_9; state_set_1]%list
-  | Nis'19 => [state_set_11; state_set_1]%list
-  | Nis'20 => [state_set_12]%list
-  | Nis'21 => [state_set_13; state_set_12]%list
+  | Nis'7 => [state_set_5; state_set_2]%list
+  | Nis'8 => [state_set_6; state_set_5; state_set_2]%list
+  | Nis'9 => [state_set_6; state_set_5; state_set_2]%list
+  | Nis'10 => [state_set_7; state_set_6; state_set_5; state_set_2]%list
+  | Nis'11 => [state_set_8; state_set_7; state_set_6; state_set_5; state_set_2]%list
+  | Nis'12 => [state_set_9; state_set_8; state_set_7; state_set_6; state_set_5; state_set_2]%list
+  | Nis'13 => [state_set_2]%list
+  | Nis'14 => [state_set_2]%list
+  | Nis'15 => [state_set_10; state_set_2]%list
+  | Nis'16 => [state_set_11; state_set_1]%list
+  | Nis'17 => [state_set_11; state_set_1]%list
+  | Nis'18 => [state_set_11]%list
+  | Nis'19 => [state_set_2]%list
+  | Nis'20 => [state_set_12; state_set_2]%list
+  | Nis'21 => [state_set_13; state_set_12; state_set_2]%list
+  | Nis'22 => [state_set_1]%list
+  | Nis'23 => [state_set_1]%list
+  | Nis'24 => [state_set_14; state_set_1]%list
+  | Nis'25 => [state_set_15; state_set_14; state_set_1]%list
+  | Nis'26 => [state_set_16; state_set_1]%list
+  | Nis'27 => [state_set_17]%list
+  | Nis'28 => [state_set_18; state_set_17]%list
   end.
 Extract Constant past_state_of_non_init_state => "fun _ -> assert false".
 
@@ -734,6 +871,13 @@ Definition N_of_state (s:state) : N :=
   | Ninit Nis'19 => 19%N
   | Ninit Nis'20 => 20%N
   | Ninit Nis'21 => 21%N
+  | Ninit Nis'22 => 22%N
+  | Ninit Nis'23 => 23%N
+  | Ninit Nis'24 => 24%N
+  | Ninit Nis'25 => 25%N
+  | Ninit Nis'26 => 26%N
+  | Ninit Nis'27 => 27%N
+  | Ninit Nis'28 => 28%N
   end.
 End Aut.
 

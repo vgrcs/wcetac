@@ -8,7 +8,8 @@ Local Open Scope string_scope.
 Local Open Scope Z_scope.
 
 Inductive asm_operand := AsmName (name:string) | AsmInteger (value:Z) | AsmImmediate (value:Z)
-  | AsmShift (kind:string) (amount:asm_operand).
+  | AsmShift (kind:string) (amount:asm_operand)
+  | AsmAddress (base:string) (offset:Z).
 Inductive asm_statement := AsmLabel (name:string) | AsmCommand (mnemonic:string) (operands:list asm_operand).
 
 Definition assembly_register_names : list (string * register_name) :=

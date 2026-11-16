@@ -6,8 +6,8 @@ let read p = let c=open_in_bin p in Fun.protect ~finally:(fun ()->close_in_noerr
 let () = try
  if Array.length Sys.argv<>4 then failwith "usage: cfg-verify PROGRAM MODEL CERTIFICATE";
  match cfg_diagnostic_bytes collecting_default_limits (read Sys.argv.(1)) (read Sys.argv.(2)) (read Sys.argv.(3)) with
- |CfgAccepted q->Printf.printf "Accepted %s/%s profile=cfg-register-local-v3\n" (Big_int_Z.string_of_big_int q.qnum) (Big_int_Z.string_of_big_int q.qden)
- |CfgInvalidEvidence _->prerr_endline "InvalidEvidence";exit 1
- |CfgUnknown _->prerr_endline "Unknown";exit 2
+ |CfgAccepted q->Printf.printf "PROFILE=cfg-register-local-v3\nCHECK_RESULT=Accepted\nACCEPTED_BOUND=%s/%s\n" (Big_int_Z.string_of_big_int q.qnum) (Big_int_Z.string_of_big_int q.qden); Printf.printf "Accepted %s/%s profile=cfg-register-local-v3\n" (Big_int_Z.string_of_big_int q.qnum) (Big_int_Z.string_of_big_int q.qden)
+ |CfgInvalidEvidence _->print_endline "PROFILE=cfg-register-local-v3\nCHECK_RESULT=InvalidEvidence";prerr_endline "InvalidEvidence";exit 1
+ |CfgUnknown _->print_endline "PROFILE=cfg-register-local-v3\nCHECK_RESULT=Unknown";prerr_endline "Unknown";exit 2
  with Failure s|Sys_error s->Printf.eprintf "Unknown: %s\n" s;exit 2
  |Stack_overflow|Out_of_memory->prerr_endline "Unknown: resources exhausted";exit 2

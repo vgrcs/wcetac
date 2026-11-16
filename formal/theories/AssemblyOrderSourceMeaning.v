@@ -36,7 +36,7 @@ Proof.
   - intro H; inversion H; subst; constructor; now apply source_decode_sound.
   - destruct (order_source_condition name) as [cond|] eqn:F; [|discriminate].
     destruct operands as [|operand rest]; [discriminate|].
-    destruct operand as [target_name|v|v|kind amount]; try discriminate; destruct rest; try discriminate.
+    destruct operand as [target_name|v|v|kind amount|base offset]; try discriminate; destruct rest; try discriminate.
     destruct (assembly_lookup target_name labels) as [target|] eqn:G; [|discriminate].
     intro H; inversion H; subst; apply order_condition_decode_sound in F; subst name.
     constructor; now apply assembly_lookup_sound in G.

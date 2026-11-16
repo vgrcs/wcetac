@@ -36,7 +36,8 @@ extra-source-files: README docs/manual.pdf docs/REPRODUCIBILITY.md docs/RECOVERY
                     examples/assembly-counts/*.s examples/assembly-counts/*.py
                     examples/assembly-counts/*.json examples/assembly-counts/README.md
                     formal/COLLECTING_PROFILE.md formal/CFG_TRANSITION_CONTRACT.md formal/CFG_PRODUCER.md
-                    formal/examples/cfg/*.program formal/examples/cfg/*.model
+                    formal/examples/cfg/*.program formal/examples/cfg/*.model formal/examples/cfg/*.s
+                    formal/examples/memory/*.program formal/examples/memory/*.model formal/examples/memory/*.s
                     audit/2026-11-14/memory-cfg/*.json audit/2026-11-14/memory-cfg/*.log
                     formal/LICENSE formal/Makefile
                     formal/dependencies.lock formal/reuse.json formal/assumptions.json
@@ -100,6 +101,7 @@ extra-source-files: README docs/manual.pdf docs/REPRODUCIBILITY.md docs/RECOVERY
                     audit/2026-10-30/lr-soundness/*.log
                     scripts/benchmark.py benchmarks/published-table6.json
                     scripts/check_manuscript_witnesses.py
+                    scripts/check_cfg_cli.py scripts/check_cfg_runtime_cli.py
                     scripts/check_collecting_cli.py scripts/check_collecting_runtime_cli.py
                     tests/MutateCertificate.hs cabal.project cabal.project.freeze
                     tests/fixtures/timing/*.s
@@ -266,7 +268,7 @@ executable wcetac
   import: settings
   hs-source-dirs: app
   main-is: Main.hs
-  build-depends: wcetac
+  build-depends: wcetac, filepath
   ghc-options: -rtsopts
 
 test-suite regression

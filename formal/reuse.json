@@ -17,7 +17,8 @@
         "PArray get/set/length specifications",
         "Uint63 range and conversion specifications",
         "DecimalString parsing",
-        "OCaml extraction and Zarith numerical representations"
+        "OCaml extraction and Zarith numerical representations",
+        "FMapPositive.PositiveMap binary maps: gempty, gss, gso"
       ],
       "hypotheses": "Library theorem hypotheses are instantiated in checked proofs. Primitive-array and Uint63 specifications are explicit logical dependencies; extraction/runtime implementation correctness remains trusted.",
       "adapters": [
@@ -44,7 +45,29 @@
         "CollectingIndexed: reuse InvariantArray, CountArray, CountFlowArray and FlowArray; compose their existing semantic theorems with one kernel-derived successor pass and exact visit bounds",
         "CollectingBudget/CollectingEmpty/CollectingByteConsumer: fail-closed structural limits, independently proved zero-execution case and arbitrary-byte acceptance bound",
         "ServiceTiming / LocalServiceInterface / CfgServiceTiming: reuse local round completion, trace projection and exact charge sums through the common timing interface; no LR premise. LRCalculatedTiming reuses LR service-run observation containment and telescopes calculated clock differences, not individual actual responses.",
-        "MachineServiceEvents / MachineLRExecution: executable CFG/memory publication counter preservation, consecutive request identities and arrival bounds; project LR-decorated preparation traces to existing LR service-run timing theorem. Pending-service realization and collecting coverage remain separate."
+        "MachineServiceEvents / MachineLRExecution: executable CFG/memory publication counter preservation, consecutive request identities and arrival bounds; project LR-decorated preparation traces to existing LR service-run timing theorem. Pending-service realization and collecting coverage remain separate.",
+        "LRIndexedPendingStep reuses unit_lr_recurrence, unit_prefix_threshold and lr_pending_service_completed_horizon to derive an actual service step from rational indexed unit accounting/FIFO, explicit owner-prefix correspondence, pending service, delivery-to-departure, uniqueness and causality. MachineLRPending realizes a prepared fetch using that theorem; global history instantiation remains open.",
+        "MachineLRHistory reuses LRRoundHistory to derive arbitrary-entry prefix history preservation from executable preparations, and LRPendingOwnership/LRStreamRecurrence to calculate the selected prefix work. Strict arrival ordering and elapsed-round lower bounds follow from the same traces; external service-unit accounting is not inferred from these structural results.",
+        "LRGlobalAccounting derives computed-period unit accounting and FIFO from one client stream's global indexed resource laws using partition exactness and consecutive IDs. MachineLROwnerAccounting composes this with derived machine history/work correspondence; size-map correspondence and resource pending service remain explicit.",
+        "MachineLRRequestSizes derives model-selected fetch sizes from CFG/memory preparation and completed prefixes. MachineLROwnerAccounting initialized instances now derive history, consecutive IDs and size correspondence, retaining explicit resource-wide accounting and FIFO hypotheses; pending service and collecting coverage remain separate.",
+        "MachineLRRealization constructs indexed_pending_contract from execution-derived owner membership, sizes and ordering plus explicit resource pending service, accounting/FIFO, delivery/departure, uniqueness and causality. CFG and memory instances derive actual next-fetch departure and the corresponding LR execution step from initialized completed prefixes; no preassigned completion time is supplied.",
+        "MachineLRPaths reuses Stdlib reflexive-transitive closure induction and MachineLRRealization to realize finite CFG/memory preparation paths. Idle rounds require no service request; fetch completion derives from resource laws on emitted requests. No completed schedule or final endpoint is supplied. This is finite-path existence, not maximal-execution termination or collecting coverage.",
+        "CfgLRTiming / MemoryLRTiming reuse normalized same-cache-case prepared containment and lr_service_step_observation. Kernel-derived collecting successors carry calculated clock/envelope pairs and cover every represented successful LR step, without reachability or producer-origin premises. No per-response bound is assumed; absolute-clock normalization and fixed-point integration remain separate.",
+        "LRResidualTiming reuses LR step observation and rational max arithmetic to separate an external calculated origin from residual envelope bounds. Zero residual is inductive for the blocking initialized profile, without asserting actual envelope <= actual clock. CfgLRNormalized proves both profiles retain exactly the existing invariant successors and compose LR charge increments through that interpretation.",
+        "LRLabelCharges proves exact reuse of local-round label arithmetic at the derived LR increment, without importing a local response premise. CfgLRGraph derives immutable coverage edges directly from CFG/memory preparation and composes existing flow binding with zero-residual containment; graph charges bound accumulated calculated origins and actual endpoints, not individual responses. Capacities remain separate.",
+        "MachineLRObserved projects observed executable LR rounds to MachineLRExecution. CfgLRFlow lifts checked LR edge charges through traces and bounds each graph count by round length. CfgLRCountProjection preserves exact states/labels/retirement observations while erasing LR times to an existential auxiliary clock, then reuses the existing CFG/memory independent count/progress capacity theorems; no local response guarantee is asserted for actual LR execution.",
+        "CfgLRTerminalBound composes LR trace flow, independent source count capacities and existing exact reference/indexed LP soundness for terminal executions. MachineLRInfinite derives every finite observed prefix from infinite executable rounds; CfgLRNoInfinite applies existing checked capacity to exclude such runs. Finite nonterminal deadlock exclusion remains separate. No optimizer correctness or TU premise.",
+        "CfgLRProgress combines existing initialized preparation progress and memory value coverage with execution-derived LR pending completion. CfgLRMaximal reuses cursor/source/exit preservation to prove finite maximal LR executions end drained at the declared source exit. No artificial draining, empty-successor fallback or local response guarantee is introduced.",
+        "CfgLRBound validates independent LR parameters, reuses existing invariant/count/graph/capacity/indexed-LP boolean checks, and composes initialized finite-maximal bounds and infinite-execution exclusion for arbitrary evidence in both profiles. Source admission, entry containment and the resource contract remain explicit semantic premises until input/frontend instantiation.",
+        "CfgLRInputBound reuses existing typed code-admission, value-region containment and cold initialized-pipeline proofs for both profiles. Its checked input removes source-supported and initial-annotation premises from component soundness; only membership in the independent initial region and LR resource laws remain semantic inputs.",
+        "CfgLRFinite reuses finite certificate records, checked immutable array/table builders and CfgLRInputBound. Both profiles return exact bounds with refinement, maximal-bound and no-infinite theorems. Legacy local-delay fields are ignored; LR parameters remain independent. Wire identity and final runtime-complexity refinement remain separate.",
+        "LRInputWire defines distinct independent LR model documents with exact rationals and full consumption. LRBoundWire reuses bound packet bodies and exact token equality; format 3 profiles 4/5 reject local and cross-profile certificates. Accepted bytes refine to the finite LR checker under independently decoded inputs. No source parsing or optimizer callback is trusted.",
+        "LRDiagnostic acceptance refines LRBoundWire. Existing document/structural-work guards and component diagnostics classify failures; disagreement with the diagnostic route is Unknown. ExtractLRConsumer uses existing exact integer/primitive-array extraction bindings and exposes both independent LR profiles without producer linkage.",
+        "IntegerLookup: injective signed-key encoding, first-match list correspondence, lookup inspection bound; AssemblyOrderImage and MemoryPipelineInput program-image adapters",
+        "PotentialLookup, OrderCountLookup and MemoryCountLookup: prepared sparse count tables; exact local-obligation correspondence; CfgLRIndexed reuses existing indexed value/flow refinements",
+        "IntegerLookup.positive_add_work_refines and integer_table_work_refines reuse PositiveMap.add; exact construction inspection count composed over list length and encoded key bits",
+        "ArrayConstructionWork, FlowShapeWork and FlowConversionWork: counted conversions refine CountArray/FlowArray; native-array assumptions unchanged; requested initialization slots distinguished from list/write visits",
+        "FlowCheckWork: combines exact conversion counts, existing flow_array_scan_visits and count_scan_with_work_uniform; boolean equality with check_flow_indexed; bounded requested scan-buffer slots"
       ]
     },
     {
@@ -2846,6 +2869,52 @@
         "rr_service_and_completion_recurrence"
       ],
       "hypotheses": "Natural chronological arrivals, positive integral sizes, fixed distinct finite client list containing target; one unit per cycle and work-conserving unit-grant RR as defined by rr_step. Arbitrary other-client readiness. Pending service, FIFO accounting and delivery-to-departure are derived. Local finiteness is a separate workload assumption, not needed for the stronger per-prefix resource service theorem. Legacy equivalence requires credit compatibility because record equality alone loses occurrence identity; no extra uniqueness restriction imposed on RR requests."
+    },
+    {
+      "project": "Verified assembly CFG timing adapter",
+      "revision": "project-local development on pinned Menhir frontend",
+      "reuse": "direct reuse of source layout/step correspondence and finite local/LR acceptance",
+      "license": "BSD-3-Clause project adapter; existing Menhir notices unchanged",
+      "used": [
+        "order_source_load_sound",
+        "order_source_layout_step",
+        "order_source_layout_exit",
+        "cfg_diagnostic_finite_refines",
+        "cfg_lr_diagnostic_finite_refines"
+      ],
+      "adapters": [
+        "cfg_source_decode_meaning",
+        "cfg_source_lr_decode_meaning",
+        "cfg_source_meaning_steps",
+        "cfg_source_accepted_refines",
+        "cfg_source_lr_accepted_refines"
+      ],
+      "hypotheses": "Supported register/control source, image base zero, independent model entry, source-derived exit. Complete source consumed. Certificate identity is verified loaded code and exact model token sequence. Local and LR resource premises remain those of the reused finite theorems."
+    },
+    {
+      "project": "Verified bracketed-memory source adapter",
+      "revision": "project-local development on Menhir 20260209",
+      "reuse": "existing lexer scanning proofs, generated parser soundness, source layout argument and finite memory local/LR acceptance",
+      "license": "BSD-3-Clause adapters and grammar; unchanged Menhir LGPL-3.0-or-later library",
+      "used": [
+        "assembly_parse_source_checked",
+        "source_symbols_sound",
+        "source_register_complete",
+        "order_source_decode_sound",
+        "order_source_decode_complete",
+        "memory_diagnostic_finite_refines",
+        "memory_lr_diagnostic_finite_refines"
+      ],
+      "adapters": [
+        "memory_source_decode_sound",
+        "memory_source_decode_complete",
+        "memory_source_layout_step",
+        "memory_source_decode_meaning",
+        "memory_source_lr_decode_meaning",
+        "memory_source_accepted_refines",
+        "memory_source_lr_accepted_refines"
+      ],
+      "hypotheses": "Only bracketed register base with optional immediate offset; supported aligned Word32 accesses checked by existing machine admission. No writeback or post-indexing. Source image base zero, independent initial entry, source-derived exit. Existing local or fetch-only LR service premises unchanged."
     }
   ],
   "dependency_boundaries": "proof_layers.json is enforced transitively against compiled Rocq .glob references by build.py; generic checking, independent LR mathematics and upper-bound independence from TU are audited separately."

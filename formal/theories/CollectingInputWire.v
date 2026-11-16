@@ -279,7 +279,7 @@ Lemma collecting_input_read_size_literal count rest :
   (count <= List.length rest)%nat ->
   read_size (Z.of_nat count :: rest) = Some (count,rest).
 Proof.
-  intros Hlength; unfold read_size,pbind,read_z.
+  intros Hlength; rewrite read_size_reference; unfold pbind,read_z.
   assert (Hzero : (0 <=? Z.of_nat count) = true)
     by (apply Z.leb_le; apply Nat2Z.is_nonneg).
   assert (Hbound : (Z.of_nat count <=? Z.of_nat (List.length rest)) = true)

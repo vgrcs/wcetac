@@ -3,7 +3,7 @@
 From Stdlib Require Import Bool.
 From WcetProof Require Import CollectingFinite CfgInputAdmission CfgInputBound
  CfgBoundComposition CfgLocalClosure CfgFlowBinding CfgFlowArrayBinding CfgFlowCapacity Flow FlowArray
- AssemblyOrderIndexedTotal.
+ AssemblyOrderIndexedTotal FlowCheckWork.
 Definition cfg_input_indexed_bound_check code model exit registers entry zero signed unsigned
  evidence delay g witness project dimensions_at initial rows value_entry value_refs
  sites terms offsets upper ranks cap :=
@@ -12,7 +12,7 @@ Definition cfg_input_indexed_bound_check code model exit registers entry zero si
  cfg_input_count_initial_ok registers entry zero signed unsigned initial &&
  (cfg_local_check p evidence && cfg_flow_binding_indexed_ok p evidence delay g project dimensions_at &&
  order_indexed_total_check (cfg_local_program p) (cfg_local_exit p) initial rows value_entry value_refs
- sites terms offsets upper ranks cap && cfg_flow_capacities_ok g upper cap && check_flow_indexed g witness).
+ sites terms offsets upper ranks cap && cfg_flow_capacities_ok g upper cap && flow_complete_check g witness).
 Theorem cfg_input_indexed_bound_refines code model exit registers entry zero signed unsigned
  evidence delay g witness project dimensions_at initial rows value_entry value_refs
  sites terms offsets upper ranks cap :
@@ -23,6 +23,7 @@ Theorem cfg_input_indexed_bound_refines code model exit registers entry zero sig
  evidence delay g witness project dimensions_at initial rows sites terms offsets upper ranks cap=true.
 Proof.
  unfold cfg_input_indexed_bound_check,cfg_input_bound_check,cfg_bound_components_check.
+ rewrite flow_complete_check_refines.
  rewrite !andb_true_iff. intros [[[Hs Hr] Hi] [[[[Hv Hb] Hc] Hcaps] Hlp]].
  repeat split; try assumption.
  - eapply cfg_flow_binding_indexed_refines; exact Hb.

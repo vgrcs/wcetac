@@ -3,7 +3,7 @@
    and model fields contain literal integer token lists, independently compared
    by the consuming entry point. Decoding never establishes semantic validity.
    Every container length is checked against remaining tokens before allocation.
-   read_size scans its suffix: decoder costs are not claimed to be linear here.
+   read_size scans only the declared prefix; complete decoder accounting remains separate.
    Semantic quantities and wire lengths use exact integers; rational denominators
    must be positive. Unsupported versions/profiles are distinct from malformed
    encodings. The caller applies the independent byte/resource budget first. *)
@@ -201,7 +201,7 @@ Lemma collecting_read_size_literal size rest :
   (size <= List.length rest)%nat ->
   read_size (Z.of_nat size :: rest) = Some (size, rest).
 Proof.
-  intro H; unfold read_size, pbind, read_z.
+  intro H; rewrite read_size_reference; unfold pbind, read_z.
   assert (Z.leb 0 (Z.of_nat size) && Z.leb (Z.of_nat size) (Z.of_nat (List.length rest)) = true) as E.
   { apply andb_true_iff; split; apply Z.leb_le; lia. }
   rewrite E, Nat2Z.id; reflexivity.

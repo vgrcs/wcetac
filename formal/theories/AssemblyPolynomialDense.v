@@ -39,7 +39,7 @@ Definition tables_site t := dense_get false (table_sites t).
 Definition tables_rank t := dense_get 0 (table_ranks t).
 Definition tables_witness t p q := bucket_witness (dense_get [] (table_witnesses t) p) q.
 Lemma dense_code_spec code pc : dense_spec (fun v _ => Some v) None code pc=order_code_image code pc.
-Proof. induction code as [|[p v] rest IH]; cbn; [reflexivity|now destruct (pc=?p)]. Qed.
+Proof. rewrite order_code_image_reference; induction code as [|[p v] rest IH]; cbn; [reflexivity|now destruct (pc=?p)]. Qed.
 Lemma dense_forms_spec forms pc : dense_spec (fun v _ => v) (PolyConstant 0) forms pc=polynomial_at forms pc.
 Proof. induction forms as [|[p v] rest IH]; cbn; [reflexivity|now destruct (pc=?p)]. Qed.
 Lemma dense_sites_spec sites pc :

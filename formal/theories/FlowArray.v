@@ -3,7 +3,7 @@
    depends on Rocq's documented primitive array / uint63 specifications,
    which are explicitly present in Print Assumptions output. *)
 From Stdlib Require Import Lists.List ZArith QArith Qring Bool Lia Lra Psatz PArray Uint63.
-From WcetProof Require Import Flow CountArray.
+From WcetProof Require Import Flow CountArray ArrayConstructionWork FlowShapeWork.
 Import ListNotations.
 Universe flow_array_universe.
 Constraint flow_array_universe = get_make.u0.
@@ -414,9 +414,9 @@ Qed.
    validated before conversion to uint63, so malformed large indices cannot
    wrap around to a different valid column.  Duplicate columns are checked
    by the sparse scan's seen array, not by a quadratic list scan. *)
-Definition flow_indexed_input_shape (g : flow_graph) (w : flow_witness) : bool :=
-  (* Cache the list length outside the per-column predicate. Recomputing it
-     there would turn otherwise linear shape validation into a quadratic scan. *)
+Definition flow_indexed_input_shape (g:flow_graph) (w:flow_witness) : bool :=
+ fst(flow_input_shape_work g w).
+Lemma flow_indexed_input_shape_reference g w : flow_indexed_input_shape g w=
   let edge_count := flow_size g in
   Nat.eqb (List.length (flow_columns w)) edge_count &&
   Nat.eqb (List.length (flow_primal w)) edge_count &&
@@ -426,8 +426,31 @@ Definition flow_indexed_input_shape (g : flow_graph) (w : flow_witness) : bool :
   forallb (fun column => Nat.ltb column edge_count && count_array_dimension_ok column)
     (flow_columns w).
 
-Definition flow_array_witness_of_list (g : flow_graph) (w : flow_witness) :
-    option flow_array_witness :=
+Proof. apply flow_input_shape_reference. Qed.
+
+Record flow_conversion_work := FlowConversionWork {
+ flow_shape_nodes : nat;
+ flow_column_map_nodes : nat;
+ flow_array_construction : array_construction_work
+}.
+Definition flow_array_witness_of_list_work (g:flow_graph) (w:flow_witness)
+ : option flow_array_witness * flow_conversion_work :=
+ let '(shape,shape_work):=flow_input_shape_work g w in
+ if shape then
+ let '(column_list,map_work):=construction_map flow_array_index(flow_columns w) in
+ let '(columns,wc):=count_array_of_list_work (flow_array_index 0) column_list in
+ let '(primal,wx):=count_array_of_list_work 0 (flow_primal w) in
+ let '(potential,wp):=count_array_of_list_work 0 (flow_potential w) in
+ let '(lower,wl):=count_array_of_list_work 0 (flow_lower w) in
+ let '(upper,wu):=count_array_of_list_work 0 (flow_upper w) in
+ (match columns,primal,potential,lower,upper with
+ |Some c,Some x,Some p,Some l,Some u=>Some(FlowArrayWitness c x p l u(flow_claimed w))
+ |_,_,_,_,_=>None end,
+ FlowConversionWork shape_work map_work
+ (construction_add wc(construction_add wx(construction_add wp(construction_add wl wu)))))
+ else (None,FlowConversionWork shape_work 0 construction_zero).
+Definition flow_array_witness_of_list g w := fst(flow_array_witness_of_list_work g w).
+Lemma flow_array_witness_of_list_reference g w : flow_array_witness_of_list g w=
   if flow_indexed_input_shape g w then
     match count_array_of_list (flow_array_index 0) (map flow_array_index (flow_columns w)),
           count_array_of_list 0 (flow_primal w),
@@ -439,6 +462,19 @@ Definition flow_array_witness_of_list (g : flow_graph) (w : flow_witness) :
     | _, _, _, _, _ => None
     end
   else None.
+
+Proof.
+ unfold flow_array_witness_of_list,flow_array_witness_of_list_work,flow_indexed_input_shape.
+ destruct(flow_input_shape_work g w)as[shape shape_work];cbn [fst];destruct shape;[|reflexivity].
+ rewrite construction_map_exact.
+ destruct(count_array_of_list_work (flow_array_index 0)(map flow_array_index(flow_columns w)))as[c wc]eqn:Ec.
+ destruct(count_array_of_list_work 0(flow_primal w))as[x wx]eqn:Ex.
+ destruct(count_array_of_list_work 0(flow_potential w))as[p wp]eqn:Ep.
+ destruct(count_array_of_list_work 0(flow_lower w))as[l wl]eqn:El.
+ destruct(count_array_of_list_work 0(flow_upper w))as[u wu]eqn:Eu.
+ rewrite <- !count_array_of_list_work_refines.
+ rewrite Ec,Ex,Ep,El,Eu;reflexivity.
+Qed.
 
 Definition check_flow_indexed (g : flow_graph) (w : flow_witness) : bool :=
   match flow_array_witness_of_list g w with
@@ -456,7 +492,7 @@ Lemma flow_indexed_shape_components g w : flow_indexed_input_shape g w = true ->
     (nth i (flow_columns w) 0%nat < flow_size g)%nat /\
     (Z.of_nat (nth i (flow_columns w) 0%nat) < Uint63.wB)%Z.
 Proof.
-  unfold flow_indexed_input_shape; repeat rewrite andb_true_iff.
+  rewrite flow_indexed_input_shape_reference; repeat rewrite andb_true_iff.
   intros [[[[[Hcols Hprimal] Hpotential] Hlower] Hupper] Hindices].
   apply Nat.eqb_eq in Hcols; apply Nat.eqb_eq in Hprimal.
   apply Nat.eqb_eq in Hpotential; apply Nat.eqb_eq in Hlower; apply Nat.eqb_eq in Hupper.
@@ -478,7 +514,7 @@ Lemma flow_array_witness_of_list_values g w a :
   (forall i, (i < flow_size g)%nat -> flow_array_u a i = flow_u w i) /\
   (forall v, (v < flow_vertices g)%nat -> flow_array_p a v = flow_p w v).
 Proof.
-  unfold flow_array_witness_of_list.
+  rewrite flow_array_witness_of_list_reference.
   destruct (flow_indexed_input_shape g w) eqn:Hshape; [|discriminate].
   destruct (count_array_of_list (flow_array_index 0) (map flow_array_index (flow_columns w)))
     as [columns|] eqn:Hcolumns; [|discriminate].

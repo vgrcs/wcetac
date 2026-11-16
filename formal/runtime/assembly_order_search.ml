@@ -55,7 +55,7 @@ let reset_candidates program rows =
   List.concat_map (fun k -> List.concat_map (fun r ->
     List.concat_map (fun s -> if eq_big_int (register_key r) (register_key s) then [] else
       [[r,k;s,unit_big_int];[r,k;s,minus_big_int unit_big_int]]) registers) registers) weights
-let potential program terminal initial rows sites budget =
+let potential ?(scale=unit_big_int) program terminal initial rows sites budget =
   let rec candidates remaining = function
     | [] -> None
     | _ when sign_big_int remaining <= 0 -> None
@@ -78,7 +78,9 @@ let potential program terminal initial rows sites budget =
           if order_witness_check program terminal initial rows sites witness then Some witness else None in
       match result with Some _ -> result | None -> candidates (pred_big_int remaining) rest in
   let singles,pairs=List.partition (fun terms -> List.length terms=1) affine_candidates in
-  candidates budget ([] :: singles @ reset_candidates program rows @ pairs)
+  let scaled=if le_big_int scale (z 2) then [] else
+    List.map (List.map(fun(r,c)->r,mult_big_int scale c)) singles in
+  candidates budget ([] :: singles @ scaled @ reset_candidates program rows @ pairs)
 let progress program terminal rows sites =
   let edges=List.concat_map (fun a ->
     if List.exists (same_z (pc a)) sites then [] else

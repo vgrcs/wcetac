@@ -3,7 +3,7 @@
    counts/progress, checked timing projection and exact LP witness. *)
 From Stdlib Require Import List Bool ZArith QArith Relation_Operators.
 From WcetProof Require Import RegisterIdentity Invariant Flow FlowArray AssemblyValueSemantics
- AssemblyOrderSemantics AssemblyMemoryCFG AssemblyMemoryPotential AssemblyMemoryProgress
+ FlowCheckWork MemoryCountLookup AssemblyOrderSemantics AssemblyMemoryCFG AssemblyMemoryPotential AssemblyMemoryProgress
  MachineRoundCore MachineProgram CfgExitCorrespondence CfgEmptyProgress CfgFlowCapacity
  MemoryPipelineRound MemoryPipelineOperands MemoryPipelineClosure MemoryPipelineInvariant
  MemoryPipelineTiming MemoryPipelineService MemoryPipelineFetch MemoryPipelineMaximal
@@ -13,8 +13,8 @@ Definition memory_bound_components_check p evidence delay g witness project dime
  valueEvidence sites terms offsets upper ranks cap :=
  Z.eqb (memory_local_exit p) (memory_cfg_exit (memory_local_program p)) &&
  memory_local_check p evidence && memory_flow_binding_ok p evidence delay g project dimensions_at &&
- memory_total_check (memory_local_program p) valueEvidence sites terms offsets upper ranks cap &&
- cfg_flow_capacities_ok g upper cap && check_flow_indexed g witness.
+ memory_lookup_total_check (memory_local_program p) valueEvidence sites terms offsets upper ranks cap &&
+ cfg_flow_capacities_ok g upper cap && flow_complete_check g witness.
 Lemma memory_bound_components_checked p evidence delay g witness project dimensions_at
  valueEvidence sites terms offsets upper ranks cap :
  memory_bound_components_check p evidence delay g witness project dimensions_at valueEvidence sites terms offsets upper ranks cap=true ->
@@ -23,7 +23,7 @@ Lemma memory_bound_components_checked p evidence delay g witness project dimensi
  memory_total_check (memory_local_program p) valueEvidence sites terms offsets upper ranks cap=true /\
  cfg_flow_capacities_ok g upper cap=true /\ check_flow_indexed g witness=true.
 Proof.
- unfold memory_bound_components_check; rewrite !andb_true_iff.
+ unfold memory_bound_components_check; rewrite memory_lookup_total_reference,flow_complete_check_refines,!andb_true_iff.
  intros [[[[[He Hi] Hb] Hcount] Hcap] Hlp]; apply Z.eqb_eq in He; tauto.
 Qed.
 Lemma memory_finished_is_concrete_terminal p state :

@@ -63,6 +63,7 @@ Definition cfg_code_supported code := forallb (fun item=>
 Lemma cfg_code_lookup_member code address instruction :
  order_code_image code address=Some instruction -> In (address,instruction) code.
 Proof.
+ rewrite order_code_image_reference.
  induction code as [|[location current] rest IH]; simpl; [discriminate|].
  destruct (Z.eqb address location) eqn:Hsame.
  - apply Z.eqb_eq in Hsame; subst location; intro H; inversion H; now left.

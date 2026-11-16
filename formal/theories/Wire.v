@@ -4,7 +4,7 @@
    Decimal decoding is performed by the extracted Stdlib parser; the runtime
    wrapper never supplies pre-decoded integers or rational denominators. *)
 From Stdlib Require Import List String Ascii ZArith QArith DecimalString Bool Lia.
-From WcetProof Require Import Count CountArray Flow FlowArray CountFlow CountFlowArray LRArithmetic.
+From WcetProof Require Import WireSize Count CountArray Flow FlowArray CountFlow CountFlowArray LRArithmetic.
 Import ListNotations.
 Local Open Scope Z_scope.
 
@@ -54,10 +54,43 @@ Definition read_nat : parser nat :=
 (* A declared container length cannot exceed the remaining encoded tokens.
    In particular, malformed input cannot cause allocation proportional to an
    arbitrary enormous integer.  Each encoded node has at least its rank. *)
-Definition read_size : parser nat :=
-  letp x := read_z in
-  fun rest => if Z.leb 0 x && Z.leb x (Z.of_nat (List.length rest))
-    then Some (Z.to_nat x, rest) else None.
+Definition read_size_with_work (input:list Z) : option(nat*list Z)*nat :=
+ match input with
+ |[] => (None,1%nat)
+ |x::rest => let '(enough,work):=wire_has_tokens_with_work x rest in
+   (if Z.leb 0 x && enough then Some(Z.to_nat x,rest)else None,S work)
+ end.
+Definition read_size : parser nat := fun input=>fst(read_size_with_work input).
+
+(* Exact compatibility with the previous suffix-length guard. *)
+Theorem read_size_reference input : read_size input =
+ (letp x := read_z in
+  fun rest => if Z.leb 0 x && Z.leb x (Z.of_nat(List.length rest))
+    then Some(Z.to_nat x,rest) else None) input.
+Proof.
+ unfold read_size,read_size_with_work,pbind,read_z;destruct input as[|x rest];[reflexivity|].
+ destruct(wire_has_tokens_with_work x rest)as[ok work]eqn:Hw;cbn.
+ pose proof(wire_has_tokens_spec x rest)as Hs;unfold wire_has_tokens in Hs;rewrite Hw in Hs;cbn in Hs.
+ now rewrite Hs.
+Qed.
+Theorem read_size_work_input_bound input :
+ (snd(read_size_with_work input)<=S(List.length input))%nat.
+Proof.
+ destruct input as[|x rest];[cbn;lia|].
+ unfold read_size_with_work;destruct(wire_has_tokens_with_work x rest)as[ok work]eqn:Hw;cbn.
+ pose proof(wire_has_tokens_work_input_bound x rest)as H;rewrite Hw in H;cbn in H;lia.
+Qed.
+Theorem read_size_work_success input count rest :
+ read_size input=Some(count,rest) -> snd(read_size_with_work input)=(count+2)%nat.
+Proof.
+ destruct input as[|x tail];[discriminate|].
+ rewrite read_size_reference;unfold pbind,read_z.
+ destruct(Z.leb 0 x && Z.leb x(Z.of_nat(List.length tail)))eqn:Hrange;[|discriminate].
+ apply andb_true_iff in Hrange as[Hn Hl];apply Z.leb_le in Hn,Hl.
+ intro H;inversion H;subst count rest.
+ unfold read_size_with_work;destruct(wire_has_tokens_with_work x tail)as[ok work]eqn:Hw;cbn.
+ pose proof(wire_has_tokens_work_success x tail Hn Hl)as Hwork;rewrite Hw in Hwork;cbn in Hwork;lia.
+Qed.
 
 Definition read_q : parser Q :=
   letp numerator := read_z in

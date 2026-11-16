@@ -139,7 +139,7 @@ Qed.
 Lemma assembly_read_size_preserves_literal input count rest :
   read_size input = Some (count,rest) -> input = Z.of_nat count :: rest.
 Proof.
-  destruct input as [|value tail]; [discriminate|]. unfold read_size,pbind,read_z.
+  destruct input as [|value tail]; [discriminate|]. rewrite read_size_reference; unfold pbind,read_z.
   destruct ((0 <=? value) && (value <=? Z.of_nat (List.length tail))) eqn:Hrange; [|discriminate].
   apply andb_true_iff in Hrange as [Hnonnegative _]; apply Z.leb_le in Hnonnegative.
   intros H; inversion H; subst count rest. now rewrite Z2Nat.id.

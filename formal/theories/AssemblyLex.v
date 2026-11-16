@@ -12,7 +12,8 @@ Local Open Scope string_scope.
 Inductive assembly_lexeme :=
 | AsmLexName (name : string)
 | AsmLexInteger (value : Z)
-| AsmLexHash | AsmLexComma | AsmLexColon | AsmLexEol.
+| AsmLexHash | AsmLexComma | AsmLexColon | AsmLexEol
+| AsmLexLeftBracket | AsmLexRightBracket.
 
 Definition assembly_ascii_between lo hi c :=
   (lo <=? nat_of_ascii c)%nat && (nat_of_ascii c <=? hi)%nat.
@@ -25,6 +26,8 @@ Definition assembly_space c :=
   existsb (Ascii.eqb c) (map ascii_of_nat [9;13;32]).
 Definition assembly_comment_char c := negb (Ascii.eqb c (ascii_of_nat 10)).
 Definition assembly_punctuation c : option assembly_lexeme :=
+  if Ascii.eqb c (ascii_of_nat 91) then Some AsmLexLeftBracket else
+  if Ascii.eqb c (ascii_of_nat 93) then Some AsmLexRightBracket else
   if Ascii.eqb c (ascii_of_nat 35) then Some AsmLexHash else
   if Ascii.eqb c (ascii_of_nat 44) then Some AsmLexComma else
   if Ascii.eqb c (ascii_of_nat 58) then Some AsmLexColon else

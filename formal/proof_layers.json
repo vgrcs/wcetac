@@ -890,7 +890,8 @@
     {
       "name": "calculated LR timing independent of concrete arbitration and producer",
       "roots": [
-        "LRCalculatedTiming"
+        "LRCalculatedTiming",
+        "LRResidualTiming"
       ],
       "forbidden_prefixes": [
         "RoundRobin",
@@ -903,10 +904,126 @@
       "roots": [
         "CfgServiceTiming",
         "MachineServiceEvents",
-        "MachineLRExecution"
+        "MachineLRExecution",
+        "MachineLRPending",
+        "MachineLRHistory",
+        "MachineLROwnerAccounting",
+        "MachineLRRequestSizes",
+        "MachineLRRealization",
+        "MachineLRPaths",
+        "CfgLRTiming",
+        "MemoryLRTiming",
+        "CfgLRNormalized",
+        "LRLabelCharges",
+        "CfgLRGraph",
+        "MachineLRObserved",
+        "CfgLRFlow",
+        "CfgLRCountProjection",
+        "CfgLRTerminalBound",
+        "MachineLRInfinite",
+        "CfgLRNoInfinite",
+        "CfgLRProgress",
+        "CfgLRMaximal",
+        "CfgLRBound",
+        "CfgLRInputBound",
+        "CfgLRFinite",
+        "LRInputWire",
+        "LRBoundWire",
+        "LRDiagnostic"
       ],
       "forbidden_prefixes": [
         "RoundRobin"
+      ]
+    },
+    {
+      "name": "indexed rational pending completion independent of machine and arbitration",
+      "roots": [
+        "LRIndexedPendingStep"
+      ],
+      "forbidden_prefixes": [
+        "Machine",
+        "Cfg",
+        "MemoryPipeline",
+        "RoundRobin"
+      ]
+    },
+    {
+      "name": "global indexed accounting independent of machine and arbitration",
+      "roots": [
+        "LRGlobalAccounting"
+      ],
+      "forbidden_prefixes": [
+        "Machine",
+        "Cfg",
+        "MemoryPipeline",
+        "RoundRobin"
+      ]
+    },
+    {
+      "name": "assembly CFG checking independent of inference and arbitration",
+      "roots": [
+        "CfgAssemblyInput",
+        "CfgAssemblyCheck",
+        "MemoryAssemblySource",
+        "MemoryAssemblyInput",
+        "MemoryAssemblyCheck"
+      ],
+      "forbidden_prefixes": [
+        "RoundRobin",
+        "AssemblyOrderInference",
+        "AssemblyOrderValueInference",
+        "AssemblyAffineInference"
+      ]
+    },
+    {
+      "name": "transport and integer indexing independent of machine and inference",
+      "roots": [
+        "WireSize",
+        "IntegerLookup",
+        "IntegerLookupWork"
+      ],
+      "forbidden_prefixes": [
+        "Machine",
+        "Cfg",
+        "MemoryPipeline",
+        "Assembly",
+        "RoundRobin",
+        "LR"
+      ]
+    },
+    {
+      "name": "indexed count lookups independent of timing and proposal generators",
+      "roots": [
+        "PotentialLookup",
+        "OrderCountLookup",
+        "MemoryCountLookup"
+      ],
+      "forbidden_prefixes": [
+        "Machine",
+        "Cfg",
+        "MemoryPipeline",
+        "RoundRobin",
+        "LR",
+        "AssemblyOrderInference",
+        "AssemblyOrderValueInference",
+        "AssemblyAffineInference"
+      ]
+    },
+    {
+      "name": "LP conversion accounting independent of machine and inference",
+      "roots": [
+        "ArrayConstructionWork",
+        "FlowShapeWork",
+        "FlowConversionWork",
+        "FlowCheckWork"
+      ],
+      "forbidden_prefixes": [
+        "Machine",
+        "Cfg",
+        "MemoryPipeline",
+        "Assembly",
+        "RoundRobin",
+        "LR"
       ]
     }
   ]

@@ -10,7 +10,8 @@ Import ListNotations AssemblyParser.Gram AssemblyParser.MenhirLibParser.Inter.
 Definition assembly_token lexeme := match lexeme with
 | AsmLexName name => NAME name | AsmLexInteger value => INTEGER value
 | AsmLexHash => HASH tt | AsmLexComma => COMMA tt | AsmLexColon => COLON tt
-| AsmLexEol => EOL tt end.
+| AsmLexEol => EOL tt
+| AsmLexLeftBracket => LBRACKET tt | AsmLexRightBracket => RBRACKET tt end.
 Definition assembly_source_tokens lexemes := map assembly_token lexemes ++ [EOL tt; EOF tt].
 Definition assembly_token_is_stop tok := match tok with STOP _ => true | _ => false end.
 Definition assembly_tokens_without_stop word := Forall (fun tok => assembly_token_is_stop tok = false) word.

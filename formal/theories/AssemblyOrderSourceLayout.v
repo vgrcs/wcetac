@@ -68,6 +68,7 @@ Lemma order_source_image_lookup code address instruction :
   NoDup (map fst code) ->
   (order_code_image code address=Some instruction <-> In (address,instruction) code).
 Proof.
+  rewrite order_code_image_reference.
   induction code as [|[pc ins] rest IH]; cbn; intro Hnd.
   - split; [discriminate|contradiction].
   - inversion Hnd as [|? ? Hnot Htail]; subst.

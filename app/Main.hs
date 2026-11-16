@@ -33,6 +33,8 @@ import Data.Ratio ((%), numerator, denominator)
 import Text.Read (readMaybe)
 import System.Exit (exitFailure)
 import System.Environment (lookupEnv, getArgs)
+import System.Directory (findExecutable)
+import System.FilePath ((</>), takeDirectory)
 import System.IO (BufferMode(LineBuffering), hSetBuffering, stdout)
 
 -----------------------------------------------------------------------------
@@ -61,6 +63,8 @@ import Analyzer.CollectingKernel
 data WCETAC = WCETAC { file :: FilePath,
                        profile :: String,
                        modelfile :: FilePath,
+                       countsites :: String,
+                       glpkbridge :: FilePath,
                        graph :: FilePath,
                        datadir :: FilePath,
                        tdm :: Bool,
@@ -81,8 +85,10 @@ data WCETAC = WCETAC { file :: FilePath,
 wcetav = WCETAC {
          graph = "dependency.graphml" &= typFile &= help "export graph to <file>",
          file = def &= args &= typFile,
-         profile = "reference" &= typ "PROFILE" &= help "reference, collecting-numeric (typed), collecting-assembly (verified numeric assembly), or cfg-memory (typed verification)",
+         profile = "reference" &= typ "PROFILE" &= help "reference, collecting-numeric (typed), collecting-assembly (verified numeric assembly), or cfg-register/cfg-memory/cfg-assembly/cfg-memory-assembly (optional -lr suffix)",
          modelfile = "" &= name "model-file" &= typFile &= help "independent model input for a verified collecting profile",
+         countsites = "all" &= name "count-sites" &= typ "all|PC,..." &= help "CFG producer count sites (default all instructions); independent of invariant convergence",
+         glpkbridge = "" &= name "glpk-bridge" &= typFile &= help "CFG producer GLPK bridge (or WCETAC_GLPK_BRIDGE); never used by --verify",
          datadir = "../share/wcetac-1.0.0/" &= name "d" &= typDir &= help "benchmarks location <datadir>/",
          tdm = def  &= help "use the optional two-slot TDM comparator",
          lr = True &= help "use the LR-rate server abstraction",
@@ -99,7 +105,7 @@ wcetav = WCETAC {
          verbosity &=
          help "WCET Static Analyzer/Checker" &=
          summary "WCETAC v1.0.0, Vitor Rodrigues" &=
-         details ["--profile cfg-memory requires typed program, --model-file and --verify; invokes wcetac-memory-verify (WCETAC_MEMORY_KERNEL)",
+         details ["CFG profiles use an independent --model-file; append -lr for fetch-only LR service. --verify invokes only the extracted consumer",
                   "--profile collecting-numeric requires a full typed program path and --model-file; generation always validates its format-3 certificate",
                   "The collecting profile invokes wcetac-collecting-checker (WCETAC_COLLECTING_KERNEL) and wcetac-collecting-producer (WCETAC_COLLECTING_PRODUCER)",
                   "--profile collecting-assembly requires a full source path and profile-2 --model-file; parsing and loading occur inside the verified consumer",
@@ -123,41 +129,29 @@ main = do
        rawArguments <- getArgs
        line <- cmdArgs wcetav
        when (flowbudget line <= 0) (error "--flow-budget must be a positive integer")
-       case profile line of
-         "collecting-numeric" -> runCollectingProfile rawArguments line
-         "collecting-assembly" -> runCollectingProfile rawArguments line
-         "cfg-memory" -> runCollectingProfile rawArguments line
-         "reference" -> runReferenceProfile line
-         other -> profileFailure ("unknown profile: " ++ other)
+       case lookup (profile line) cfgProfiles of
+         Just selected -> runCfgProfile selected rawArguments line
+         Nothing -> case profile line of
+          "collecting-numeric" -> runCollectingProfile rawArguments line
+          "collecting-assembly" -> runCollectingProfile rawArguments line
+          "reference" -> runReferenceProfile line
+          other -> profileFailure ("unknown profile: " ++ other)
 
 runCollectingProfile rawArguments line = do
-       let memoryProfile = profile line == "cfg-memory"
-           assemblyProfile = profile line == "collecting-assembly"
-           marker = if memoryProfile then "cfg-memory-local-v3" else if assemblyProfile then "collecting-assembly-local-v1" else "collecting-numeric-local-v1"
-           consumerName = if memoryProfile then "wcetac-memory-verify" else if assemblyProfile then "wcetac-assembly-checker" else "wcetac-collecting-checker"
-           consumerEnv = if memoryProfile then "WCETAC_MEMORY_KERNEL" else if assemblyProfile then "WCETAC_ASSEMBLY_KERNEL" else "WCETAC_COLLECTING_KERNEL"
+       unless (countsites line == "all" && null (glpkbridge line)) $
+         profileFailure "--count-sites and --glpk-bridge require a CFG profile"
+       let assemblyProfile = profile line == "collecting-assembly"
+           marker = if assemblyProfile then "collecting-assembly-local-v1" else "collecting-numeric-local-v1"
+           consumerName = if assemblyProfile then "wcetac-assembly-checker" else "wcetac-collecting-checker"
+           consumerEnv = if assemblyProfile then "WCETAC_ASSEMBLY_KERNEL" else "WCETAC_COLLECTING_KERNEL"
            producerName = if assemblyProfile then "wcetac-assembly-producer" else "wcetac-collecting-producer"
            producerEnv = if assemblyProfile then "WCETAC_ASSEMBLY_PRODUCER" else "WCETAC_COLLECTING_PRODUCER"
-           checkEvidence = if memoryProfile then checkMemoryCertificate else if assemblyProfile then checkAssemblyCertificate else checkCollectingCertificate
-           optionName = takeWhile (/= '=')
-           incompatible = ["--tdm", "-t", "--lr", "--lr-latency", "--lrlatency",
-                           "--lr-rate", "--lrrate", "--one-pass", "--onepass", "-o",
-                           "--formal-components", "--formalcomponents", "--noreduce", "-n"]
-           forbidden argument = let name = optionName argument in
-             name `elem` incompatible ||
-             ("--" `isPrefixOf` name && length name > 2 && any (name `isPrefixOf`) incompatible)
-           supplied = filter forbidden rawArguments
-       unless (null supplied) $ profileFailure
-         ("these options belong to the reference profile: " ++ unwords supplied)
-       when (tdm line || onepass line || formalcomponents line || noreduce line ||
-             not (lr line) || lrlatency line /= "1" || lrrate line /= "1/2") $
-         profileFailure ("reference-profile timing or analysis flags cannot select " ++ profile line ++ " semantics")
+           checkEvidence = if assemblyProfile then checkAssemblyCertificate else checkCollectingCertificate
+       rejectReferenceOptions rawArguments line
        when (null (file line)) $ profileFailure
          (profile line ++ if assemblyProfile then " requires the full assembly source path" else " requires the full typed program file path")
        when (null (modelfile line)) $ profileFailure
          (profile line ++ " requires an independent --model-file")
-       when (memoryProfile && null (verifyfile line)) $ profileFailure
-         "cfg-memory currently requires --verify with independently generated evidence"
        consumer <- fromMaybe consumerName <$> lookupEnv consumerEnv
        let evidence = if null (verifyfile line) then certificate line else verifyfile line
        when (null (verifyfile line)) $ do
@@ -182,13 +176,60 @@ runCollectingProfile rawArguments line = do
            putStrLn ("CERTIFICATE VALIDATION: UNKNOWN: " ++ reason)
            exitFailure
 
+rejectReferenceOptions rawArguments line = do
+       let optionName = takeWhile (/= '=')
+           incompatible = ["--tdm", "-t", "--lr", "--lr-latency", "--lrlatency",
+                           "--lr-rate", "--lrrate", "--one-pass", "--onepass", "-o",
+                           "--formal-components", "--formalcomponents", "--noreduce", "-n"]
+           forbidden argument = let name = optionName argument in
+             name `elem` incompatible ||
+             ("--" `isPrefixOf` name && length name > 2 && any (name `isPrefixOf`) incompatible)
+           supplied = filter forbidden rawArguments
+       unless (null supplied) $ profileFailure
+         ("these options belong to the reference profile: " ++ unwords supplied)
+       when (tdm line || onepass line || formalcomponents line || noreduce line ||
+             not (lr line) || lrlatency line /= "1" || lrrate line /= "1/2") $
+         profileFailure ("reference-profile timing or analysis flags cannot select " ++ profile line ++ " semantics")
+
+runCfgProfile selected rawArguments line = do
+       rejectReferenceOptions rawArguments line
+       when (flowbudget line /= defaultFlowBudget) $ profileFailure
+         "--flow-budget applies to reference/legacy collecting production, not the CFG profiles"
+       when (null (file line)) $ profileFailure (profile line ++ " requires an independent program/source file")
+       when (null (modelfile line)) $ profileFailure (profile line ++ " requires an independent --model-file")
+       consumer <- fromMaybe (cfgKernelName selected) <$> lookupEnv (cfgKernelEnv selected)
+       let evidence = if null (verifyfile line) then certificate line else verifyfile line
+       when (null (verifyfile line)) $ do
+         when (null (countsites line)) $ profileFailure "--count-sites must be all or a comma-separated list of instruction addresses"
+         producer <- fromMaybe (cfgProducerName selected) <$> lookupEnv (cfgProducerEnv selected)
+         located <- fromMaybe producer <$> findExecutable producer
+         configuredBridge <- lookupEnv "WCETAC_GLPK_BRIDGE"
+         let bridge = if null (glpkbridge line)
+               then fromMaybe (takeDirectory located </> "cfg_glpk.py") configuredBridge
+               else glpkbridge line
+         generated <- generateCfgCertificate selected producer (file line) (modelfile line)
+           (countsites line) evidence bridge
+         case generated of
+           Left reason -> putStrLn ("CERTIFICATE GENERATION: UNKNOWN: " ++ reason) >> exitFailure
+           Right () -> return ()
+       result <- checkCfgCertificate selected consumer (file line) (modelfile line) evidence
+       case result of
+         CollectingKernelAccepted bound rows -> do
+           mapM_ putStrLn rows
+           putStrLn ("CERTIFICATE VALIDATION: OK (verified " ++ cfgMarker selected ++ "; bound " ++
+             show (numerator bound) ++ "/" ++ show (denominator bound) ++ ")")
+         CollectingKernelInvalid reason -> putStrLn ("CERTIFICATE VALIDATION: INVALID EVIDENCE: " ++ reason) >> exitFailure
+         CollectingKernelUnknown reason -> putStrLn ("CERTIFICATE VALIDATION: UNKNOWN: " ++ reason) >> exitFailure
+
 profileFailure message = do
        putStrLn ("PROFILE ERROR: " ++ message)
        exitFailure
 
 runReferenceProfile line = do
+       unless (countsites line == "all" && null (glpkbridge line)) $
+         profileFailure "--count-sites and --glpk-bridge require a CFG profile"
        unless (null (modelfile line)) $
-         profileFailure "--model-file requires --profile collecting-numeric, collecting-assembly or cfg-memory"
+         profileFailure "--model-file requires --profile selecting a verified consumer"
        when (file line == "") (error $ "missing benchmark name (without .s extension)\n" ++
                                        "use 'wcetac <benchmark> --datadir <directory>'" )
        let directory = datadir line

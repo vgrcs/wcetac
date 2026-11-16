@@ -11,8 +11,8 @@ Definition product_code := [
   (8,OrderBase (LoopCompareZero R1)); (12,OrderBranch SignedGT 4);
   (16,OrderBase (LoopSub R0 R0 1)); (20,OrderBase (LoopCompareZero R0));
   (24,OrderBranch SignedGT 0)].
-Lemma product_code_image : order_code_image product_code=product_program.
-Proof. reflexivity. Qed.
+Lemma product_code_image pc : order_code_image product_code pc=product_program pc.
+Proof. rewrite order_code_image_reference; reflexivity. Qed.
 Theorem product_source_sound text : order_load_source text=Some product_code ->
   exists statements, assembly_parse_source text=NumericInputDecoded statements /\
     source_document_meaning text statements /\
@@ -27,12 +27,15 @@ Theorem product_source_sound text : order_load_source text=Some product_code ->
 Proof.
   intro Hload; destruct (order_source_load_sound _ _ Hload) as [statements [Hp [Hmeaning [Hnd Hlayout]]]].
   assert (Hsteps : forall x y,order_source_step statements x y <-> order_step product_program x y).
-  { intros; pose proof (order_source_layout_step _ _ x y Hnd Hlayout); now rewrite product_code_image in H. }
+  { intros; pose proof (order_source_layout_step _ _ x y Hnd Hlayout) as H.
+    unfold order_step,order_next in H |- *; now rewrite product_code_image in H. }
   assert (Hpaths : forall x y c l,counted_path (order_source_step statements) product_charge x y c l <->
     counted_path (order_step product_program) product_charge x y c l).
-  { intros; pose proof (order_source_layout_paths _ _ x y c l product_charge Hnd Hlayout); now rewrite product_code_image in H. }
+  { intros; split; intro H; induction H; [constructor| |constructor|];
+    eapply CountedNext; [exact IHcounted_path|now apply Hsteps|exact IHcounted_path|now apply Hsteps]. }
   assert (Hdead : forall x,(~ exists y,order_source_step statements x y) <-> order_next product_program x=None).
-  { intros; pose proof (order_source_layout_deadend _ _ x Hnd Hlayout); now rewrite product_code_image in H. }
+  { intros; pose proof (order_source_layout_deadend _ _ x Hnd Hlayout) as H.
+    unfold order_next in H |- *; now rewrite product_code_image in H. }
   exists statements; split; [exact Hp|]; split; [exact Hmeaning|]; intros s He; split.
   - intros t c l Hpath; apply Hpaths in Hpath; eapply product_prefix_bound; eauto.
   - split.

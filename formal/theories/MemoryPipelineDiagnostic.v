@@ -4,7 +4,7 @@
 From Stdlib Require Import List Bool ZArith.
 From WcetProof Require Import Invariant InvariantResult CfgComponentResult
  AssemblyMemoryCFG AssemblyMemoryPotential AssemblyMemoryProgress
- AssemblyAffineForm AssemblyAffinePotential AssemblyPotentialBase
+ FlowCheckWork PotentialLookup MemoryCountLookup AssemblyAffineForm AssemblyAffinePotential AssemblyPotentialBase
  AssemblyValues AssemblyOrderValues.
 Local Open Scope Z_scope.
 Definition memory_potential_obligations p evidence sites terms offsets upper :=
@@ -15,18 +15,20 @@ Definition memory_potential_obligations p evidence sites terms offsets upper :=
  |None=>false |Some a=>memory_cfg_admitted p a && memory_potential_row p sites terms offsets a end)
  (seq 0 (annotation_count evidence)).
 Definition memory_count_result p evidence sites terms offsets upper ranks cap :=
+ let site:=indexed_site sites in let offset:=indexed_offset offsets in let rank:=indexed_offset ranks in
  match check_invariant_result (memory_cfg_ops p) tt evidence with
  | InvariantInvalid=>CfgComponentInvalid CfgValueInvariant
  | InvariantUnsupported=>CfgComponentUnknown CfgValueInvariant
  | InvariantValid=>
- if memory_potential_obligations p evidence sites terms offsets upper then
- if memory_progress_check p evidence sites ranks cap then CfgComponentValid
+ if memory_lookup_potential p evidence site terms offset upper then
+ if memory_lookup_progress p evidence site rank cap then CfgComponentValid
  else CfgComponentInvalid CfgProgress else CfgComponentInvalid CfgPotential end.
 Theorem memory_count_result_refines p evidence sites terms offsets upper ranks cap :
  cfg_component_bool (memory_count_result p evidence sites terms offsets upper ranks cap)=
  memory_total_check p evidence sites terms offsets upper ranks cap.
 Proof.
- unfold memory_count_result,memory_total_check,memory_potential_check.
+ unfold memory_count_result,memory_total_check,memory_potential_check; cbn zeta.
+ rewrite memory_lookup_potential_reference,memory_lookup_progress_reference.
  rewrite <-check_invariant_result_refines.
  destruct(check_invariant_result (memory_cfg_ops p) tt evidence);
  cbn [invariant_result_bool cfg_component_bool andb]; try reflexivity.
@@ -95,6 +97,7 @@ Proof.
  unfold memory_finite_check_with,memory_input_bound_check,memory_bound_components_check.
  fold(memory_diagnostic_problem input).
  unfold memory_local_check.
+ rewrite memory_lookup_total_reference,flow_complete_check_refines.
  rewrite Hs,Hr,He,<-Hinv,Ht,<-Hcount,Hcap,Hlp; reflexivity.
 Qed.
 From Stdlib Require Import QArith.

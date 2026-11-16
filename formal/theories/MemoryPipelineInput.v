@@ -2,14 +2,17 @@
    Independent typed code, register region and architectural memory determine
    the initial annotation. Certificates cannot choose live initial tasks. *)
 From Stdlib Require Import List Bool ZArith.
-From WcetProof Require Import RegisterIdentity Word32 WordMemoryFinite MachineInstructions MachineRoundCore
+From WcetProof Require Import IntegerLookup RegisterIdentity Word32 WordMemoryFinite MachineInstructions MachineRoundCore
  AssemblyValues AssemblyValueSemantics AssemblyOrderValues AssemblyOrderSemantics
  CollectingSlots CollectingFinite CollectingNormalized CfgInputAdmission CfgFreshness
  AssemblyMemoryCFG MemoryPipelineRound MemoryPipelineClosure MemoryPipelineInvariant MemoryPipelineFetch.
 Import ListNotations.
-Fixpoint memory_code_image (code:list (Z*memory_cfg_instruction)) address :=
- match code with []=>None | (location,instruction)::rest=>
- if Z.eqb address location then Some instruction else memory_code_image rest address end.
+Definition memory_code_image (code:list (Z*memory_cfg_instruction)) :=
+ let table:=integer_table code in fun address=>integer_lookup table address.
+Lemma memory_code_image_reference code address :
+ memory_code_image code address=integer_list_lookup code address.
+Proof. apply integer_table_lookup. Qed.
+Arguments memory_code_image code address : simpl never.
 Definition memory_input_value registers entry zero signed unsigned cells : memory_cfg_annotation :=
  (cfg_input_value registers entry zero signed unsigned,cells).
 Definition memory_input_annotation registers entry zero signed unsigned cells : memory_annotation :=
@@ -53,6 +56,7 @@ Definition memory_code_supported code := forallb (fun item=>
 Lemma memory_code_lookup_member code address instruction :
  memory_code_image code address=Some instruction -> In (address,instruction) code.
 Proof.
+ rewrite memory_code_image_reference.
  induction code as [|[location current] rest IH]; simpl; [discriminate|].
  destruct (Z.eqb address location) eqn:Hsame.
  - apply Z.eqb_eq in Hsame; subst location; intro H; inversion H; now left.

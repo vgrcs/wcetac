@@ -9,7 +9,7 @@ Import ListNotations.
 %}
 %token <string> NAME
 %token <Z> INTEGER
-%token HASH COMMA COLON EOL EOF STOP
+%token HASH COMMA COLON EOL EOF STOP LBRACKET RBRACKET
 %start <list asm_statement> document
 %type <list asm_statement> lines
 %type <asm_statement> statement
@@ -37,3 +37,6 @@ argument :
 | HASH INTEGER { AsmImmediate $2 }
 | NAME HASH INTEGER { AsmShift $1 (AsmImmediate $3) }
 | NAME NAME { AsmShift $1 (AsmName $2) }
+
+| LBRACKET NAME RBRACKET { AsmAddress $2 0 }
+| LBRACKET NAME COMMA HASH INTEGER RBRACKET { AsmAddress $2 $5 }

@@ -4,7 +4,7 @@
 From Stdlib Require Import List Bool QArith.
 From WcetProof Require Import CfgComponentResult InvariantResultWork InvariantResult Invariant InvariantArray FiniteTable
  CollectingFinite LocalMachineProgram CfgFiniteCertificate CfgLocalClosure CfgInputAdmission
- CfgIndexedBound CfgFlowCapacity AssemblyOrderImage Flow.
+ CfgIndexedBound CfgFlowCapacity AssemblyOrderImage Flow FlowCheckWork.
 Definition cfg_diagnostic_prepared_work input certificate evidence project dimensions :=
  let p:=cfg_finite_problem input in let region:=cfg_input_region input in
  let initial:=cfg_finite_value_meaning (cfg_certificate_value_initial certificate) in
@@ -53,6 +53,7 @@ Proof.
  apply andb_true_iff in Hinitial as [Hr Hinitial].
  unfold cfg_finite_indexed_check_with,cfg_input_indexed_bound_check.
  cbn zeta. fold (cfg_finite_problem input).
+ rewrite flow_complete_check_refines.
  rewrite Hsupport,Hr,Hinitial,Hi,Htiming,Hcount,Hcaps,Hlp; reflexivity.
 Qed.
 Inductive cfg_result := CfgAccepted (bound:Q) | CfgInvalidEvidence (part:cfg_component) | CfgUnknown (part:cfg_component).

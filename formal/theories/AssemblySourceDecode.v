@@ -31,8 +31,8 @@ Lemma source_arithmetic_sound constructor operands instruction :
     (register_key d < 15)%nat /\ (register_key n < 15)%nat /\
     -2147483648 <= k <= 4294967295 /\ instruction=constructor d n k.
 Proof.
-  destruct operands as [|rd [|rn [|arg [|extra rest]]]]; cbn [loop_source_arithmetic]; try discriminate; try solve [destruct arg as [name|v|k|name arg]; try discriminate; destruct k; discriminate].
-  destruct arg as [name|v|k|name arg]; try discriminate.
+  destruct operands as [|rd [|rn [|arg [|extra rest]]]]; cbn [loop_source_arithmetic]; try discriminate; try solve [destruct arg as [name|v|k|name arg|base offset]; try discriminate; destruct k; discriminate].
+  destruct arg as [name|v|k|name arg|base offset]; try discriminate.
   destruct (assembly_register rd) as [d|] eqn:Hd; [|discriminate].
   destruct (assembly_register rn) as [n|] eqn:Hn; [|discriminate].
   destruct (loop_regular d && loop_regular n && assembly_word_literalb k) eqn:E; [|discriminate].
@@ -51,7 +51,7 @@ Lemma source_compare_sound operands instruction :
 Proof.
   destruct operands as [|rn [|arg [|extra rest]]]; cbn [loop_source_compare]; try discriminate;
     try solve [destruct arg; discriminate].
-  destruct arg as [name|v|k|name arg]; try discriminate.
+  destruct arg as [name|v|k|name arg|base offset]; try discriminate.
   destruct (assembly_register rn) as [n|] eqn:Hn; [|discriminate].
   destruct (loop_regular n && assembly_word_literalb k) eqn:E; [|discriminate].
   intro H; inversion H; subst instruction; apply andb_true_iff in E as [Hr Hk].
@@ -65,7 +65,7 @@ Lemma source_branch_sound constructor symbols operands instruction :
 Proof.
   destruct operands as [|arg [|extra rest]]; cbn [loop_source_branch]; try discriminate;
     try solve [destruct arg; discriminate].
-  destruct arg as [name|v|k|name arg]; try discriminate.
+  destruct arg as [name|v|k|name arg|base offset]; try discriminate.
   destruct (assembly_lookup name symbols) as [target|] eqn:E; [|discriminate].
   intro H; inversion H; subst instruction; exists name,target; repeat split; eauto using assembly_lookup_sound.
 Qed.
