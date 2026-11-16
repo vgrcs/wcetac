@@ -875,6 +875,39 @@
         "AssemblyPotential",
         "AssemblyOrderPotential"
       ]
+    },
+    {
+      "name": "common and local service timing independent of LR and arbitration",
+      "roots": [
+        "ServiceTiming",
+        "LocalServiceInterface"
+      ],
+      "forbidden_prefixes": [
+        "LR",
+        "RoundRobin"
+      ]
+    },
+    {
+      "name": "calculated LR timing independent of concrete arbitration and producer",
+      "roots": [
+        "LRCalculatedTiming"
+      ],
+      "forbidden_prefixes": [
+        "RoundRobin",
+        "CfgProducer",
+        "AssemblyAffineInference"
+      ]
+    },
+    {
+      "name": "CFG service adapters independent of concrete arbitration",
+      "roots": [
+        "CfgServiceTiming",
+        "MachineServiceEvents",
+        "MachineLRExecution"
+      ],
+      "forbidden_prefixes": [
+        "RoundRobin"
+      ]
     }
   ]
 }

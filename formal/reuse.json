@@ -42,7 +42,9 @@
         "CollectingExecution/CollectingCertificate/CollectingFiniteCertificate: reuse CountFlow and exact LP theorem for arbitrary finite typed-certificate acceptance",
         "CollectingInputWire/CollectingCertificateWire: reuse verified numeric framing, exact rational/decimal parsing, complete consumption and literal-token binding",
         "CollectingIndexed: reuse InvariantArray, CountArray, CountFlowArray and FlowArray; compose their existing semantic theorems with one kernel-derived successor pass and exact visit bounds",
-        "CollectingBudget/CollectingEmpty/CollectingByteConsumer: fail-closed structural limits, independently proved zero-execution case and arbitrary-byte acceptance bound"
+        "CollectingBudget/CollectingEmpty/CollectingByteConsumer: fail-closed structural limits, independently proved zero-execution case and arbitrary-byte acceptance bound",
+        "ServiceTiming / LocalServiceInterface / CfgServiceTiming: reuse local round completion, trace projection and exact charge sums through the common timing interface; no LR premise. LRCalculatedTiming reuses LR service-run observation containment and telescopes calculated clock differences, not individual actual responses.",
+        "MachineServiceEvents / MachineLRExecution: executable CFG/memory publication counter preservation, consecutive request identities and arrival bounds; project LR-decorated preparation traces to existing LR service-run timing theorem. Pending-service realization and collecting coverage remain separate."
       ]
     },
     {

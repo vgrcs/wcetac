@@ -138,3 +138,97 @@ LR/TDM flags cannot override the independent model. The adapter requires a uniqu
 matching profile, successful process exit, and exact accepted bound. The
 standalone executable also prints these structured fields. Run
 `formal/test_memory_cli.py BUILD WCETAC KERNEL` for the full routing regression.
+
+## Optional-service integration: interface milestone
+
+`ServiceTiming` extends the existing service-interface organization with a
+model-indexed transition/clock/charge interface and a generic telescoping
+bound. It does not supply progress or transformer containment by definition:
+those remain separate proved obligations, including the existing
+`pending_service_interface` and `service_embedding` laws.
+
+`LocalServiceInterface` instantiates it with exactly `local_round_step` and
+`local_round_charge`. Trace embedding and reflection preserve the existing
+charge sum; the pending adapter derives a causal completion witness from the
+existing local contract. `CfgServiceTiming` connects both current register/control
+and memory completed traces to this instance. Certificate formats, numerical
+bounds, runtime behavior and default profiles are unchanged.
+
+`LRCalculatedTiming` supplies a separate instance for calculated clock/envelope
+pairs. Its charges are calculated clock differences. The existing LR service-run
+observation theorem establishes whole-run actual-time coverage, assuming initial
+clock alignment and envelope coverage. This does not assert an actual per-request
+response bound by each calculated increment. The semantic service-run premise is
+not yet derived from CFG machine executions; this is not an LR consumer theorem.
+
+The current Harvard memory profile emits service requests for instruction-fetch
+misses. Architectural LDR/STR effects do not currently emit shared data-resource
+requests. The first adapter scope preserves that declared behavior; shared data
+service requires an explicit extension and must not be silently inferred from
+memory-instruction admission.
+
+Remaining integration obligations are request mapping/coherence, indexed stream
+completion and history preservation through CFG boundaries, LR normalization and
+collecting coverage, real memory/LR production, source frontend composition,
+consumer instantiation and checker-operation accounting. The completed standalone
+RR service theorem is an independent resource instance, not an analyzer controller.
+
+`MachineServiceEvents` projects requests from prepared executable rounds,
+retaining identity/owner/size and supplying the external clock as arrival.
+It proves miss/request equivalence, CFG and memory request identity/arrival,
+and preservation of service observations by control completion. Global unique
+request histories and indexed-stream correspondence are still uninstantiated.
+The LR calculated adapter also proves common-clock translation preserves each
+calculated charge when both clock and envelope are translated together.
+
+| Obligation | Current status |
+| --- | --- |
+| Common timing telescope | Proved, model-independent |
+| Local pending completion and trace/charge preservation | Interface instantiated |
+| Current local CFG and memory trace adapters | Proved; existing acceptance results unchanged |
+| LR calculated-run charge coverage and clock translation | Proved from existing service-run semantics |
+| Executable request identity/arrival and control preservation | Proved projection; global coherence remains open |
+| Indexed pending service to CFG LR execution | Uninstantiated |
+| LR collecting invariants and arbitrary-certificate consumer | Uninstantiated |
+| RR satisfies generic owned service | Independently proved in the preceding milestone |
+| Memory/LR producer, source integration, checker runtime accounting | Remaining work |
+
+Dependency auditing separates semantic assumptions from source imports. Legacy
+CFG state/preparation types still transitively import LR structural definitions;
+this does not add an LR service premise to local execution theorems. The common
+and local timing interfaces have no LR dependency, and the CFG adapters have no
+round-robin dependency. No new profile has been exposed at this milestone.
+
+Validation for this interface milestone: all six new proof/test modules compile
+and pass independent `rocq check`; all 30 theorem/lemma/example assumption
+inspections report closed global contexts. Compiled sources match repository
+sources. Three scoped dependency boundaries pass across 132 transitive modules,
+as do the five proof-layer policy tests, `cabal check` and whitespace checking.
+Regressions cover local trace preservation, fractional service charges,
+history-dependent LR charges, idle history preservation, sequential charges and
+rejection of a vacuous completion contract. No executable consumer or format was
+changed; extraction and full runtime/profile promotion gates remain outstanding.
+
+The agreed first LR profile covers instruction-fetch requests only; current
+architectural data-memory semantics are retained. Regressions explicitly check
+that store/load completion does not introduce a shared-service request.
+
+`MachineLRExecution` decorates the existing CFG and memory preparation functions
+with LR service transitions; it does not introduce new instruction execution or
+arbitration rules. Executable publication and control completion preserve the
+request counter, advancing it exactly once for a request. Consequently emitted
+requests have consecutive identities starting at the incoming request counter,
+including across backward edges and repeated source addresses. Arrival times
+lie between the entry and exit execution clocks. The LR service-run projection
+and calculated timing bound are proved for these decorated traces. Their service
+transitions are still premises: deriving their existence from indexed pending
+service, and coverage by collecting annotations, remain necessary before consumer
+acceptance. No producer-supplied request schedule substitutes for these proofs.
+
+Follow-up validation: all eight optional-service proof/test modules passed
+independent kernel checking; all 48 statement inspections report closed global
+contexts. The scoped dependency audit covers 133 modules. Source/build comparison,
+proof-layer policy tests, package checks and whitespace checks pass. The new
+regressions cover unchanged data-service behavior, authoritative arrival clocks,
+request-size preservation and control-event preservation. Consumer extraction
+and end-to-end LR acceptance are not claimed by this intermediate result.
