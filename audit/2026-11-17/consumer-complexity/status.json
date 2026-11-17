@@ -1,0 +1,33 @@
+{
+  "scope": "whole-consumer parameterized operation-cost composition",
+  "completed": true,
+  "full_arithmetic_bit_complexity": "deferred",
+  "source_frontend_cost": "F(source), accounted separately",
+  "runtime_io": "outside cost model",
+  "domain_costs": "explicit additional callback prices; no constant-time domain-body claim",
+  "profiles": 8,
+  "clean_kernel_checked_modules": 873,
+  "audited_statements": 8696,
+  "fresh_profile_stages": 41,
+  "acceptance_statements": 16,
+  "dependency_boundaries": 62,
+  "regression": "All regression tests passed",
+  "cabal_check": "No errors or warnings",
+  "statements": [
+    "WcetProof.ConsumerCompleteBounds.cfg_whole_complete_bound",
+    "WcetProof.ConsumerCompleteBounds.cfg_lr_whole_complete_bound",
+    "WcetProof.ConsumerCompleteBounds.cfg_source_whole_complete_bound",
+    "WcetProof.ConsumerCompleteBounds.cfg_source_lr_whole_complete_bound",
+    "WcetProof.ConsumerCompleteBounds.memory_whole_complete_bound",
+    "WcetProof.ConsumerCompleteBounds.memory_lr_whole_complete_bound",
+    "WcetProof.ConsumerCompleteBounds.memory_source_whole_complete_bound",
+    "WcetProof.ConsumerCompleteBounds.memory_source_lr_whole_complete_bound"
+  ],
+  "evidence_sha256": {
+    "validation.json": "cd2b4553c8f1469460662a114ef7fb4ee9f1ccbc6771cf142fb2f7e9a2b388d2",
+    "profiles.json": "8a1aceafbee0a1783bd11487b849b32c9b9f3c5832a957554792f91d55e20f23",
+    "acceptance.json": "4b468139e280627e409b677919fc2375efb3dd3feceb51c730a89aa0dba88b0d",
+    "dependencies.json": "ebb5f5e836ab442c3deef5a556e5610383890163f83fbe0f0d4ff480a29fd40b"
+  },
+  "regression_log_sha256": "40f89df01cb51cfff0c80dff3a79b876d0a48f726d2d99e4ebf2e0f2eb3ceb16"
+}

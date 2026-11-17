@@ -27,7 +27,7 @@ open Big_int_Z
 let () =
  let channel=open_in_bin Sys.argv.(1) in
  let text=really_input_string channel (in_channel_length channel) in close_in channel;
- let packet=match cfg_lr_decode_packet (List.init (String.length text) (String.get text)) with
+ let packet=match fst (cfg_lr_decode_packet_work input_conversion_invocation (List.init (String.length text) (String.get text))) with
  | NumericInputDecoded p -> p | _ -> failwith "test packet did not decode" in
  let cert=packet.cfg_packet_certificate in
  let refs=match Sys.argv.(3) with

@@ -1025,6 +1025,142 @@
         "RoundRobin",
         "LR"
       ]
+    },
+    {
+      "name": "generic count traversal accounting independent of semantic instances",
+      "roots": [
+        "CountListWork"
+      ],
+      "forbidden_prefixes": [
+        "Invariant",
+        "Assembly",
+        "Machine",
+        "Cfg",
+        "Memory",
+        "LR",
+        "RoundRobin",
+        "Flow"
+      ]
+    },
+    {
+      "name": "count work adapters independent of timing and producer search",
+      "roots": [
+        "OrderCountWork",
+        "MemoryCountWork"
+      ],
+      "forbidden_prefixes": [
+        "Machine",
+        "Cfg",
+        "MemoryPipeline",
+        "LR",
+        "RoundRobin",
+        "AssemblyOrderInference",
+        "AssemblyOrderValueInference",
+        "AssemblyAffineInference"
+      ]
+    },
+    {
+      "name": "composed validation accounting independent of inference and arbitration",
+      "roots": [
+        "CountComponentBounds",
+        "ValidationComponentBounds",
+        "ValidationPreparedBounds",
+        "ValidationFiniteBounds",
+        "ValidationListBounds",
+        "MemoryValidationListBounds",
+        "LRValidationBounds",
+        "ConsumerTransportBounds",
+        "ConsumerByteBounds",
+        "ConsumerSourceBounds",
+        "ConsumerOperationBounds",
+        "ProgramLookupBounds",
+        "InvariantCostModel",
+        "CountQueryPreparation",
+        "OrderQueryRows",
+        "MemoryQueryRows",
+        "MemoryQueryChecks",
+        "CountQueryWork",
+        "InvariantInstanceCosts",
+        "InvariantFiniteCosts",
+        "InvariantLRCosts",
+        "InvariantByteCosts",
+        "InvariantSourceCosts",
+        "ConsumerPricedBounds",
+        "TimingDetailedPreparation",
+        "TimingValidationCosts",
+        "TimingFiniteCosts",
+        "TimingByteCosts",
+        "TimingSourceCosts",
+        "ConsumerTimingBounds",
+        "CountCalculationCoverage",
+        "CountValidationCosts",
+        "AdmissionCalculationCosts",
+        "ConsumerCompleteCosts",
+        "ConsumerCompleteBounds",
+        "AdmissionValidationCosts"
+      ],
+      "forbidden_prefixes": [
+        "RoundRobin",
+        "TU",
+        "WcetPolyhedra.",
+        "AssemblyOrderInference",
+        "AssemblyOrderValueInference",
+        "AssemblyAffineInference",
+        "AssemblyPolynomialInference"
+      ]
+    },
+    {
+      "name": "lookup height and invariant cost model independent of machine instances",
+      "roots": [
+        "IntegerLookupHeight",
+        "InvariantCostModel",
+        "ValidationCostModel"
+      ],
+      "forbidden_prefixes": [
+        "Machine",
+        "Cfg",
+        "MemoryPipeline",
+        "Assembly",
+        "LR",
+        "RoundRobin",
+        "Flow"
+      ]
+    },
+    {
+      "name": "timing callback accounting independent of machine instances",
+      "roots": [
+        "TimingOperationWork",
+        "TimingDetailedWork"
+      ],
+      "forbidden_prefixes": [
+        "Machine",
+        "Cfg",
+        "MemoryPipeline",
+        "Assembly",
+        "LR",
+        "RoundRobin",
+        "TU",
+        "WcetPolyhedra."
+      ]
+    },
+    {
+      "name": "count calculation accounting independent of inference and timing",
+      "roots": [
+        "CountCalculationWork",
+        "CountCalculationRows",
+        "OrderCalculationChecks",
+        "MemoryCalculationChecks"
+      ],
+      "forbidden_prefixes": [
+        "AssemblyAffineInference",
+        "AssemblyOrderInference",
+        "AssemblyPolynomialInference",
+        "Machine",
+        "Pipeline",
+        "LR",
+        "RoundRobin",
+        "WcetPolyhedra"
+      ]
     }
   ]
 }

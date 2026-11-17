@@ -1,12 +1,14 @@
+From WcetProof Require Import InvariantShapeWork.
 (* SPDX-License-Identifier: BSD-3-Clause
    Finite LR evidence adapters. Existing certificate fields are data only;
    LR parameters remain independent arguments. Wire profile binding is separate.
    Legacy local-delay fields are ignored, including their admission checks. *)
 From Stdlib Require Import List Bool QArith.
 From WcetProof Require Import Invariant InvariantArray FiniteTable Flow
- LocalMachineProgram CfgFiniteCertificate MemoryPipelineFinite CfgLRInputBound CfgLRIndexed.
+ LocalMachineProgram CfgFiniteCertificate MemoryPipelineFinite CfgLRInputBound CfgLRIndexed MemoryLRIndexed.
 Import ListNotations.
 Local Open Scope Q_scope.
+From WcetProof Require Import TableConstructionWork InvariantPreparationWork.
 Definition cfg_lr_shape_input input :=
  CfgFiniteInput (cfg_input_code input)
  (LocalMachineParameters (local_machine_capacity(cfg_input_parameters input)) 0)
@@ -30,7 +32,7 @@ Definition cfg_lr_finite_check_with input theta rho certificate evidence project
  (cfg_certificate_upper certificate) (cfg_certificate_ranks certificate) (cfg_certificate_rank_cap certificate).
 Definition memory_lr_finite_check_with input theta rho certificate evidence values project dimensions :=
  let region:=fst (memory_input_region input) in
- memory_lr_input_bound_check (memory_input_code input) (memory_finite_model input) (memory_input_exit input)
+ memory_lr_input_indexed_check (memory_input_code input) (memory_finite_model input) (memory_input_exit input)
  (cfg_value_registers region) (cfg_value_pc region) (cfg_value_zero region)
  (cfg_value_signed region) (cfg_value_unsigned region) (snd (memory_input_region input)) (memory_input_address_budget input)
  evidence theta rho
@@ -39,10 +41,10 @@ Definition memory_lr_finite_check_with input theta rho certificate evidence valu
  (memory_certificate_upper certificate) (memory_certificate_ranks certificate) (memory_certificate_rank_cap certificate).
 
 Definition cfg_lr_check_finite input theta rho certificate : option Q :=
- if cfg_finite_shape (cfg_lr_shape_input input) certificate then
- match cfg_finite_arrays certificate,
- finite_table_build (cfg_certificate_projection certificate),
- finite_table_build (cfg_certificate_dimensions certificate) with
+ if fst(cfg_finite_shape_work (cfg_lr_shape_input input) certificate) then
+ match (fst(cfg_finite_arrays_work certificate)),
+ (fst(finite_table_build_work (cfg_certificate_projection certificate))),
+ (fst(finite_table_build_work (cfg_certificate_dimensions certificate))) with
  |Some arrays,Some project,Some dimensions=>
  if cfg_lr_finite_check_with input theta rho certificate (invariant_array_evidence arrays)
  (finite_table_value 0%nat project) (finite_table_lookup dimensions)
@@ -55,6 +57,8 @@ Theorem cfg_lr_finite_refines input theta rho certificate bound :
  bound=flow_claimed(cfg_certificate_lp certificate).
 Proof.
  unfold cfg_lr_check_finite.
+ rewrite ?cfg_finite_shape_work_reference, ?memory_finite_shape_work_reference.
+ rewrite ?cfg_finite_arrays_work_reference, ?memory_finite_arrays_work_reference, ?memory_finite_value_arrays_work_reference, !finite_table_build_work_reference.
  destruct (cfg_finite_shape _ _); [|discriminate].
  destruct (cfg_finite_arrays _) as [arrays|]; [|discriminate].
  destruct (finite_table_build (cfg_certificate_projection certificate)) as [project|]; [|discriminate].
@@ -64,10 +68,10 @@ Proof.
 Qed.
 
 Definition memory_lr_check_finite input theta rho certificate : option Q :=
- if memory_finite_shape (memory_lr_shape_input input) certificate then
- match memory_finite_arrays certificate,memory_finite_value_arrays certificate,
- finite_table_build (memory_certificate_projection certificate),
- finite_table_build (memory_certificate_dimensions certificate) with
+ if fst(memory_finite_shape_work (memory_lr_shape_input input) certificate) then
+ match (fst(memory_finite_arrays_work certificate)),(fst(memory_finite_value_arrays_work certificate)),
+ (fst(finite_table_build_work (memory_certificate_projection certificate))),
+ (fst(finite_table_build_work (memory_certificate_dimensions certificate))) with
  |Some arrays,Some values,Some project,Some dimensions=>
  if memory_lr_finite_check_with input theta rho certificate (invariant_array_evidence arrays) (invariant_array_evidence values)
  (finite_table_value 0%nat project) (finite_table_lookup dimensions)
@@ -80,6 +84,8 @@ Theorem memory_lr_finite_refines input theta rho certificate bound :
  bound=flow_claimed(memory_certificate_lp certificate).
 Proof.
  unfold memory_lr_check_finite.
+ rewrite ?cfg_finite_shape_work_reference, ?memory_finite_shape_work_reference.
+ rewrite ?cfg_finite_arrays_work_reference, ?memory_finite_arrays_work_reference, ?memory_finite_value_arrays_work_reference, !finite_table_build_work_reference.
  destruct (memory_finite_shape _ _); [|discriminate].
  destruct (memory_finite_arrays _) as [arrays|]; [|discriminate].
  destruct (memory_finite_value_arrays _) as [values|]; [|discriminate].
@@ -139,6 +145,7 @@ Proof.
  cbn zeta; intros Hcheck Hr Hs Hu Hm Hresource Htrace Hmaximal.
  destruct (memory_lr_finite_refines _ _ _ _ _ Hcheck) as [evidence [values [project [dimensions [Htyped ->]]]]].
  unfold memory_lr_finite_check_with in Htyped.
+ apply memory_lr_input_indexed_refines in Htyped.
  eapply memory_lr_input_maximal_bound;
  [exact Htyped|exact Hr|exact Hs|exact Hu|exact Hm|exact Hresource|exact Htrace|exact Hmaximal].
 Qed.
@@ -172,5 +179,6 @@ Proof.
  intros Hcheck Hstart Hr Hs Hu Hm.
  destruct (memory_lr_finite_refines _ _ _ _ _ Hcheck) as [evidence [values [project [dimensions [Htyped _]]]]].
  unfold memory_lr_finite_check_with in Htyped.
+ apply memory_lr_input_indexed_refines in Htyped.
  eapply memory_lr_input_no_infinite; [exact Htyped|exact Hstart|exact Hr|exact Hs|exact Hu|exact Hm].
 Qed.

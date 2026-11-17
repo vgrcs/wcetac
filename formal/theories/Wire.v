@@ -14,12 +14,12 @@ Definition wire_space (c : ascii) : bool :=
 Fixpoint wire_words (input : string) (current : list ascii) : list string :=
   match input with
   | EmptyString => match current with
-      | [] => [] | _ => [string_of_list_ascii (rev current)] end
+      | [] => [] | _ => [string_of_list_ascii (rev_append current [])] end
   | String c rest =>
       if wire_space c then
         match current with
         | [] => wire_words rest []
-        | _ => string_of_list_ascii (rev current) :: wire_words rest []
+        | _ => string_of_list_ascii (rev_append current []) :: wire_words rest []
         end
       else wire_words rest (c :: current)
   end.

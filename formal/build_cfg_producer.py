@@ -22,12 +22,34 @@ def build(proofs, output):
         kernel=(output/consumer).read_text()
         for forbidden in ['order_infer','value_expand','Queue.','Hashtbl.','glpk','potential_infer','integer_list_lookup','potential_offset','order_covered']:
             if forbidden in kernel: raise RuntimeError('producer leaked into '+consumer+': '+forbidden)
-        image = 'memory_code_image' if consumer.startswith('memory') else 'order_code_image'
-        if not re.search(r'let '+image+r' code =\s*let table = integer_table code in\s*\(fun ',kernel):
-            raise RuntimeError('program table is not shared by the lookup closure: '+consumer)
+        profile = 'memory' if consumer.startswith('memory') else 'cfg'
+        image = profile + '_problem_work'
+        body = re.search(r'^let ' + image + r' input =\n(.*?)(?=^\(\*\*|^let |\Z)',
+                         kernel, re.S | re.M)
+        field = 'memory_cfg_image' if profile == 'memory' else 'cfg_local_program'
+        if (body is None or
+            not re.search(r'let code = integer_table_with_work input\.' + profile + r'_input_code in', body.group(1)) or
+            body.group(1).count('integer_table_with_work') != 1 or
+            not re.search(field + r' = \(fun pc ->\s*integer_lookup \(fst code\) pc\)', body.group(1))):
+            raise RuntimeError('measured program table is not shared by the lookup closure: '+consumer)
         for lookup in ['indexed_offset', 'indexed_site']:
-            if not re.search(r'let '+lookup+r' \w+ =\s*let table = integer_table .*? in\s*\(fun ',kernel,re.S):
-                raise RuntimeError('count table is not shared by its lookup closure: '+consumer)
+            # Both the reference and measured closure must prepare the table
+            # outside the per-key function. Extraction may retain either route.
+            found = False
+            for symbol in [lookup, lookup + '_work', lookup + '_queries']:
+                body = re.search(r'^let ' + symbol + r' \w+ =\n(.*?)(?=^\(\*\*|^let |\Z)',
+                                 kernel, re.S | re.M)
+                if body is None:
+                    continue
+                found = True
+                closure = re.search(r'\n\s*\(\(?fun pc ->', body.group(1))
+                prefix = body.group(1)[:closure.start()] if closure else ''
+                suffix = body.group(1)[closure.end():] if closure else ''
+                constructor = 'integer_table_with_work' if symbol.endswith(('_work', '_queries')) else 'integer_table'
+                if closure is None or constructor not in prefix or 'integer_table' in suffix:
+                    raise RuntimeError('count table is not shared by its lookup closure: ' + consumer + ':' + symbol)
+            if not found:
+                raise RuntimeError('missing count lookup closure: ' + consumer + ':' + lookup)
     base=['ocamlfind','ocamlopt','-thread','-package','zarith,rocq-runtime.kernel,unix','-linkpkg']
     subprocess.run(base+['cfg_producer_kernel.mli','cfg_producer_kernel.ml','cfg_order_search.ml','cfg_producer_common.ml','cfg_producer.ml','-o','wcetac-cfg-producer'],cwd=output,check=True)
     subprocess.run(base+['cfg_verified.mli','cfg_verified.ml','cfg_verify.ml','-o','wcetac-cfg-verify'],cwd=output,check=True)

@@ -52,17 +52,24 @@ def proof_declaration(fields, source_bytes):
 
 def run(argv, *, cwd, log, capture=False):
     print("+ " + shlex.join(map(str, argv)), flush=True)
-    result = subprocess.run(list(map(str, argv)), cwd=cwd, text=True,
-                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-    log.write(result.stdout)
-    log.flush()
-    if result.returncode:
-        print("\n".join(result.stdout.splitlines()[-80:]), flush=True)
-    elif not capture:
-        print(result.stdout, end="", flush=True)
-    if result.returncode:
-        raise subprocess.CalledProcessError(result.returncode, argv)
-    return result.stdout
+    chunks = []
+    with subprocess.Popen(list(map(str, argv)), cwd=cwd, text=True,
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as process:
+        for line in process.stdout:
+            chunks.append(line)
+            # Long assumption audits must leave observable progress before
+            # completion. Keep identical captured text for report parsing.
+            log.write(line)
+            log.flush()
+            if not capture:
+                print(line, end="", flush=True)
+        code = process.wait()
+    output = "".join(chunks)
+    if code:
+        if capture:
+            print("\n".join(output.splitlines()[-80:]), flush=True)
+        raise subprocess.CalledProcessError(code, argv, output=output)
+    return output
 
 
 def main():
@@ -314,6 +321,10 @@ def main():
              "--report", build / "assembly-product-extraction.json"], cwd=build, log=log)
         run([sys.executable, ROOT / "test_assembly_polynomial.py", build,
              "--report", build / "assembly-polynomial-extraction.json"], cwd=build, log=log)
+        # Independently test structural and invocation accounting components.
+        for test in ["test_budget_scan_work.py", "test_table_construction_work.py", "test_wire_consumer_packet_work.py", "test_wire_input_work.py", "test_labelled_flow_work.py", "test_wire_binding_work.py", "test_invariant_detailed_work.py", "test_wire_memory_certificate_work.py", "test_wire_cfg_certificate_work.py", "test_wire_pipeline_core_work.py", "test_wire_pipeline_fields_work.py", "test_wire_cfg_value_work.py", "test_wire_cfg_tags_work.py", "test_wire_cfg_count_work.py", "test_wire_count_work.py", "test_wire_flow_work.py", "test_wire_scalar_work.py", "test_wire_parser_composition.py", "test_wire_parser_work.py", "test_wire_decode_work.py", "test_wire_integers.py", "test_wire_words.py", "test_count_list_work.py", "test_count_calculation_work.py", "test_lookup_height.py", "test_order_count_work.py",
+                     "test_memory_count_work.py"]:
+            run([sys.executable, ROOT / test, build], cwd=ROOT, log=log)
         manifest = {
             "rocq": version, "kernel_checked": True,
             "dependencies": sorted(locked),
@@ -329,6 +340,7 @@ def main():
             "assumption_policy_sha256": hashlib.sha256((ROOT / "assumptions.json").read_bytes()).hexdigest(),
             "tooling_sha256": {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
                                for name in ["build.py", "bootstrap.py", "test_runtime.py", "reuse.json",
+                                            "test_consumer_work.py", "test_consumer_statistics.py", "test_budget_scan_work.py", "test_table_construction_work.py", "test_wire_consumer_packet_work.py", "test_wire_input_work.py", "test_labelled_flow_work.py", "test_wire_binding_work.py", "test_invariant_detailed_work.py", "test_wire_memory_certificate_work.py", "test_wire_cfg_certificate_work.py", "test_wire_pipeline_core_work.py", "test_wire_pipeline_fields_work.py", "test_wire_cfg_value_work.py", "test_wire_cfg_tags_work.py", "test_wire_cfg_count_work.py", "test_wire_count_work.py", "test_wire_flow_work.py", "test_wire_scalar_work.py", "test_wire_parser_composition.py", "test_wire_parser_work.py", "test_wire_decode_work.py", "test_wire_integers.py", "test_wire_words.py", "test_count_list_work.py", "test_count_calculation_work.py", "test_lookup_height.py", "test_order_count_work.py", "test_memory_count_work.py",
                                             "proof_layers.py", "proof_layers.json", "test_proof_layers.py",
                                             "test_numeric_input.py", "extraction/ExtractNumericInput.v",
                                             "test_memory_values.py", "extraction/ExtractMemoryValueTests.v",

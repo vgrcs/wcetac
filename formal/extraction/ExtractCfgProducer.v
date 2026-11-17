@@ -1,3 +1,4 @@
+From WcetProof Require Import ConsumerWork.
 (* SPDX-License-Identifier: BSD-3-Clause
    Separate producer helpers and consumer entry: inference is never exported to
    the checking executable. *)
@@ -29,10 +30,10 @@ Extraction "cfg_producer_kernel.ml"
  cfg_total_round_capacity cfg_diagnostic_finite cfg_packet_tokens cfg_program_tokens cfg_model_tokens
  order_value_analyze order_code_image order_program_thresholds order_infer order_progress_infer order_included
  location_effects location_terms location_witness_check.
-Extraction "cfg_verified.ml" cfg_diagnostic_bytes collecting_default_limits.
+Extraction "cfg_verified.ml" cfg_diagnostic_bytes collecting_default_limits consumer_units.
 
-Extraction "memory_verified.ml" memory_diagnostic_bytes collecting_default_limits.
+Extraction "memory_verified.ml" memory_diagnostic_bytes collecting_default_limits consumer_units.
 
-Extraction "cfg_source_verified.ml" cfg_source_diagnostic_bytes cfg_source_lr_diagnostic_bytes collecting_default_limits.
+Extraction "cfg_source_verified.ml" cfg_source_diagnostic_bytes cfg_source_lr_diagnostic_bytes collecting_default_limits consumer_units.
 
-Extraction "memory_source_verified.ml" memory_source_diagnostic_bytes memory_source_lr_diagnostic_bytes collecting_default_limits.
+Extraction "memory_source_verified.ml" memory_source_diagnostic_bytes memory_source_lr_diagnostic_bytes collecting_default_limits consumer_units.
