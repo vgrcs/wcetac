@@ -1,0 +1,19 @@
+{
+  "journal": {
+    "matched": 93,
+    "mismatched": [],
+    "missing": []
+  },
+  "notes": {
+    "matched": 50,
+    "mismatched": [],
+    "missing": []
+  },
+  "pdf_extracted_text_matches_reviewed": true,
+  "pdf_bytes_match_reviewed": false,
+  "inputs": {
+    "WCETAC-companion-technical-notes-TeX-2026-11-26.zip": "45f3faff2a661d3581858d35df51c01211e9e94c26a40c632d89f7edd41dd261",
+    "wcetac-multicore-reports-2026-11-19.zip": "050c130fd1d4d47dd558384ad7fad5153ba1f2826ec12a09c95ceff4358fe99b",
+    "WCETAC-journal-machine-proofs-completed-2026-11-26-source.zip": "61d15014bca1c3e07dd381cc770f92f17a5463645fd0ddc478572c52c543e3ce"
+  }
+}

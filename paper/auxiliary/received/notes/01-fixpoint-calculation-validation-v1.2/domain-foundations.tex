@@ -1,0 +1,82 @@
+\subsection{Semantic domains and finite representations}
+\label{sec:domain-foundations}
+
+An abstract domain is more than the name of a data structure. Its elements
+must have meanings, and its order and operations must agree with those
+meanings. A finite representation can embed in a semantic domain without
+being closed under all of that domain's operations.
+
+Let \(U\) be a concrete universe, \(\mathcal B\) a carrier of descriptions,
+and \(m:\mathcal B\to\Pow(U)\) their meanings. Define
+\begin{equation}
+ h_{\mathcal B}(X)=\bigcap\{m(b)\mid b\in\mathcal B,\ X\subseteq m(b)\},
+ \qquad
+ D_{\mathcal B}=\{Y\subseteq U\mid h_{\mathcal B}(Y)=Y\}.
+ \label{eq:domain-completion}
+\end{equation}
+All intersections are relative to \(U\), so an empty intersection is
+\(U\). A family of subsets closed under arbitrary intersections is called
+a \emph{Moore family}. The order on \(D_{\mathcal B}\) is inclusion.
+Two descriptions with the same meaning represent the same semantic
+element, even when their encodings differ.
+
+\begin{theorem}[Completion and adjunction]
+\label{thm:domain-completion}
+The function \(h_{\mathcal B}\) is extensive, monotone and idempotent.
+Its closed subsets form a complete lattice, with
+\begin{equation}
+ \bigsqcap_iY_i=\bigcap_iY_i,\qquad
+ \bigsqcup_iY_i=h_{\mathcal B}\!\left(\bigcup_iY_i\right),\qquad
+ \bot=h_{\mathcal B}(\varnothing),\quad\top=U.
+ \label{eq:domain-completion-operations}
+\end{equation}
+The maps \(\alpha_{\mathcal B}(X)=h_{\mathcal B}(X)\) and
+\(\gamma_{\mathcal B}(Y)=Y\) form a Galois insertion:
+\begin{equation}
+ \alpha_{\mathcal B}(X)\subseteq Y
+ \iff X\subseteq\gamma_{\mathcal B}(Y),\qquad
+ \alpha_{\mathcal B}\gamma_{\mathcal B}(Y)=Y.
+ \label{eq:domain-completion-adjunction}
+\end{equation}
+Every basis meaning \(m(b)\) is closed. If some basis description denotes
+\(\varnothing\), the semantic bottom is \(\varnothing\).
+\end{theorem}
+\begin{proof}
+Each set intersected in \eqref{eq:domain-completion} contains \(X\), so
+\(X\subseteq h_{\mathcal B}(X)\). If \(X\subseteq X'\), every basis
+meaning containing \(X'\) also contains \(X\); intersecting the larger
+family for \(X\) gives \(h_{\mathcal B}(X)\subseteq h_{\mathcal B}(X')\).
+Whenever \(X\subseteq m(b)\), the defining intersection gives
+\(h_{\mathcal B}(X)\subseteq m(b)\). Hence the basis meanings containing
+\(X\) are exactly those containing \(h_{\mathcal B}(X)\); the two hulls
+are equal. This proves idempotence. Applying the same argument to a basis
+meaning proves that it is closed.
+
+For closed \(Y_i\), monotonicity puts the hull of \(\bigcap_iY_i\) inside
+each \(Y_i\), and extensivity gives the reverse inclusion into its hull.
+Thus the intersection is closed and is their greatest lower bound.
+The hull of their union is a closed upper bound. Every closed upper bound
+contains that union and, by monotonicity, its hull. This proves the join
+formula, including empty families. Finally, if \(X\subseteq Y\) and
+\(Y\) is closed, monotonicity gives \(h_{\mathcal B}(X)\subseteq Y\).
+The converse follows by extensivity. Reabstracting a closed set returns
+itself. If an empty basis meaning exists, it participates in the hull of
+\(\varnothing\), forcing that hull to be empty.
+\end{proof}
+
+The hull is a mathematical definition over all available descriptions.
+It is not an algorithm enumerating all descriptions or concrete states.
+Completeness of \(D_{\mathcal B}\) does not prove that its arbitrary joins
+have finite encodings, nor that a particular producer computes its best
+elements. Those are separate questions.
+
+\begin{sourcebox}{Source and adaptation: completion and collecting alternatives}
+Cousot and Cousot \cite[Introduction, p.~512; Example~6.6, p.~524]{cousotJLC1992}
+discuss the connection between Galois connections, Moore families and
+conjunctive completion. Their Example~6.7, p.~525, explains disjunctive
+interpretation. The explicit closure construction and proof above state the
+version used in this note. Finite unions below provide executable
+descriptions; completing their meanings supplies the semantic lattice.
+We do not assume that finite lists are canonical antichains or can encode
+every semantic element.
+\end{sourcebox}

@@ -1,0 +1,32 @@
+\section{Abstract domains for value, cache and pipeline analysis}
+\label{sec:domains}
+
+The invariant is a property of execution configurations. Depending on the
+selected profile, it constrains register values, control information,
+instruction-cache contents, and the tasks and saved resources inside the
+pipeline. These state properties are useful before any traversal-bound
+argument is attempted.
+
+\begin{center}
+\small
+\begin{tabular}{@{}P{0.25\linewidth}P{0.39\linewidth}P{0.28\linewidth}@{}}
+\toprule
+Domain or representation & Information retained & Semantic construction\\\midrule
+Word and register domains & Word ranges and one interval per register & Interval hull; strict product\\
+Architectural value rows & Register ranges, exact PC and zero flag, saved ordering flags & Concretized rows; collecting alternatives\\
+Must-cache domain & Definite residents and upper age bounds & Completion of promise meanings\\
+Pipeline rows & Exact identities, phases and slot structure; interval data and saved cache facts & Structured row concretization\\
+Collecting pipeline domain & Alternatives of complete pipeline configurations & Finite union, then semantic completion\\
+Integrated CFG rows & Architectural and pipeline properties with common-register agreement & Coherent conjunction and normalized meaning\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The bounded word domain below is the relevant numerical model for the
+project profiles. The unbounded integer domain \(\Int\) defined earlier is
+retained for the later illustrative loop, where arithmetic is explicitly
+mathematical integer arithmetic.
+
+\input{domains-values}
+\input{domains-cache}
+\input{domains-pipeline}

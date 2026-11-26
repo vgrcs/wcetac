@@ -1,0 +1,199 @@
+\section{Fixpoint validation}
+\label{sec:fixpoint-validation}
+
+Fixpoint validation establishes that the configurations represented by a
+supplied table form an inductive enclosure. It uses the contracts of
+Section~\ref{sec:validation-contracts}, rather than a history of how the table
+was calculated.
+
+\subsection{Validation procedure}
+\label{sec:validation-procedure}
+
+The following procedure treats the program, model, table and references as
+fixed throughout its execution.
+\begin{enumerate}
+ \item Derive the seed list \(B_0\). Reject on failure. Check that the table
+       has exactly its declared rows and that the required reference lists
+       are present.
+ \item Check the length of \(\rho^{\mathrm{init}}\). For every seed \(b^{\mathrm{init}}_j\), check that
+       \(\rho^{\mathrm{init}}_j\in[N]\) and that
+       \(\operatorname{Incl}(b^{\mathrm{init}}_j,a_{\rho^{\mathrm{init}}_j})=\mathrm{true}\).
+ \item For each \(i=0,\ldots,N-1\), check
+       \(\operatorname{Adm}(a_i)=\mathrm{true}\), then derive
+       \(\operatorname{Succ}^{\sharp}(a_i)\). Reject if either check fails.
+       Before proceeding to the next row, check that the resulting list
+       \((b^i_j)_{j\in[k_i]}\) satisfies \(|\rho^i|=k_i\).
+       For every \(j\in[k_i]\), check that \(\rho^i_j\in[N]\) and that
+       \(\operatorname{Incl}(b^i_j,a_{\rho^i_j})=\mathrm{true}\).
+ \item Accept if every check succeeds.
+\end{enumerate}
+No row is updated during these steps. In particular, a reference to a row
+that has not yet been visited uses its supplied value, not an approximation
+awaiting calculation. Every row is checked, including any unreachable rows
+that the evidence happens to contain.
+
+\subsection{Soundness}
+\label{sec:validation-soundness}
+
+\begin{lemma}[Initial coverage]
+\label{lem:validation-initial}
+Under the semantic contracts, acceptance implies
+\begin{equation}
+ S_{\mathrm{init}}\subseteq\operatorname{Cov}(I).
+ \label{eq:validated-initial}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let \(s\in S_{\mathrm{init}}\). By
+\eqref{eq:seed-containment}, some \(j\in[K_0]\) satisfies
+\(s\in\gamma_R(b^{\mathrm{init}}_j)\). The successful initial-reference checks provide
+\(\rho^{\mathrm{init}}_j\in[N]\) and positive inclusion of \(b^{\mathrm{init}}_j\) in
+\(a_{\rho^{\mathrm{init}}_j}\). By \eqref{eq:inclusion-contract},
+\(s\in\gamma_R(a_{\rho^{\mathrm{init}}_j})\), which is a subset of
+\(\operatorname{Cov}(I)\). If there are no seeds,
+\eqref{eq:seed-containment} requires \(S_{\mathrm{init}}=\varnothing\),
+and the assertion is vacuous.
+\end{proof}
+
+\begin{lemma}[Transition closure]
+\label{lem:validation-closure}
+Under the semantic contracts, acceptance implies
+\begin{equation}
+ \operatorname{Post}(\operatorname{Cov}(I))
+       \subseteq\operatorname{Cov}(I).
+ \label{eq:validated-closure}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Suppose \(s\in\operatorname{Cov}(I)\) and \(s\to t\).
+Choose \(i\in[N]\) such that \(s\in\gamma_R(a_i)\).
+Acceptance ensures that this row is admitted and that its successor list
+\((b^i_j)_{j\in[k_i]}\) was generated successfully.
+Equation~\eqref{eq:successor-contract} therefore supplies a \(j\in[k_i]\)
+with \(t\in\gamma_R(b^i_j)\). The corresponding checked reference exists
+because the lists have equal lengths and every position was checked.
+It identifies a valid row \(a_{\rho^i_j}\) with positive inclusion.
+Equation~\eqref{eq:inclusion-contract} gives
+\(t\in\gamma_R(a_{\rho^i_j})\subseteq\operatorname{Cov}(I)\).
+This argument applies to every represented transition.
+\end{proof}
+
+\begin{theorem}[Validated fixpoint enclosure]
+\label{thm:validation-enclosure}
+Assume the semantic contracts and acceptance of the immutable evidence.
+Then
+\begin{equation}
+ F(\operatorname{Cov}(I))\subseteq\operatorname{Cov}(I),
+ \qquad
+ \operatorname{Reach}\subseteq\operatorname{Cov}(I).
+ \label{eq:validated-fixpoint-enclosure}
+\end{equation}
+\end{theorem}
+\begin{proof}
+The first inclusion follows from
+\(F(X)=S_{\mathrm{init}}\cup\operatorname{Post}(X)\) and
+Lemmas~\ref{lem:validation-initial} and~\ref{lem:validation-closure}.
+For completeness, consider any finite execution
+\(s_0\to s_1\to\cdots\to s_n\) with \(s_0\in S_{\mathrm{init}}\).
+The initial-coverage lemma gives \(s_0\in\operatorname{Cov}(I)\).
+If \(s_k\in\operatorname{Cov}(I)\), the closure lemma gives
+\(s_{k+1}\in\operatorname{Cov}(I)\). Induction on \(k\) proves that all
+configurations on the execution belong to the table's meaning. Since
+finite reachability is the least fixpoint of \(F\), this also proves the
+second inclusion in its fixpoint formulation.
+\end{proof}
+
+The proof does not use widening, a stabilization index, a calculation
+algorithm or producer provenance. The table can be supplied by any method.
+Its meaning can strictly contain \(\operatorname{Reach}\), and acceptance
+does not assert \(F(\operatorname{Cov}(I))=\operatorname{Cov}(I)\).
+The term \emph{fixpoint validation} here means validation of an inductive
+enclosure of the least fixpoint. It does not mean proving that the supplied
+annotation is the least solution.
+
+Cycles in the reference graph introduce no circular step in this proof.
+For example, two rows may refer to each other, and a row may cover its own
+successor. Each local test establishes an inclusion between already defined
+sets. The reachability proof then proceeds by the length of a concrete
+execution, not by following references until a previously established row
+is reached. Consequently no acyclicity requirement or special exclusion of
+loop edges is needed. The same reasoning explains why row order is irrelevant
+to the semantic theorem, provided all references are adjusted consistently
+and every obligation is checked.
+
+\subsection{Coverage strength and failure cases}
+\label{sec:validation-limits}
+
+One reference per output is sufficient for soundness but can be incomplete
+as a representation of semantic coverage. For example, take
+\(S=S_{\mathrm{init}}=\{0,1\}\), an initial seed \(b=[0,1]\), no transitions,
+and the table
+\begin{equation}
+ I=([0,0],[1,1]),\qquad
+ \gamma_R(b)=\operatorname{Cov}(I)=\{0,1\}.
+ \label{eq:split-coverage-example}
+\end{equation}
+The union is an adequate invariant. Nevertheless, neither single row
+contains the seed, so no valid initial reference exists, even with a
+complete interval-inclusion test. The validator correctly declines this
+evidence format. A different table containing \([0,1]\) would discharge
+the obligation. This limitation is separate from incompleteness of the
+local inclusion test itself.
+
+More generally, rejection is not a proof that the program has an unsafe
+execution, that no invariant exists, or that the submitted union fails to
+contain every reachable configuration. Rejection can arise from unsupported
+semantics, an inadequate coverage format, a conservative inclusion test, or
+an invalid reference. The acceptance theorem has one direction: successful
+validation establishes an enclosure. A completeness theorem would require
+additional expressiveness and decision-procedure hypotheses that are absent
+here. Similarly, the theorem places no bound on how many alternative rows a
+producer may need before it finds evidence that the chosen validator accepts.
+
+A backedge is an ordinary transition obligation. To see why omitting one
+is unsound, consider configurations \((h,0)\), \((b,0)\), and \((h,1)\),
+where \(h\) and \(b\) are control locations, with transitions
+\begin{equation}
+ (h,0)\longrightarrow(b,0)\longrightarrow(h,1).
+ \label{eq:missing-backedge-example}
+\end{equation}
+With initial configuration \((h,0)\), a table containing only the first
+two singleton configurations fails to cover the reachable configuration
+\((h,1)\). A generator that silently drops the second transition violates
+\eqref{eq:successor-contract}. With sound generation, deleting the
+corresponding reference is detected by the length check. Likewise,
+converting \(\mathrm{unsupported}\) into an empty successor list can
+manufacture closure without proving the required containment.
+
+The enclosure theorem includes every finite prefix of an infinite
+execution. It does not exclude such an execution, count its traversals
+or charge its elapsed time. Those conclusions require their separate
+count, progress and timing arguments.
+
+\subsection{Meaning of one-pass validation}
+\label{sec:validation-one-pass}
+
+For an accepted run, define
+\begin{equation}
+ K=\sum_{i\in[N]}k_i,\qquad K_0=|B_0|.
+ \label{eq:validation-work-parameters}
+\end{equation}
+The procedure schedules exactly \(N\) row visits, generates one successor
+list per row, performs \(K\) successor-inclusion checks, and performs
+\(K_0\) initial-inclusion checks. It performs the corresponding
+\(K+K_0\) coverage-index checks. These are counts of the stated operations,
+not a machine-runtime theorem.
+
+In particular, the counts do not bound the cost of deriving successors,
+deciding admission or inclusion, reading a referenced row, processing
+arbitrary-precision numbers, or decoding the evidence. Exact shape checks
+and any representation-specific traversal also have costs. Constant-time
+lookup requires an appropriate data representation and its own
+justification. The certificate can be much larger than the source program.
+
+Thus \emph{one-pass} describes visiting an immutable collection of local
+obligations without iterating annotation updates until convergence. It does
+not assert a single scan of all input bytes or runtime linear in source
+size. Terminating primitive operations and finite lists suffice for this
+finite procedure to terminate; the mathematical enclosure theorem supplies
+its semantic guarantee on acceptance.

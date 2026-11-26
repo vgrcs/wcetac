@@ -1,0 +1,23 @@
+[
+  {
+    "document": "journal",
+    "pages": "61",
+    "sha256": "360d4fef125e377d53edfcd6d9f8b74120c69ebc8e9290e5e2ee8ae5915342ae",
+    "compile": "passed",
+    "fresh_kernel_check": false
+  },
+  {
+    "document": "fixpoint",
+    "pages": "40",
+    "sha256": "257389b58c1f5228612dbfe39fee62c441cb3a1d0e46d72374706e182fb5795b",
+    "compile": "passed",
+    "fresh_kernel_check": false
+  },
+  {
+    "document": "flow",
+    "pages": "14",
+    "sha256": "4e5cac7416ad220761e52c9f58bfa08f994b86d1de1ff2edf16a0f1bc0ea90b8",
+    "compile": "passed",
+    "fresh_kernel_check": false
+  }
+]

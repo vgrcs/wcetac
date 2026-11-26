@@ -1,0 +1,142 @@
+--- baseline/appendices/2026-semantics-and-example.tex
++++ revised/appendices/2026-semantics-and-example.tex
+@@ -36,6 +36,8 @@
+ \bottomrule
+ \end{tabular}
+ \end{center}
++The explicit phase and arbitration cases, including their guard and
++publication order, are expanded in Appendix~\ref{app:machine-proof-details}.
+ These cases are read directly from \texttt{CfgRound.cfg\_prepare},
+ \texttt{cfg\_assemble}, \texttt{cfg\_slot},
+ \texttt{cfg\_retirement} and \texttt{cfg\_control\_finish}; the
+@@ -49,10 +51,14 @@
+ 
+ \subsection{Full service-contract obligations}
+ \label{app:lr-contract}
+-Let $R_t(\pi)=(i,o,a,s)$ be the full emitted request when the preparation
+-has a fetch miss, indexed by occurrence identity $i$, owner $o$, current
+-resource-clock arrival $a$ and request size $s$; let $d(i,f)$ mean that
+-request $i$ departs at $f$. A coherent indexed LR resource is not defined
++Let $R_t(\pi)=(i,o,a,s)$ be the full emitted request on a fetch
++miss: $i$ is the \emph{request-counter identity}, $o$ the owner,
++$a$ the current resource-clock arrival and $s$ the request size.
++The separately numbered \emph{instruction occurrence} $k$ is allocated
++on every issued fetch, including a hit; only a miss allocates and
++increments the request counter. The publishing round contains the
++association between $k$ and $i$ on misses; they are not equal by
++definition. Let $d(i,f)$ mean that request $i$ departs at $f$. A coherent indexed LR resource is not defined
+ merely by $f\le\max(a+\Theta,v)+s/\rho$. The formal record also requires:
+ 
+ \begin{center}
+@@ -129,9 +135,13 @@
+ \section{Why a completed path induces a feasible flow}
+ \label{app:flow-proof}
+ 
+-Fix a graph with directed incidence
+-$A_{ve}=1$ at the source and $A_{ve}=-1$ at the target of edge $e$
+-(and zero otherwise), and with $b=\mathbf e_{v_\mathrm{entry}}-
++Fix a graph with directed incidence defined for \emph{every}
++vertex--edge pair by
++\[
++ A_{ve}=\mathbf 1[v=\mathsf{src}(e)]-\mathbf 1[v=\mathsf{dst}(e)].
++\]
++In particular a self-loop has a zero incidence column. Take
++$b=\mathbf e_{v_\mathrm{entry}}-
+ \mathbf e_{v_\mathrm{exit}}$. Let a path of $n$ checked graph edges
+ start at entry $v_0$ and end at $v_n$. Define the integral edge counts
+ \[
+@@ -190,8 +200,8 @@
+ vector.
+ 
+ \emph{Capacities.} The accepted potential and rank constraints bound
+-architectural retirements by $(R+1)U+R$; the five-stage round
+-accounting establishes at most $K=5((R+1)U+R)+4$ normalized rounds.
++architectural retirements by $(R+1)U+R$; the five-round \emph{accounting}
++lemma (not a five-element active phase type) establishes at most $K=5((R+1)U+R)+4$ normalized rounds.
+ Each chosen graph edge consumes one round and so its occurrence count
+ is no greater than $K$. The separate capacity check guarantees
+ $u_e\ge K$ for each edge, hence $0\le x_\tau(e)\le u_e$.
+@@ -301,17 +311,22 @@
+ chosen rational.
+ \end{theorem}
+ \begin{proof}
+-Nonempty feasibility and finite bounds $0\le x\le u$ make the
+-primal polytope compact, so the linear objective attains a maximum
+-at a vertex. The active equalities at each vertex form a nonsingular
++Consider first the corresponding \emph{real} feasible polytope
++$\mathcal P_{\mathbb R}=\{x\in\mathbb R^E:Ax=b,0\le x\le u\}$.
++It is nonempty (a rational feasible point is available), closed, and
++bounded by finite $u$, hence compact in $\mathbb R^E$. The standard
++optimal-vertex theorem for bounded nonempty polyhedra gives a real
++optimal vertex; equivalently one may select an active basis of tight
++constraints \cite{schrijver86}. The active equalities at each vertex form a nonsingular
+ square submatrix of the full integer constraint system. By
+ Lemma~\ref{lem:tu-complete}, its determinant is $\pm1$; Cramer's
+ rule with integral right-hand sides $(b,-b,0,u)$ gives an integral
+ vertex. Thus an integral optimal solution exists and the integer and
+-rational-primal optimum values coincide. Finite-dimensional linear
+-programming strong duality, applied to this nonempty bounded rational
+-primal, establishes attainment and equality of the rational dual
+-minimum with the primal maximum. Total unimodularity is used for
++rational-primal optimum values coincide. Finite-dimensional linear-programming strong duality
++\cite{bertsimas97}, applied to the feasible bounded rational primal,
++establishes equality and dual attainment. The active rational bases
++provide rational primal/dual witnesses; this invokes standard
++strong duality, rather than claiming to prove that theorem anew. Total unimodularity is used for
+ \emph{integrality}, not for the strong-duality theorem itself.
+ \end{proof}
+ 
+@@ -353,8 +368,10 @@
+ \[
+  W_{\rm inv}\le3+5N+3E_{\rm cov}.
+ \]
+-The separate labelled timing checker has a structural work bound of
+-$1+10N+8E_{\rm tim}$ under the corresponding instrumented interface.
++The separate \emph{timing-row scan} has structural work bound
++$1+10N+8E_{\rm tim}$; its enclosing result wrapper has
++$2+10N+8E_{\rm tim}$ before the separately charged edge-array
++preparation and element/domain-operation prices.
+ These are \emph{counted} structural operations; neither expression
+ alone establishes linear native wall-clock time including arbitrary
+ precision rational arithmetic.
+@@ -370,9 +387,27 @@
+                  +D_{\rm LR}(P,M,C)\bigr)\\
+  &\quad+I_{p_p,v_p}(C)+H_{t_p}(C).
+ \end{align*}
+-Here $D_{\rm LR}$ is the verified decoded-validation budget, $I$
+-prices invariant-domain operations and $H$ prices timing-domain
+-operations. The analogous typed, local and memory theorems have their
++The \emph{source-LR} decoded-validation budget is called
++$D_{\rm LR}(P,M,C)$ below. Its source definition is
++\begin{center}
++\small\texttt{ConsumerSourceBounds:}\quad
++\texttt{cfg\_source\_lr\_decoded\_validation\_budget}
++\end{center}
++It is piecewise defined after input and packet decoding. For successfully
++decoded $(P,M,C)$ it equals
++\[
++ D_{\rm LR}(P,M,C)=3\,\mathsf{structuralSize}(C)+39+
++ \mathsf{lrDiagnosticBudget}(P,M,C)+2\,\lvert\mathsf{programTokens}(P)\rvert;
++\]
++otherwise it is zero. The diagnostic term is the \emph{priced}
++validated structure including lookup/reference widths, local-effect
++operations and component checks; it is not the number of serialized bytes.
++$I$ separately prices invariant-domain operations and $H$ timing-domain
++operations. Decoding/layout/encoding has its own transport term; the
++shown source/model/certificate lengths do \emph{not} alone cover all
++frontend operations, and neither the bound nor the components imply
++unit-cost linearity in serialized length without explicit prices and
++size/width assumptions. The analogous typed, local and memory theorems have their
+ own coefficient sets and budgets. This composition does not subsume
+ the cost of the untrusted producer, physical input/output, or the
+ bit-complexity of arbitrary-precision operations unless those are
+@@ -383,7 +418,8 @@
+ \section{Reproducible measured certificate and path arithmetic}
+ \label{app:measured-example}
+ The exact example is supplied in the accompanying
+-\texttt{evidence/} directory, including the assembly and model inputs,
++\texttt{evidence/} directory (see also the independently inspectable
++\texttt{ARTIFACT-REPRODUCTION.md} and \texttt{evidence/verify\_example.py}), including the assembly and model inputs,
+ the raw and decoded certificate, the regenerated-transition table,
+ the exact LP witness and a standalone rational-arithmetic verifier.
+ It has 5 value annotations and 125 paired rows (PC 0: 49; PC 4: 36;

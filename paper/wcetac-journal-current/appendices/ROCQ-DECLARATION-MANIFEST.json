@@ -1,0 +1,262 @@
+[
+  {
+    "source": "CfgLRFinite.v",
+    "name": "cfg_lr_check_finite",
+    "kind": "Definition",
+    "description": "Executable typed LR checker",
+    "start_line": 43,
+    "end_line": 52,
+    "excerpt": "01-cfg_lr_check_finite.v",
+    "source_sha256": "5c51680fdc50b0ae8f9392e69b1b66a8a84c3027d79229f286c78979bbed3e8d"
+  },
+  {
+    "source": "Invariant.v",
+    "name": "check_coverage_selected",
+    "kind": "Lemma",
+    "description": "Coverage-reference selection",
+    "start_line": 85,
+    "end_line": 90,
+    "excerpt": "02-check_coverage_selected.v",
+    "source_sha256": "10a276e0834378d47da275e7c73bdaf785abc3ac43ade7aedf3a60df92ee4946"
+  },
+  {
+    "source": "CfgLRFlow.v",
+    "name": "cfg_lr_observed_trace",
+    "kind": "Definition",
+    "description": "Coherent LR trace semantics",
+    "start_line": 14,
+    "end_line": 16,
+    "excerpt": "03-cfg_lr_observed_trace.v",
+    "source_sha256": "7b5613194cc7380a4abe07e4fe117379835f3c5fbd76b62f19ebf36870b8225e"
+  },
+  {
+    "source": "LRResidualTiming.v",
+    "name": "lr_residual_gamma",
+    "kind": "Definition",
+    "description": "Residual timing meaning",
+    "start_line": 8,
+    "end_line": 10,
+    "excerpt": "04-lr_residual_gamma.v",
+    "source_sha256": "539bebefc3e156aaf9e90a9d83e846c2bd6c561e74c5854268e6f94474d06bfb"
+  },
+  {
+    "source": "CfgLRFinite.v",
+    "name": "cfg_lr_finite_refines",
+    "kind": "Theorem",
+    "description": "Acceptance refinement",
+    "start_line": 53,
+    "end_line": 57,
+    "excerpt": "05-cfg_lr_finite_refines.v",
+    "source_sha256": "5c51680fdc50b0ae8f9392e69b1b66a8a84c3027d79229f286c78979bbed3e8d"
+  },
+  {
+    "source": "CfgAssemblyCheck.v",
+    "name": "cfg_source_lr_accepted_refines",
+    "kind": "Theorem",
+    "description": "Source-to-typed acceptance",
+    "start_line": 161,
+    "end_line": 168,
+    "excerpt": "06-cfg_source_lr_accepted_refines.v",
+    "source_sha256": "3c99fec18e295a69076063598796a0832b97b984b35cf9dcd34fd5e835930ef9"
+  },
+  {
+    "source": "CfgCheckedInvariant.v",
+    "name": "cfg_checked_successors_contains",
+    "kind": "Theorem",
+    "description": "Checked successor coverage",
+    "start_line": 38,
+    "end_line": 40,
+    "excerpt": "07-cfg_checked_successors_contains.v",
+    "source_sha256": "908368194baf95a7bdb815af856d0307e936ccdaa17be4fba6279d4b93a18d06"
+  },
+  {
+    "source": "CfgCheckedInvariant.v",
+    "name": "cfg_checked_reachability",
+    "kind": "Theorem",
+    "description": "Reachability coverage",
+    "start_line": 81,
+    "end_line": 82,
+    "excerpt": "08-cfg_checked_reachability.v",
+    "source_sha256": "908368194baf95a7bdb815af856d0307e936ccdaa17be4fba6279d4b93a18d06"
+  },
+  {
+    "source": "CfgRoundCapacity.v",
+    "name": "cfg_checked_round_capacity",
+    "kind": "Theorem",
+    "description": "Round counts from progress",
+    "start_line": 9,
+    "end_line": 16,
+    "excerpt": "09-cfg_checked_round_capacity.v",
+    "source_sha256": "7f04400e435801800256f9eb06f47123e32b30b31624eaa619c78d2ec1b117b8"
+  },
+  {
+    "source": "CfgLRCountProjection.v",
+    "name": "cfg_lr_checked_round_capacity",
+    "kind": "Theorem",
+    "description": "LR count projection",
+    "start_line": 54,
+    "end_line": 61,
+    "excerpt": "10-cfg_lr_checked_round_capacity.v",
+    "source_sha256": "fb73e981ecfb5e7f8e3f12e56b412b4c2c0470dab686b5dd601ddf4538982072"
+  },
+  {
+    "source": "CfgLRGraph.v",
+    "name": "cfg_prepared_labelled_contains",
+    "kind": "Lemma",
+    "description": "Machine preparation identifies the service event",
+    "start_line": 14,
+    "end_line": 21,
+    "excerpt": "11-cfg_prepared_labelled_contains.v",
+    "source_sha256": "471d090d2c66e618471e78a079ca337fb5bbd8ae4a2ec3985e7e40b47c262892"
+  },
+  {
+    "source": "CfgLRGraph.v",
+    "name": "cfg_checked_prepared_timing_edge",
+    "kind": "Theorem",
+    "description": "Prepared machine event and timing edge",
+    "start_line": 36,
+    "end_line": 44,
+    "excerpt": "12-cfg_checked_prepared_timing_edge.v",
+    "source_sha256": "471d090d2c66e618471e78a079ca337fb5bbd8ae4a2ec3985e7e40b47c262892"
+  },
+  {
+    "source": "CfgLRGraph.v",
+    "name": "cfg_checked_lr_edge_charge",
+    "kind": "Theorem",
+    "description": "LR timing edge charge",
+    "start_line": 125,
+    "end_line": 144,
+    "excerpt": "13-cfg_checked_lr_edge_charge.v",
+    "source_sha256": "471d090d2c66e618471e78a079ca337fb5bbd8ae4a2ec3985e7e40b47c262892"
+  },
+  {
+    "source": "LRResidualTiming.v",
+    "name": "lr_residual_zero_step",
+    "kind": "Theorem",
+    "description": "One-step accumulated timing",
+    "start_line": 72,
+    "end_line": 76,
+    "excerpt": "14-lr_residual_zero_step.v",
+    "source_sha256": "539bebefc3e156aaf9e90a9d83e846c2bd6c561e74c5854268e6f94474d06bfb"
+  },
+  {
+    "source": "CfgLRFlow.v",
+    "name": "cfg_lr_trace_flow",
+    "kind": "Theorem",
+    "description": "LR execution-to-flow correspondence",
+    "start_line": 18,
+    "end_line": 34,
+    "excerpt": "15-cfg_lr_trace_flow.v",
+    "source_sha256": "7b5613194cc7380a4abe07e4fe117379835f3c5fbd76b62f19ebf36870b8225e"
+  },
+  {
+    "source": "Flow.v",
+    "name": "checked_flow_dual_upper_bound",
+    "kind": "Theorem",
+    "description": "Independent LP upper bound",
+    "start_line": 242,
+    "end_line": 244,
+    "excerpt": "16-checked_flow_dual_upper_bound.v",
+    "source_sha256": "d37174b3151780347c066b40ea7f022635ad86ca638dfc19930bb672cefcb5d5"
+  },
+  {
+    "source": "Flow.v",
+    "name": "flow_dual_checked",
+    "kind": "Lemma",
+    "description": "Exact dual constraints from Boolean checking",
+    "start_line": 187,
+    "end_line": 190,
+    "excerpt": "17-flow_dual_checked.v",
+    "source_sha256": "d37174b3151780347c066b40ea7f022635ad86ca638dfc19930bb672cefcb5d5"
+  },
+  {
+    "source": "CfgLRFinite.v",
+    "name": "cfg_lr_finite_maximal_bound",
+    "kind": "Theorem",
+    "description": "Finite maximal LR WCET bound",
+    "start_line": 110,
+    "end_line": 121,
+    "excerpt": "18-cfg_lr_finite_maximal_bound.v",
+    "source_sha256": "5c51680fdc50b0ae8f9392e69b1b66a8a84c3027d79229f286c78979bbed3e8d"
+  },
+  {
+    "source": "CfgLRFinite.v",
+    "name": "memory_lr_finite_maximal_bound",
+    "kind": "Theorem",
+    "description": "Memory-profile LR WCET bound",
+    "start_line": 131,
+    "end_line": 143,
+    "excerpt": "19-memory_lr_finite_maximal_bound.v",
+    "source_sha256": "5c51680fdc50b0ae8f9392e69b1b66a8a84c3027d79229f286c78979bbed3e8d"
+  },
+  {
+    "source": "CfgRoundRobinMaximal.v",
+    "name": "cfg_rr_finite_maximal_is_exit",
+    "kind": "Theorem",
+    "description": "RR terminal characterization",
+    "start_line": 20,
+    "end_line": 30,
+    "excerpt": "20-cfg_rr_finite_maximal_is_exit.v",
+    "source_sha256": "2b33fd82e1db49a96da3b74159f330c6c834e941d9f4e2ea8ef2803b11dccf55"
+  },
+  {
+    "source": "RoundRobinMachineService.v",
+    "name": "rr_machine_service_embeds",
+    "kind": "Theorem",
+    "description": "RR one-step LR service embedding",
+    "start_line": 40,
+    "end_line": 52,
+    "excerpt": "21-rr_machine_service_embeds.v",
+    "source_sha256": "f0077298007e413ba523db7831051b6a172a6c1fdd0b1e6bebab763ea64d7b86"
+  },
+  {
+    "source": "MachineRoundRobin.v",
+    "name": "machine_rr_trace_projects",
+    "kind": "Theorem",
+    "description": "RR machine trace projection",
+    "start_line": 51,
+    "end_line": 58,
+    "excerpt": "22-machine_rr_trace_projects.v",
+    "source_sha256": "3b0cfa65a65a3eb8624caa4d10624acc0e6d9a4049a7c9c39b0a933624b7c165"
+  },
+  {
+    "source": "CfgRoundRobinProgress.v",
+    "name": "cfg_rr_trace_projects",
+    "kind": "Theorem",
+    "description": "CFG-specific RR trace projection",
+    "start_line": 24,
+    "end_line": 30,
+    "excerpt": "23-cfg_rr_trace_projects.v",
+    "source_sha256": "f97210daf28bf4f7c261d7107556a7a6cd60ecfb6baa14a46c44c01387159eac"
+  },
+  {
+    "source": "CfgRoundRobinFinite.v",
+    "name": "cfg_rr_finite_maximal_bound",
+    "kind": "Theorem",
+    "description": "Selected-core RR WCET theorem",
+    "start_line": 13,
+    "end_line": 24,
+    "excerpt": "24-cfg_rr_finite_maximal_bound.v",
+    "source_sha256": "6a35ab79d219b52c15bc134dba7bf63d117c18d583365970d489ce17515186ec"
+  },
+  {
+    "source": "InvariantDetailedWork.v",
+    "name": "invariant_detailed_refines",
+    "kind": "Theorem",
+    "description": "Instrumented-checker refinement",
+    "start_line": 135,
+    "end_line": 136,
+    "excerpt": "25-invariant_detailed_refines.v",
+    "source_sha256": "3aba62e6fcafa5a91e2b11a3def74bb7885629bbbf5009ed7f775dce273f8c1d"
+  },
+  {
+    "source": "InvariantDetailedWork.v",
+    "name": "invariant_detailed_bound",
+    "kind": "Theorem",
+    "description": "Linear structural checker work",
+    "start_line": 144,
+    "end_line": 146,
+    "excerpt": "26-invariant_detailed_bound.v",
+    "source_sha256": "3aba62e6fcafa5a91e2b11a3def74bb7885629bbbf5009ed7f775dce273f8c1d"
+  }
+]

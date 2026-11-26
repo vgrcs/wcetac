@@ -1,0 +1,72 @@
+REVIEW AND DOCUMENT VALIDATION -- VERSION 1.1 -- 19 NOVEMBER 2026
+
+Mathematical review
+  The complete-lattice induction, continuous iteration, collecting reachability,
+  adjunction, best-transformer and abstract-enclosure arguments were reviewed.
+  Exact worklist closure and leastness, global widening stabilization, fixed
+  threshold changes, finite narrowing and immutable validation were checked
+  separately. The interval loop, nonleast certificate, best-transformer
+  counterexample and infinite self-loop example were checked directly.
+
+  The review corrected an abstract that could imply validation completeness,
+  an ambiguous empty-table qualifier in the coverage formula, and a dependency
+  figure that initially omitted source rows as inputs to successor generation.
+  No formal implementation change was made on the basis of these manuscript
+  corrections.
+
+Version 1.1 domain revision
+  The revised note explicitly defines the word, strict register, must-cache,
+  structured pipeline and coherent boundary abstractions. The closure
+  construction, insertion, register projections, cache comparison/join/access,
+  finite collecting union and normalized inclusion arguments were separately
+  reviewed against their displayed hypotheses. Register meanings use total
+  files and explicit architectural projection. Freshness does not silently
+  add pairwise uniqueness, and occurrence rank counts list positions with
+  multiplicity. Numeric cache values are distinguished from instruction images.
+
+  The review keeps semantic completeness separate from finite encoding and
+  keeps transformer soundness, machine-profile admission and transition
+  normalization correspondence as separate obligations. The calculation
+  bridge requires a total monotone domain transformer; a sound partial row
+  generator alone does not establish this requirement. Loop-bound inference
+  may use invariant facts but still requires an independent count/progress
+  argument. No implementation model was broadened or modified for the note.
+
+Sources and thesis
+  Exact primary-paper statement types/numbers and inspected-version page
+  locators were checked. The note identifies adaptations and does not silently
+  import stronger insertion, continuity or reconstruction assumptions.
+  The thesis's calculational and consumer-validation philosophy was preserved;
+  its historical overclaims about convergence, exactness, traversal counts and
+  graph deletion were not imported.
+
+  New locators were checked for Cousot and Cousot's JLC Examples 6.6--6.7
+  (pp. 524--525), Ferdinand et al.'s abstract states and must semantics
+  (Section 5.2, Definitions 5--6, p. 168; Section 5.3, pp. 169--170), and
+  Schneider and Ferdinand's collecting pipeline states and union join
+  (Section 4.3, Definitions 4.8--4.9, p. 38). The pipeline paper's separate
+  finite-state premises are not imported. The thesis's domain and combined
+  architecture locators were checked against the supplied original PDF.
+  The Consensus report in the provenance folder is unchanged literature
+  research, not an external review of the revised manuscript.
+
+Formula transcription
+  Every numbered display has a plain-text ledger entry. All 76 transcriptions
+  were compared with the actual formulas, including order directions, threshold
+  cases, quantifiers, indexing and examples. Coverage of labels is also checked
+  by the build script. Label counts alone are not mathematical evidence.
+
+PDF quality
+  All 39 pages of version 1.1 were visually inspected. The assumptions/objective
+  box is the first element of Section 1 and is fully visible on page 1. All four
+  vector figures were inspected, including the new cache/pipeline alternatives.
+  A soundness-diagram label collision and an orphaned ledger heading were fixed.
+  The completed build has no flagged undefined references, missing characters
+  or overfull boxes. The PDF text is extractable; the separate plain-text ledger
+  is included for review systems that lose displayed mathematical formulas.
+
+Limits of this record
+  This is a mathematical/source/document review record. Compilation, examples,
+  ledger counts and file hashes do not establish implementation correctness.
+  No new benchmark, speedup measurement, universal producer-success theorem
+  or kernel validation is claimed by these document checks.

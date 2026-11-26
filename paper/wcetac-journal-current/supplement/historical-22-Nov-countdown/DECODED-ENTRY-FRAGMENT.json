@@ -1,0 +1,211 @@
+{
+  "source_file": "supplement/countdown-witness/lr.cert",
+  "sha256": "ab2a509a1c2c775b736f26b065dfe7bd625a3d6e3a23bba1bcdc621a02f370ae",
+  "wire_header": [
+    57434343,
+    3,
+    4,
+    -2
+  ],
+  "decoding_grammar": [
+    "LRBoundWire.v",
+    "CfgBoundWire.v",
+    "CfgCertificateWire.v",
+    "CollectingCertificateWire.v"
+  ],
+  "entry_row_index": 0,
+  "entry_row": {
+    "value": {
+      "pc": 0,
+      "registers": [
+        [
+          3,
+          3
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "zero": 0,
+      "signed": 0,
+      "unsigned": 0
+    },
+    "core": {
+      "registers": [
+        [
+          3,
+          3
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "fetch_pc": 0,
+      "slots": [
+        {
+          "tag": 0,
+          "task": null
+        },
+        {
+          "tag": 0,
+          "task": null
+        },
+        {
+          "tag": 0,
+          "task": null
+        }
+      ],
+      "next_issue": 0,
+      "next_request": 0,
+      "cache": []
+    }
+  },
+  "coverage_references": [
+    1,
+    2
+  ],
+  "edge_dimensions": [
+    0,
+    1
+  ],
+  "flow_projection": 0,
+  "flow_edges": [
+    {
+      "source": 0,
+      "target": 1,
+      "capacity": 59,
+      "cost": 1
+    },
+    {
+      "source": 0,
+      "target": 2,
+      "capacity": 59,
+      "cost": 3
+    }
+  ],
+  "count_upper": 3,
+  "rank_cap": 2,
+  "round_cap": 59,
+  "annotation_rows": 125,
+  "reference_slots": 128,
+  "timing_edges": 128,
+  "checked_work_bound": 1012,
+  "claimed_bound": [
+    37,
+    1
+  ]
+}

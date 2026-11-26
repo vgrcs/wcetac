@@ -1,0 +1,169 @@
+--- prior-journal-article.tex
++++ journal-with-appendices.tex
+@@ -4,6 +4,7 @@
+ \usepackage[margin=26mm]{geometry}
+ \usepackage{amsmath,amssymb,amsthm,booktabs,array,graphicx,mathtools}
+ \usepackage{xcolor,microtype}
++\usepackage{listings}
+ \usepackage{tikz}
+ \usetikzlibrary{arrows.meta,positioning}
+ \usepackage[hidelinks]{hyperref}
+@@ -32,6 +33,20 @@
+ \newcommand{\req}{\mathsf{req}}
+ \newcommand{\idle}{\mathsf{idle}}
+ \newcommand{\todo}{\textit}
++\lstdefinestyle{rocqstatement}{
++  basicstyle=\ttfamily\footnotesize,
++  breaklines=true,
++  breakatwhitespace=false,
++  columns=fullflexible,
++  keepspaces=true,
++  showstringspaces=false,
++  xleftmargin=0.9em,
++  frame=leftline,
++  framerule=0.35pt,
++  framesep=0.7em,
++  aboveskip=0.4em,
++  belowskip=0.5em
++}
+ 
+ \begin{document}
+ \title{From Accepted Certificates to Execution-Time Bounds:\\Mechanized WCET Certification under Shared-Resource Interference}
+@@ -109,6 +124,12 @@
+ witness. Round-robin arbitration supplies a formally defined example of a
+ resource whose traces admit the required LR observations.
+ 
++The principal proofs are presented mathematically in the article. Expanded
++mathematical derivations, including the linear-work induction, service
++completion and abstract-domain representation, appear in the appendices.
++For the mechanized implementation, complete Rocq theorem statements are
++reproduced with source locators in Appendix~\ref{app:rocq-excerpts}.
++
+ The contributions concern three interfaces that give the accepted bound
+ its meaning. The first is an independently checked finite invariant with a
+ proved \emph{linear structural-work bound}: a consumer verifies supplied
+@@ -370,7 +391,7 @@
+ arithmetic, storage and input decoding. The full consumer has separately
+ established operation-cost bounds for these components. The underlying
+ case analysis and its exact cost model are given in
+-Appendix~\ref{app:work}.
++Appendix~\ref{supp:sec:invariantwork}.
+ 
+ For the archived countdown certificate, $N=125$ and $E=128$, giving
+ $3+5(125)+3(128)=1012$ counted operations. Its recorded consumer output
+@@ -789,6 +810,15 @@
+ \eqref{eq:duality}. These conclusions constitute
+ $\Valid_{\LR}(\iota,C,B)$.
+ \end{proof}
++\paragraph{Mechanized correspondence.}
++The exact finite acceptance interface is the refinement of the
++\texttt{option} result to the typed checker obligations; a separate
++source-byte theorem establishes decoding and model binding. Their full
++Rocq declarations appear in Appendix~\ref{app:rocq-excerpts} under
++\nolinkurl{cfg_lr_finite_refines} and
++\nolinkurl{cfg_source_lr_accepted_refines}.
++The predicate $\Valid_{\LR}$ is the mathematical conjunction defined above,
++whose component obligations are established by the cited checker interfaces.
+ 
+ \begin{lemma}[Nonterminal progress and exit]
+ \label{lem:nonterminal}
+@@ -871,6 +901,14 @@
+ \end{align*}
+ This proves the time bound and terminal-state claim.
+ \end{proof}
++\paragraph{Mechanized correspondence.}
++The finite LR result is represented by
++\nolinkurl{cfg_lr_finite_maximal_bound} and, for the supported memory
++profile, \nolinkurl{memory_lr_finite_maximal_bound}.
++Both complete theorem statements, including their initial-region, service
++and trace hypotheses, appear in Appendix~\ref{app:rocq-excerpts}.
++Appendices~\ref{supp:sec:structural}--\ref{supp:sec:lrabstraction}
++give the expanded mathematical derivations behind the composition.
+ 
+ There is a complementary initialized-progress result: any hypothetical
+ infinite running trace would have arbitrarily long finite prefixes, whereas
+@@ -885,6 +923,12 @@
+ and service semantics. The service contract can be supplied by an
+ independent resource argument, as in the RR instance below.
+ 
++\paragraph{Mathematical and mechanized accounts.}
++The extended event-transfer, count and flow arguments are given in
++Appendices~\ref{supp:sec:structural}--\ref{supp:sec:lrabstraction}.
++The source-level checker, event-charge, flow and finite-maximality interfaces
++are reproduced verbatim in Appendix~\ref{app:rocq-excerpts}.
++
+ \section{A verified RR resource instance}
+ \label{sec:rr}
+ 
+@@ -1169,68 +1213,10 @@
+ inspectable checking implementation whose acceptance admits a mathematical
+ interpretation.
+ 
++\clearpage
+ \appendix
+-\section{Abstract-domain foundations}
+-\label{app:domains}
+-
+-For completeness, the state coverage argument rests on sound abstraction
+-functions for the architectural and microarchitectural components. Register
+-values are 32-bit words; interval operations are interpreted with the
+-appropriate modular word semantics. Let $U$ be a concrete domain for a
+-cache or pipeline component, and let $\mathcal B$ be a basis of abstract
+-descriptions with meanings $\mu(b)\subseteq U$. Define
+-\[
+- h(X)=\bigcap\{\mu(b):b\in\mathcal B,\ X\subseteq\mu(b)\},
+-\]
+-where an empty intersection means $U$. The closed-set carrier
+-$D=\{X\subseteq U:h(X)=X\}$ is a complete lattice under inclusion,
+-with meets given by intersections and joins by $h$ of unions. The pair
+-$\alpha=h$, $\gamma:D\hookrightarrow\mathcal P(U)$ satisfies
+-\begin{equation}\label{eq:gc}
+- \alpha(X)\subseteq Y\quad\Longleftrightarrow\quad
+- X\subseteq\gamma(Y),\qquad Y\in D.
+-\end{equation}
+-Indeed, $h$ is extensive and monotone. If $X\subseteq\mu(b)$, then
+-$h(X)\subseteq\mu(b)$; this observation and extensivity give
+-idempotence. Closed sets are stable under arbitrary intersections, and
+-\eqref{eq:gc} follows from the defining least-closed-overapproximation
+-property of $h$. These are the standard Moore-closure and Galois-insertion
+-constructions used to describe the semantic domain.
+-
+-For service observations let $\omega(z)=(t(z),v(z))$ and order such pairs
+-componentwise. Given a set $D$ of downward-closed observation pairs,
+-define
+-\[
+- \alpha_{\LR}(Z)=\downarrow\{\omega(z):z\in Z\},\qquad
+- \gamma_{\LR}(D)=\{z:\omega(z)\in D\}.
+-\]
+-For every set $Z$ of service states and every downward-closed $D$,
+-\[
+- \alpha_{\LR}(Z)\subseteq D
+- \quad\Longleftrightarrow\quad Z\subseteq\gamma_{\LR}(D).
+-\]
+-To prove this, expand the two definitions. Downward closure preserves
+-inclusion into $D$ because $D$ is downward closed. Conversely each
+-observation in $\omega(Z)$ belongs to its generated downward closure.
+-This adjunction gives a semantic basis for the service transfer used in
+-Proposition~\ref{prop:paired}. The executable certificate represents finite
+-structural rows, while Lemma~\ref{lem:clock} accumulates the LR timing
+-obligations through an external origin.
+-
+-\section{Structural work of invariant validation}
+-\label{app:work}
+-
+-The structural work theorem in \eqref{eq:earlylinear} is proved by
+-instrumenting the invariant checker with a counter of primitive structural
+-operations and abstract-domain invocations. The instrumentation refines the
+-ordinary checker result. The counted cost of the fixed setup is at most
+-three; each of the $N$ rows contributes at most five counted operations;
+-and each of the $E$ inclusion-reference slots contributes at most three.
+-Induction on the row and reference lists adds these local bounds and gives
+-$3+5N+3E$, including the checker paths that stop after an unsuccessful
+-obligation. This is a structural count relative to the declared cost model;
+-its relation to machine runtime depends on the cost of each abstract-domain
+-operation and the chosen numerical representation.
++\input{appendices/expanded-mathematics}
++\input{appendices/rocq-interfaces}
+ 
+ {\small\input{references}}
+ \end{document}

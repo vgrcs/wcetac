@@ -1,0 +1,62 @@
+REVIEW AND DOCUMENT VALIDATION -- VERSION 1.2 -- 19 NOVEMBER 2026
+
+Revision scope
+  This is a focused clarification revision of the updated 39-page v1.1.
+  The complete historical v1.1 review record is preserved separately in
+  provenance/review-validation-v1.1.txt. It is not a claim that every
+  historical source or implementation was independently rechecked here.
+  See REVISION-NOTES-v1.2.txt for the disposition of each review finding.
+
+Mathematical review of the actual edited source
+  The new passages in domains-values.tex and domains-pipeline.tex were
+  independently checked against the surrounding definitions. The PC
+  paragraph states a modeling choice; the modular-shift inclusion follows
+  from the unit, including bottom; the normalization list uses one-way
+  successor coverage and the original freshness definition; the powerset
+  counterexample is sound but nonmonotone after top totalization.
+  Identity abstraction/concretization and the integer shift parameter are
+  explicit. Unsupported generation remains a rejection condition.
+  No blocking mathematical regression was identified in these edits.
+
+  The core domain definitions and calculation/validation theorem statements
+  remain unchanged. The review does not instantiate the machine-specific
+  successor, normalization, arithmetic or producer-convergence obligations.
+
+Source checks and boundaries
+  The adjudication verified the PLILP 1992 publication and its explicit
+  definitions, the ACC author-version Theorem 7.2 locator, and the JLC
+  source-table inconsistency in the external report. The original thesis
+  body was not recovered for a new direct check during this revision.
+  Its existing version-specific locators and historical provenance are
+  retained; no reviewer-access disclaimer was inserted into the paper.
+  No proof-assistant source was modified or newly validated.
+
+Build and formula ledger
+  The final build has 40 pages, no flagged undefined references, missing
+  characters, LaTeX warnings or overfull boxes, and 76 numbered displays.
+  Every numbered display has exactly one ledger entry. The 76-entry ledger
+  and its mathematical formulas are unchanged from the recovered v1.1.
+  New explanatory displays are unnumbered. The build record and PDF hash
+  are in compiled/build-validation.json. Text extraction completed.
+
+Visual QA
+  Contact sheets covering all 40 pages were inspected, followed by enlarged
+  inspection of pages 1, 10, 11, 16, 17, 18, 20, 29, 31, 32 and 40.
+  An independent visual pass inspected the same page coverage.
+  The Section 1 box remains first and fully visible. All four vector
+  figures, the source table, the revised proof displays, headers, footers
+  and page transitions were checked. No clipping, overlaps, missing
+  glyphs, broken tables or excessive internal gaps were observed.
+  Normalization items continue cleanly from page 17 to page 18.
+
+Prompt and packaging
+  consensus-review-prompt-v1.2.txt is UTF-8 and contains 8,776 characters,
+  including spaces and line breaks, below the 10,000-character limit.
+  The source archive contains the current compiled PDF, extracted text,
+  build record, complete TeX sources, formula ledger, review prompt,
+  revision dispositions and a patch against the recovered v1.1 sources.
+
+Limits
+  Compilation, rendering, ledger counts and hashes are document checks.
+  They do not establish implementation correctness, universal producer
+  success, a new timing bound or the discharge of machine-specific proofs.

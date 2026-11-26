@@ -1,0 +1,196 @@
+{
+  "intro": [
+    "This appendix gives a plain-text transcription of the displayed mathematics, figure data and tables in version 1.1. Page locations refer to the main text of this document. The appendix adds no mathematical hypothesis, theorem or proof step.",
+    "The formulas below are transcribed from the manuscript. F01 to F29 identify its twenty-nine displayed mathematical blocks in their order of appearance. These labels are transcript identifiers, not additional theorem or equation numbers.",
+    "Notation is written with ordinary text characters: Q, R and Z mean the rationals, reals and integers; K means Q or R; ^T means transpose; >= and <= denote coordinatewise inequalities for vectors; != means not equal. Products are written with spaces or *. A star on a variable is written _star. All tuples representing vectors are column vectors unless a row is expressly identified. Matrix rows are listed separately. I_n is the n by n identity matrix. min_{j: condition} takes the minimum over exactly the indicated indices. indicator(P) is one when P holds and zero otherwise.",
+    "The original definitions and proof contexts continue to govern each expression. Text extraction can preserve the transcript without recovering the original typeset formulas. Such recovery enables review; it is not evidence that a mathematical statement is correct."
+  ],
+  "formulas": [
+    {
+      "id": "F01",
+      "location": "Page 2, Definition 2.2: vertex condition",
+      "text": "For x in P: if x = lambda*z + (1-lambda)*w, z and w belong to P, and 0 < lambda < 1, then z = w = x. For the rational feasible set, z, w and lambda are rational."
+    },
+    {
+      "id": "F02",
+      "location": "Page 3, Definition 2.4, equation (1): incidence",
+      "text": "D[v,e] = indicator(v = tail(e)) - indicator(v = head(e)). In particular, a self-loop contributes a zero column."
+    },
+    {
+      "id": "F03",
+      "location": "Page 3, Definition 2.5: feasible flow",
+      "text": "D*x = b, and 0 <= x <= u."
+    },
+    {
+      "id": "F04",
+      "location": "Page 3, Section 2.4, equation (2): primal feasible set",
+      "text": "F_K(M,a,u) = {x in K^n : M*x = a and 0 <= x <= u}. Here K is Q or R. The integer set defined in the accompanying prose is F_Z = F_R intersect Z^n."
+    },
+    {
+      "id": "F05",
+      "location": "Page 3, Section 2.4, equation (3): dual feasible set",
+      "text": "Dcal_K(M,c) = {(p,ell,y) : p in K^k, ell and y in K^n, ell >= 0, y >= 0, and M^T*p - ell + y = c}. The equality multiplier p is unrestricted in sign."
+    },
+    {
+      "id": "F06",
+      "location": "Page 3, Section 2.4, equation (4): dual objective",
+      "text": "q(p,ell,y) = a^T*p + u^T*y. The dual minimizes this expression. In the network specialization, a=b and M=D."
+    },
+    {
+      "id": "F07",
+      "location": "Page 3, Section 2.4, equation (5): complementarity",
+      "text": "For each j from 1 to n: ell_j*x_j = 0, and y_j*(u_j-x_j) = 0."
+    },
+    {
+      "id": "F08",
+      "location": "Page 4, Section 2.4, equation (6): inequality form",
+      "text": "C is the vertical stack of the four blocks M, I_n, -M, -I_n, in that order. h is the corresponding vertical stack a, 0, -a, -u. The inequality is C*x >= h."
+    },
+    {
+      "id": "F09",
+      "location": "Page 5, Section 3.1: necessary balance identity",
+      "text": "sum_{v in V} b_v = ones^T*D*x = 0. Here ones is the all-ones vector indexed by V. This identity is necessary for feasibility, not sufficient."
+    },
+    {
+      "id": "F10",
+      "location": "Page 5, Section 3.1, equation (7): objective bound",
+      "text": "c^T*x <= sum_j max(c_j,0)*u_j."
+    },
+    {
+      "id": "F11",
+      "location": "Page 5, Lemma 3.1, equation (8): gap identity",
+      "text": "q(p,ell,y) - c^T*x = ell^T*x + y^T*(u-x) >= 0. The hypotheses are primal and dual feasibility."
+    },
+    {
+      "id": "F12",
+      "location": "Page 5, proof of Lemma 3.1: substitution",
+      "text": "c^T*x = p^T*M*x - ell^T*x + y^T*x = p^T*a - ell^T*x + y^T*x."
+    },
+    {
+      "id": "F13",
+      "location": "Page 5, Theorem 3.2: matching objectives",
+      "text": "c^T*x_star = q(p_star,ell_star,y_star) = z. The theorem also assumes x_star in F_Q and (p_star,ell_star,y_star) in Dcal_Q."
+    },
+    {
+      "id": "F14",
+      "location": "Page 7, proof of Lemma 5.1: inverse formula",
+      "text": "R^(-1) = adj(R)/det(R). Here R is an integer square matrix with determinant +1 or -1. The empty system is treated separately in the proof."
+    },
+    {
+      "id": "F15",
+      "location": "Page 7, proof of Lemma 6.1: symmetric perturbation",
+      "text": "epsilon = min_{j: d_j != 0} ( min(x_j,u_j-x_j)/(2*abs(d_j)) ) > 0. The direction d is a nonzero rational vector satisfying T_x*d=0. Moving coordinates are strictly inside their bounds. The feasible perturbations are x+epsilon*d and x-epsilon*d. epsilon is rational when x is rational; rationality of epsilon is not asserted for arbitrary real x."
+    },
+    {
+      "id": "F16",
+      "location": "Page 8, proof of Lemma 6.2: step to a new bound",
+      "text": "If d_j > 0, theta_j = (u_j-x_j)/d_j. If d_j < 0, theta_j = x_j/(-d_j). theta = min_{j: d_j != 0} theta_j. The direction is oriented so that c^T*d >= 0, and the next point is x_prime = x+theta*d."
+    },
+    {
+      "id": "F17",
+      "location": "Page 9, Lemma 7.1: rational Farkas alternative",
+      "text": "For rational M in Q^(k by d) and a in Q^k, exactly one statement holds. First: there exists z in Q^d with M*z >= a. Second: there exists w in Q^k with w >= 0, M^T*w = 0, and a^T*w > 0."
+    },
+    {
+      "id": "F18",
+      "location": "Page 9, proof of Lemma 7.1, equation (9): eliminated row",
+      "text": "For alpha_i > 0 and alpha_j < 0, the paired inequality is ((-alpha_j)*r_i + alpha_i*r_j)*z_prime >= (-alpha_j)*a_i + alpha_i*a_j. The original row i has coefficients (r_i,alpha_i); the last variable is eliminated."
+    },
+    {
+      "id": "F19",
+      "location": "Page 9, Corollary 7.2: conic alternative",
+      "text": "For rational N and r, exactly one statement holds, with rational witnesses. First: there exists lambda >= 0 with N*lambda = r. Second: there exists d with N^T*d >= 0 and r^T*d < 0."
+    },
+    {
+      "id": "F20",
+      "location": "Page 9, proof of Corollary 7.2: inequality encoding",
+      "text": "The vertically stacked matrix with blocks N, -N, I acts on lambda and is coordinatewise at least the vector stacked from r, -r, 0. Equivalently: N*lambda >= r, -N*lambda >= -r, and lambda >= 0."
+    },
+    {
+      "id": "F21",
+      "location": "Page 9, Lemma 7.3, equation (10): active multipliers",
+      "text": "C^T*lambda = -c. For every row i, lambda_i*(C_i*x_star-h_i) = 0. The multiplier lambda is rational and nonnegative. The accompanying consequence is c^T*x_star = -h^T*lambda."
+    },
+    {
+      "id": "F22",
+      "location": "Page 10, proof of Lemma 7.3: inactive-slack perturbation",
+      "text": "epsilon = min( {1} union { (C_i*x_star-h_i)/(-2*C_i*d) : i not in J and C_i*d < 0 } ) > 0. J is the set of active rows at the rational optimum x_star. The singleton {1} makes the minimum well-defined even when the second set is empty. epsilon is rational. The direction in the contradiction satisfies C_J*d >= 0 and c^T*d > 0."
+    },
+    {
+      "id": "F23",
+      "location": "Page 10, proof of Theorem 7.4: block multiplier equation",
+      "text": "M^T*alpha + ell - M^T*beta - y = -c. The split is lambda=(alpha,ell,beta,y), and p=beta-alpha. Thus M^T*p - ell + y = c."
+    },
+    {
+      "id": "F24",
+      "location": "Page 10, proof of Theorem 7.4: objective equality",
+      "text": "c^T*x_star = -h^T*lambda = -a^T*alpha + a^T*beta + u^T*y = a^T*p + u^T*y."
+    },
+    {
+      "id": "F25",
+      "location": "Page 11, Theorem 8.2, equation (11): network matching pair",
+      "text": "c^T*x_star = b^T*p_star + u^T*y_star = z_star. The theorem supplies an integer feasible x_star and rational feasible dual multipliers (p_star,ell_star,y_star)."
+    },
+    {
+      "id": "F26",
+      "location": "Page 11, Theorem 8.2, equation (12): five equal extrema",
+      "text": "z_star = max_{x in F_Z} c^T*x = max_{x in F_Q} c^T*x = max_{x in F_R} c^T*x = min_{(p,ell,y) in Dcal_Q} q(p,ell,y) = min_{(p,ell,y) in Dcal_R} q(p,ell,y). All five extrema are attained under the theorem's hypotheses. Here F and Dcal use network data M=D, a=b."
+    },
+    {
+      "id": "F27",
+      "location": "Page 11, Section 8.1: exact certificate equations",
+      "text": "The rational tuple (x,p,ell,y,z) satisfies all of: D*x=b; 0<=x<=u; D^T*p-ell+y=c; ell>=0; y>=0; c^T*x=z; b^T*p+u^T*y=z. All dimensions match the fixed network data."
+    },
+    {
+      "id": "F28",
+      "location": "Page 12, Example 9.2: non-TU problem data",
+      "text": "M has two rows and three columns. Row 1 is (1,1,0). Row 2 is (1,-1,1). The column vectors are a=(1,0), u=(1,1,1), and c=(1,0,0). The prose gives x_2=1-x_1, x_3=1-2*x_1, 0<=x_1<=1/2, rational optimum (1/2,1/2,0) of value 1/2, and the only integer feasible point (0,1,1) of value zero. The first two columns of M have determinant -2."
+    },
+    {
+      "id": "F29",
+      "location": "Page 12, Example 9.2: exact dual tuple",
+      "text": "p=(1/2,1/2), ell=(0,0,1/2), and y=(0,0,0). The asserted conditions are M^T*p-ell+y=c and a^T*p+u^T*y=1/2."
+    }
+  ],
+  "tables": [
+    {
+      "title": "B.2 Symbol register as text (original page 4)",
+      "items": [
+        "K is Q or R; Q, R and Z denote rational, real and integer scalars.",
+        "G,V,E denote the directed multigraph, vertex set and edge set; m and n are their respective vertex and edge counts. tail and head are endpoint maps; D is source-minus-target incidence.",
+        "b,u,c denote network balances, finite capacities and objective coefficients. M,a denote the generic equality matrix and right-hand side; k is the number of equality rows.",
+        "F_Q,F_R,F_Z are rational, real and integer primal feasible sets. Dcal_K is the dual feasible set. p,ell,y are equality, lower-bound and upper-bound multipliers.",
+        "q is the dual objective; z is a matching certificate value; z_star is the optimal value.",
+        "C,h are the inequality matrix and right-hand side. R,h_R are a selected basis matrix and its right-hand side. e_j is a unit vector; ones is the all-ones vector; I_J is an identity matrix. rank, det and conv denote row rank, determinant and convex hull."
+      ]
+    },
+    {
+      "title": "B.3 Proof-dependency table as text (original page 13)",
+      "items": [
+        "Lemma 3.1, weak duality. Inputs: primal/dual feasibility and nonnegative bound multipliers. Conclusion: every dual objective bounds every primal objective.",
+        "Theorem 3.2, certificate sufficiency. Inputs: weak duality and equality of feasible objectives. Conclusion: both supplied witnesses are optimal.",
+        "Corollary 4.4, constraint TU. Inputs: incidence minors, signed row copies and signed unit rows. Conclusion: the network equality-and-box matrix is TU.",
+        "Corollary 5.2, integral basic points. Inputs: TU, integer right-hand side and an independent active basis. Conclusion: the selected basic solution is integer.",
+        "Theorem 6.3, optimum attainment. Inputs: rational data, feasibility, finite capacities and rank increase. Conclusion: a rational maximizing vertex exists and dominates real feasible points.",
+        "Theorem 7.4, strong duality. Inputs: attainment, rational alternative, active multipliers and weak duality. Conclusion: rational matching primal and dual optima exist without TU.",
+        "Theorem 8.1, integral relaxation. Inputs: network TU, integer balances/capacities and an optimal vertex. Conclusion: integer, rational and real primal values agree.",
+        "Theorem 8.2, exact certificate availability. Inputs: an integral maximum and rational dual attainment. Conclusion: a common optimal value has an integral primal witness and a rational dual witness."
+      ]
+    },
+    {
+      "title": "B.4 Figure data as text (original page 13)",
+      "items": [
+        "Figure 1, left panel, Example 9.1: the feasible set is the segment from (0,1) to (1,0). Integer capacities are (1,1), costs are c=(1,1), and every point has objective one. The endpoints are integer, and the midpoint (1/2,1/2) is a fractional optimum.",
+        "Figure 1, right panel, Example 9.3: capacities are (1/2,1), costs are c=(1,0), and the feasible segment runs from (0,1) to (1/2,1/2). The LP maximum is 1/2 at the fractional endpoint. The only integer point (0,1) has value zero. The dashed continuation to (1,0) lies outside this feasible set."
+      ]
+    },
+    {
+      "title": "B.5 Source-locator table as text (original page 14)",
+      "items": [
+        "Allamigeon-Katz: the inspected source is arXiv:1706.10269v2, 10 August 2018, 18 pages. Section 2, pages 3-4 contains unnumbered polyhedron/LP definitions. Theorem 1 and Corollary 2, page 4, give strong duality and Farkas' alternative. Section 3.1, page 5 contains unnumbered basis definitions. The journal publication is Journal of Automated Reasoning 63(2), 323-345, 2019; locators here use preprint pages. DOI: 10.1007/s10817-018-9477-1.",
+        "Kaibel: the inspected source is arXiv:1001.2161v1, submitted 13 January 2010, 14 pages. Section 1.1, pages 1-2 gives notation; Section 1.4, page 4 gives convex hull; Section 1.5, page 6 gives Theorem 13; page 7 gives Theorem 15 and the following attainment paragraph; Section 1.6, page 8 gives Theorem 18. Section 2, page 9 gives integrality definitions; Section 2.3, page 11 gives the TU definition, Theorems 27 and 29, and the unnumbered incidence discussion. Publication: Wiley Encyclopedia of Operations Research and Management Science, 2011. DOI: 10.1002/9780470400531.eorms0091.",
+        "Hoffman-Kruskal: original article, 1956, pages 223-246, inspected through the authorized 2010 facsimile in 50 Years of Integer Programming 1958-2008, Chapter 3, pages 49-76. Section 1: the integral property and systems P,Q are on original page 224 / reprint page 54 / physical PDF page 6; the unimodular property and Theorem 2 are on original page 225 / reprint page 55 / physical PDF page 7. In Theorem 2, condition (1.5) quantifies over every choice of bounds with integer finite endpoints, also allowing infinite endpoints; condition (1.7) is modern total unimodularity. Section 4: Theorem 3, credited there to Heller and Tompkins, is on original page 233 / reprint page 63 / physical PDF page 15. That theorem number belongs to Hoffman-Kruskal. The permission notice is on physical PDF page 4 / reprint page 52. Physical PDF pages are one-based within the 28-page facsimile; the theorem bodies are scanned images. Reprint DOI: 10.1007/978-3-540-68279-0_3. Facsimile URL: https://www.cs.umd.edu/~gasarch/BLOGPAPERS/kruskalhoffman.pdf . Direct links append #page=6, #page=7, #page=15 or #page=4 to that URL."
+      ]
+    }
+  ]
+}

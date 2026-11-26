@@ -1,0 +1,40 @@
+Primary-source review, 18 November 2026
+======================================
+This is a positioning review, not evidence of an exhaustive novelty search.
+
+Li and Malik (1995), DOI 10.1145/216636.216666.
+Read: Princeton institutional publication record and abstract.
+Supports: implicit rather than explicit path enumeration; bibliographic identity.
+Does not support: a mechanized checker claim or TU for arbitrary IPET constraints.
+
+Hahn and Reineke (2018), SIC.
+Read: author-hosted RTSS PDF abstract and introduction.
+https://embedded.cs.uni-saarland.de/publications/SIC-RTSS2018.pdf
+Supports: monotonicity obtained through specific pipeline design restrictions.
+Does not supply: a monotonicity theorem for WCETAC's different machine.
+
+Rouizi, Asavoae, Binder, Rieg and Brandner (2025).
+DOI 10.4230/LIPIcs.ECRTS.2025.19.
+Read: publisher abstract, metadata and PDF background excerpt.
+Supports: definition-sensitive distinction between counter-intuitive and
+amplification effects, with absence of some but not all effects in SIC.
+Does not support: a claim that the 2018 paper's precise theorem is refuted.
+
+Feuilletin, Leothaud, Rokicki, Derrien and Puaut (2026).
+DOI 10.4230/LIPIcs.ECRTS.2026.14.
+Read: publisher HTML abstract and introductory material.
+Supports: timing-model extraction from HLS Gated-SSA, abstract state exploration
+and merging, Heptane integration.
+Does not support: an independently kernel-checked refinement to RTL or a
+certificate-checking theorem. Neither is asserted in this report series.
+
+Remaining comparative review:
+Read nearest verified WCET analyzer papers in full before any priority claim.
+Separate demonstrated precision/performance from methodological differences.
+No performance comparison has been run against these systems.
+
+Nearest verified-analyzer comparison added:
+Maroneze et al. (2014), DOI 10.4230/OASIcs.WCET.2014.11.
+Read publisher PDF sections 1--3.5; source locations recorded in Report 1.
+Comparison is confined to that published configuration, not later versions.
+No code import or performance comparison was performed.

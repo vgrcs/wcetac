@@ -1,0 +1,103 @@
+REVISION DISPOSITIONS -- VERSION 1.2 -- 19 NOVEMBER 2026
+
+Baseline
+  Updated 39-page version 1.1 of "Fixpoint Calculation and Fixpoint
+  Validation in Abstract Interpretation". This revision applies the
+  justified findings from the supplied independent referee report and
+  the subsequent mathematical/source adjudication.
+
+Scope
+  The core domain definitions and calculation/validation theorems retain
+  their stated hypotheses and conclusions. No implementation source,
+  machine instruction semantics, timing guarantee or producer-success
+  theorem is introduced by these manuscript edits.
+
+APPLIED CHANGES
+
+1. Address model -- Section 3.1, domains-values.tex
+   The exact PC ranges over integers because this profile chooses that
+   address carrier. Address admission and finite-width arithmetic
+   restrictions must be specified separately by the machine profile.
+   Being an address is not itself an argument for an unbounded carrier.
+
+2. Modular-shift soundness -- Section 3.1, domains-values.tex
+   The previously valid adjunction-based justification is expanded into
+   an explicit unit-based containment proof, including empty input.
+   The shift parameter is explicitly an integer. Soundness of the
+   mathematical best operator remains distinct from correctness of an
+   executable approximation. The new display is unnumbered.
+
+3. Normalized boundary obligations -- Section 3.4, domains-pipeline.tex
+   The required argument is organized into:
+     - coverage of concrete successors through the normalized meaning;
+     - preservation of freshness and common-register coherence;
+     - containment-preserving finite reification.
+   One-way coverage is the requirement. Exact commutation, if used as
+   a stronger proof device, needs its own proof. No distinct-occurrence
+   premise was added to the existing freshness definition.
+
+4. Generator versus semantic operator -- Section 3.5, domains-pipeline.tex
+   The text explicitly retains alpha Post gamma as an already available
+   total monotone semantic specification. An executable calculation must
+   justify its relationship to a suitable domain-level transformer and
+   the required representation, totality, monotonicity, soundness and
+   primitive-operation termination properties.
+
+5. Top-on-failure limitation -- Section 3.5, domains-pipeline.tex
+   A small powerset example proves that extending a sound monotone
+   partial identity operator by top can yield a sound nonmonotone
+   total operator. Identity abstraction and concretization are explicit.
+   Semantic top need not have a finite pipeline-row encoding.
+   Validation continues to reject unsupported generation; it does not
+   acquire a totalization requirement. The example display is unnumbered.
+
+6. Rank/reference notation -- Sections 2.7 and 3.4
+   The symbol table now includes rho_c, and its definition distinguishes
+   it from the coverage-reference lists rho_init and rho^i.
+
+REVIEW FINDINGS NOT APPLIED AS REQUESTED
+
+7. Semantic bottom
+   The original statement is a correct sufficient condition: an empty
+   basis meaning implies empty semantic bottom. It is not necessary.
+   Nonempty basis meanings {0} and {1} already have empty intersection.
+   The review's "only when" converse was therefore not introduced.
+
+8. Missing modular-shift proof classification
+   No missing hypothesis was established. The change in item 2 expands
+   the original proof rather than repairing an unproved semantic claim.
+
+9. Thesis-access footnote
+   A reviewer's inability to inspect the thesis does not demonstrate a
+   citation mismatch. No reviewer-process disclaimer was inserted into
+   the mathematical paper. Original source-version identification and
+   historical provenance records are retained. The thesis body was not
+   independently recovered during this revision; those historical
+   locators were not represented as newly verified.
+
+10. Source-table inconsistencies in the external review
+    Primary-source adjudication confirmed the original PLILP publication
+    year as 1992 and its explicit Galois/interval/function constructions.
+    The 30-page ACC author version cited in the note has Definition 7.1
+    and Theorem 7.2 on page 18. Those manuscript references remain.
+    The review's attribution of a 2019 source to the 1992 JLC paper is
+    not adopted. The review itself is not a mathematical authority.
+
+    Primary sources used for these checks:
+    https://www.di.ens.fr/~cousot/COUSOTpapers/PLILP92.shtml
+    https://www.di.ens.fr/~cousot/publications.www/CousotCousot-PLILP-92-LNCS-n631-p269--295-1992.pdf
+    https://cliplab.org/papers/ai-safety-journal.pdf
+    https://www.di.ens.fr/~cousot/COUSOTpapers/publications.www/CousotCousot-JLC-n2--3-p103--179-1992.pdf
+
+Review materials
+  consensus-review-prompt-v1.2.txt requests an independent re-review,
+  source-version checks, counterexamples and exact justified corrections.
+  It is below 10,000 characters, including spaces and line breaks.
+  changes-v1.1-to-v1.2.patch shows the edits to the manuscript sources
+  and README against the recovered version 1.1 source archive.
+
+Document verification
+  See REVIEW-AND-VALIDATION.txt and compiled/build-validation.json for
+  the checks actually completed on the final version 1.2 build.
+  Compilation and visual QA do not establish mathematical or
+  implementation correctness.

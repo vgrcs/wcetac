@@ -1,0 +1,76 @@
+{
+  "scope": "LaTeX compilation and log checks; not scientific peer review",
+  "reports": [
+    {
+      "source": "reports/00-alignment.tex",
+      "pages": 5,
+      "pdf": "build/00-alignment.pdf",
+      "warnings": [],
+      "sha256": "56dd3c6127d1773022510c94c682c9888b1de5d06bdff62c750d8ed528798a41"
+    },
+    {
+      "source": "reports/01-architecture.tex",
+      "pages": 7,
+      "pdf": "build/01-architecture.pdf",
+      "warnings": [],
+      "sha256": "493abbd57fdeb28b1939433bd1414abdef944c0b84ab3ed2354da9571709b2dc"
+    },
+    {
+      "source": "reports/02-values-counts.tex",
+      "pages": 6,
+      "pdf": "build/02-values-counts.pdf",
+      "warnings": [],
+      "sha256": "43262c496a29cb15aca5c611b752ef132d752d584535b929bb598f54ded1ce1c"
+    },
+    {
+      "source": "reports/03-timing.tex",
+      "pages": 6,
+      "pdf": "build/03-timing.pdf",
+      "warnings": [],
+      "sha256": "8e1c725fe1ecf06d0985b95a93470cb627e2dd22624ffbf2d602361714efc08d"
+    },
+    {
+      "source": "reports/04-lp.tex",
+      "pages": 5,
+      "pdf": "build/04-lp.pdf",
+      "warnings": [],
+      "sha256": "071c210492fd10acfeb3b183a039cb3c5d36c3455fe60158a00ff94d24ee3c21"
+    },
+    {
+      "source": "reports/05-checker.tex",
+      "pages": 6,
+      "pdf": "build/05-checker.pdf",
+      "warnings": [],
+      "sha256": "1550db7996449385c33e93315d0420185d8e70acf9376ad7523f4934ef1d6780"
+    },
+    {
+      "source": "reports/06-lr-service.tex",
+      "pages": 9,
+      "pdf": "build/06-lr-service.pdf",
+      "warnings": [],
+      "sha256": "0fc9138ec870096c9c79cfc622032c30839dce73cc02f38a72a34633d14ad7bf"
+    },
+    {
+      "source": "manuscript/multicore-revision.tex",
+      "pages": 8,
+      "pdf": "build/multicore-revision.pdf",
+      "warnings": [],
+      "sha256": "5605407df68e26bd20225c34438094bf691e1c74277d3e769a93095b796a2d6f"
+    }
+  ],
+  "sources": {
+    "reports/00-alignment.tex": "6a461887621d49ee062d6777a31ca338a958bee64f245c41983d6d6a8ed09424",
+    "reports/01-architecture.tex": "f15b6d2c9dfb80d57b1362fdb1cbefc956ae9da5e23a671717f70542dc51cc67",
+    "reports/02-values-counts.tex": "7b62680f6a1723d95d3e8c8742900e0467fb4e7894d60d34ce46c2b3f8645e08",
+    "reports/03-timing.tex": "31b226a7245ffa0068d19370cea2838cb3415d39679f1adfa965715c7c185d85",
+    "reports/04-lp.tex": "905565d53f7116ce4a6e329e41535606d2d081cba00d0c25eff1666d7f99cd5b",
+    "reports/05-checker.tex": "87af5851aa097562ce4de7e94f16ecdfe676a198f8ff03d356b42e85dc3f0a00",
+    "reports/06-lr-service.tex": "436c17ac5efe75d437c3c485a328f58f4a2eb8e9772d3d789dccae10fac2eecf",
+    "manuscript/multicore-revision.tex": "9d67160d4c7f71eba2ca4908df3f377470f1ae60def197cbd79a64c8a576284a",
+    "shared/example-table.tex": "76fc86ba8f6dcf155b1ca046e5542c63e3027fb0fe1883c8cef6341354e525a4",
+    "shared/measurement-table.tex": "dbb5404cf3aaf46a318e5dbe2361192664987be9ed8e33a3e07134ddfbdcbc53",
+    "shared/preamble.tex": "7d87e2cb5fc45591ab84aa5bbb79fc79c132cfe19ffc2c82bf47b94dfe290b7c",
+    "shared/references.tex": "0fc61785523f9abf0a6e2739cad7e91093bc4069f78030e56cf9c29201d2ea1e",
+    "shared/suite-table.tex": "fb1c837b0550605d8a272ef581b6f4462808d2fa167c655aea4740ca71676905"
+  }
+}

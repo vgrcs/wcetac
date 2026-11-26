@@ -1,0 +1,414 @@
+--- baseline/article.tex
++++ revised/article.tex
+@@ -182,10 +182,11 @@
+ 0:   sub r0, r0, #1
+ 4:   cmp r0, #0
+ 8:   bgt 0
+-12:  exit
+ \end{verbatim}
+ \end{minipage}
+ \end{center}
++The address $12$ has \emph{no instruction}: it is the independently declared
++source exit, not a source-language \texttt{exit} opcode.
+ The initial concrete register value is $r_0=3$. The source program visits the
+ subtraction at PC 0 three times, branches back twice, and finishes at PC 12.
+ This \emph{architectural} control-flow behavior is distinct from the much
+@@ -242,9 +243,15 @@
+ For each architectural value description the combined analysis also retains
+ possible cache and pipeline/core configurations. A \emph{paired annotation}
+ $a=(\widehat s,\widehat q)$ has an exact architectural PC in
+-$\widehat s$ and a finite collecting description $\widehat q$ of complete
+-three-slot core configurations. The three slots are storage positions,
+-not three pipeline stages; the task phases include fetch, DI, EX and MEM.
++$\widehat s$ and one finite \texttt{collecting\_finite\_core} description $\widehat q$
++whose meaning is a (typically large) set of complete core configurations.
++Each such description contains abstract register and cache facts, slot
++contents, tasks and saved operand/result snapshots; it is not a list of
++concrete cores. The annotation table provides a separate, outer collection
++of alternatives. The three slots are storage positions, not three pipeline
++stages. The active task phase type has exactly \texttt{MissFI}, \texttt{DI},
++\texttt{EX} and \texttt{MEM}; \texttt{Ready} and \texttt{OldDone} are
++reusable-slot states rather than active phases.
+ The abstract PC of the retiring instruction and the \emph{fetch cursor}
+ need not coincide.
+ 
+@@ -268,9 +275,10 @@
+ first-step outcomes of the cold initial machine.
+ 
+ Table~\ref{tab:measured-rows} follows seven actual annotated states.
+-For example the architectural PC stays at 0 during the five-round sequence
+-$A_0,A_2,A_6,A_{14},A_{19},A_{23}$, even as fetching, pipeline advancement
+-and eventually subtraction retirement take place. The entry $A_{23}$ has
++For example, the architectural PC stays at 0 through
++$A_0,A_2,A_6,A_{14},A_{19}$ during the first four selected rounds;
++it changes from 0 to 4 on the fifth edge $A_{19}\to A_{23}$ when the
++subtraction retires. The entry $A_{23}$ has
+ architectural PC 4 because the subtraction has retired; at that time
+ later instruction occurrences are already in the slots.
+ \begin{table}[tb]
+@@ -355,6 +363,8 @@
+ \begin{equation}\label{eq:measured-objective}
+  34=3\cdot2+28\cdot1.
+ \end{equation}
++All 31 selected edge dimensions are distinct in this witness, even
++though architectural source addresses recur across loop iterations.
+ The selected path is an \emph{optimization witness}, not a verified trace
+ of the concrete cold-cache machine; the graph may admit paths absent from
+ concrete executions. Nor is 34 asserted to be the exact concrete WCET.
+@@ -437,8 +447,8 @@
+ Evidence & Obligation established by successful checking\\
+ \midrule
+ Structural annotations $I$ & Initial states are covered; each generated successor is included in a referenced annotation.\\
+-Traversal evidence $K$ & Potential and bounded-rank inequalities bound counted events and the intervening rounds.\\
+-Labelled graph $G$ & Every timing edge corresponds to a normalized machine successor and its generated service event.\\
++Traversal evidence $K$ & Potential and rank inequalities bound architectural steps; a separate pipeline argument bounds normalized machine rounds.\\
++Labelled graph $G$ & For every generated labelled successor, a referenced graph edge has matching projected endpoints and a sufficient charge. Unused supplied edges need not represent generated or concrete transitions.\\
+ Capacities $u$ & The counted execution observations constrain edge multiplicities in the timing graph.\\
+ Optimization evidence $D$ & Exact rational witnesses justify a bound for every feasible execution flow.\\
+ \bottomrule
+@@ -472,7 +482,9 @@
+ $3+5(125)+3(128)=1012$ counted operations. Its recorded consumer output
+ reports \texttt{WORK\_PIPELINE=1012} under the
+ \texttt{structural-invocations-v1} accounting convention. The same run
+-reports accepted bound $37$. Thus the example exhibits both a verified
++reports accepted bound $34$ for the current $\Theta=1/2$, $\rho=1$
++source-bound example (the historical $37$ result uses different LR parameters).
++Thus the example exhibits both a verified
+ semantic result and the concrete structural-checking work recorded for its
+ evidence.
+ 
+@@ -549,8 +561,14 @@
+ RR corollary below has a separate proof route and does not claim to
+ instantiate every field of this raw indexed LR record.
+ 
+-The register/control profile includes immediate arithmetic, comparisons and
+-admitted branches. A second profile adds aligned Word32 loads and stores.
++The admitted register/control language comprises \texttt{LoopAdd} and
++\texttt{LoopSub} with immediate operands, zero and immediate comparisons
++(\texttt{LoopCompareZero}/\texttt{LoopCompareImmediate}), and the
++source \texttt{OrderBranch} constructors with signed, unsigned, or
++unconditional predicates. The aligned Word32-memory profile separately
++admits the defined load/store forms; it does not add an independent timed
++data-memory-service resource. These are the supported source forms of the
++stated profiles, not an arbitrary instruction set.
+ Both start with an empty pipeline and a cold instruction cache. Let
+ $\Init_{P,M}$ be the set of concrete states represented by the specified
+ initial register and flag regions and, for the memory profile, memory
+@@ -614,39 +632,53 @@
+ rows and does not need to know the producer's iteration order.
+ 
+ Reachability bounds alone do not limit execution time: one abstract state may
+-be revisited on multiple loop iterations. The second part of the certificate
+-therefore establishes traversal constraints. For each represented transition
+-$m\to m'$, let $\delta(m,m')\in\{0,1\}$ indicate an event to be counted.
+-A nonnegative integral potential $\Phi$ satisfies
++be revisited on multiple loop iterations. Traversal evidence belongs first
++to the \emph{architectural instruction-step relation}
++$a\xrightarrow{P}_{\!A}a'$, defined by the source instruction semantics
++$\mathsf{order\_next}(P,a)=\mathsf{Some}(a')$ for an admitted step.
++This is distinct from a completed \emph{machine round}
++$m\xrightarrow{\lambda,\Delta t}_{\!M}m'$, which may advance slots,
++perform a fetch and consume time while leaving the architectural state
++unchanged. No architectural rank descent is required for such stuttering
++rounds.
++
++For each represented architectural step $a\xrightarrow{P}_{\!A}a'$, let
++$\delta_A(a,a')\in\{0,1\}$ indicate a counted source event. A
++nonnegative integral potential $\Phi$ satisfies
+ \begin{equation}\label{eq:potential}
+- \Phi(m')+\delta(m,m')\le\Phi(m),\qquad
+- \Phi(m_0)\le U.
+-\end{equation}
+-The checker separately validates a bounded rank for transitions with
+-$\delta=0$. This rank ensures that the machine cannot perform indefinitely
+-many uncounted transitions between counted events.
+-
+-\begin{lemma}[Count and progress]
++ \Phi(a')+\delta_A(a,a')\le\Phi(a),\qquad
++ \Phi(a_0)\le U.
++\end{equation}
++An independent bounded rank $r_A\in\{0,\ldots,R\}$ strictly
++decreases on \emph{uncounted architectural steps} ($\delta_A=0$).
++The rank is not constrained to descend on every pipeline round.
++
++\begin{lemma}[Architectural count and progress]
+ \label{lem:count}
+-For a finite execution whose transitions satisfy \eqref{eq:potential},
+-the number of counted steps is at most $U$. If a rank taking values in
+-$\{0,\ldots,R\}$ strictly decreases on every uncounted transition, then
+-the total number of transitions is at most $U+(U+1)R$.
++For an initialized finite architectural path
++$a_0\xrightarrow{P}_{\!A}a_1\cdots
++\xrightarrow{P}_{\!A}a_n$ satisfying \eqref{eq:potential},
++the number of counted steps is at most $U$. If $r_A$ decreases strictly
++on each uncounted step and lies in $\{0,\ldots,R\}$, then
++$n\le U+(U+1)R$.
+ \end{lemma}
+ \begin{proof}
+-Summing \eqref{eq:potential} yields
+-$\Phi(m_n)+\sum_{j<n}\delta(m_j,m_{j+1})\le\Phi(m_0)\le U$.
+-Between at most $U$ counted transitions there are at most $U+1$ blocks of
+-uncounted transitions. Each block has at most $R$ transitions by strict rank
+-decrease. The stated bound follows. The machine-specific checker establishes
+-the corresponding regional counts and graph-capacity inequalities.
++Telescoping \eqref{eq:potential} yields
++$\Phi(a_n)+\sum_{j<n}\delta_A(a_j,a_{j+1})\le\Phi(a_0)\le U$.
++There are at most $U$ counted steps, separating at most $U+1$ blocks
++of uncounted \emph{architectural} steps. A strictly descending rank
++in $\{0,\ldots,R\}$ allows at most $R$ steps in each such block.
++Therefore $n\le U+(U+1)R$. No assertion about intervening machine
++rounds follows from this lemma alone.
+ \end{proof}
+ 
+-The potential and rank account concerns \emph{program execution steps}.
+-The machine-specific count checker accounts for retirements across the
+-supported source instructions; the pipeline then converts those counts
+-into normalized machine rounds. This is the point where traversal evidence
+-becomes useful for numerical timing.
++The machine model then proves that a retiring normalized round projects
++to the corresponding admitted architectural step; rounds without retirement
++project to architectural stuttering. The separate pipeline accounting
++bounds the number of \emph{normalized rounds} in terms of architectural
++retirements. This second connection, not a hidden application of
++\eqref{eq:potential} to pipeline rounds, produces the graph capacities;
++see Appendix~\ref{app:machine-proof-details}.
+ 
+ \subsection{From counted visits to graph capacities}
+ \label{sec:capacity}
+@@ -656,7 +688,7 @@
+ \begin{equation}\label{eq:retirebound}
+   n_{\mathrm{ret}}(\tau)\le (R+1)U+R.
+ \end{equation}
+-The formal five-stage pipeline has a proved round-accounting property:
++The admitted pipeline model has a proved \emph{five-round} accounting property (this is not a claim about five active task phases):
+ for every initialized admitted finite running trace,
+ \begin{equation}\label{eq:round-accounting}
+  n_{\mathrm{round}}(\tau)\le 5\,n_{\mathrm{ret}}(\tau)+4.
+@@ -864,11 +896,16 @@
+ 
+ The significance of \eqref{eq:charges} is its cumulative interpretation:
+ a charge bounds the increase of a calculated \emph{origin}, while service
+-envelopes carry the history of earlier requests. A request whose actual
+-response spans several machine rounds can therefore be accommodated by
+-the ledger induction. Each labelled timing edge receives a conservative
++envelopes carry the history of earlier requests. A blocking fetch may occupy many units of resource-service time or RR
++grant cycles, but its service completes within the corresponding
++\emph{completed core round}; it is not split across several completed
++machine rounds. A per-round comparison between the individual response
++duration and the nominal LR charge is unnecessary: the slack between
++prior actual time and its upper envelope is carried by the path-side
++clock/envelope invariant. Each labelled timing edge receives a conservative
+ integer charge $c_e\ge\chi(e)$, with outward rounding when appropriate.
+-The checker validates these edges against their originating machine
++The checker validates the edge referenced by each generated successor
++obligation; extra, unreferenced edges need not correspond to operational
+ transitions.
+ 
+ \section{The certification theorem}
+@@ -880,8 +917,9 @@
+ (i) the certificate is bound to the admitted program and model, and covers
+ initial states and successors; (ii) its potential, rank and capacity
+ obligations are valid; (iii) its graph edges and service charges satisfy
+-the event-coherent timing obligations; and (iv) its submitted rational
+-optimization witness satisfies the constraints below. This notation
++the event-coherent timing obligations; and (iv) its submitted \emph{primal and dual} rational
++witnesses are feasible and have \emph{equal objectives} equal to the
++claimed value $B$. This notation
+ summarizes several proved checker interfaces in the mechanized development.
+ 
+ For the graph $G=(V,E)$, let $A\in\mathbb Z^{V\times E}$ be its directed
+@@ -890,16 +928,21 @@
+ \begin{equation}\label{eq:lpfeasible}
+  \mathcal F=\{x\in\Q^{E}:Ax=b,\ 0\le x\le u\}.
+ \end{equation}
+-The LP evidence includes unrestricted $p\in\Q^{V}$ and nonnegative
+-$\ell,y\in\Q^{E}$ satisfying
++The accepted packet contains a \emph{primal} witness $x^*\in\Q^E$
++and a \emph{dual} witness with unrestricted $p\in\Q^{V}$ and
++nonnegative $\ell,y\in\Q^{E}$. The consumer checks, exactly,
+ \begin{equation}\label{eq:duality}
+- A^{\mathsf T}p-\ell+y=c,\qquad
+- p^{\mathsf T}b+y^{\mathsf T}u=B.
+-\end{equation}
+-The consumer checks these rational equalities and inequalities exactly.
+-Any feasible dual witness bounds all feasible execution flows. Equality of
+-feasible primal and dual objectives can additionally establish optimality
+-of the rational relaxation, a separate property of the optimization problem.
++\begin{aligned}
++ Ax^*&=b, &0\le x^*&\le u,\\
++ A^{\mathsf T}p-\ell+y&=c, &\ell,y&\ge0,\\
++ c^{\mathsf T}x^*&=p^{\mathsf T}b+y^{\mathsf T}u=B.
++\end{aligned}
++\end{equation}
++Thus acceptance proves both witnesses feasible and matching, so $B$ is
++the optimal value of the \emph{rational graph LP}; Appendix~\ref{app:network-exact}
++gives the mathematical argument. The WCET upper-bound inequality needs
++only the feasible dual witness; primal feasibility and equality are additional,
++but mandatory, acceptance checks in the current \texttt{Flow.check\_flow}.
+ 
+ \begin{theorem}[Soundness of accepted evidence]
+ \label{thm:check}
+@@ -918,9 +961,13 @@
+ Proposition~\ref{prop:closure}. The checked potential and rank inequalities
+ give traversal and progress constraints by Lemma~\ref{lem:count}; the
+ machine-specific capacity interface transfers those constraints to graph
+-edges. Each graph edge is validated against its originating labelled
+-successor; Proposition~\ref{prop:paired} and Lemma~\ref{lem:clock} give the
+-corresponding timing property. Exact rational evaluation establishes
++edges. For every generated labelled-successor obligation, the consumer
++validates a referenced graph edge with the matching projected endpoints
++and adequate charge; it does \emph{not} require that every supplied edge
++is referenced or concretely realizable. Proposition~\ref{prop:paired}
++and Lemma~\ref{lem:clock} give the
++corresponding timing property. Exact rational evaluation establishes the full primal-feasibility,
++dual-feasibility and objective-agreement conditions in
+ \eqref{eq:duality}. These conclusions constitute
+ $\Valid_{\LR}(\iota,C,B)$.
+ \end{proof}
+@@ -936,8 +983,11 @@
+ 
+ \begin{lemma}[Nonterminal progress and exit]
+ \label{lem:nonterminal}
+-Let $\tau$ be a finite initialized LR-observed prefix with the admitted
+-supported-source image, valid initial region, and coherent service resource.
++Let $\tau$ be a finite initialized LR-observed prefix (the
++\texttt{cfg\_lr\_observed\_trace} relation) with the admitted
++supported-source image, valid initial region, and the full
++\texttt{machine\_path\_resource} premise of the
++older finite LR route.
+ If its final architectural program cursor still denotes an instruction,
+ there exists an admissible next machine/service round. Consequently,
+ for a finite maximal trace with the checked value-coverage condition,
+@@ -991,8 +1041,10 @@
+ \label{thm:wcet}
+ Let $C$ be a certificate with
+ $\CertCheck_{\LR}(\iota,C)=\mathsf{Some}(B)$. For every finite maximal
+-LR-observed execution $\tau$ starting in $\Init_{P,M}$, satisfying the
+-coupled machine/service semantics and the selected LR contract, the
++LR-observed execution $\tau$ starting in $\Init_{P,M}$, satisfying the \texttt{cfg\_lr\_observed\_trace} semantics and
++\texttt{machine\_path\_resource} contract (not merely the scalar
++LR inequality, nor the different raw \texttt{machine\_coherent\_resource}
++record), the
+ final machine state is the declared drained exit and
+ \begin{equation}\label{eq:wcetbound}
+  T(\tau)\le B.
+@@ -1016,8 +1068,9 @@
+ This proves the time bound and terminal-state claim.
+ \end{proof}
+ \paragraph{Mechanized correspondence.}
+-The finite LR result is represented by
+-\nolinkurl{cfg_lr_finite_maximal_bound} and, for the supported memory
++This route is exactly the observed-trace theorem
++\nolinkurl{cfg_lr_finite_maximal_bound}, with its
++\texttt{machine\_path\_resource} argument, and, for the supported memory
+ profile, \nolinkurl{memory_lr_finite_maximal_bound}.
+ Both complete theorem statements, including their initial-region, service
+ and trace hypotheses, appear in Appendix~\ref{app:rocq-excerpts}.
+@@ -1095,9 +1148,11 @@
+ the declared drained exit and its elapsed RR time is at most $B$.
+ \end{corollary}
+ \begin{proof}
+-The formal RR-to-LR trace correspondence supplies an LR-observed trace with
+-the same machine transitions and elapsed clock, satisfying the required
+-service interface. The validated certificate and the execution-flow
++The existing \emph{direct} RR bound projects the RR trace to the
++required LR-observed machine/service trace and composes its own RR
++progress, terminal and timing results. It does not establish that RR
++satisfies the entire \texttt{machine\_path\_resource} or raw
++\texttt{machine\_coherent\_resource} record. The validated certificate and the execution-flow
+ correspondence then give $T_{\RR}(\tau)\le c^{\mathsf T}x_\tau\le B$ by
+ the argument of Theorem~\ref{thm:wcet}. The terminal characterization is
+ preserved because the machine states and retirement observations agree.
+@@ -1105,7 +1160,7 @@
+ 
+ \begin{theorem}[Constructive operational RR certification]
+ \label{thm:rr-exists}
+-Assume the source-bound finite LR checker accepts a certificate with value
++Assume the typed finite LR checker accepts a certificate with value
+ $B$ at the RR population-derived parameters
+ $\Theta=N-1$, $\rho=1/N$. Assume the initial register and both
+ comparison-flag values lie in the corresponding admitted regions, the
+@@ -1152,8 +1207,9 @@
+ \texttt{machine\_coherent\_resource} premise. The operational RR proof does
+ not establish equivalence with that raw indexed departure interface.
+ 
+-This resource instance illustrates how an arbiter-specific correctness
+-argument can discharge the generic timing contract. The current formal RR
++This resource instance illustrates a separate, operationally proved
++RR-to-LR observed-trace route to the same timing bound. It does not
++instantiate every field of either indexed raw resource record. The current formal RR
+ model treats competitor readiness as an input to the resource relation;
+ the theorem concerns the selected core under the specified shared-fetch
+ semantics.
+@@ -1170,15 +1226,38 @@
+ connected to the semantic conclusions by the mechanized development.
+ 
+ \paragraph{Scope of the verified semantics.}
+-The theorem applies to the admitted register/control instruction profile and
+-to the aligned Word32 memory extension. Their machine model has five task phases, three task-storage slots,
+-in-order retirement, no branch prediction, a cold initial instruction
+-cache and a drained initial pipeline. Slots are not identified with stages. The shared service model applies to instruction fetching;
+-architectural Word32 data-memory behavior is handled by the corresponding
+-memory profile. The formal RR resource supplies one service instance with
+-specified client population and competitor readiness. The guarantees concern
++The \emph{finite-maximal} and selected no-infinite theorems have
++separate register/control and aligned Word32-memory statements; the new
++\emph{constructive raw LR} and \emph{constructive operational RR}
++theorems are currently \emph{register/control only}. The operational
++single-core source blocking-fetch existence theorem also covers that
++register/control profile. The machine has three task-storage slots and
++four active task phases (\texttt{MissFI}, \texttt{DI}, \texttt{EX},
++\texttt{MEM}), with distinct reusable slot states; the five-round
++retirement theorem is an accounting result, not a fifth active phase.
++Retirement is in order; branch prediction is absent. Initialization
++specifies cold instruction cache and drained pipeline. The shared service
++model applies to instruction fetch, while aligned architectural Word32
++data-memory effects belong to the separate memory profile.
++Table~\ref{tab:profile-scope} gives the exact claim families. The
++formal RR resource supplies one service instance with specified client
++population and competitor readiness. The guarantees concern
+ executions of this formal machine; correspondence to a particular physical
+ processor would require a target-specific refinement argument.
++
++\begin{table}[tb]
++\centering\small
++\setlength{\tabcolsep}{3pt}
++\begin{tabular}{@{}p{.28\linewidth}p{.20\linewidth}p{.19\linewidth}p{.24\linewidth}@{}}\toprule
++Formal route & Finite-maximal bound & No-infinite-running & Constructive existence \\\midrule
++Source-bound local blocking fetch & Register/control & Register/control & Register/control \\
++Generic LR observed trace ($\mathsf{machine\_path\_resource}$) & Register/control; aligned Word32 & Both profiles, separate theorems & Not claimed for this route \\
++Generic raw LR trace ($\mathsf{machine\_coherent\_resource}$) & Register/control & No separate raw infinitary statement claimed here & Register/control \\
++Operational round-robin & Register/control; aligned Word32 & Both profiles, separate theorems & Register/control \\\bottomrule
++\end{tabular}
++\caption{Claim scope in the current formal development. ``Both'' refers only to the admitted register/control and aligned Word32 profiles. The constructive typed RR theorem is distinct from the separate source-decoding bridge; their composition is not a verbatim source theorem declaration.}
++\label{tab:profile-scope}
++\end{table}
+ 
+ \paragraph{Executable evidence.}
+ The retained source-level suite exercises straight-line execution, forward
+@@ -1199,7 +1278,7 @@
+ \midrule
+ Straight-line & Sequencing, terminal flow & 24 & 24 & $10$ & $10$\\
+ Forward branch & Coverage and target binding & 10 & 9 & $6$ & $6$\\
+-Countdown loop & Count/rank, repeated edges & 125 & 128 & $34$ & $34$\\
++Countdown loop & Count/rank, loop path & 125 & 128 & $34$ & $34$\\
+ Increasing loop & Count/rank, loop flow & 205 & 208 & $54$ & $54$\\
+ Store/load & Aligned Word32 memory & 24 & 24 & $8$ & $10$\\
+ Countdown with store/load & Memory and progress & 598 & 765 & $45$ & $60$\\
+@@ -1214,7 +1293,7 @@
+ The straight-line program exercises instruction sequencing and terminal
+ flow; the forward branch exercises separated successors and coverage
+ references; the countdown and increasing loops exercise source-count
+-potentials, ranks and repeated graph edges; the store/load example exercises
++potentials, ranks and repeated source addresses/loop iterations; the store/load example exercises
+ aligned Word32 memory abstraction; and the combined loop/store case exercises
+ both memory and progress obligations. All six cases pass source/model binding,
+ structural checking, timing-graph binding, capacity validation and exact
+@@ -1389,6 +1468,7 @@
+ \appendix
+ \input{appendices/expanded-mathematics}
+ \input{appendices/2026-semantics-and-example}
++\input{appendices/2026-machine-proof-details}
+ \input{appendices/rocq-interfaces}
+ 
+ {\small\input{references}}

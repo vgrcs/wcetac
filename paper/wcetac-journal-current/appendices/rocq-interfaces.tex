@@ -1,0 +1,115 @@
+\section{Exact Rocq interfaces}\label{app:rocq-excerpts}
+The first 26 declarations are transcribed verbatim from the frozen
+20 November 2026 proof checkpoint, from the opening keyword through
+the declaration's terminating period. Three later statements from
+the 23/26 November source development are appended below.
+Each excerpt contains the \emph{complete statement or definition}, including its
+explicit hypotheses, while the corresponding proof body remains in the source
+archive. Qualified identifiers refer to the full imported development.
+The proof arguments in the article and preceding appendices are mathematical;
+these listings document their mechanized counterparts and are not proofs by
+themselves. Source files and line ranges for excerpts 1--26 refer to the
+20 November 2026 checkpoint; newer excerpts use the 26 November source bundle. The source hashes and excerpt manifest accompany the editable
+article package.
+
+The interfaces are organized from certificate acceptance, structural coverage
+and progress, through service-event timing and flow, to the final LR/RR
+conclusions and checker-work complexity. The full development also contains
+component soundness, memory variants and library lemmas that are outside this
+selected interface register.
+
+\noindent\textbf{Executable typed LR checker.} \texttt{\detokenize{CfgLRFinite.v}}, lines 43--52.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/01-cfg_lr_check_finite.v}
+
+\noindent\textbf{Coverage-reference selection.} \texttt{\detokenize{Invariant.v}}, lines 85--90.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/02-check_coverage_selected.v}
+
+\noindent\textbf{Coherent LR trace semantics.} \texttt{\detokenize{CfgLRFlow.v}}, lines 14--16.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/03-cfg_lr_observed_trace.v}
+
+\noindent\textbf{Residual timing meaning.} \texttt{\detokenize{LRResidualTiming.v}}, lines 8--10.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/04-lr_residual_gamma.v}
+
+\noindent\textbf{Acceptance refinement.} \texttt{\detokenize{CfgLRFinite.v}}, lines 53--57.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/05-cfg_lr_finite_refines.v}
+
+\noindent\textbf{Source-to-typed acceptance.} \texttt{\detokenize{CfgAssemblyCheck.v}}, lines 161--168.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/06-cfg_source_lr_accepted_refines.v}
+
+\noindent\textbf{Checked successor coverage.} \texttt{\detokenize{CfgCheckedInvariant.v}}, lines 38--40.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/07-cfg_checked_successors_contains.v}
+
+\noindent\textbf{Reachability coverage.} \texttt{\detokenize{CfgCheckedInvariant.v}}, lines 81--82.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/08-cfg_checked_reachability.v}
+
+\noindent\textbf{Round counts from progress.} \texttt{\detokenize{CfgRoundCapacity.v}}, lines 9--16.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/09-cfg_checked_round_capacity.v}
+
+\noindent\textbf{LR count projection.} \texttt{\detokenize{CfgLRCountProjection.v}}, lines 54--61.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/10-cfg_lr_checked_round_capacity.v}
+
+\noindent\textbf{Machine preparation identifies the service event.} \texttt{\detokenize{CfgLRGraph.v}}, lines 14--21.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/11-cfg_prepared_labelled_contains.v}
+
+\noindent\textbf{Prepared machine event and timing edge.} \texttt{\detokenize{CfgLRGraph.v}}, lines 36--44.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/12-cfg_checked_prepared_timing_edge.v}
+
+\noindent\textbf{LR timing edge charge.} \texttt{\detokenize{CfgLRGraph.v}}, lines 125--144.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/13-cfg_checked_lr_edge_charge.v}
+
+\noindent\textbf{One-step accumulated timing.} \texttt{\detokenize{LRResidualTiming.v}}, lines 72--76.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/14-lr_residual_zero_step.v}
+
+\noindent\textbf{LR execution-to-flow correspondence.} \texttt{\detokenize{CfgLRFlow.v}}, lines 18--34.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/15-cfg_lr_trace_flow.v}
+
+\noindent\textbf{Independent LP upper bound.} \texttt{\detokenize{Flow.v}}, lines 242--244.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/16-checked_flow_dual_upper_bound.v}
+
+\noindent\textbf{Exact dual constraints from Boolean checking.} \texttt{\detokenize{Flow.v}}, lines 187--190.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/17-flow_dual_checked.v}
+
+\noindent\textbf{Finite maximal LR WCET bound.} \texttt{\detokenize{CfgLRFinite.v}}, lines 110--121.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/18-cfg_lr_finite_maximal_bound.v}
+
+\noindent\textbf{Memory-profile LR WCET bound.} \texttt{\detokenize{CfgLRFinite.v}}, lines 131--143.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/19-memory_lr_finite_maximal_bound.v}
+
+\noindent\textbf{RR terminal characterization.} \texttt{\detokenize{CfgRoundRobinMaximal.v}}, lines 20--30.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/20-cfg_rr_finite_maximal_is_exit.v}
+
+\noindent\textbf{RR one-step LR service embedding.} \texttt{\detokenize{RoundRobinMachineService.v}}, lines 40--52.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/21-rr_machine_service_embeds.v}
+
+\noindent\textbf{RR machine trace projection.} \texttt{\detokenize{MachineRoundRobin.v}}, lines 51--58.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/22-machine_rr_trace_projects.v}
+
+\noindent\textbf{CFG-specific RR trace projection.} \texttt{\detokenize{CfgRoundRobinProgress.v}}, lines 24--30.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/23-cfg_rr_trace_projects.v}
+
+\noindent\textbf{Selected-core RR WCET theorem.} \texttt{\detokenize{CfgRoundRobinFinite.v}}, lines 13--24.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/24-cfg_rr_finite_maximal_bound.v}
+
+\noindent\textbf{Instrumented-checker refinement.} \texttt{\detokenize{InvariantDetailedWork.v}}, lines 135--136.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/25-invariant_detailed_refines.v}
+
+\noindent\textbf{Linear structural checker work.} \texttt{\detokenize{InvariantDetailedWork.v}}, lines 144--146.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/26-invariant_detailed_bound.v}
+
+\medskip
+\noindent\textbf{Later resource and labelled projection theorems
+(23 November development, as included in the 26 November source archive).}
+The following exact statements were added after the frozen checkpoint;
+they are separate from the historical 26-excerpt manifest.
+
+\noindent\textbf{Operational RR constructive existence.}
+\texttt{CfgRoundRobinExistence.v}.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/27-cfg_rr_finite_exists_and_bounded.v}
+
+\noindent\textbf{Generic raw LR constructive existence, including the external resource contract.}
+\texttt{CfgLRResourceExistence.v}.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/28-cfg_resource_finite_exists_and_bounded.v}
+
+\noindent\textbf{Timing-label erasure.}
+\texttt{CfgTimingCoverage.v}.
+\lstinputlisting[style=rocqstatement]{appendices/rocq_statements/29-cfg_timing_successor_projection.v}

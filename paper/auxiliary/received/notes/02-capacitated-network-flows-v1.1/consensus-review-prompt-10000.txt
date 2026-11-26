@@ -1,0 +1,84 @@
+Independently review the attached PDF, "Capacitated Network Flows: LP Relaxation, Duality, and Exact Certificates", version 1.1, dated 19 November 2026. Assess its statements, proofs, examples, attribution and self-containment.
+
+INPUT, SCOPE AND ACCESS
+
+The PDF is the only project artifact: main text, Appendix A (source versions) and Appendix B (plain-text F01-F29, figure data and tables). Review finite-dimensional optimization; consult primary literature for attribution. Establish correctness from arguments, not their classical origins or presentation.
+
+Compare all F01-F29 with their rendered displays and proof contexts. Check signs, dimensions, indices, strictness, quantifiers, domains and hypotheses, plus the transcribed tables and figure data. These are transcript labels, not new theorem numbers.
+
+Inspect page images when extraction omits mathematics. Do not reconstruct a formula and call the original verified. Separate transcript mismatch, mathematical error and access failure. Identify inaccessible originals or sources and qualify affected conclusions. Read definitions and cited results before alleging a missing premise.
+
+1. CLAIMS AND ASSUMPTIONS
+
+Register finite directed multigraphs, source-minus-target incidence D, integer balances b, finite nonnegative integer capacities u, signed rational objective c, and nonempty feasibility of D*x=b, 0<=x<=u. Separate the generic rational problem M*x=a, 0<=x<=u, where M need not be incidence or TU.
+
+Distinguish certificate sufficiency for matching feasible objectives, existence of matching rational optima, and preservation of integer network optimal values over Q and R. Track their assumptions; feasibility, attainment, duality and integrality are separate.
+
+Check that total balance conservation does not establish feasibility. Include signed costs, zero capacities and integer balances. Integer coordinates and integer values differ; integer costs may guarantee an integer value without being necessary.
+
+2. DEFINITIONS AND SCALAR DOMAINS
+
+Audit Section 2's notation, dimensions, fields, inequalities, convexity, polyhedra, vertices, active rows, bases, feasibility, boundedness, attainment, complementarity, integrality, TU and integrality gap. Allow local variables and declared elementary linear algebra.
+
+Distinguish real polyhedra with rational data from rational point sets. Check vertex definitions and transitions among Q, R and Z. Boundedness does not give compactness over Q. Distinguish submatrices from minor determinants.
+
+Check indexed parallel edges, loop cancellation, endpoint maps, and generic M,a versus network D,b. Later shorthand must preserve the declared scope.
+
+3. WEAK DUALITY AND CERTIFICATE SUFFICIENCY
+
+Derive the dual of maximizing c^T*x with M*x=a, 0<=x<=u. Check unrestricted p, ell>=0, y>=0, M^T*p-ell+y=c and q=a^T*p+u^T*y. Recompute dimensions, signs and the gap identity under primal and dual feasibility:
+q-c^T*x = ell^T*x + y^T*(u-x) >= 0.
+
+For Lemma 3.1 and Theorem 3.2, verify optimality from equal feasible objectives, comparison with real points, and zero gap iff componentwise complementarity. Separate a dual upper bound from matching optimal witnesses.
+
+Check that sufficiency requires neither TU nor an integral or vertex primal witness. Distinguish exact equality from numerical agreement, and rational certificate existence from success of a method for finding one.
+
+4. TOTAL UNIMODULARITY AND INTEGRAL BASES
+
+Audit Lemma 4.1: empty minor, zero column, one nonzero in a column, and two opposite entries per column. Check submatrices, determinant expansion and row dependence, including loops and parallel edges.
+
+Check signed row copies, repeated or proportional selected rows, signed unit rows and row permutations. Corollary 4.4 must cover the equality-and-box matrix for M=D, without silently extending TU to arbitrary M or additional coupled inequalities.
+
+For Lemma 5.1 and Corollary 5.2, check integer right-hand sides, nonsingular active bases, determinant +/-1, integer cofactors, inverse formula and the empty system. Only a selected square basis is inverted; D may be singular. TU alone establishes neither feasibility nor attainment.
+
+5. VERTICES AND OPTIMUM ATTAINMENT
+
+Check that T_x and C's active rows have the same row span. Does full active rank imply a vertex over each field? Does rank deficiency of the rational active matrix supply a nonzero rational null direction even for real x?
+
+For Lemma 6.1, check the two-sided perturbation formula, finite nonempty index set and positivity. Why are moving coordinates strictly inside both bounds and active coordinates fixed? Verify rationality only where claimed.
+
+For Lemma 6.2, check direction orientation for signed c, positive finite step size, preservation of constraints and nondecreasing objective. Why is a newly tight coordinate row independent of previous active rows? Check strict rank progress with zero improvement, zero capacities, redundant equalities and zero variables.
+
+Check finite candidate bases and vertices, rationality of vertices, vertex domination of every real feasible point and maximum selection. Does Theorem 6.3 prove real/rational feasibility equivalence and equal attained optima without circular reliance on duality, integrality, compactness over Q or an assumed optimal basis?
+
+6. RATIONAL ALTERNATIVES AND STRONG DUALITY
+
+Audit Lemma 7.1's exclusivity and exhaustiveness. Recompute the Fourier-Motzkin paired row for opposite-sign eliminated coefficients. Verify nonnegative rational row combinations, zero coefficients and rational reconstruction with only lower, only upper, or no bounds. Include zero variables and no rows. Track lifting of the infeasibility witness, the eliminated coordinate and the strict scalar inequality.
+
+For Corollary 7.2, derive the encoding of N*lambda=r, lambda>=0 and separator signs N^T*d>=0, r^T*d<0. For Lemma 7.3, check the active subsystem, improving rational direction, inactive-slack minimum, nonnegativity, extension by zero and complementarity. Include empty active sets. Does the perturbation preserve feasibility and strictly improve the objective? Verify c^T*x_star=-h^T*lambda.
+
+For Theorem 7.4, check C=[M;I;-M;-I], h=[a;0;-a;-u], lambda=(alpha,ell,beta,y), p=beta-alpha, the dual equation and objective equality. Does weak duality establish rational and real primal/dual optima without TU? Distinguish boundedness of the dual feasible set from boundedness and attainment of its objective.
+
+7. COMPOSITION, EXAMPLES AND LIMITS
+
+Audit Theorems 8.1 and 8.2: integral vertices, an integral maximizer, rational matching dual multipliers and five attained equal extrema. Distinguish an integral maximizing vertex from fractional optimal points and arbitrary certificates. Assess rational dual witnesses as stated; do not require an optional integer-dual strengthening.
+
+Check disconnected graphs, redundant balances, loops, parallel edges, zero capacities, empty sets and feasibility with no edges. Identify hidden connectivity, acyclicity, full-rank, positive-cost or independence-of-all-active-rows premises.
+
+Recompute all Section 9 examples and certificates: the parallel-edge segment and fractional midpoint; non-TU matrix, determinant, feasible interval, integer/rational optima and dual tuple; and fractional capacities. Compare Figure 1 and Appendix B's data with the equations. Examples cannot establish general claims. Audit Section 10's dependency table against actual proof uses.
+
+8. PRIMARY SOURCES AND ATTRIBUTION
+
+Verify the source frames and Appendix A against Allamigeon-Katz, arXiv:1706.10269v2; Kaibel, arXiv:1001.2161v1; and Hoffman-Kruskal's original or authorized facsimile. Check version-specific pages, numbered theorems, unnumbered definitions, hypotheses and sign conventions. Distinguish directed incidence from technical network matrices. Check attribution, novelty, complexity and performance language at its actual strength; mathematical results do not need benchmarks.
+
+Inspect page images of the 28-page Hoffman-Kruskal facsimile at https://www.cs.umd.edu/~gasarch/BLOGPAPERS/kruskalhoffman.pdf; its text layer mainly exposes headers over the scanned article. Use one-based physical PDF pages and distinguish both printed paginations: PDF 6 = original 224 = reprint 54 (definitions); PDF 7 = original 225 = reprint 55 (Theorem 2); PDF 15 = original 233 = reprint 63 (Theorem 3).
+
+Check Theorem 2's equivalence (1.5) <-> (1.7), including universal quantification over the stated bounds; distinguish this matrix characterization from integrality of one instance. Inspect Q, the integral property, the consistency convention and infinite bounds. Check Theorem 3's credit to Heller and Tompkins within Hoffman-Kruskal, not numbering in their separate chapter. Verify permission at PDF 4/reprint 52. Distinguish the 2010 citation/copyright year from Springer's 2009 online/publication dates. Exact historical attribution remains unverified until the relevant source images are inspected.
+
+REQUIRED REPORT
+
+Give a reasoned verdict with verification limits and a claim-by-claim matrix: claim/locator; assumptions; proof status; supporting check or objection; downstream consequences. For each substantive concern give the PDF page, section/result, exact claim or short quotation, reasoning or counterexample, severity and smallest correction.
+
+Separate mathematical defects, exposition, transcript mismatches, attribution and access limits. Keep optional generalizations separate. Preserve valid arguments in repairs, assess claims at their stated strength and report valid proofs as well as defects.
+
+Provide F01-F29 coverage for original/transcript agreement, mathematical checks and unresolved access. Add a source-verification table: primary URL, edition, exact locator, inspected text/image and remaining limits. Conclude with a dependency map, assumption register and prioritized edits. Locate unresolved steps precisely; reconstruction, extraction and repeated wording are not mathematical verification.

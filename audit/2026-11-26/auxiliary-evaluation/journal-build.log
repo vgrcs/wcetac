@@ -1,0 +1,1450 @@
+Rc files read (in order):
+  /etc/latexmkrc
+Latexmk: This is Latexmk, John Collins, 9 March 2026. Version 4.88.
+No existing .aux file, so I'll make a simple one, and require run of *latex.
+Latexmk: applying rule 'pdflatex'...
+Rule 'pdflatex':  Reasons for rerun
+Category 'other':
+  Rerun of 'pdflatex' forced or previously required:
+    Reason or flag: 'Initial setup'
+
+------------
+Run number 1 of rule 'pdflatex'
+------------
+------------
+Running 'pdflatex  -interaction=nonstopmode -halt-on-error -recorder  "article.tex"'
+------------
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023) (preloaded format=pdflatex)
+ restricted \write18 enabled.
+entering extended mode
+(./article.tex
+LaTeX2e <2022-11-01> patch level 1
+L3 programming layer <2023-02-22>
+(/usr/share/texlive/texmf-dist/tex/latex/base/article.cls
+Document Class: article 2022/07/02 v1.4n Standard LaTeX document class
+(/usr/share/texlive/texmf-dist/tex/latex/base/size11.clo))
+(/usr/share/texlive/texmf-dist/tex/latex/base/fontenc.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/base/inputenc.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/geometry/geometry.sty
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/keyval.sty)
+(/usr/share/texlive/texmf-dist/tex/generic/iftex/ifvtex.sty
+(/usr/share/texlive/texmf-dist/tex/generic/iftex/iftex.sty)))
+(/usr/share/texlive/texmf-dist/tex/latex/amsmath/amsmath.sty
+For additional information on amsmath, use the `?' option.
+(/usr/share/texlive/texmf-dist/tex/latex/amsmath/amstext.sty
+(/usr/share/texlive/texmf-dist/tex/latex/amsmath/amsgen.sty))
+(/usr/share/texlive/texmf-dist/tex/latex/amsmath/amsbsy.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/amsmath/amsopn.sty))
+(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/amssymb.sty
+(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/amsfonts.sty))
+(/usr/share/texlive/texmf-dist/tex/latex/amscls/amsthm.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/booktabs/booktabs.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/tools/array.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/graphicx.sty
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/graphics.sty
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/trig.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/graphics-cfg/graphics.cfg)
+(/usr/share/texlive/texmf-dist/tex/latex/graphics-def/pdftex.def)))
+(/usr/share/texlive/texmf-dist/tex/latex/mathtools/mathtools.sty
+(/usr/share/texlive/texmf-dist/tex/latex/tools/calc.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/mathtools/mhsetup.sty))
+(/usr/share/texlive/texmf-dist/tex/latex/xcolor/xcolor.sty
+(/usr/share/texlive/texmf-dist/tex/latex/graphics-cfg/color.cfg)
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/mathcolor.ltx))
+(/usr/share/texlive/texmf-dist/tex/latex/microtype/microtype.sty
+(/usr/share/texlive/texmf-dist/tex/latex/etoolbox/etoolbox.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/microtype/microtype-pdftex.def)
+(/usr/share/texlive/texmf-dist/tex/latex/microtype/microtype.cfg))
+(/usr/share/texlive/texmf-dist/tex/latex/listings/listings.sty
+(/usr/share/texlive/texmf-dist/tex/latex/listings/lstmisc.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/listings/listings.cfg))
+(/usr/share/texlive/texmf-dist/tex/latex/pgf/frontendlayer/tikz.sty
+(/usr/share/texlive/texmf-dist/tex/latex/pgf/basiclayer/pgf.sty
+(/usr/share/texlive/texmf-dist/tex/latex/pgf/utilities/pgfrcs.sty
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/utilities/pgfutil-common.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/utilities/pgfutil-latex.def)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/utilities/pgfrcs.code.tex
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/pgf.revision.tex)))
+(/usr/share/texlive/texmf-dist/tex/latex/pgf/basiclayer/pgfcore.sty
+(/usr/share/texlive/texmf-dist/tex/latex/pgf/systemlayer/pgfsys.sty
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsys.code.tex
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/utilities/pgfkeys.code.tex
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/utilities/pgfkeyslibraryfiltered
+.code.tex)) (/usr/share/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgf.cfg)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsys-pdftex.def
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsys-common-pdf.de
+f)))
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsyssoftpath.code.
+tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsysprotocol.code.
+tex))
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcore.code.tex
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmath.code.tex
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathutil.code.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathparser.code.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.code.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.basic.code
+.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.trigonomet
+ric.code.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.random.cod
+e.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.comparison
+.code.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.base.code.
+tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.round.code
+.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.misc.code.
+tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.integerari
+thmetics.code.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathcalc.code.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfloat.code.tex))
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfint.code.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepoints.code.te
+x)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepathconstruct.
+code.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepathusage.code
+.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorescopes.code.te
+x)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoregraphicstate.c
+ode.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoretransformation
+s.code.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorequick.code.tex
+)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreobjects.code.t
+ex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepathprocessing
+.code.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorearrows.code.te
+x)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreshade.code.tex
+)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreimage.code.tex
+)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreexternal.code.
+tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorelayers.code.te
+x)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoretransparency.c
+ode.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepatterns.code.
+tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorerdf.code.tex))
+)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/modules/pgfmoduleshapes.code.tex
+) (/usr/share/texlive/texmf-dist/tex/generic/pgf/modules/pgfmoduleplot.code.tex
+)
+(/usr/share/texlive/texmf-dist/tex/latex/pgf/compatibility/pgfcomp-version-0-65
+.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/pgf/compatibility/pgfcomp-version-1-18
+.sty)) (/usr/share/texlive/texmf-dist/tex/latex/pgf/utilities/pgffor.sty
+(/usr/share/texlive/texmf-dist/tex/latex/pgf/utilities/pgfkeys.sty
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/utilities/pgfkeys.code.tex))
+(/usr/share/texlive/texmf-dist/tex/latex/pgf/math/pgfmath.sty
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmath.code.tex))
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/utilities/pgffor.code.tex))
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/tikz.code.tex
+
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibraryplothandlers
+.code.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/modules/pgfmodulematrix.code.tex
+)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tik
+zlibrarytopaths.code.tex)))
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibraryarrows.meta.
+code.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tik
+zlibrarypositioning.code.tex)
+(/usr/share/texlive/texmf-dist/tex/latex/hyperref/hyperref.sty
+(/usr/share/texlive/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty)
+(/usr/share/texlive/texmf-dist/tex/generic/pdftexcmds/pdftexcmds.sty
+(/usr/share/texlive/texmf-dist/tex/generic/infwarerr/infwarerr.sty))
+(/usr/share/texlive/texmf-dist/tex/latex/kvsetkeys/kvsetkeys.sty)
+(/usr/share/texlive/texmf-dist/tex/generic/kvdefinekeys/kvdefinekeys.sty)
+(/usr/share/texlive/texmf-dist/tex/generic/pdfescape/pdfescape.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/hycolor/hycolor.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/letltxmacro/letltxmacro.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/auxhook/auxhook.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/hyperref/nameref.sty
+(/usr/share/texlive/texmf-dist/tex/latex/refcount/refcount.sty)
+(/usr/share/texlive/texmf-dist/tex/generic/gettitlestring/gettitlestring.sty
+(/usr/share/texlive/texmf-dist/tex/latex/kvoptions/kvoptions.sty)))
+(/usr/share/texlive/texmf-dist/tex/latex/hyperref/pd1enc.def)
+(/usr/share/texlive/texmf-dist/tex/generic/intcalc/intcalc.sty)
+(/usr/share/texlive/texmf-dist/tex/generic/etexcmds/etexcmds.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/hyperref/puenc.def)
+(/usr/share/texlive/texmf-dist/tex/latex/url/url.sty)
+(/usr/share/texlive/texmf-dist/tex/generic/bitset/bitset.sty
+(/usr/share/texlive/texmf-dist/tex/generic/bigintcalc/bigintcalc.sty))
+(/usr/share/texlive/texmf-dist/tex/latex/base/atbegshi-ltx.sty))
+(/usr/share/texlive/texmf-dist/tex/latex/hyperref/hpdftex.def
+(/usr/share/texlive/texmf-dist/tex/latex/base/atveryend-ltx.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/rerunfilecheck/rerunfilecheck.sty
+(/usr/share/texlive/texmf-dist/tex/generic/uniquecounter/uniquecounter.sty)))
+(/usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def)
+(./article.aux)
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+(/usr/share/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
+[Loading MPS to PDF converter (version 2006.09.02).]
+) (/usr/share/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
+(/usr/share/texlive/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg))
+(/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-cmr.cfg)
+(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd)
+(/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-msa.cfg)
+(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd)
+(/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-msb.cfg) [1{/var/lib/texm
+f/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texlive/texmf-dist/fonts/enc/d
+vips/cm-super/cm-super-t1.enc}]
+
+LaTeX Warning: Citation `acc' on page 2 undefined on input line 118.
+
+
+LaTeX Warning: Citation `orig12' on page 2 undefined on input line 122.
+
+
+LaTeX Warning: Citation `original' on page 2 undefined on input line 123.
+
+
+LaTeX Warning: Reference `app:rocq-excerpts' on page 2 undefined on input line 
+144.
+
+
+LaTeX Warning: Reference `eq:headline' on page 2 undefined on input line 160.
+
+
+LaTeX Warning: Citation `cc77' on page 2 undefined on input line 163.
+
+
+LaTeX Warning: Citation `sv98' on page 2 undefined on input line 163.
+
+
+LaTeX Warning: Citation `certalg' on page 2 undefined on input line 163.
+
+
+LaTeX Warning: Reference `sec:example' on page 2 undefined on input line 165.
+
+
+LaTeX Warning: Reference `sec:architecture' on page 2 undefined on input line 1
+66.
+
+
+LaTeX Warning: Reference `sec:semantics' on page 2 undefined on input line 167.
+
+
+
+LaTeX Warning: Reference `sec:events' on page 2 undefined on input line 167.
+
+
+LaTeX Warning: Reference `sec:theorem' on page 2 undefined on input line 169.
+
+
+LaTeX Warning: Reference `sec:rr' on page 2 undefined on input line 170.
+
+
+LaTeX Warning: Reference `sec:evidence' on page 2 undefined on input line 170.
+
+(/usr/share/texlive/texmf-dist/tex/latex/base/t1cmtt.fd) [2]
+
+pdfTeX warning: pdflatex (file ./figures/2026-cfg.pdf): PDF inclusion: found PD
+F version <1.7>, but at most version <1.5> allowed
+[3 <./figures/2026-cfg.pdf>]
+
+LaTeX Warning: Reference `tab:measured-rows' on page 4 undefined on input line 
+277.
+
+[4]
+
+pdfTeX warning: pdflatex (file ./figures/2026-timing-fragment.pdf): PDF inclusi
+on: found PDF version <1.7>, but at most version <1.5> allowed
+[5 <./figures/2026-timing-fragment.pdf>]
+
+LaTeX Warning: Reference `app:measured-example' on page 6 undefined on input li
+ne 372.
+
+
+
+pdfTeX warning: pdflatex (file ./figures/acc-producer-consumer.pdf): PDF inclus
+ion: found PDF version <1.7>, but at most version <1.5> allowed
+
+LaTeX Warning: Reference `tab:obligations' on page 6 undefined on input line 44
+1.
+
+[6]
+
+LaTeX Warning: Reference `supp:sec:invariantwork' on page 7 undefined on input 
+line 479.
+
+[7 <./figures/acc-producer-consumer.pdf>]
+
+LaTeX Warning: Citation `certalg' on page 8 undefined on input line 499.
+
+
+LaTeX Warning: Reference `eq:machinetrans' on page 8 undefined on input line 52
+7.
+
+
+LaTeX Warning: Reference `app:source-semantics-cases' on page 8 undefined on in
+put line 546.
+
+
+LaTeX Warning: Reference `eq:LRcompletion' on page 8 undefined on input line 55
+1.
+
+
+Underfull \hbox (badness 2409) in paragraph at lines 551--563
+\T1/cmtt/m/n/10.95 machine_path_resource \T1/cmr/m/n/10.95 (+20) and \T1/cmtt/m
+/n/10.95 machine_coherent_resource \T1/cmr/m/n/10.95 (+20) in-ter-faces re-quir
+e con-sis-tent
+[8]
+
+LaTeX Warning: Reference `sec:capacity' on page 9 undefined on input line 587.
+
+
+LaTeX Warning: Reference `eq:inductive' on page 9 undefined on input line 627.
+
+
+LaTeX Warning: Citation `cc77' on page 9 undefined on input line 631.
+
+[9]
+
+LaTeX Warning: Reference `eq:potential' on page 10 undefined on input line 660.
+
+
+
+LaTeX Warning: Reference `eq:potential' on page 10 undefined on input line 666.
+
+
+
+LaTeX Warning: Reference `eq:potential' on page 10 undefined on input line 680.
+
+
+
+LaTeX Warning: Reference `app:machine-proof-details' on page 10 undefined on in
+put line 681.
+
+[10]
+
+LaTeX Warning: Reference `eq:retirebound' on page 11 undefined on input line 72
+0.
+
+
+LaTeX Warning: Reference `eq:round-accounting' on page 11 undefined on input li
+ne 721.
+
+
+LaTeX Warning: Reference `sec:example' on page 11 undefined on input line 742.
+
+
+LaTeX Warning: Reference `eq:roundcap' on page 11 undefined on input line 744.
+
+[11]
+
+LaTeX Warning: Reference `eq:paired-conclusion' on page 12 undefined on input l
+ine 824.
+
+[12]
+
+LaTeX Warning: Reference `eq:telescopedclock' on page 13 undefined on input lin
+e 897.
+
+
+LaTeX Warning: Reference `eq:charges' on page 13 undefined on input line 902.
+
+[13]
+
+LaTeX Warning: Reference `app:network-exact' on page 14 undefined on input line
+ 947.
+
+
+LaTeX Warning: Reference `prop:closure' on page 14 undefined on input line 966.
+
+
+
+LaTeX Warning: Reference `lem:count' on page 14 undefined on input line 967.
+
+
+LaTeX Warning: Reference `prop:paired' on page 14 undefined on input line 972.
+
+
+LaTeX Warning: Reference `lem:clock' on page 14 undefined on input line 973.
+
+
+LaTeX Warning: Reference `eq:duality' on page 14 undefined on input line 976.
+
+
+LaTeX Warning: Reference `app:rocq-excerpts' on page 14 undefined on input line
+ 983.
+
+[14]
+
+LaTeX Warning: Reference `prop:closure' on page 15 undefined on input line 1033
+.
+
+
+LaTeX Warning: Reference `prop:capacity' on page 15 undefined on input line 103
+7.
+
+
+LaTeX Warning: Reference `lem:clock' on page 15 undefined on input line 1039.
+
+
+LaTeX Warning: Reference `eq:flowwitness' on page 15 undefined on input line 10
+42.
+
+
+LaTeX Warning: Reference `thm:check' on page 15 undefined on input line 1059.
+
+
+LaTeX Warning: Reference `lem:nonterminal' on page 15 undefined on input line 1
+060.
+
+
+LaTeX Warning: Reference `lem:flow' on page 15 undefined on input line 1063.
+
+
+LaTeX Warning: Reference `eq:duality' on page 15 undefined on input line 1065.
+
+
+LaTeX Warning: Reference `app:rocq-excerpts' on page 15 undefined on input line
+ 1081.
+
+
+LaTeX Warning: Reference `supp:sec:structural' on page 15 undefined on input li
+ne 1082.
+
+
+LaTeX Warning: Reference `supp:sec:lrabstraction' on page 15 undefined on input
+ line 1082.
+
+[15]
+
+LaTeX Warning: Reference `supp:sec:structural' on page 16 undefined on input li
+ne 1100.
+
+
+LaTeX Warning: Reference `supp:sec:lrabstraction' on page 16 undefined on input
+ line 1100.
+
+
+LaTeX Warning: Reference `app:rocq-excerpts' on page 16 undefined on input line
+ 1102.
+
+
+LaTeX Warning: Reference `eq:rrparams' on page 16 undefined on input line 1141.
+
+
+
+LaTeX Warning: Reference `eq:rrparams' on page 16 undefined on input line 1152.
+
+
+[16]
+
+LaTeX Warning: Reference `thm:wcet' on page 17 undefined on input line 1162.
+
+
+Underfull \hbox (badness 1742) in paragraph at lines 1156--1164
+\T1/cmr/m/n/10.95 (+20) ma-chine/ser-vice trace and com-poses its own RR progre
+ss, ter-mi-nal and tim-ing re-
+
+Underfull \hbox (badness 1014) in paragraph at lines 1156--1164
+\T1/cmtt/m/n/10.95 machine_coherent_resource \T1/cmr/m/n/10.95 (+20) record. Th
+e val-i-dated cer-tifi-cate and the execution-flow
+
+LaTeX Warning: Reference `fig:acc' on page 17 undefined on input line 1226.
+
+[17]
+
+LaTeX Warning: Reference `tab:profile-scope' on page 18 undefined on input line
+ 1247.
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1257--1257
+[]|\T1/cmr/m/n/10 (+20) Finite-maximal
+
+Underfull \hbox (badness 10000) in paragraph at lines 1259--1259
+[]|\T1/cmr/m/n/10 (+20) Register/control;
+
+Underfull \hbox (badness 10000) in paragraph at lines 1260--1260
+[]|\T1/cmr/m/n/10 (+20) Generic raw LR trace
+
+Underfull \hbox (badness 4168) in paragraph at lines 1260--1260
+\T1/cmr/m/n/10 (+20) fini-tary state-ment
+
+Underfull \hbox (badness 10000) in paragraph at lines 1261--1261
+[]|\T1/cmr/m/n/10 (+20) Register/control;
+
+LaTeX Warning: Reference `tab:suite' on page 18 undefined on input line 1271.
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1289--1289
+[]|\T1/cmr/m/n/10 (+20) Countdown with
+[18]
+
+LaTeX Warning: Reference `sec:example' on page 19 undefined on input line 1311.
+
+
+
+LaTeX Warning: Reference `app:measured-example' on page 19 undefined on input l
+ine 1311.
+
+
+LaTeX Warning: Reference `eq:earlylinear' on page 19 undefined on input line 13
+30.
+
+[19]
+
+LaTeX Warning: Citation `necula97' on page 20 undefined on input line 1368.
+
+
+LaTeX Warning: Citation `acc' on page 20 undefined on input line 1368.
+
+
+LaTeX Warning: Citation `cc77' on page 20 undefined on input line 1370.
+
+
+LaTeX Warning: Citation `cc92' on page 20 undefined on input line 1370.
+
+
+LaTeX Warning: Citation `certalg' on page 20 undefined on input line 1372.
+
+
+LaTeX Warning: Citation `atkey' on page 20 undefined on input line 1374.
+
+
+LaTeX Warning: Citation `original' on page 20 undefined on input line 1380.
+
+
+LaTeX Warning: Citation `verifiedwcet14' on page 20 undefined on input line 138
+9.
+
+
+LaTeX Warning: Citation `sv98' on page 20 undefined on input line 1401.
+
+
+LaTeX Warning: Citation `akesson09' on page 20 undefined on input line 1402.
+
+
+LaTeX Warning: Citation `sf99' on page 20 undefined on input line 1406.
+
+
+LaTeX Warning: Citation `ipet' on page 20 undefined on input line 1406.
+
+
+LaTeX Warning: Citation `sic' on page 20 undefined on input line 1406.
+
+
+LaTeX Warning: Citation `roux22' on page 20 undefined on input line 1414.
+
+
+LaTeX Warning: Citation `refinedprosa' on page 20 undefined on input line 1417.
+
+
+
+LaTeX Warning: Citation `minplus' on page 20 undefined on input line 1423.
+
+
+LaTeX Warning: Citation `tockman26' on page 20 undefined on input line 1426.
+
+[20]
+
+LaTeX Warning: Citation `accfound' on page 21 undefined on input line 1433.
+
+
+LaTeX Warning: Citation `acc' on page 21 undefined on input line 1433.
+
+[21] (./appendices/expanded-mathematics.tex
+
+LaTeX Warning: Reference `app:rocq-excerpts' on page 22 undefined on input line
+ 12.
+
+
+LaTeX Warning: Reference `lem:retire-projection-expanded' on page 22 undefined 
+on input line 32.
+
+
+LaTeX Warning: Reference `lem:five-rounds-expanded' on page 22 undefined on inp
+ut line 33.
+
+
+LaTeX Warning: Reference `supp:eq:moore' on page 22 undefined on input line 66.
+
+
+[22]
+
+LaTeX Warning: Reference `supp:lem:rank' on page 23 undefined on input line 131
+.
+
+
+LaTeX Warning: Reference `supp:prop:closure' on page 23 undefined on input line
+ 141.
+
+
+LaTeX Warning: Reference `supp:lem:rank' on page 23 undefined on input line 146
+.
+
+[23]
+
+LaTeX Warning: Reference `supp:sec:lrabstraction' on page 24 undefined on input
+ line 172.
+
+
+LaTeX Warning: Reference `supp:lem:principalresidual' on page 24 undefined on i
+nput line 177.
+
+[24]
+
+LaTeX Warning: Reference `supp:prop:RRwcet' on page 25 undefined on input line 
+240.
+
+
+LaTeX Warning: Reference `supp:prop:linearwork' on page 25 undefined on input l
+ine 289.
+
+[25] [26]
+
+LaTeX Warning: Reference `supp:lem:coveragework' on page 27 undefined on input 
+line 388.
+
+
+LaTeX Warning: Reference `supp:lem:coveragework' on page 27 undefined on input 
+line 391.
+
+
+LaTeX Warning: Reference `supp:lem:rowswork' on page 27 undefined on input line
+ 423.
+
+
+LaTeX Warning: Reference `supp:lem:rowswork' on page 27 undefined on input line
+ 434.
+
+
+LaTeX Warning: Reference `supp:eq:LRrec' on page 27 undefined on input line 452
+.
+
+
+LaTeX Warning: Reference `supp:app:service' on page 27 undefined on input line 
+454.
+
+[27]
+
+LaTeX Warning: Reference `supp:sec:structural' on page 28 undefined on input li
+ne 461.
+
+
+LaTeX Warning: Reference `supp:app:representation' on page 28 undefined on inpu
+t line 470.
+
+[28]
+
+LaTeX Warning: Reference `supp:lem:historyrec' on page 29 undefined on input li
+ne 533.
+
+
+LaTeX Warning: Reference `supp:eq:LRlocal' on page 29 undefined on input line 5
+41.
+
+
+LaTeX Warning: Reference `supp:app:representation' on page 29 undefined on inpu
+t line 552.
+
+
+LaTeX Warning: Reference `supp:lem:obsstep' on page 29 undefined on input line 
+554.
+
+
+LaTeX Warning: Reference `supp:app:product' on page 29 undefined on input line 
+564.
+
+
+Underfull \hbox (badness 5331) in paragraph at lines 567--571
+[]\T1/cmr/m/n/10.95 (+20) The col-lect-ing in-ter-pre-ta-tion re-tains a fi-nit
+e \T1/cmr/m/it/10.95 (+20) dis-junc-tion of whole al-ter-na-tives
+
+LaTeX Warning: Reference `supp:lem:obsstep' on page 29 undefined on input line 
+586.
+
+
+LaTeX Warning: Reference `supp:lem:obsstep' on page 29 undefined on input line 
+605.
+
+
+LaTeX Warning: Reference `supp:eq:pairedlift' on page 29 undefined on input lin
+e 611.
+
+
+LaTeX Warning: Reference `supp:prop:closure' on page 29 undefined on input line
+ 614.
+
+[29]
+
+LaTeX Warning: Reference `supp:lem:principalresidual' on page 30 undefined on i
+nput line 638.
+
+
+LaTeX Warning: Reference `supp:lem:obsstep' on page 30 undefined on input line 
+656.
+
+
+LaTeX Warning: Reference `supp:lem:obsstep' on page 30 undefined on input line 
+682.
+
+
+LaTeX Warning: Reference `supp:eq:LRzero' on page 30 undefined on input line 68
+6.
+
+
+LaTeX Warning: Reference `supp:lem:principalresidual' on page 30 undefined on i
+nput line 688.
+
+
+LaTeX Warning: Reference `supp:eq:LRtracecost' on page 30 undefined on input li
+ne 689.
+
+
+LaTeX Warning: Reference `supp:lem:origin' on page 30 undefined on input line 6
+97.
+
+[30]
+
+LaTeX Warning: Reference `supp:prop:compose' on page 31 undefined on input line
+ 722.
+
+
+LaTeX Warning: Reference `supp:lem:origin' on page 31 undefined on input line 7
+25.
+
+
+LaTeX Warning: Reference `supp:thm:certifiedstructural' on page 31 undefined on
+ input line 752.
+
+
+LaTeX Warning: Reference `supp:thm:LRflow' on page 31 undefined on input line 7
+54.
+
+[31]
+
+LaTeX Warning: Reference `supp:lem:RRcredit' on page 32 undefined on input line
+ 813.
+
+[32]
+
+LaTeX Warning: Reference `supp:prop:RRprojection' on page 33 undefined on input
+ line 873.
+
+
+LaTeX Warning: Reference `supp:prop:compose' on page 33 undefined on input line
+ 877.
+
+
+LaTeX Warning: Reference `supp:lem:origin' on page 33 undefined on input line 8
+80.
+
+
+LaTeX Warning: Reference `supp:thm:certifiedstructural' on page 33 undefined on
+ input line 910.
+
+
+LaTeX Warning: Reference `supp:thm:RRflow' on page 33 undefined on input line 9
+13.
+
+[33]
+
+LaTeX Warning: Reference `thm:rr-exists' on page 34 undefined on input line 948
+.
+
+
+LaTeX Warning: Reference `supp:eq:pending' on page 34 undefined on input line 9
+91.
+
+[34]
+
+LaTeX Warning: Reference `supp:lem:pending' on page 35 undefined on input line 
+1009.
+
+
+LaTeX Warning: Reference `supp:eq:LRrec' on page 35 undefined on input line 101
+0.
+
+
+LaTeX Warning: Reference `supp:eq:LRrec' on page 35 undefined on input line 102
+0.
+
+
+LaTeX Warning: Reference `supp:lem:pending' on page 35 undefined on input line 
+1021.
+
+
+LaTeX Warning: Reference `supp:eq:LRgalois' on page 35 undefined on input line 
+1072.
+
+[35]
+
+LaTeX Warning: Reference `supp:eq:LRlocal' on page 36 undefined on input line 1
+097.
+
+
+LaTeX Warning: Reference `supp:eq:LRlocal' on page 36 undefined on input line 1
+106.
+
+
+LaTeX Warning: Reference `supp:thm:LRgalois' on page 36 undefined on input line
+ 1110.
+
+
+LaTeX Warning: Reference `supp:thm:LRgalois' on page 36 undefined on input line
+ 1134.
+
+
+LaTeX Warning: Reference `supp:lem:moore' on page 36 undefined on input line 11
+35.
+
+
+LaTeX Warning: Reference `supp:prop:RRprojection' on page 36 undefined on input
+ line 1145.
+
+[36]) (./appendices/2026-semantics-and-example.tex
+Underfull \hbox (badness 10000) in paragraph at lines 31--31
+[]|\T1/cmr/m/n/10 (+20) Active non-branch
+
+Underfull \hbox (badness 4726) in paragraph at lines 33--33
+[]|\T1/cmr/m/n/10 (+20) Control flush and
+
+Underfull \hbox (badness 10000) in paragraph at lines 35--35
+[]|\T1/cmr/m/n/10 (+20) Source-running
+
+LaTeX Warning: Reference `app:machine-proof-details' on page 37 undefined on in
+put line 40.
+
+
+Underfull \hbox (badness 3746) in paragraph at lines 39--51
+\T1/cmtt/m/n/10.95 cfg_assemble\T1/cmr/m/n/10.95 (+20) , \T1/cmtt/m/n/10.95 cfg
+_slot\T1/cmr/m/n/10.95 (+20) , \T1/cmtt/m/n/10.95 cfg_retirement \T1/cmr/m/n/10
+.95 (+20) and \T1/cmtt/m/n/10.95 cfg_control_finish\T1/cmr/m/n/10.95 (+20) ; th
+e in-di-vid-ual
+
+Underfull \hbox (badness 1515) in paragraph at lines 39--51
+\T1/cmr/m/n/10.95 (+20) comparison/slot-stage cases re-main spec-i-fied by the 
+im-ported \T1/cmtt/m/n/10.95 MachineRoundCore \T1/cmr/m/n/10.95 (+20) and
+[37] [38] [39]
+
+LaTeX Warning: Reference `lem:ann-graph' on page 40 undefined on input line 188
+.
+
+
+LaTeX Warning: Reference `lem:prefix-balance' on page 40 undefined on input lin
+e 198.
+
+
+LaTeX Warning: Reference `lem:normalized-ledger' on page 40 undefined on input 
+line 212.
+
+[40]
+
+LaTeX Warning: Reference `eq:appendix-primal' on page 41 undefined on input lin
+e 301.
+
+
+LaTeX Warning: Citation `schrijver86' on page 41 undefined on input line 320.
+
+
+LaTeX Warning: Reference `lem:tu-complete' on page 41 undefined on input line 3
+22.
+
+
+LaTeX Warning: Citation `bertsimas97' on page 41 undefined on input line 326.
+
+[41] [42]
+Underfull \hbox (badness 10000) in paragraph at lines 452--452
+[]|\T1/cmr/m/n/10 (+20) Initial fetch/re-tire-
+
+Underfull \hbox (badness 10000) in paragraph at lines 484--484
+[]|$\OT1/cmr/m/n/10 (+20) ^^B \OMS/cmsy/m/n/10 ^^U \OT1/cmr/m/n/10 (+20) 0$\T1/
+cmr/m/n/10 (+20) , $\OML/cmm/m/it/10 ^^Z > \OT1/cmr/m/n/10 (+20) 0$\T1/cmr/m/n/
+10 (+20) ,
+
+Underfull \hbox (badness 10000) in paragraph at lines 484--484
+\T1/cmr/m/n/10 (+20) coherence/ordering/accounting/pending-
+
+Underfull \hbox (badness 4752) in paragraph at lines 484--484
+\T1/cmr/m/n/10 (+20) departure ser-vice con-tract for gen-er-ated
+
+Underfull \hbox (badness 3884) in paragraph at lines 484--485
+[]|\T1/cmr/m/n/10 (+20) External for-mal re-source
+
+Underfull \hbox (badness 1424) in paragraph at lines 485--486
+[]|\T1/cmr/m/n/10 (+20) Separate proved lo-cal re-
+
+Underfull \hbox (badness 2726) in paragraph at lines 486--487
+\T1/cmr/m/n/10 (+20) man-tics and con-struc-tive
+
+Underfull \hbox (badness 3612) in paragraph at lines 487--487
+[]|\T1/cmr/m/n/10 (+20) Initialized, source-running rounds; ter-mi-
+
+Underfull \hbox (badness 4120) in paragraph at lines 487--488
+[]|\T1/cmr/m/n/10 (+20) Machine/model se-man-tics
+[43]) (./appendices/2026-machine-proof-details.tex
+
+LaTeX Warning: Reference `sec:semantics' on page 44 undefined on input line 7.
+
+
+LaTeX Warning: Reference `sec:capacity' on page 44 undefined on input line 7.
+
+[44]
+Underfull \hbox (badness 10000) in paragraph at lines 80--80
+[]|\T1/cmr/m/n/10 (+20) Active EX, nu-
+
+Underfull \hbox (badness 1735) in paragraph at lines 81--81
+[]|\T1/cmr/m/n/10 (+20) Active EX, com-
+[45] [46] [47]
+
+LaTeX Warning: Reference `lem:oldest-advances-expanded' on page 48 undefined on
+ input line 259.
+
+
+LaTeX Warning: Reference `lem:oldest-advances-expanded' on page 48 undefined on
+ input line 269.
+
+
+LaTeX Warning: Reference `lem:oldest-distance-expanded' on page 48 undefined on
+ input line 294.
+
+[48]
+
+LaTeX Warning: Reference `lem:oldest-distance-expanded' on page 49 undefined on
+ input line 306.
+
+(/usr/share/texlive/texmf-dist/tex/latex/base/t1cmss.fd) [49]
+
+LaTeX Warning: Reference `lem:cache-issue-expanded' on page 50 undefined on inp
+ut line 406.
+
+
+LaTeX Warning: Reference `lem:slot-containment-expanded' on page 50 undefined o
+n input line 440.
+
+[50]
+
+LaTeX Warning: Reference `lem:cache-issue-expanded' on page 51 undefined on inp
+ut line 491.
+
+
+LaTeX Warning: Reference `lem:cache-issue-expanded' on page 51 undefined on inp
+ut line 527.
+
+
+LaTeX Warning: Reference `lem:publication-containment-expanded' on page 51 unde
+fined on input line 527.
+
+
+LaTeX Warning: Reference `app:machine-normalization' on page 51 undefined on in
+put line 533.
+
+
+Underfull \hbox (badness 1360) in paragraph at lines 525--545
+\T1/cmr/m/n/10.95 (+20) dences are $\T1/cmtt/m/n/10.95 CollectingCache . collec
+ting _ cache _ access _ contains$\T1/cmr/m/n/10.95 (+20) , $\T1/cmtt/m/n/10.95 
+CfgCollectingSound .
+
+Underfull \hbox (badness 10000) in paragraph at lines 525--545
+\T1/cmtt/m/n/10.95 acfg _ prepare _ contains$\T1/cmr/m/n/10.95 (+20) , $\T1/cmt
+t/m/n/10.95 CfgTimingCoverage . cfg _ normalized _ successor _ timing$\T1/cmr/m
+/n/10.95 (+20) , and
+[51]
+
+LaTeX Warning: Reference `eq:canonical-rank' on page 52 undefined on input line
+ 592.
+
+[52]
+
+LaTeX Warning: Reference `eq:extend-names' on page 53 undefined on input line 6
+61.
+
+
+LaTeX Warning: Reference `lem:canonical-order-expanded' on page 53 undefined on
+ input line 669.
+
+
+LaTeX Warning: Reference `lem:rename-equivariance-expanded' on page 53 undefine
+d on input line 704.
+
+
+LaTeX Warning: Reference `eq:canonical-rank' on page 53 undefined on input line
+ 710.
+
+[53]) (./appendices/rocq-interfaces.tex
+(./appendices/rocq_statements/01-cfg_lr_check_finite.v)
+(./appendices/rocq_statements/02-check_coverage_selected.v [54])
+(./appendices/rocq_statements/03-cfg_lr_observed_trace.v)
+(./appendices/rocq_statements/04-lr_residual_gamma.v)
+(./appendices/rocq_statements/05-cfg_lr_finite_refines.v)
+(./appendices/rocq_statements/06-cfg_source_lr_accepted_refines.v)
+(./appendices/rocq_statements/07-cfg_checked_successors_contains.v)
+(./appendices/rocq_statements/08-cfg_checked_reachability.v)
+(./appendices/rocq_statements/09-cfg_checked_round_capacity.v)
+(./appendices/rocq_statements/10-cfg_lr_checked_round_capacity.v [55])
+(./appendices/rocq_statements/11-cfg_prepared_labelled_contains.v)
+(./appendices/rocq_statements/12-cfg_checked_prepared_timing_edge.v)
+(./appendices/rocq_statements/13-cfg_checked_lr_edge_charge.v)
+(./appendices/rocq_statements/14-lr_residual_zero_step.v)
+(./appendices/rocq_statements/15-cfg_lr_trace_flow.v [56])
+(./appendices/rocq_statements/16-checked_flow_dual_upper_bound.v)
+(./appendices/rocq_statements/17-flow_dual_checked.v)
+(./appendices/rocq_statements/18-cfg_lr_finite_maximal_bound.v)
+(./appendices/rocq_statements/19-memory_lr_finite_maximal_bound.v [57])
+(./appendices/rocq_statements/20-cfg_rr_finite_maximal_is_exit.v)
+(./appendices/rocq_statements/21-rr_machine_service_embeds.v)
+(./appendices/rocq_statements/22-machine_rr_trace_projects.v)
+(./appendices/rocq_statements/23-cfg_rr_trace_projects.v [58])
+(./appendices/rocq_statements/24-cfg_rr_finite_maximal_bound.v)
+(./appendices/rocq_statements/25-invariant_detailed_refines.v)
+(./appendices/rocq_statements/26-invariant_detailed_bound.v)
+(./appendices/rocq_statements/27-cfg_rr_finite_exists_and_bounded.v)
+(./appendices/rocq_statements/28-cfg_resource_finite_exists_and_bounded.v
+[59]) (./appendices/rocq_statements/29-cfg_timing_successor_projection.v))
+(./references.tex
+Underfull \hbox (badness 2591) in paragraph at lines 30--33
+\T1/cmr/m/n/10 (+20) Servers. DSD, 2009. []$\T1/cmtt/m/n/10 https : / / pure . 
+tue . nl / ws / portalfiles / portal / 3339868 / Metis231308 .
+[60]) [61] (./article.aux)
+
+LaTeX Warning: There were undefined references.
+
+
+LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+
+
+Package rerunfilecheck Warning: File `article.out' has changed.
+(rerunfilecheck)                Rerun to get outlines right
+(rerunfilecheck)                or use package `bookmark'.
+
+ )
+(see the transcript file for additional information)</usr/share/texlive/texmf-d
+ist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/share/texlive/texmf-dist/fo
+nts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist/fonts/ty
+pe1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/pu
+blic/amsfonts/cm/cmmi6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/am
+sfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/
+cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6
+.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></u
+sr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmss10.pfb></usr/sha
+re/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmss8.pfb></usr/share/texl
+ive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/te
+xmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dis
+t/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/share/texlive/texmf-dist/font
+s/type1/public/amsfonts/cm/cmti8.pfb></usr/share/texlive/texmf-dist/fonts/type1
+/public/amsfonts/symbols/msam10.pfb></usr/share/texlive/texmf-dist/fonts/type1/
+public/amsfonts/symbols/msbm10.pfb></usr/share/texlive/texmf-dist/fonts/type1/p
+ublic/cm-super/sfbx1000.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/c
+m-super/sfbx1095.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/cm-super
+/sfbx1200.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/cm-super/sfbx14
+40.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/cm-super/sfit1095.pfb>
+</usr/share/texlive/texmf-dist/fonts/type1/public/cm-super/sfrm0800.pfb></usr/s
+hare/texlive/texmf-dist/fonts/type1/public/cm-super/sfrm1000.pfb></usr/share/te
+xlive/texmf-dist/fonts/type1/public/cm-super/sfrm1095.pfb></usr/share/texlive/t
+exmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb></usr/share/texlive/texmf-di
+st/fonts/type1/public/cm-super/sfrm1728.pfb></usr/share/texlive/texmf-dist/font
+s/type1/public/cm-super/sfsi1095.pfb></usr/share/texlive/texmf-dist/fonts/type1
+/public/cm-super/sfss1095.pfb></usr/share/texlive/texmf-dist/fonts/type1/public
+/cm-super/sfti1000.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/cm-sup
+er/sfti1095.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/cm-super/sftt
+0900.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/cm-super/sftt1000.pf
+b></usr/share/texlive/texmf-dist/fonts/type1/public/cm-super/sftt1095.pfb></usr
+/share/texlive/texmf-dist/fonts/type1/public/nimbus15/zhv-Reg.pfb>
+Output written on article.pdf (61 pages, 1013135 bytes).
+Transcript written on article.log.
+Latexmk: Getting log file 'article.log'
+Latexmk: Examining 'article.fls'
+Latexmk: Examining 'article.log'
+Latexmk: References changed.
+Latexmk: References changed.
+Latexmk: Log file says output to 'article.pdf'
+Latexmk: applying rule 'pdflatex'...
+Rule 'pdflatex':  Reasons for rerun
+Changed files or newly in use/created:
+  article.aux
+  article.out
+
+------------
+Run number 2 of rule 'pdflatex'
+------------
+------------
+Running 'pdflatex  -interaction=nonstopmode -halt-on-error -recorder  "article.tex"'
+------------
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023) (preloaded format=pdflatex)
+ restricted \write18 enabled.
+entering extended mode
+(./article.tex
+LaTeX2e <2022-11-01> patch level 1
+L3 programming layer <2023-02-22>
+(/usr/share/texlive/texmf-dist/tex/latex/base/article.cls
+Document Class: article 2022/07/02 v1.4n Standard LaTeX document class
+(/usr/share/texlive/texmf-dist/tex/latex/base/size11.clo))
+(/usr/share/texlive/texmf-dist/tex/latex/base/fontenc.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/base/inputenc.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/geometry/geometry.sty
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/keyval.sty)
+(/usr/share/texlive/texmf-dist/tex/generic/iftex/ifvtex.sty
+(/usr/share/texlive/texmf-dist/tex/generic/iftex/iftex.sty)))
+(/usr/share/texlive/texmf-dist/tex/latex/amsmath/amsmath.sty
+For additional information on amsmath, use the `?' option.
+(/usr/share/texlive/texmf-dist/tex/latex/amsmath/amstext.sty
+(/usr/share/texlive/texmf-dist/tex/latex/amsmath/amsgen.sty))
+(/usr/share/texlive/texmf-dist/tex/latex/amsmath/amsbsy.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/amsmath/amsopn.sty))
+(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/amssymb.sty
+(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/amsfonts.sty))
+(/usr/share/texlive/texmf-dist/tex/latex/amscls/amsthm.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/booktabs/booktabs.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/tools/array.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/graphicx.sty
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/graphics.sty
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/trig.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/graphics-cfg/graphics.cfg)
+(/usr/share/texlive/texmf-dist/tex/latex/graphics-def/pdftex.def)))
+(/usr/share/texlive/texmf-dist/tex/latex/mathtools/mathtools.sty
+(/usr/share/texlive/texmf-dist/tex/latex/tools/calc.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/mathtools/mhsetup.sty))
+(/usr/share/texlive/texmf-dist/tex/latex/xcolor/xcolor.sty
+(/usr/share/texlive/texmf-dist/tex/latex/graphics-cfg/color.cfg)
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/mathcolor.ltx))
+(/usr/share/texlive/texmf-dist/tex/latex/microtype/microtype.sty
+(/usr/share/texlive/texmf-dist/tex/latex/etoolbox/etoolbox.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/microtype/microtype-pdftex.def)
+(/usr/share/texlive/texmf-dist/tex/latex/microtype/microtype.cfg))
+(/usr/share/texlive/texmf-dist/tex/latex/listings/listings.sty
+(/usr/share/texlive/texmf-dist/tex/latex/listings/lstmisc.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/listings/listings.cfg))
+(/usr/share/texlive/texmf-dist/tex/latex/pgf/frontendlayer/tikz.sty
+(/usr/share/texlive/texmf-dist/tex/latex/pgf/basiclayer/pgf.sty
+(/usr/share/texlive/texmf-dist/tex/latex/pgf/utilities/pgfrcs.sty
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/utilities/pgfutil-common.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/utilities/pgfutil-latex.def)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/utilities/pgfrcs.code.tex
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/pgf.revision.tex)))
+(/usr/share/texlive/texmf-dist/tex/latex/pgf/basiclayer/pgfcore.sty
+(/usr/share/texlive/texmf-dist/tex/latex/pgf/systemlayer/pgfsys.sty
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsys.code.tex
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/utilities/pgfkeys.code.tex
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/utilities/pgfkeyslibraryfiltered
+.code.tex)) (/usr/share/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgf.cfg)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsys-pdftex.def
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsys-common-pdf.de
+f)))
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsyssoftpath.code.
+tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsysprotocol.code.
+tex))
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcore.code.tex
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmath.code.tex
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathutil.code.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathparser.code.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.code.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.basic.code
+.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.trigonomet
+ric.code.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.random.cod
+e.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.comparison
+.code.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.base.code.
+tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.round.code
+.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.misc.code.
+tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.integerari
+thmetics.code.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathcalc.code.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmathfloat.code.tex))
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfint.code.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepoints.code.te
+x)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepathconstruct.
+code.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepathusage.code
+.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorescopes.code.te
+x)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoregraphicstate.c
+ode.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoretransformation
+s.code.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorequick.code.tex
+)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreobjects.code.t
+ex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepathprocessing
+.code.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorearrows.code.te
+x)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreshade.code.tex
+)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreimage.code.tex
+)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreexternal.code.
+tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorelayers.code.te
+x)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcoretransparency.c
+ode.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepatterns.code.
+tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/basiclayer/pgfcorerdf.code.tex))
+)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/modules/pgfmoduleshapes.code.tex
+) (/usr/share/texlive/texmf-dist/tex/generic/pgf/modules/pgfmoduleplot.code.tex
+)
+(/usr/share/texlive/texmf-dist/tex/latex/pgf/compatibility/pgfcomp-version-0-65
+.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/pgf/compatibility/pgfcomp-version-1-18
+.sty)) (/usr/share/texlive/texmf-dist/tex/latex/pgf/utilities/pgffor.sty
+(/usr/share/texlive/texmf-dist/tex/latex/pgf/utilities/pgfkeys.sty
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/utilities/pgfkeys.code.tex))
+(/usr/share/texlive/texmf-dist/tex/latex/pgf/math/pgfmath.sty
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/math/pgfmath.code.tex))
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/utilities/pgffor.code.tex))
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/tikz.code.tex
+
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibraryplothandlers
+.code.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/modules/pgfmodulematrix.code.tex
+)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tik
+zlibrarytopaths.code.tex)))
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/libraries/pgflibraryarrows.meta.
+code.tex)
+(/usr/share/texlive/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tik
+zlibrarypositioning.code.tex)
+(/usr/share/texlive/texmf-dist/tex/latex/hyperref/hyperref.sty
+(/usr/share/texlive/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty)
+(/usr/share/texlive/texmf-dist/tex/generic/pdftexcmds/pdftexcmds.sty
+(/usr/share/texlive/texmf-dist/tex/generic/infwarerr/infwarerr.sty))
+(/usr/share/texlive/texmf-dist/tex/latex/kvsetkeys/kvsetkeys.sty)
+(/usr/share/texlive/texmf-dist/tex/generic/kvdefinekeys/kvdefinekeys.sty)
+(/usr/share/texlive/texmf-dist/tex/generic/pdfescape/pdfescape.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/hycolor/hycolor.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/letltxmacro/letltxmacro.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/auxhook/auxhook.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/hyperref/nameref.sty
+(/usr/share/texlive/texmf-dist/tex/latex/refcount/refcount.sty)
+(/usr/share/texlive/texmf-dist/tex/generic/gettitlestring/gettitlestring.sty
+(/usr/share/texlive/texmf-dist/tex/latex/kvoptions/kvoptions.sty)))
+(/usr/share/texlive/texmf-dist/tex/latex/hyperref/pd1enc.def)
+(/usr/share/texlive/texmf-dist/tex/generic/intcalc/intcalc.sty)
+(/usr/share/texlive/texmf-dist/tex/generic/etexcmds/etexcmds.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/hyperref/puenc.def)
+(/usr/share/texlive/texmf-dist/tex/latex/url/url.sty)
+(/usr/share/texlive/texmf-dist/tex/generic/bitset/bitset.sty
+(/usr/share/texlive/texmf-dist/tex/generic/bigintcalc/bigintcalc.sty))
+(/usr/share/texlive/texmf-dist/tex/latex/base/atbegshi-ltx.sty))
+(/usr/share/texlive/texmf-dist/tex/latex/hyperref/hpdftex.def
+(/usr/share/texlive/texmf-dist/tex/latex/base/atveryend-ltx.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/rerunfilecheck/rerunfilecheck.sty
+(/usr/share/texlive/texmf-dist/tex/generic/uniquecounter/uniquecounter.sty)))
+(/usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def)
+(./article.aux)
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+(/usr/share/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
+[Loading MPS to PDF converter (version 2006.09.02).]
+) (/usr/share/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
+(/usr/share/texlive/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg))
+(/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-cmr.cfg) (./article.out)
+(./article.out) (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd)
+(/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-msa.cfg)
+(/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd)
+(/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-msb.cfg) [1{/var/lib/texm
+f/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texlive/texmf-dist/fonts/enc/d
+vips/cm-super/cm-super-t1.enc}]
+(/usr/share/texlive/texmf-dist/tex/latex/base/t1cmtt.fd) [2]
+
+pdfTeX warning: pdflatex (file ./figures/2026-cfg.pdf): PDF inclusion: found PD
+F version <1.7>, but at most version <1.5> allowed
+[3 <./figures/2026-cfg.pdf>] [4]
+
+pdfTeX warning: pdflatex (file ./figures/2026-timing-fragment.pdf): PDF inclusi
+on: found PDF version <1.7>, but at most version <1.5> allowed
+[5 <./figures/2026-timing-fragment.pdf>]
+
+pdfTeX warning: pdflatex (file ./figures/acc-producer-consumer.pdf): PDF inclus
+ion: found PDF version <1.7>, but at most version <1.5> allowed
+[6] [7 <./figures/acc-producer-consumer.pdf>] [8] [9] [10] [11] [12] [13]
+[14] [15] [16]
+Underfull \hbox (badness 1742) in paragraph at lines 1156--1164
+\T1/cmr/m/n/10.95 (+20) ma-chine/ser-vice trace and com-poses its own RR progre
+ss, ter-mi-nal and tim-ing re-
+
+Underfull \hbox (badness 1014) in paragraph at lines 1156--1164
+\T1/cmtt/m/n/10.95 machine_coherent_resource \T1/cmr/m/n/10.95 (+20) record. Th
+e val-i-dated cer-tifi-cate and the execution-flow
+[17]
+Underfull \hbox (badness 10000) in paragraph at lines 1257--1257
+[]|\T1/cmr/m/n/10 (+20) Finite-maximal
+
+Underfull \hbox (badness 10000) in paragraph at lines 1259--1259
+[]|\T1/cmr/m/n/10 (+20) Register/control;
+
+Underfull \hbox (badness 10000) in paragraph at lines 1260--1260
+[]|\T1/cmr/m/n/10 (+20) Generic raw LR trace
+
+Underfull \hbox (badness 4168) in paragraph at lines 1260--1260
+\T1/cmr/m/n/10 (+20) fini-tary state-ment
+
+Underfull \hbox (badness 10000) in paragraph at lines 1261--1261
+[]|\T1/cmr/m/n/10 (+20) Register/control;
+
+Underfull \hbox (badness 10000) in paragraph at lines 1289--1289
+[]|\T1/cmr/m/n/10 (+20) Countdown with
+[18] [19] [20] [21] (./appendices/expanded-mathematics.tex [22] [23] [24]
+[25] [26] [27] [28]
+Underfull \hbox (badness 5331) in paragraph at lines 567--571
+[]\T1/cmr/m/n/10.95 (+20) The col-lect-ing in-ter-pre-ta-tion re-tains a fi-nit
+e \T1/cmr/m/it/10.95 (+20) dis-junc-tion of whole al-ter-na-tives
+[29] [30] [31] [32] [33] [34] [35] [36])
+(./appendices/2026-semantics-and-example.tex
+Underfull \hbox (badness 10000) in paragraph at lines 31--31
+[]|\T1/cmr/m/n/10 (+20) Active non-branch
+
+Underfull \hbox (badness 4726) in paragraph at lines 33--33
+[]|\T1/cmr/m/n/10 (+20) Control flush and
+
+Underfull \hbox (badness 10000) in paragraph at lines 35--35
+[]|\T1/cmr/m/n/10 (+20) Source-running
+
+Underfull \hbox (badness 3746) in paragraph at lines 39--51
+\T1/cmtt/m/n/10.95 cfg_assemble\T1/cmr/m/n/10.95 (+20) , \T1/cmtt/m/n/10.95 cfg
+_slot\T1/cmr/m/n/10.95 (+20) , \T1/cmtt/m/n/10.95 cfg_retirement \T1/cmr/m/n/10
+.95 (+20) and \T1/cmtt/m/n/10.95 cfg_control_finish\T1/cmr/m/n/10.95 (+20) ; th
+e in-di-vid-ual
+
+Underfull \hbox (badness 1515) in paragraph at lines 39--51
+\T1/cmr/m/n/10.95 (+20) comparison/slot-stage cases re-main spec-i-fied by the 
+im-ported \T1/cmtt/m/n/10.95 MachineRoundCore \T1/cmr/m/n/10.95 (+20) and
+[37] [38] [39] [40] [41] [42]
+Underfull \hbox (badness 10000) in paragraph at lines 452--452
+[]|\T1/cmr/m/n/10 (+20) Initial fetch/re-tire-
+
+Underfull \hbox (badness 10000) in paragraph at lines 484--484
+[]|$\OT1/cmr/m/n/10 (+20) ^^B \OMS/cmsy/m/n/10 ^^U \OT1/cmr/m/n/10 (+20) 0$\T1/
+cmr/m/n/10 (+20) , $\OML/cmm/m/it/10 ^^Z > \OT1/cmr/m/n/10 (+20) 0$\T1/cmr/m/n/
+10 (+20) ,
+
+Underfull \hbox (badness 10000) in paragraph at lines 484--484
+\T1/cmr/m/n/10 (+20) coherence/ordering/accounting/pending-
+
+Underfull \hbox (badness 4752) in paragraph at lines 484--484
+\T1/cmr/m/n/10 (+20) departure ser-vice con-tract for gen-er-ated
+
+Underfull \hbox (badness 3884) in paragraph at lines 484--485
+[]|\T1/cmr/m/n/10 (+20) External for-mal re-source
+
+Underfull \hbox (badness 1424) in paragraph at lines 485--486
+[]|\T1/cmr/m/n/10 (+20) Separate proved lo-cal re-
+
+Underfull \hbox (badness 2726) in paragraph at lines 486--487
+\T1/cmr/m/n/10 (+20) man-tics and con-struc-tive
+
+Underfull \hbox (badness 3612) in paragraph at lines 487--487
+[]|\T1/cmr/m/n/10 (+20) Initialized, source-running rounds; ter-mi-
+
+Underfull \hbox (badness 4120) in paragraph at lines 487--488
+[]|\T1/cmr/m/n/10 (+20) Machine/model se-man-tics
+[43]) (./appendices/2026-machine-proof-details.tex [44]
+Underfull \hbox (badness 10000) in paragraph at lines 80--80
+[]|\T1/cmr/m/n/10 (+20) Active EX, nu-
+
+Underfull \hbox (badness 1735) in paragraph at lines 81--81
+[]|\T1/cmr/m/n/10 (+20) Active EX, com-
+[45] [46] [47] [48] (/usr/share/texlive/texmf-dist/tex/latex/base/t1cmss.fd)
+[49] [50]
+Underfull \hbox (badness 1360) in paragraph at lines 525--545
+\T1/cmr/m/n/10.95 (+20) dences are $\T1/cmtt/m/n/10.95 CollectingCache . collec
+ting _ cache _ access _ contains$\T1/cmr/m/n/10.95 (+20) , $\T1/cmtt/m/n/10.95 
+CfgCollectingSound .
+
+Underfull \hbox (badness 10000) in paragraph at lines 525--545
+\T1/cmtt/m/n/10.95 acfg _ prepare _ contains$\T1/cmr/m/n/10.95 (+20) , $\T1/cmt
+t/m/n/10.95 CfgTimingCoverage . cfg _ normalized _ successor _ timing$\T1/cmr/m
+/n/10.95 (+20) , and
+[51] [52] [53]) (./appendices/rocq-interfaces.tex
+(./appendices/rocq_statements/01-cfg_lr_check_finite.v)
+(./appendices/rocq_statements/02-check_coverage_selected.v [54])
+(./appendices/rocq_statements/03-cfg_lr_observed_trace.v)
+(./appendices/rocq_statements/04-lr_residual_gamma.v)
+(./appendices/rocq_statements/05-cfg_lr_finite_refines.v)
+(./appendices/rocq_statements/06-cfg_source_lr_accepted_refines.v)
+(./appendices/rocq_statements/07-cfg_checked_successors_contains.v)
+(./appendices/rocq_statements/08-cfg_checked_reachability.v)
+(./appendices/rocq_statements/09-cfg_checked_round_capacity.v)
+(./appendices/rocq_statements/10-cfg_lr_checked_round_capacity.v [55])
+(./appendices/rocq_statements/11-cfg_prepared_labelled_contains.v)
+(./appendices/rocq_statements/12-cfg_checked_prepared_timing_edge.v)
+(./appendices/rocq_statements/13-cfg_checked_lr_edge_charge.v)
+(./appendices/rocq_statements/14-lr_residual_zero_step.v)
+(./appendices/rocq_statements/15-cfg_lr_trace_flow.v [56])
+(./appendices/rocq_statements/16-checked_flow_dual_upper_bound.v)
+(./appendices/rocq_statements/17-flow_dual_checked.v)
+(./appendices/rocq_statements/18-cfg_lr_finite_maximal_bound.v)
+(./appendices/rocq_statements/19-memory_lr_finite_maximal_bound.v [57])
+(./appendices/rocq_statements/20-cfg_rr_finite_maximal_is_exit.v)
+(./appendices/rocq_statements/21-rr_machine_service_embeds.v)
+(./appendices/rocq_statements/22-machine_rr_trace_projects.v)
+(./appendices/rocq_statements/23-cfg_rr_trace_projects.v [58])
+(./appendices/rocq_statements/24-cfg_rr_finite_maximal_bound.v)
+(./appendices/rocq_statements/25-invariant_detailed_refines.v)
+(./appendices/rocq_statements/26-invariant_detailed_bound.v)
+(./appendices/rocq_statements/27-cfg_rr_finite_exists_and_bounded.v)
+(./appendices/rocq_statements/28-cfg_resource_finite_exists_and_bounded.v
+[59]) (./appendices/rocq_statements/29-cfg_timing_successor_projection.v))
+(./references.tex
+Underfull \hbox (badness 2591) in paragraph at lines 30--33
+\T1/cmr/m/n/10 (+20) Servers. DSD, 2009. []$\T1/cmtt/m/n/10 https : / / pure . 
+tue . nl / ws / portalfiles / portal / 3339868 / Metis231308 .
+[60]) [61] (./article.aux) )
+(see the transcript file for additional information)</usr/share/texlive/texmf-d
+ist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/share/texlive/texmf-dist/fo
+nts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist/fonts/ty
+pe1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/pu
+blic/amsfonts/cm/cmmi6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/am
+sfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/
+cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6
+.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></u
+sr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmss10.pfb></usr/sha
+re/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmss8.pfb></usr/share/texl
+ive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/te
+xmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dis
+t/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/share/texlive/texmf-dist/font
+s/type1/public/amsfonts/cm/cmti8.pfb></usr/share/texlive/texmf-dist/fonts/type1
+/public/amsfonts/symbols/msam10.pfb></usr/share/texlive/texmf-dist/fonts/type1/
+public/amsfonts/symbols/msbm10.pfb></usr/share/texlive/texmf-dist/fonts/type1/p
+ublic/cm-super/sfbx1000.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/c
+m-super/sfbx1095.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/cm-super
+/sfbx1200.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/cm-super/sfbx14
+40.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/cm-super/sfit1095.pfb>
+</usr/share/texlive/texmf-dist/fonts/type1/public/cm-super/sfrm0800.pfb></usr/s
+hare/texlive/texmf-dist/fonts/type1/public/cm-super/sfrm1000.pfb></usr/share/te
+xlive/texmf-dist/fonts/type1/public/cm-super/sfrm1095.pfb></usr/share/texlive/t
+exmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb></usr/share/texlive/texmf-di
+st/fonts/type1/public/cm-super/sfrm1728.pfb></usr/share/texlive/texmf-dist/font
+s/type1/public/cm-super/sfsi1095.pfb></usr/share/texlive/texmf-dist/fonts/type1
+/public/cm-super/sfss1095.pfb></usr/share/texlive/texmf-dist/fonts/type1/public
+/cm-super/sfti1000.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/cm-sup
+er/sfti1095.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/cm-super/sftt
+0900.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/cm-super/sftt1000.pf
+b></usr/share/texlive/texmf-dist/fonts/type1/public/cm-super/sftt1095.pfb></usr
+/share/texlive/texmf-dist/fonts/type1/public/nimbus15/zhv-Reg.pfb>
+Output written on article.pdf (61 pages, 1022747 bytes).
+Transcript written on article.log.
+Latexmk: Getting log file 'article.log'
+Latexmk: Examining 'article.fls'
+Latexmk: Examining 'article.log'
+Latexmk: Log file says output to 'article.pdf'
+Latexmk: All targets (article.pdf) are up-to-date
+

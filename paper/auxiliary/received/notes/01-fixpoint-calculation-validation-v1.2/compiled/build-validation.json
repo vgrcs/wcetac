@@ -1,0 +1,7 @@
+{
+  "scope": "Compilation, references, extraction and formula-ledger coverage only; no inference of mathematical or implementation correctness.",
+  "pages": 40,
+  "warnings": [],
+  "numbered_displays": 76,
+  "pdf_sha256": "0f10004cdb2f574a67d4d3050696070156da77a972d654754ec0be0072bb9422"
+}

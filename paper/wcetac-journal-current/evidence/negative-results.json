@@ -1,0 +1,32 @@
+[
+  {
+    "case": "understated-charge",
+    "exit": 1,
+    "output": "PROFILE=cfg-assembly-lr-v3\nCHECK_RESULT=InvalidEvidence\n"
+  },
+  {
+    "case": "omitted-successor",
+    "exit": 1,
+    "output": "PROFILE=cfg-assembly-lr-v3\nCHECK_RESULT=InvalidEvidence\n"
+  },
+  {
+    "case": "wrong-edge-endpoint",
+    "exit": 1,
+    "output": "PROFILE=cfg-assembly-lr-v3\nCHECK_RESULT=InvalidEvidence\n"
+  },
+  {
+    "case": "wrong-covering-state",
+    "exit": 1,
+    "output": "PROFILE=cfg-assembly-lr-v3\nCHECK_RESULT=InvalidEvidence\n"
+  },
+  {
+    "case": "understated-bound",
+    "exit": 1,
+    "output": "PROFILE=cfg-assembly-lr-v3\nCHECK_RESULT=InvalidEvidence\n"
+  },
+  {
+    "case": "understated-capacity",
+    "exit": 1,
+    "output": "PROFILE=cfg-assembly-lr-v3\nCHECK_RESULT=InvalidEvidence\n"
+  }
+]

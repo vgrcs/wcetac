@@ -1,0 +1,148 @@
+AUXILIARY MATERIAL SELECTION — 26 November 2026
+
+Decision
+Keep one authoritative journal and a small companion collection. Do not issue
+all intermediate documents as equally current accounts of the implementation.
+Preserve every received source as historical material; delete none.
+
+Primary reading order
+1. Journal: paper/wcetac-journal-current/article.pdf.
+2. Worked producer/consumer example: the existing WALKTHROUGH.pdf under
+   audit/2026-11-26/presentation-example, together with its certificate, decoded
+   states, graph figures, exact LP arithmetic and independent replay evidence.
+3. Fixpoint Calculation and Fixpoint Validation v1.2: conceptual domain and
+   invariant foundations, with the qualifications below.
+4. Capacitated Network Flows v1.1: fuller mathematical LP/TU treatment.
+5. Machine-checkable provenance: full formal sources, exact theorem interfaces,
+   assumption/kernel records and source identity. This is evidence, not another
+   narrative technical report.
+
+Selection by document
+
+KEEP: 01-fixpoint-calculation-validation-v1.2.
+Distinct value: explains semantic completion, intervals, must-cache promises,
+collecting pipeline rows, fixed-point calculation versus immutable validation,
+nonleast invariants, widening and what termination of production does not prove.
+The integer example is explicitly separate from modular Word32 semantics.
+The note explicitly distinguishes finite encodings from the completed lattice,
+and qualifies finite-threshold convergence by a fixed finite component family.
+This directly addresses recurring questions which the journal cannot explain at
+such length. Preserve its formula ledger and source correspondence as auxiliary
+navigation, not kernel proof evidence.
+Required cover qualification before publication: its 19-Nov source map and
+"remaining premises" describe a historical checkpoint, not the current closure
+status. The optional upper-clock domain adapter in domains-pipeline.tex is not
+the normalized CFG certificate representation; the latter accounts accumulated
+charges outside invariant rows. The mathematical fixed-point algorithms are
+not a verbatim specification of every current producer. Its own correspondence
+file already explains several of these differences. Do not erase them.
+
+KEEP: 02-capacitated-network-flows-v1.1.
+Distinct value: complete mathematical development of weak duality, rational
+attainment/strong duality, incidence TU, integral vertices and exact witnesses.
+It explicitly permits multiedges/self-loops (zero incidence columns), requires
+nonempty feasibility and integral balances/capacities for integrality, and does
+not claim that every optimal solution is integral. Its rational alternative
+and active-basis arguments are useful detail beyond journal Appendix L.
+Use as a mathematics companion, not a claim that each prose lemma has its own
+identically named Rocq theorem. The journal/source correspondence remains the
+mechanization authority. WCET execution-to-flow containment is a separate
+premise, not a consequence of TU. D in this note is the journal's A; M is its
+generic constraint matrix. Add that notation crosswalk on the companion cover.
+Keep the LaTeX mathematical document; omit the optional conversation transcript
+appendix and Consensus prompts from the public reading set. Preserve them only
+in historical sources. This audit inspected structure, key hypotheses and the
+certificate/integrality boundary; it is not a new line-by-line independent
+proof of every mathematical lemma or an external bibliography audit.
+
+ARCHIVE / EXTRACT SELECTIVELY: 03-semantic-foundations-execution-to-flow.
+Useful content: the three projections of ONE preparation (full request,
+service event, coarse timing label); coherent-resource premises R1–R4;
+pathwise clock/envelope domination; distinct generic raw LR and direct RR
+routes. It correctly distinguishes finite-maximal soundness from constructive
+existence, including the newer RR result. Keep these explanations in the
+journal and evidence glossary. The journal now incorporates this material;
+shipping the entire note as another current specification creates duplication.
+Its opening criticism refers to the older journal, not the corrected one.
+Retain it as review history with the target version explicitly identified.
+
+ARCHIVE / SUPERSEDED: 04-operational-semantics-mathematical-foundations.
+Do not publish unchanged as a current formal-model companion. The prior source
+review identified substantive mismatches: flushing described at retirement
+instead of selection; missing running-source guard in displayed rules; fixed
+entry-to-exit balance claimed without a terminal premise; coarse versus full
+request identity conflation; incomplete primitive cases. The revised journal
+Appendix P supplies the intended readable source-faithful arguments. Its useful
+state vocabulary/diagrams may be reused only after checking against that
+appendix. See audit/2026-11-26/foundations-review/REVIEW.md. This does not reopen
+Rocq soundness; the discrepancies belong to this reconstruction.
+
+SIX-REPORT SERIES (received archive name is not reliable scientific status)
+00 alignment: ARCHIVE; use its contract-ownership idea internally, replace its
+status ledger with the current journal/profile table and closure audit.
+01 architecture/related work: ARCHIVE / MINE; consolidate useful citations in
+the journal. No separate public architecture narrative is needed. Bibliographic
+claims require their own source check before new claims are adopted.
+02 values/counts: RETAIN FOR A FOCUSED UPDATED COMPANION. It explains affine
+potential telescoping and the rank measure (H+1)Phi+h independently of value
+invariant convergence; it distinguishes polynomial theorem availability from
+integration in the WCET format. This adds value beyond the fixpoint note.
+Keep historical examples with their actual model and checkpoint. An updated
+short note should use current theorem/profile references rather than imply all
+automatic polynomial templates are integrated into WCET certificates.
+03 timing: ARCHIVE / MINE. Its must-cache, full-state collecting and residual
+charge explanations remain useful, but the current journal Appendix P and
+worked example are the authoritative presentation. Do not maintain two
+competing pipeline descriptions.
+04 LP: SUPERSEDED for public reading by the fuller capacitated-flow note and
+journal Appendix L. Preserve the coupled-constraint counterexample as a useful
+illustration that arbitrary loop inequalities do not preserve the TU argument.
+05 checker: EVIDENCE BACKGROUND / EXTRACT. Keep the actual cost breakdown and
+trust-boundary explanations in a short artifact guide. Do not redistribute its
+historical 873-module / 8,696-statement counts as current validation. Update
+whole-source/typed theorem distinctions and progress/resource qualifications
+against the current declaration ledger. The journal and its complexity appendix
+should remain the single mathematical narrative.
+06 LR service: RETAIN FOR A FOCUSED UPDATED COMPANION. It adds meaningful
+busy-period ownership, pending completion, recurrence and representation detail,
+plus the dense-service versus completion-credit counterexample. Preserve the
+separation between a resource guarantee and its representation adjunction.
+Update its final status with generic raw LR constructive existence and the
+separate direct RR constructive route; do not claim RR instantiates every
+field of the raw indexed contract. Keep fetch-only service and register/control
+constructive scope explicit. Do not present the old 37-bound model as the new
+34-bound example. This report is valuable source material, not yet the selected
+current standalone LR note.
+Integrated multicore-revision.tex: ARCHIVE; superseded by the current journal.
+
+Packaging cautions
+The reports-only ZIP's REVIEW-GUIDE describes a larger source/evidence package
+and lists formal/, audit/ and runtime paths absent from that ZIP. Do not reuse
+that guide as the current package manifest. Its internal later status updates
+also mean that the ZIP's 19-Nov filename is not a reliable source checkpoint.
+Every reviewed artifact needs its own source identity and validation date.
+Original .tex, build metadata, reviews and prompts are preserved in received/;
+that folder is an archive, not the recommended reader-facing set.
+
+Recommended public supplement
+A. Worked example and reproducible evidence (first and easiest companion).
+B. Fixpoint/domain note with a current-scope cover.
+C. Capacitated-flow mathematics with notation/mechanization cover.
+D. Optional later focused values/counts and LR notes, updated from TR2/TR6.
+E. Artifact guide plus full source/checking provenance, explicitly distinguishing
+   recorded historical kernel checks from fresh document/example validation.
+Keep essential hypotheses and main proofs in the journal; companions must not
+be required to repair a gap in its advertised theorem chain.
+
+Actions completed
+Integrated the matching project in paper/wcetac-journal-current; preserved the
+older paper/wcetac-journal-with-full-mathematics directory unchanged. Applied
+the previously reviewed occurrence-counter and sequential-PC wording fixes,
+removed the duplicated phase phrase, and added the Appendix E cross-reference
+to the separate constructive results. Exact changes are in editorial.patch.
+The archived source PDF's extracted text exactly matches the previously
+reviewed 61-page PDF; byte identity differs. Received journal and note SHA
+manifests were checked (93 and 50 files respectively). Rebuilt the journal and
+the two primary notes successfully; final logs contain no Warning, Overfull,
+undefined-reference or Missing-character matches. No proof/checker/producer
+source changed, and no fresh Rocq kernel or bibliographic audit is claimed.

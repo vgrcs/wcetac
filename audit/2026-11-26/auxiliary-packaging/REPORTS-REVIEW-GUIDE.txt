@@ -1,0 +1,39 @@
+WCETAC reports-only archive — corrected review guide, 26 November 2026
+
+SCOPE: historical report sources, PDFs and recorded examples. This is NOT the
+complete proof/source/evidence package and NOT the current journal release.
+
+Included paths, relative to this archive's root:
+- reports/00-alignment.tex and reports/01-architecture.tex through
+  reports/06-lr-service.tex: alignment plus six reports.
+- build/00-alignment.pdf through build/06-lr-service.pdf: corresponding PDFs.
+- manuscript/multicore-revision.tex and build/multicore-revision.pdf:
+  historical integrated draft, superseded by the current journal.
+- shared/: common notation, bibliography and example/measurement tables.
+- examples/countdown/ and examples/suite/: historical source/model inputs,
+  certificates, results and measurements.
+- build/build-validation.json and build/locator-audit.json: historical document
+  and locator checks. These are not a fresh Rocq kernel replay.
+- Python scripts: historical build/reproduction helpers. Some require the full
+  checkout, independently built executables or external tools. Inclusion of a
+  script does not mean this reports-only archive supplies those dependencies.
+- historical-guides/: original delivery/readme/review instructions, preserved
+  only as provenance. Their larger-package inventory is not this ZIP's content.
+- MANIFEST.json and verify_bundle.py: current transport-integrity checks.
+
+NOT INCLUDED: formal/ proof development, kernel/assumption audit directories,
+consumer executables, extracted runtime sources, thesis/original paper projects,
+or the current 61-page journal. Do not infer their presence from an old guide.
+
+Read build/00-alignment.pdf for historical organization, then select reports
+by topic. TR2 and TR6 are useful bases for focused updates; the other reports
+mostly overlap with the newer journal or companion notes. Historical status,
+module counts, result bounds and theorem locators require checkpoint-specific
+interpretation. In particular 37 and 34 belong to different LR examples.
+
+Review claims against the separate complete source-and-evidence release when
+available; otherwise identify them as recorded claims, not independently
+kernel-checked facts. The files in this archive alone cannot close a proof audit.
+
+Run python3 verify_bundle.py to verify all payload hashes. This verifies archive
+identity, not mathematical validity or the freshness of historical records.

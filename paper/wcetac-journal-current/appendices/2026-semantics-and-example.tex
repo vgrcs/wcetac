@@ -1,0 +1,511 @@
+% Added 26 November 2026; independently written mathematical exposition
+% of the current checked model and the actual accepted example.
+\section{Operational case distinctions and semantic premise register}
+\label{app:source-semantics-cases}
+
+\subsection{The source-defined, synchronized machine round}
+We use $P$ for the admitted program image, $M$ for the specified machine
+configuration, $s$ for architectural state and $q$ for the concrete core
+state. The \emph{declared} core semantics in the mechanization is the
+partial computation
+\[
+ \mathsf{cfg\_prepare}_{P,M}(s,q)
+ \in\{\mathsf{RoundCoreUnknown}(r)\}\cup
+  \{\mathsf{RoundCoreSuccess}(s',\pi)\}.
+\]
+A successful preparation $\pi$ contains its core state before and after the
+round, an optional fetch request and a finite sequence of observations.
+It does \emph{not} determine a resource completion independently. We do
+not introduce a new authoritative relational processor semantics: the
+following table is a mathematical unpacking of the source-defined cases.
+The constructed \emph{running} transition also requires the program
+instruction at the architectural PC to be present.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.20\linewidth}p{.72\linewidth}@{}}\toprule
+Source case & Defining condition and effect \\\midrule
+Source/selection & A selected branch is an active task whose saved source address matches the current architectural PC. It is permitted only under the oldest-task safety condition. Otherwise preparation can return \texttt{RoundCoreUnknown}.\\
+Retirement choice & Search the slots for a MEM-phase task. If none is selected, preserve the architectural state during this round. If selected, require a successful \texttt{cfg\_retirement}; it commits the corresponding SUB/CMP/branch operation with the checked occurrence and PC.\\
+New issue & A reusable slot may be used for a fresh instruction-fetch preparation when no branch is currently selected. A selected control suppresses fresh issue; cache access may classify Hit/Miss from the current fetch cursor.\\
+Active nonbranch slot & Advance according to the admitted phase and operand dependencies through the comparison/nonbranch round operation, retaining buffered effects and observations.\\
+Active branch slot & Miss-fetch advances to DI; DI waits for its selected/dependency conditions and records a target in the task result buffer; EX advances to MEM. The MEM task is handled by the retirement case.\\
+Control flush and redirect & If a branch is selected, flush all \emph{other} slots at selection/publication. The fetch cursor is set to the branch target only if that selected occurrence retires in the round. These are different conditions.\\
+Publication & Combine issue, the three slot outputs, a possible retirement, updated cache and generated events into one prepared core successor. A failed component yields \texttt{RoundCoreUnknown}, not an empty set of successors.\\
+Source-running guard & Require $P(\mathsf{PC}(s))\ne\mathsf{None}$ before extending a running trace. The absence of a source instruction is not a license to append arbitrary idle rounds after termination.\\
+\bottomrule
+\end{tabular}
+\end{center}
+The explicit phase and arbitration cases, including their guard and
+publication order, are expanded in Appendix~\ref{app:machine-proof-details}.
+These cases are read directly from \texttt{CfgRound.cfg\_prepare},
+\texttt{cfg\_assemble}, \texttt{cfg\_slot},
+\texttt{cfg\_retirement} and \texttt{cfg\_control\_finish}; the
+individual comparison/slot-stage cases remain specified by the imported
+\texttt{MachineRoundCore} and \texttt{ComparisonRound} definitions.
+The table is not a claimed independent, exhaustive SOS for the complete
+instruction language. The corresponding mathematical statements below
+concern exactly the admitted source-defined transition relation; a new
+reference-machine semantics would require a \emph{separate} refinement
+proof. This is not a prerequisite to the WCET statement currently proved.
+
+\subsection{Full service-contract obligations}
+\label{app:lr-contract}
+Let $R_t(\pi)=(i,o,a,s)$ be the full emitted request on a fetch
+miss: $i$ is the \emph{request-counter identity}, $o$ the owner,
+$a$ the current resource-clock arrival and $s$ the request size.
+The separately numbered \emph{instruction occurrence} $k$ is allocated
+on every issued fetch, including a hit; only a miss allocates and
+increments the request counter. The publishing round contains the
+association between $k$ and $i$ on misses; they are not equal by
+definition. Let $d(i,f)$ mean that request $i$ departs at $f$. A coherent indexed LR resource is not defined
+merely by $f\le\max(a+\Theta,v)+s/\rho$. The formal record also requires:
+
+\begin{center}
+\begin{tabular}{@{}p{.26\linewidth}p{.64\linewidth}@{}}\toprule
+Obligation & Semantic interpretation \\\midrule
+Global accounting & Delivered service is indexed consistently to the request-size function and shared among active requests according to the service definition.\\
+FIFO & Indexed service preserves the ordering of the selected request queue under the resource model.\\
+Pending service & For every reachable coherent prefix and successfully prepared emitted request, the service available while that request is pending satisfies the declared owner-service guarantee.\\
+Completion existence & When the delivered service for the request reaches its full amount, a matching departure exists, no later than the corresponding threshold time.\\
+Departure uniqueness & Two departures for one request identity have the same timestamp.\\
+No past completion & Every declared departure is at or later than the current resource clock.\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first two fields are quantified over delivered service indexed by
+request identity; the remaining fields have a universal quantification
+over \emph{coherent reachable prefixes} and their next generated request.
+These are \emph{external hypotheses} for the generic raw LR theorem.
+The scalar LR envelope is a \emph{consequence} of these hypotheses
+and the service model; it does not justify existence or uniqueness of a
+departure by itself. They also do not simply assume the final program
+WCET $B$. The old \texttt{machine\_path\_resource} and newer
+\texttt{machine\_coherent\_resource} quantify over related but
+not identical prefix interfaces, which must not be silently identified.
+The separately proved operational RR result is not a proof that RR
+implements every field of the raw indexed resource interface.
+
+\section{Abstract successor coverage and timing-edge construction}
+\label{app:abstract-to-graph}
+
+Let $I=(a_0,\ldots,a_{N-1})$ be the submitted, immutable paired
+annotation table. Its meaning is
+$\mathsf{Cov}(I)=\bigcup_{i<N}\gamma(a_i)$; the architectural PC is
+exact in each value component. The finite successor generator is a
+partial operation returning either \texttt{Unknown} or a finite list.
+On successful rows, denote the labelled result by
+\[
+ \widehat{\mathsf{Step}}(a_i)
+   =[(b_{ih},\lambda_{ih})]_{h<k_i},
+ \qquad\lambda_{ih}\in\{\mathsf{Hit},\mathsf{Miss},\mathsf{NoAccess}\}.
+\]
+The unlabelled generator is exactly
+$\mathsf{map}\;\mathsf{fst}(\widehat{\mathsf{Step}}(a_i))$,
+not an independently discovered state graph. In the source this is
+\texttt{CfgTimingCoverage.cfg\_timing\_successor\_projection}.
+The structural checker stores a reference $j(i,h)$ and checks
+$b_{ih}\sqsubseteq a_{j(i,h)}$ for \emph{every} output position $h$;
+an invalid or omitted output is not equivalent to a missing transition.
+
+\begin{lemma}[One-round graph representation]
+\label{lem:ann-graph}
+Assume an accepted immutable invariant and the accepted labelled
+flow-binding condition. If a supported normalized concrete round begins
+in a state represented by $a_i$ and has successor $m'$, then there
+exist an output index $h$, covering row $a_j$ and graph dimension $d$
+for which $m'\in\gamma(a_j)$, the concrete round label equals
+$\lambda_{ih}$, the edge endpoints are $p(i),p(j)$, and its integer
+cost satisfies $c_d\ge\chi(\lambda_{ih})$.
+\end{lemma}
+\begin{proof}
+The concrete-to-collecting transfer theorem selects an element of the
+fixed finite successor list whose normalized successor meaning contains
+$m'$ and whose label is the projected concrete fetch observation.
+Because the consumer's row check accepts every output position, the
+selected output $h$ has a stored covering reference $j(i,h)$ with
+$b_{ih}\sqsubseteq a_{j(i,h)}$. Soundness of the domain inclusion
+check gives $m'\in\gamma(a_{j(i,h)})$. The independent edge-dimension
+check for exactly the same output position verifies the endpoints
+$p(i),p(j(i,h))$ and the integer cost inequality. No second
+independent choice of successor label is involved. The proof does not
+infer request identity from the coarse label.\qedhere
+\end{proof}
+
+\section{Why a completed path induces a feasible flow}
+\label{app:flow-proof}
+
+Fix a graph with directed incidence defined for \emph{every}
+vertex--edge pair by
+\[
+ A_{ve}=\mathbf 1[v=\mathsf{src}(e)]-\mathbf 1[v=\mathsf{dst}(e)].
+\]
+In particular a self-loop has a zero incidence column. Take
+$b=\mathbf e_{v_\mathrm{entry}}-
+\mathbf e_{v_\mathrm{exit}}$. Let a path of $n$ checked graph edges
+start at entry $v_0$ and end at $v_n$. Define the integral edge counts
+\[
+ x_\tau(e)=\#\{0\le j<n:e_j=e\}\in\N.
+\]
+
+\begin{lemma}[Prefix balance]
+\label{lem:prefix-balance}
+For any finite path from $v_0$ to $v_n$, its edge-count vector satisfies
+\[
+ Ax_\tau=\mathbf e_{v_0}-\mathbf e_{v_n}.
+\]
+In particular, it need \emph{not} satisfy the designated entry--exit
+balance $Ax_\tau=b$ for an arbitrary intermediate prefix.
+\end{lemma}
+\begin{proof}
+Each edge $e_j=(v_j,v_{j+1})$ contributes
+$\mathbf e_{v_j}-\mathbf e_{v_{j+1}}$ to $Ax_\tau$.
+Summing over $j=0,\ldots,n-1$ cancels each intermediate vertex's
+positive and negative occurrences, leaving only
+$\mathbf e_{v_0}-\mathbf e_{v_n}$. This holds even if the path visits
+the same vertex several times or an edge is a self-loop.\qedhere
+\end{proof}
+
+\begin{theorem}[Terminal execution-to-flow correspondence]
+\label{thm:terminal-flow-expanded}
+Assume: (i) a successful finite accepted invariant/graph-binding
+certificate with entry and terminal projections checked; (ii) an admitted
+initialized \emph{finite terminal} source-running machine/resource trace
+$\tau$, under the appropriate local or coherent LR service hypotheses;
+(iii) the accepted counted-progress/capacity evidence; and
+(iv) the established per-round timing-correspondence and accumulated
+clock-bound lemmas for the selected service. Then there exists an integer
+vector $x_\tau\in\N^E$ with
+\[
+ Ax_\tau=b,\qquad 0\le x_\tau\le u,
+ \qquad T(\tau)\le c^{\mathsf T}x_\tau.
+\]
+\end{theorem}
+\begin{proof}
+\emph{Path coverage.} Induct on the concrete source-running trace.
+The initial state lies in the independently specified initial region,
+which the accepted invariant's entry reference covers. For each
+successful normalized round, Lemma~\ref{lem:ann-graph} produces a
+valid successor annotation and a checked graph dimension. Append that
+dimension to the current graph path, using the selected output's
+coverage reference as the next source annotation. This gives a path
+from the projected entry to the projection of the last annotation.
+
+\emph{Terminal endpoint.} By the terminal premise and accepted
+terminal-binding check, the last annotation projects to the declared
+flow exit. This is a separate step: a finite prefix ending at a
+nonterminal annotation does not have the exit balance. The path's
+entry is the checked graph entry. Lemma~\ref{lem:prefix-balance}
+therefore gives $Ax_\tau=b$ for the selected dimensions' occurrence
+vector.
+
+\emph{Capacities.} The accepted potential and rank constraints bound
+architectural retirements by $(R+1)U+R$; the five-round \emph{accounting}
+lemma (not a five-element active phase type) establishes at most $K=5((R+1)U+R)+4$ normalized rounds.
+Each chosen graph edge consumes one round and so its occurrence count
+is no greater than $K$. The separate capacity check guarantees
+$u_e\ge K$ for each edge, hence $0\le x_\tau(e)\le u_e$.
+
+\emph{Elapsed time.} For a local blocking-fetch round the costed
+completed-round theorem dominates that round's elapsed time. For a
+coherent LR trace, use the path-side clock/envelope induction in
+Lemma~\ref{lem:normalized-ledger}, with each selected checked edge cost
+at least its rational LR charge. Summing or composing the path-side
+ledger inequalities yields $T(\tau)\le\sum_jc_{e_j}
+=c^{\mathsf T}x_\tau$. Every claim uses the same concrete source trace;
+no producer-generated graph path is assumed to be concrete.\qedhere
+\end{proof}
+
+\begin{lemma}[Normalized path-side LR ledger]
+\label{lem:normalized-ledger}
+Let $t,v$ denote the actual current LR service clock and completion
+envelope along an admitted coherent history, and let $C$ be the
+\emph{path-side} sum of already selected edge charges, with
+$t,v\le C$ initially. Idle/no-request rounds advance the clock by
+one and preserve the bounded envelope. For a request of fixed size
+$s\ge0$, suppose the operational service bound establishes
+$f\le v'=\max(t+\Theta,v)+s/\rho$ and the new clock satisfies
+$t'\le\max(t+1,v')$. Then adding the rational charge
+$\chi=\max(1,\Theta+s/\rho)$ to $C$ preserves $t',v'\le C+\chi$.
+Using an integer edge charge $c_e\ge\chi$ also preserves this property.
+\end{lemma}
+\begin{proof}
+In an idle round, $t'\le t+1\le C+1$ and $v'=v\le C$.
+For a request, monotonicity of maximum and $t,v\le C$ give
+\[
+ v'=\max(t+\Theta,v)+\frac{s}{\rho}
+    \le C+\Theta+\frac{s}{\rho}\le C+\chi.
+\]
+Moreover
+\[
+ t'\le\max(t+1,v')
+ \le C+\max\bigl(1,\Theta+s/\rho\bigr)=C+\chi.
+\]
+Thus both invariants persist. By induction from the initialized
+$t=v=C=0$, terminal time is no greater than the sum of charges.
+The integer edge bound preserves each inequality by monotonicity.
+No claim has been made that each individual request's response time
+is independently bounded by $\chi$, nor that $C$ is a global mutable
+state of the graph.\qedhere
+\end{proof}
+
+\section{Exact network optimization: integrality and witnesses}
+\label{app:network-exact}
+
+Let $G=(V,E)$ be a finite directed multigraph, possibly containing
+backedges, parallel arcs and self-loops. Let $A\in\{-1,0,1\}^{V\times E}$
+be its directed incidence matrix, $b\in\mathbb Z^V$ the entry--exit
+balance, $u\in\mathbb Z_{\ge0}^E$ independent finite capacities, and
+$c\in\Q^E$ rational edge charges. The accepted problem is
+\begin{equation}\label{eq:appendix-primal}
+  \max\{c^{\mathsf T}x: Ax=b,\ 0\le x\le u\}.
+\end{equation}
+The constraints are \emph{not} arbitrary path-dependent inequalities
+such as $x_{\mathrm{back}}\le Lx_{\mathrm{entry}}$. The selected program
+count evidence has already been converted into independently bounded
+edge capacities. This network-only property is essential to the
+integrality conclusion.
+
+\begin{lemma}[Total unimodularity of bounded directed flow]
+\label{lem:tu-complete}
+The matrix formed by directed incidence rows and signed unit rows,
+\[
+ M=\begin{bmatrix}A\\-A\\I\\-I\end{bmatrix},
+\]
+is totally unimodular.
+\end{lemma}
+\begin{proof}
+First consider an arbitrary square submatrix $B$ of the directed
+incidence matrix $A$. Every column has at most one $+1$ and one $-1$.
+If a column has at most one nonzero entry, expansion along that
+column reduces its determinant to $0$ or to the signed determinant
+of a smaller square submatrix. Otherwise every column has exactly
+one $+1$ and one $-1$, so the sum of all rows of $B$ vanishes and
+$\det(B)=0$. Induction on the dimension gives
+$\det(B)\in\{0,-1,1\}$; self-loop columns, which are zero, are covered
+by the first case. Therefore $A$ is totally unimodular.
+
+To obtain $M$, copying a row of $A$ with the same or opposite sign
+preserves total unimodularity: a selected square submatrix either
+contains two proportional rows and has determinant zero, or has at
+most one copy of each original row and differs from a submatrix of
+$A$ only by row signs. Adjoining rows of $I$ or $-I$ preserves the
+property: a selected unit row has at most one nonzero entry, so a
+determinant expansion reduces to a smaller submatrix until no unit
+rows remain. Thus every square subdeterminant of $M$ is in
+$\{0,-1,1\}$.\qedhere
+\end{proof}
+
+\begin{theorem}[Integral optimum and rational dual optimum]
+\label{thm:tu-integrality}
+Assume the feasible set in \eqref{eq:appendix-primal} is nonempty.
+Then it is a bounded rational polytope admitting an integral optimal
+vertex $x^*\in\mathbb Z^E$. In particular,
+\[
+ \max_{x\in\mathbb Z^E,\ Ax=b,\ 0\le x\le u}c^{\mathsf T}x
+ =\max_{x\in\Q^E,\ Ax=b,\ 0\le x\le u}c^{\mathsf T}x
+ =\min_{A^{\mathsf T}p-\ell+y=c,\,\ell,y\ge0}
+       \bigl(b^{\mathsf T}p+u^{\mathsf T}y\bigr),
+\]
+where $p$ is unrestricted and all optimization variables can be
+chosen rational.
+\end{theorem}
+\begin{proof}
+Consider first the corresponding \emph{real} feasible polytope
+$\mathcal P_{\mathbb R}=\{x\in\mathbb R^E:Ax=b,0\le x\le u\}$.
+It is nonempty (a rational feasible point is available), closed, and
+bounded by finite $u$, hence compact in $\mathbb R^E$. The standard
+optimal-vertex theorem for bounded nonempty polyhedra gives a real
+optimal vertex; equivalently one may select an active basis of tight
+constraints \cite{schrijver86}. The active equalities at each vertex form a nonsingular
+square submatrix of the full integer constraint system. By
+Lemma~\ref{lem:tu-complete}, its determinant is $\pm1$; Cramer's
+rule with integral right-hand sides $(b,-b,0,u)$ gives an integral
+vertex. Thus an integral optimal solution exists and the integer and
+rational-primal optimum values coincide. Finite-dimensional linear-programming strong duality
+\cite{bertsimas97}, applied to the feasible bounded rational primal,
+establishes equality and dual attainment. The active rational bases
+provide rational primal/dual witnesses; this invokes standard
+strong duality, rather than claiming to prove that theorem anew. Total unimodularity is used for
+\emph{integrality}, not for the strong-duality theorem itself.
+\end{proof}
+
+\begin{lemma}[Skeptical exact certificate optimality]
+\label{lem:exact-opt}
+If $x$ is primal feasible, $(p,\ell,y)$ is dual feasible, and
+$c^{\mathsf T}x=b^{\mathsf T}p+u^{\mathsf T}y=B$, then $B$ is the
+optimal value of the rational flow problem. No correctness assumption
+about the algorithm that found either witness is required.
+\end{lemma}
+\begin{proof}
+For any primal-feasible $z$,
+\[
+ c^{\mathsf T}z
+ =p^{\mathsf T}Az-\ell^{\mathsf T}z+y^{\mathsf T}z
+ \le b^{\mathsf T}p+u^{\mathsf T}y=B,
+\]
+using $Az=b$, $z\ge0$, $z\le u$ and $\ell,y\ge0$.
+The feasible $x$ attains objective $B$, so it is primal optimal.
+The same equality shows that the feasible dual witness is also
+optimal. The consumer checks these rational equalities, not a
+solver's proof search.\qedhere
+\end{proof}
+
+For sound WCET upper bounds the displayed dual inequality already
+suffices; TU and strong duality explain why an exactly optimal,
+\emph{integral} network flow exists in the admitted constrained
+representation. Integral graph counts must not be confused with a
+claim that every feasible LP point is integral or that every optimum
+corresponds to a concrete machine execution.
+
+\section{Checker work: structural counts and composed prices}
+\label{app:consumer-composition}
+The finite invariant validator has an instrumented three-valued
+result (accepted, invalid, unsupported). Its source refinement states
+that instrumentation preserves that result, not merely a Boolean bit.
+For $N$ immutable annotation rows and $E_{\rm cov}$ coverage-reference
+slots, its structural work satisfies
+\[
+ W_{\rm inv}\le3+5N+3E_{\rm cov}.
+\]
+The separate \emph{timing-row scan} has structural work bound
+$1+10N+8E_{\rm tim}$; its enclosing result wrapper has
+$2+10N+8E_{\rm tim}$ before the separately charged edge-array
+preparation and element/domain-operation prices.
+These are \emph{counted} structural operations; neither expression
+alone establishes linear native wall-clock time including arbitrary
+precision rational arithmetic.
+
+The Rocq whole-source-LR consumer result in
+\nolinkurl{ConsumerCompleteBounds.cfg_source_lr_whole_complete_bound}
+has a more detailed form. With nonnegative operation prices
+$p_p,v_p,t_p,c_p,a_p$, byte-string lengths $|P|,|M|,|C|$ and the
+established decoded/packet budgets,
+\begin{align*}
+ W_{\rm complete}
+ &\le(1+c_p+a_p)\bigl(|P|+25|M|+306|C|+522
+                 +D_{\rm LR}(P,M,C)\bigr)\\
+ &\quad+I_{p_p,v_p}(C)+H_{t_p}(C).
+\end{align*}
+The \emph{source-LR} decoded-validation budget is called
+$D_{\rm LR}(P,M,C)$ below. Its source definition is
+\begin{center}
+\small\texttt{ConsumerSourceBounds:}\quad
+\texttt{cfg\_source\_lr\_decoded\_validation\_budget}
+\end{center}
+It is piecewise defined after input and packet decoding. For successfully
+decoded $(P,M,C)$ it equals
+\[
+ D_{\rm LR}(P,M,C)=3\,\mathsf{structuralSize}(C)+39+
+ \mathsf{lrDiagnosticBudget}(P,M,C)+2\,\lvert\mathsf{programTokens}(P)\rvert;
+\]
+otherwise it is zero.  The \emph{diagnostic budget} here is a
+retained structural/query bound, not itself a currency of priced
+operations.  More explicitly, the source definition expands as
+\[
+\begin{aligned}
+\mathsf{lrDiagnosticBudget}(P,M,C)
+  &=\mathsf{finiteOverhead}(C)+1\\
+  &\quad+\mathsf{validationBudget}(I_{\rm LR},C)\\
+  &\quad+\mathsf{validationBudget}(I_{\rm diag},C),
+\end{aligned}
+\]
+where $I_{\rm LR}$ is the parameterized LR validation input and
+$I_{\rm diag}$ its diagnostic input.  These budget expressions
+count retained structural work and charged query categories,
+including reference widths and local-effect lookups, rather than
+serialized bytes or universal unit-time operations.  The prices
+$p_p,v_p,t_p$ are applied by the separate
+\texttt{ConsumerCompleteCosts} pricing interface to invariant and
+timing operation counts, while $c_p,a_p$ price the retained
+count-calculation and admission-calculation counters.
+The total expression then conservatively lifts these prices using
+the nonnegative retained/query budgets and the independent domain
+cost bounds $I_{p_p,v_p}(C)$ and $H_{t_p}(C)$. Decoding/layout/encoding has its own transport term; the
+shown source/model/certificate lengths do \emph{not} alone cover all
+frontend operations, and neither the bound nor the components imply
+unit-cost linearity in serialized length without explicit prices and
+size/width assumptions. The analogous typed, local and memory theorems have their
+own coefficient sets and budgets. This composition does not subsume
+the cost of the untrusted producer, physical input/output, or the
+bit-complexity of arbitrary-precision operations unless those are
+priced separately. In particular ``linear-time checker'' without
+reference to certificate size and operation-cost model would be too
+strong a statement.
+
+\section{Reproducible measured certificate and path arithmetic}
+\label{app:measured-example}
+The exact example is supplied in the accompanying
+\texttt{evidence/} directory (see also the independently inspectable
+\texttt{ARTIFACT-REPRODUCTION.md} and \texttt{evidence/verify\_example.py}), including the assembly and model inputs,
+the raw and decoded certificate, the regenerated-transition table,
+the exact LP witness and a standalone rational-arithmetic verifier.
+It has 5 value annotations and 125 paired rows (PC 0: 49; PC 4: 36;
+PC 8: 36; PC 12: 4). It has 126 graph vertices, 128 edges, entry 0,
+sink 125, edge capacity 59, and model parameters
+$\Theta=1/2$, $\rho=1$, $s=1$.
+
+For the selected nonzero primal solution, the edge indices in order are
+\begin{center}\small
+\begin{tabular}{@{}p{.2\linewidth}p{.72\linewidth}@{}}\toprule
+Phase & Selected graph dimensions in sequence \\\midrule
+Initial fetch/retirement & $1,5,13,21,26$ \\
+Continuation & $30,34,38,42,46,50,54,58,62,66$ \\
+Next iteration & $70,74,78,82,86,90,94,98,102,106$ \\
+Terminal iteration & $110,114,118,122,126,127$ \\\bottomrule
+\end{tabular}
+\end{center}
+The list contains 31 distinct edge dimensions. Edges 1, 5 and 13
+have miss cost 2, and every other selected edge has cost 1. Exact
+rational evaluation therefore gives
+\[
+ c^{\mathsf T}x=3(2)+28(1)=34.
+\]
+The selected flow is not claimed to be a concrete machine history.
+The supplied arithmetic record reports primal objective, dual
+objective and accepted claim all equal to $34$; the independent
+rational recalculation checks all 126 balances and 128 dual
+constraints. There is no new kernel replay in this example package.
+The six recorded negative packets change one required component each
+(charge, successor coverage, projected endpoint, covering state,
+claimed objective, or capacity) and were rejected by the native
+consumer. These are useful regressions, not substitutes for the
+universal semantic proofs.
+
+\section{Scientific contracts and source correspondence}
+\label{app:premise-register}
+The main results should be read with the following complete
+\emph{classes} of premises, not as unconditional propositions:
+\begin{center}\small
+\begin{tabular}{@{}p{.20\linewidth}p{.45\linewidth}p{.27\linewidth}@{}}\toprule
+Class & Content & Where established/assumed \\\midrule
+Program/model & Supported source image, initial register/flag regions, cold cache, drained pipeline; aligned data-memory conditions only in the memory profile. & Independent admitted input and input-typing checks \\
+Certificate & Immutable finite annotations, initial coverage, complete successors, value/count/progress/graph/LP evidence. & Accepted independent consumer check \\
+Generic LR & $\Theta\ge0$, $\rho>0$, coherence/ordering/accounting/pending-departure service contract for generated requests. & External formal resource premise; not inferred from $B$ \\
+Local blocking & Fixed nonnegative fetch delay, single entry and identity-preserving completion under the operational model. & Separate proved local resource instance \\
+Operational RR & Finite duplicate-free population containing target, positive units matching machine request size; arbitrary competitors' readiness. & Direct RR operational semantics and constructive theorem \\
+Trace scope & Initialized, source-running rounds; terminal/drained or finite maximal according to the stated theorem. & Machine/model semantics and separate maximality/exit/progress theorems \\
+Optimization & Nonempty, integral balance and independent integral capacities for TU/integrality; accepted exact primal/dual witnesses for numerical optimality. & The network-flow formulation and LP checker \\\bottomrule
+\end{tabular}
+\end{center}
+
+One critical distinction is that the operational RR existence theorem
+never assumes the raw \texttt{machine\_coherent\_resource}, while the
+new generic raw LR constructive existence theorem does. The older
+finite-maximal soundness theorems require an already specified maximal
+trace; the constructive theorems make existence and maximality their
+conclusions, under their own admission and resource hypotheses.
+
+The following module names anchor the mathematical chain without turning
+Rocq tactics into a substitute for proof exposition: value/invariant
+closure (\texttt{CfgLocalClosure}, \texttt{CfgCheckedInvariant});
+labelled successor projection (\texttt{CfgTimingCoverage}); timing-path
+and flow binding (\texttt{CfgTimingPaths}, \texttt{CfgFlowBinding});
+capacity transfer (\texttt{CfgFlowCapacity}, \texttt{CfgRoundCapacity});
+LR clock bound (\texttt{LRResidualTiming}, \texttt{CfgLRGraph}); exact
+flow checking (\texttt{Flow}, \texttt{FlowArray}); total
+unimodularity/integrality (\texttt{NetworkTU}, \texttt{FlowIntegral});
+formal RR existence (\texttt{CfgRoundRobinExistence}); complete checker
+work (\texttt{ConsumerCompleteBounds}). The historic 20/23/25 November
+proof audits are cited as validation provenance, not represented as a
+fresh kernel check performed for this manuscript revision.

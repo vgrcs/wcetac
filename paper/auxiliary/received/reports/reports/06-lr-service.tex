@@ -1,0 +1,348 @@
+\input{shared/preamble}
+\begin{document}
+\reporttitle{6}{LR Service, Pending Completion and\\Abstract-Interpretation Embedding}
+\begin{abstract}
+An LR interface hides arbitration while retaining a provable completion envelope
+for each client's ordered requests. We separate the service theorem from the
+representation adjunction and from the machine adapter. An explicit guarantee
+while work remains pending permits deriving departures rather than assigning
+finish times in advance. Clock/envelope abstraction then composes request bounds
+without assuming a uniform bound on every actual response. The initialized
+blocking profile admits a zero-residual normalization, preserving structural
+invariant successors. An operational round-robin application now derives the
+consumer bound from actual requests, using its proved completion recurrence.
+This is distinct from treating physical completion credits as dense service.
+\end{abstract}
+\sharedscope
+
+\section{Request model and parameters}
+The client issues requests with stable identities $k$, arrivals $a_k$ and positive
+sizes $s_k$. Departures are separate events. Two requests with equal arrival and
+size remain different requests. $\rho$ is a guaranteed rate in work units per
+time unit; $\Theta$ is a latency in time units. Neither parameter is an instruction
+latency. The service assumption is supplied with the machine model and cannot be
+replaced by a certificate's assertion that a request finishes promptly.
+
+The conceptual LR curve is $\rho(t-b-\Theta)^+$ for work owned by a busy period
+starting at $b$. Its precise ownership and observation interval are part of the
+contract. Stiliadis--Varma's service definition and Akesson et al.'s resource
+sharing application motivate this interface \cite{sv98,akesson09}. We do not
+identify different busy-period conventions without an adapter theorem.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.8cm,y=0.6cm,>={Latex[length=2mm]}]
+\draw[->] (0,0)--(8,0) node[right] {$t$};
+\draw[->] (0,0)--(0,4) node[above] {service};
+\draw[thick,blue] (0,0)--(2,0)--(7,3);
+\draw[dashed] (2,0)--(2,-0.4) node[below] {$b+\Theta$};
+\node[below] at (0,0) {$b$};
+\node[above,rotate=23] at (5,2) {slope $\rho$};
+\end{tikzpicture}
+\caption{The lower service curve from busy-period base $b$, not a measured resource trace.}
+\end{figure}
+
+\section{Ownership and pending service}
+A computed busy block records a base $b$ and accumulated work $W$. Its virtual
+end is $b+W/\rho$ and deadline is $b+W/\rho+\Theta$. An arrival at or before
+the virtual end extends the block; a later arrival begins a new one. In
+particular, endpoint equality extends the block in the rational-history adapter.
+
+Let $D_k(t)$ be the work delivered to request $k$ by $t$, with
+$0\leq D_k(t)\leq s_k$. FIFO accounting means a younger request cannot receive
+work while an older request is incomplete. Service is summed over the identities
+owned by the selected period, not over arbitrary other traffic. The generic
+pending contract requires the appropriate lower curve whenever owned work
+remains unfinished. Full delivery implies a departure no later than that
+observation; departures are unique and causal.
+
+There are distinct time-profile adapters in the development. Rational event
+histories support rational arrivals and completion envelopes. The growing-stream
+boundary development uses integer observation boundaries, ordered integer
+arrivals, $0<\rho\leq1$, and requests of at least one work unit. The selected
+request's arrival is nonnegative. Its completion result uses
+ceiling deadlines. These hypotheses must not be omitted when citing that result
+as if it were an unrestricted dense-time theorem. Local finiteness supplies a
+finite prefix containing every arrival through an observation boundary, even
+when the entire stream is infinite.
+\rocq{LRIndexedStream}{lr_indexed_stream_pending_service}
+\rocq{LRGrowingStream}{growing_stream_request_completion}
+
+\section{Deriving the recurrence}
+Number requests from one and take $v_0=0$ for the empty initialized
+history, with $a_1\geq0$, $\Theta\geq0$ and $\rho>0$. For request $k\geq1$,
+\begin{equation}
+ v_k=\max(a_k+\Theta,v_{k-1})+s_k/\rho.
+ \label{eq:recurrence}
+\end{equation}
+This is the deadline of the extended block: if $a_k$ is after the virtual end,
+the new deadline is $a_k+\Theta+s_k/\rho$; otherwise its work augments the old
+deadline by $s_k/\rho$. The equality at the boundary is consistent in both
+calculations.
+\rocq{LRService}{lr_busy_extend_deadline}
+
+Why does a request actually finish? Suppose it remains unfinished at the
+relevant deadline. The pending-service guarantee supplies at least the prefix
+work through that request. FIFO prevents this threshold from being met using
+younger work while the request is incomplete; accounting bounds all older
+credits by their sizes. Hence the request is fully delivered. The
+delivery-to-departure rule supplies the departure witness, contradicting the
+assumption. This proof needs service while pending; it cannot start by assuming
+that every request already has a finish time.
+
+The interface theorem packages coherent arrival/departure prefixes, positive
+sizes, stable identities, FIFO, causality, uniqueness, selected-owner service and
+history correspondence. Under that contract it produces a departure within the
+calculated deadline and preserves the service-state interpretation.
+\rocq{LRServiceInterface}{lr_interface_pending_completion}
+\rocq{LRServiceInterface}{lr_interface_pending_embedding}
+
+\subsection{The completion argument as an explicit calculation}
+Here is the finite-owner argument underlying the service adapter. Let the
+ordered owner list be $L=L_{<k}\mathbin{+\!+}[k]\mathbin{+\!+}L_{>k}$.
+Write
+\[
+ W=\sum_{i\in L_{<k}}s_i+s_k,\qquad S_L(t)=\sum_{i\in L}D_i(t).
+\]
+The list is a coherent enumeration of request identities; it must not count a
+request twice or include unrelated traffic. The abstract algebraic lemma uses
+only accounting and FIFO. If $D_k(t)<s_k$, FIFO forces every younger term to
+zero, whereas accounting bounds each older term by its size. Consequently
+\[
+ S_L(t)=\sum_{i\in L_{<k}}D_i(t)+D_k(t)
+       <\sum_{i\in L_{<k}}s_i+s_k=W.
+\]
+Taking the contrapositive gives
+$W\leq S_L(t)\Rightarrow D_k(t)=s_k$. This is why a total service count is
+sufficient only after ownership and ordering have been established.
+\rocq{LRUnitService}{unit_prefix_threshold}
+
+For a selected block base $b$, the pending-service premise is precisely
+\[
+ b\leq t\ \land\ S_L(t)<W
+ \quad\Longrightarrow\quad
+ \max(0,\rho(t-b-\Theta))\leq S_L(t).
+\]
+Put $T=b+\Theta+W/\rho$. With $W\geq0$, $\Theta\geq0$ and $\rho>0$,
+we have $b\leq T$ and $\rho(T-b-\Theta)=W$. If $S_L(T)<W$, the premise
+would give $W\leq S_L(T)$, a contradiction. Thus $S_L(T)\geq W$,
+full delivery follows, and the delivery-to-departure rule provides an event
+$f_k\leq T$. No finish time was assumed when constructing $T$.
+\rocq{LRCompletion}{lr_pending_service_reaches_work}
+\rocq{LRUnitService}{unit_lr_completion}
+
+The stream adapters still have work to do beyond this algebra: identify the
+correct finite owner list at the observation time and show that its work equals
+the selected computed block's work. The rational finite-owner calculation does
+not remove the discrete growing-stream hypotheses stated above. Similarly, the
+resource instance must prove the displayed pending-service premise; the
+calculation is not a proof that an arbitrary scheduler satisfies it.
+
+\section{Representation and best abstraction}
+The service state's observations are a pair $(t,v)$ of local clock and completion
+envelope. Order pairs componentwise. The completed semantic domain consists of
+downward-closed sets of rational pairs; it retains alternatives and correlations.
+Its joins are unions and its meets are intersections, modulo extensional equality.
+Finite lists of principal pairs are representations, not complete lattices.
+
+Let $\beta(t,v)=\downarrow(t,v)$. For sets of observations,
+\[
+ \alpha(X)=\bigcup_{p\in X}\downarrow p,
+ \qquad \gamma(A)=\{p\mid\downarrow p\subseteq A\}.
+\]
+Then $\alpha(X)\subseteq A$ iff $X\subseteq\gamma(A)$. To see both directions directly, if $\alpha(X)\subseteq A$, each
+$\downarrow p$ for $p\in X$ lies in $A$, so $p\in\gamma(A)$. Conversely,
+if every $p\in X$ has $\downarrow p\subseteq A$, their union lies in $A$.
+The join construction therefore provides the best representation in this domain. The service-state
+embedding composes this representation with its clock/envelope observation.
+\rocq{LRStateDomain}{lr_pair_adjunction}
+\rocq{LRServiceInterface}{lr_interface_best_abstraction}
+
+For a request of size $s$, define
+\[
+ V'=\max(A+\Theta,V)+s/\rho,\qquad A'=\max(A+1,V').
+\]
+An idle round maps $(A,V)$ to $(A+1,V)$. Monotonicity and the service completion
+theorem establish containment of actual observations in these abstract updates.
+The unit increment comes from the declared round semantics, not from LR theory.
+For example, if an actual arrival satisfies $a\leq A$ and its preceding
+envelope satisfies $v\leq V$, monotonicity gives
+\[
+ f\leq\max(a+\Theta,v)+s/\rho
+   \leq\max(A+\Theta,V)+s/\rho=V'.
+\]
+The declared round completion rule then bounds its clock by $A'$. The first
+inequality is supplied by service, the second by order, and the passage to sets
+by the representation. None can be replaced by the adjunction alone.
+Best representation does not prove that this is the tightest possible WCET or
+that every implementation of a transformer equals $\alpha F\gamma$.
+\rocq{LRServiceInterface}{lr_interface_transformer_sound}
+
+\section{Accumulated time and residual normalization}
+Let $O$ be an external calculated origin and $r$ a residual envelope allowance.
+The interpretation is
+\begin{equation}
+ t\leq O,\qquad v\leq O+r.
+ \label{eq:residual}
+\end{equation}
+For event $e$, compute its abstract clock $q_e$ and envelope $w_e$ at input
+$(0,r)$, then set $O'=O+q_e$ and $r'=\max(0,w_e-q_e)$. Common-clock translation
+and the observation theorem preserve \eqref{eq:residual}. Requests give $r'=0$;
+idle rounds give $r'=\max(0,r-1)$. Thus $r=0$ is inductive from the initialized
+profile.
+\rocq{LRResidualTiming}{lr_residual_step_contains}
+\rocq{LRResidualTiming}{lr_residual_zero_stable}
+
+For this zero-residual case, an idle round is charged one and a request of size
+$s$ is charged $\max(1,\Theta+s/\rho)$. This is a calculated origin increment.
+It is not a theorem that $f_k-a_k$ is bounded by that increment: an actual early
+departure can leave $v_{k-1}>a_k$. What is inductive is the bound on both actual
+time and envelope by the accumulated calculated origin.
+
+For example, with $\Theta=1$, $\rho=1/2$ and unit requests, arrivals $0,1$ give
+envelopes $3,5$. Possible departures $1,5$ meet the recurrence; the second
+response is $4$, larger than the charge $3$. Cumulative charges $3+3=6$ still
+bound the completion. This arithmetic example illustrates the distinction; it
+does not by itself construct a resource satisfying all service premises.
+
+The executable graph uses conservative integer charges with outward rounding.
+Rounding must never reduce a bound, e.g. $9/4$ requires ceiling $3$ when an integer
+charge is required. Exact rational envelope calculations remain separate from
+this graph representation.
+
+\section{Connection to the per-core machine}
+The machine adapter derives service events from executable preparations. In the
+current profile these are instruction-fetch requests. Repeated source addresses
+do not merge request identities; stalls and control boundaries retain the causal
+history. The external resource contract supplies delivery behavior, not a
+producer-generated request schedule.
+
+The normalized LR successors preserve exactly the structural successors of the
+existing collecting CFG analysis. Their interpretation carries the external
+origin and zero-residual envelope fact. This permits structural invariant reuse
+without placing unbounded accumulated time in each invariant row.
+\rocq{CfgLRNormalized}{cfg_lr_zero_successors_contains}
+\rocq{CfgLRNormalized}{cfg_lr_zero_successor_projection}
+
+The service state is not erased from the semantics. It is related to an external
+ledger by a proved interpretation. Counts and LP feasibility remain separate
+obligations; a service theorem alone is not a program WCET theorem.
+
+\section{Round-robin instance and paper correspondence}
+For the executable fixed-order round-robin resource, one work unit is granted per
+slot. With $N$ distinct clients including the target, the discrete result uses
+$\rho=1/N$ and $\Theta=N-1$. Requests have positive integer sizes and ordered
+arrivals under the instance's discrete convention. The theorem derives
+busy-period-owned service, FIFO accounting and the delivery/departure connection
+for the same continuing execution at integer observation boundaries. This result alone does not instantiate the machine consumer's rational-time
+pending-service contract; the operational application below uses the derived
+completion recurrence instead. It does not insert the controller into the per-core analyzer.
+\rocq{RoundRobinGenericService}{rr_generic_service_accounting_departure}
+\rocq{RoundRobinGenericService}{rr_service_and_completion_recurrence}
+
+A separate mechanized boundary example shows that a particular service inequality
+restricted only to arrival-defined busy intervals need not imply the desired
+completion deadline. It is explicitly not a counterexample to the full LR
+contract. The rewrite must state which service horizon is used, and must not
+claim an unproved equivalence between the completed-period and pending-service
+formulations. Trace/clock distinctions follow the explicit-adapter discipline
+illustrated by mechanized network-calculus work \cite{rq22}.
+\rocq{LRPaperBusyBoundary}{paper_literal_does_not_force_recurrence}
+
+
+\section{Resource-to-consumer boundary after review}
+The historical \code{machine\_path\_resource} premise fixes delivered-work and
+departure functions, then quantifies over all locally witnessed initialized
+machine traces. Those local traces need not agree with the fixed departures.
+Consequently that premise is stronger than a service guarantee for one resource
+execution. The conditional consumer theorems remain valid, but their premises
+must not be presented as discharged by the discrete RR result.
+
+The new coherent trace refinement requires each request step to use a departure
+from the same resource history. Service obligations are imposed only on these
+prefixes. Projection recovers the existing local LR trace, so the established
+timing bounds remain reusable. Fetch continuation is proved for both supported
+machine profiles, and idle continuation requires no additional service premise.
+The historical all-prefix resource contract implies the restricted contract;
+the converse is neither needed nor claimed.
+\rocq{MachineLRCoherent}{machine_lr_coherent_projects}
+\rocq{MachineLRCoherent}{cfg_coherent_fetch_extends}
+\rocq{MachineLRCoherent}{memory_coherent_fetch_extends}
+
+There is a separate time-domain issue. For completion-only credit, a unit request
+finishing at time $2$ has zero credited service at $t=3/2$. With $\Theta=1$,
+$\rho=1/2$ and busy-period base zero, the dense service curve requires $1/4$.
+This refutes that dense pending-service premise, not the completion deadline.
+The new discrete-to-dense adapter keeps the same credits and proves service
+with latency $\Theta+1$, using nonnegative monotone cumulative service. Applied
+to the existing RR owner-service theorem, this yields $\Theta=N$ and
+$\rho=1/N$. This is a separate conservative result; the $N-1$ completion
+recurrence remains valid, and no analyzer parameter is changed implicitly.
+\rocq{RoundRobinDenseBoundary}{rr_completion_credit_not_dense_pending}
+
+Coherent-prefix progress is now composed through the typed and finite executable
+checkers. Acceptance implies that a finite maximal coherent execution reaches
+the declared exit within the checked bound. Projection to the earlier execution
+relation reuses the checked exclusion of infinite completed-round executions.
+These statements use the same boolean checks and arbitrary certificate evidence.
+\rocq{CfgLRCoherentFinite}{cfg_coherent_finite_maximal_bound}
+\rocq{CfgLRCoherentFinite}{memory_coherent_finite_maximal_bound}
+\rocq{CfgLRCoherentFinite}{cfg_coherent_finite_no_infinite}
+\rocq{CfgLRCoherentFinite}{memory_coherent_finite_no_infinite}
+\rocq{LRDiscreteDense}{lr_discrete_dense_one_tick}
+\rocq{RoundRobinDenseService}{rr_dense_owner_pending_service}
+
+\subsection{Operational resource-to-consumer application}
+The completed application uses online RR execution instead of instantiating the
+stronger global-history contract. Each successful machine preparation determines
+whether a fetch request is emitted. Its arrival is the actual machine clock,
+its positive integral size agrees with the independent model, and its completion
+is computed by the existing RR FIFO semantics. The resource retains rotation
+and the previous finish across idle rounds and control boundaries.
+
+The operational completion theorem derives the recurrence with $\rho=1/N$ and
+$\Theta=N-1$. A mathematical witness curve embeds this completion into the
+abstract LR service relation. That curve is not asserted to equal physical
+completion credits; the dense-time counterexample and extra-tick adapter above
+remain valid, separate results.
+\rocq{LRCompletionEmbedding}{lr_positive_completion_embeds}
+\rocq{RoundRobinMachineService}{rr_machine_service_embeds}
+\rocq{MachineRoundRobin}{machine_rr_trace_projects}
+
+For a fixed finite population of distinct clients containing the target,
+positive integral fetch size, unit grants and arbitrary other-client readiness,
+accepted finite certificates bound the actual clock of every finite maximal
+initialized RR execution. Such executions reach the declared drained exit;
+infinite completed-round executions are excluded and nonterminal progress is
+proved. Both register/control and memory profiles are covered. Only instruction
+fetches use the shared resource; architectural data-memory semantics are unchanged.
+\rocq{CfgRoundRobinFinite}{cfg_rr_finite_maximal_bound}
+\rocq{CfgRoundRobinFinite}{memory_rr_finite_maximal_bound}
+\rocq{CfgRoundRobinFinite}{cfg_rr_finite_no_infinite}
+\rocq{CfgRoundRobinFinite}{memory_rr_finite_no_infinite}
+
+No pending-service or global-history resource premise remains in these RR
+application theorems. The analyzer still uses the unchanged parameterized LR
+checker. This application does not prove the older global-history contract or
+an equivalence between physical credits and the witness curve.
+
+\section{Illustrative integration witness}
+The shared countdown program has initial \code{r0}=3, instruction-cache capacity
+three and unit fetch requests. Selecting $\Theta=1$, $\rho=1/2$ gives an LR
+request-labelled charge of three. Fresh production proposes a certificate with
+125 annotations and 128 graph edges, accepted independently at bound $37/1$.
+The local comparison model uses $d=3/2$ and accepts $34/1$. These are different
+service assumptions, not a measurement of interference overhead. The raw model
+inputs, certificates and accepted outputs are in \code{examples/countdown/}.
+
+\section{Delivered contract and limits}
+This report exports completion/progress, abstract service-update containment and
+cumulative charge composition. It imports no LP or producer correctness premise.
+The final consumer theorem additionally needs machine coverage, count/progress
+evidence and graph validation. The round-robin application connects actual online requests to the consumer
+through the derived completion recurrence. Other arbiters require their own
+service or completion proof and machine correspondence.
+Neither the representation adjunction nor the instance proves equality with an
+enumeration of multicore interleavings.
+\input{shared/references}
+\end{document}

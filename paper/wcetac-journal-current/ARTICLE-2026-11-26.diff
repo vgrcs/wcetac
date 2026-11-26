@@ -1,0 +1,859 @@
+--- article-2026-11-22.tex
++++ article-2026-11-26.tex
+@@ -51,37 +51,50 @@
+ \begin{document}
+ \title{From Accepted Certificates to Execution-Time Bounds:\\Mechanized WCET Certification under Shared-Resource Interference}
+ \author{}
+-\date{}
++\date{Working mathematical manuscript --- 26 November 2026}
+ \maketitle
+ 
+ \begin{abstract}
+-A worst-case execution-time (WCET) certificate is useful only when its
+-acceptance has a precise implication for executions of the machine being
+-analysed. This paper presents a mechanized certification argument for a
+-selected core whose instruction-fetch timing is specified by a latency--rate
+-(LR) service contract. Following abstraction-carrying code, a producer
+-constructs finite architectural, cache and pipeline annotations, traversal
+-bounds, a labelled timing graph and optimization evidence. An independent
+-consumer checks the submitted evidence and returns a rational upper bound.
+-We prove the connection from successful validation to execution-time
+-soundness by composing inductive structural coverage, checked progress
+-constraints, machine-generated service events, cumulative timing charges,
+-execution-flow feasibility and exact rational linear-programming duality.
+-The central semantic obligation is event coherence: the structural transition
+-and the corresponding service charge must refer to the same machine-generated
+-request. A formal round-robin (RR) resource semantics is shown to satisfy the
+-LR interface, yielding a selected-core instance of the generic result.
+-We explain the argument with a running assembly loop and report archived
+-producer--consumer acceptance experiments for register/control and aligned
+-Word32 memory programs. The invariant checker additionally has a mechanized structural-work bound
+-of $3+5N+3E$ operations for $N$ annotation rows and $E$ coverage-reference
+-slots, with a proof that instrumentation preserves its result. We demonstrate
+-both guarantees using an archived certificate fragment and independently
+-accepted source-level examples.
++This paper presents a mechanized certification argument connecting a finite
++worst-case execution-time (WCET) certificate to executions of an admitted
++in-order processor with instruction-cache, pipeline and service-resource
++semantics. An untrusted producer computes architectural value annotations,
++separate traversal/count evidence, finite paired pipeline/cache annotations,
++a normalized machine-round timing graph and rational optimization witnesses.
++An independent consumer validates the submitted evidence; its acceptance
++establishes bounds on admitted executions without verifying the producer's
++search or optimization algorithms. The mathematical proof separates
++post-fixpoint coverage, retirement and round-count bounds, a correspondence
++between machine-generated requests and checked graph transitions, cumulative
++latency--rate (LR) timing, feasible execution flows and exact rational
++primal--dual certification. A formal operational round-robin instance has a
++constructive finite termination theorem under its own resource premises;
++the generic coherent LR result retains its explicit resource contract.
++We present an actual source-bound countdown certificate (five value rows,
++125 paired annotations, 128 timing edges, $\Theta=1/2$, $\rho=1$), whose
++checked graph optimum is $34$, and explain its distinct architectural and
++machine-round representations. Mathematical claims are scoped to the
++specified formal machine; no exact concrete WCET, physical-device refinement,
++verified producer or joint all-core execution is claimed.
+ \end{abstract}
+ 
+ \section{Introduction}
+ \label{sec:intro}
++\noindent\fbox{\begin{minipage}{0.945\linewidth}\small
++\textbf{Assumptions and objective.} We fix an admitted program $P$, a declared
++in-order core/cache/pipeline model $M$, and either an operational fetch-service
++model or a coherent LR resource with parameters $\Theta\ge0$, $\rho>0$.
++The initial architectural values belong to their specified regions and the
++pipeline/cache are initialized as prescribed. The producer is untrusted.
++The consumer checks a finite certificate; the main objective is to prove that
++acceptance bounds every admitted \emph{finite maximal} execution of the formal
++machine, and, for the separate constructive resource instances, to establish
++existence of such a terminating execution. The abstract domains have explicit
++concretizations and sound transformers (with Galois connections or semantic
++closure constructions where appropriate). We do not infer physical target
++conformance or producer convergence from certificate acceptance.
++\end{minipage}}
++
+ 
+ A WCET analysis assigns an upper bound to the time required to execute a
+ program. For real-time software, the value of such a bound rests on a semantic
+@@ -135,9 +148,11 @@
+ proved \emph{linear structural-work bound}: a consumer verifies supplied
+ coverage references with work proportional to their number in a defined
+ operation-count model. The second is a labelled machine-to-timing
+-correspondence. Each concrete pipeline preparation determines the service
+-event that must be represented by its graph edge; a mechanized correspondence
+-establishes this matching for the supported machine states. The third is a
++correspondence. Each concrete pipeline preparation determines a full request (when needed),
++a coarse timing label and a structural successor; the graph represents the
++label and successor, while the service proof retains request identity and
++clock history in a separate relation. The mechanized correspondence shows
++that these projections originate from the same machine preparation. The third is a
+ count-to-flow correspondence: checked source-level progress bounds all
+ architectural retirements, a pipeline accounting theorem bounds normalized
+ rounds, and certified graph capacities then bound every execution flow.
+@@ -155,174 +170,218 @@
+ Section~\ref{sec:rr}. Section~\ref{sec:evidence} discusses implementation
+ and reproducible evidence, followed by related work and conclusions.
+ 
+-\section{A running example: from a loop to a timing certificate}
++\section{The measured countdown example: from program to graph}
+ \label{sec:example}
+ 
+-Consider a loop whose initial register is the singleton value $r_0=3$:
++The example below is taken from the \emph{actual} source-bound LR certificate
++in the accompanying 26 November 2026 evidence, not from an invented
++three-edge cost model. Its admitted assembly is
+ \begin{center}
+ \begin{minipage}{0.55\linewidth}
+ \begin{verbatim}
+-loop:
+-    sub r0, r0, #1
+-    cmp r0, #0
+-    bgt loop
+-exit:
++0:   sub r0, r0, #1
++4:   cmp r0, #0
++8:   bgt 0
++12:  exit
+ \end{verbatim}
+ \end{minipage}
+ \end{center}
+-The program executes three subtractions and three comparisons; the conditional
+-branch returns to \texttt{loop} twice and falls through once. This direct
+-architectural observation is easy to check. Its use in WCET analysis is less
+-immediate, because the implementation contains cache and pipeline state and
+-may generate a fetch request as each instruction is prepared.
+-
+-\paragraph{Structural evidence.}
+-An illustrative architectural projection of a certificate has an entry
+-annotation $r_0\in[3,3]$, a loop-head annotation $r_0\in[1,3]$, and an exit
+-annotation $r_0\in[0,0]$. After subtraction, the represented value lies in
+-$[0,2]$; the comparison and branch refine the two outcomes. The full machine
+-annotation also contains cache and pipeline alternatives. The checker must
+-establish that every successor of a represented machine state is contained in
+-one of the submitted annotation rows. For a loop, this is a finite inductive
+-closure check rather than execution-path enumeration.
+-
+-\paragraph{Traversal evidence.}
+-At each loop-head visit, $1\le r_0\le3$. For this example the natural-number
+-potential $\Phi=r_0$ strictly decreases on each subtraction, ending at zero.
+-Hence the loop body is entered three times and has two back-edge traversals.
+-The general consumer checks potential and bounded-rank inequalities over its
+-represented machine transitions; the rank accounts for rounds between counted
+-architectural events. The particular potential $r_0$ here illustrates the
+-control argument, rather than a reproduction of the implementation's complete
+-pipeline certificate.
+-
+-\paragraph{Flow evidence.}
+-Collapse the machine rounds into three illustrative CFG edge classes:
+-entry $e_{\rm in}$, return $e_{\rm back}$ and exit $e_{\rm out}$. The
+-corresponding control-flow projection has
++The initial concrete register value is $r_0=3$. The source program visits the
++subtraction at PC 0 three times, branches back twice, and finishes at PC 12.
++This \emph{architectural} control-flow behavior is distinct from the much
++longer sequence of normalized pipeline rounds. The LR certificate uses
+ \[
+- x_{\rm in}=1,\qquad x_{\rm back}=2,\qquad x_{\rm out}=1.
++  \Theta=\tfrac12,\qquad \rho=1,\qquad s=1,
++  \qquad \text{instruction-cache capacity}=3.
+ \]
+-If the edge classes have justified upper charges
+-$c_{\rm in},c_{\rm back},c_{\rm out}\ge0$, the projected execution cost is
+-bounded by
+-\begin{equation}\label{eq:examplecost}
+- c_{\rm in}+2c_{\rm back}+c_{\rm out}.
+-\end{equation}
+-For this small graph, capacities $u=(1,2,1)$ and the dual choice
+-$p=0$, $\ell=0$, $y=c$ give a feasible, if elementary, rational dual
+-certificate with objective $c^{\mathsf T}u$. Section~\ref{sec:theorem}
+-explains why the same reasoning applies to full timing graphs that retain
+-machine-round detail. The three-edge graph is an explanatory projection; the
+-real certificate contains the individual normalized transitions.
+-
+-\begin{figure}[t]
+-\centering
+-\begin{tikzpicture}[>=Latex, every node/.style={font=\small},
+- q/.style={draw,circle,minimum size=10mm}, node distance=33mm]
+-\node[q] (entry) {entry};
+-\node[q,right=of entry] (loop) {loop};
+-\node[q,right=of loop] (exit) {exit};
+-\draw[->,thick] (entry) -- node[above] {$e_{\rm in}:\ 1$} (loop);
+-\draw[->,thick] (loop) to[loop above,looseness=8] node[above] {$e_{\rm back}:\ 2$} (loop);
+-\draw[->,thick] (loop) -- node[above] {$e_{\rm out}:\ 1$} (exit);
+-\end{tikzpicture}
+-\caption{Architectural control-flow projection of the running example. Edge
+-labels identify the edge class and its concrete traversal count for $r_0=3$.
+-Full certificate edges represent normalized machine rounds and their LR
+-charges.}
+-\label{fig:example}
++Neither the program counter nor the branch count is a machine-round clock.
++
++\begin{figure}[tb]
++ \centering\includegraphics[width=.96\linewidth]{figures/2026-cfg.pdf}
++ \caption{Actual architectural CFG of the measured countdown. Instructions
++ occur at PCs 0, 4 and 8 and the declared source exit is PC 12.
++ The arrows describe architectural control flow; they are \emph{not} timing
++ edges with opcode-constant costs.}
++ \label{fig:countdown-cfg}
+ \end{figure}
+ 
+-\paragraph{The service connection.}
+-Suppose the collecting cache analysis retains both a hit and a miss when
+-preparing a fetch. The structural generator can retain two paired outcomes:
+-\begin{equation}\label{eq:examplepaired}
+- (a_{\rm hit},\idle),\qquad
+- (a_{\rm miss},\req(s)).
+-\end{equation}
+-The two alternatives carry different service charges. An idle round has charge
+-$1$, while a fetch request of size $s$ is charged according to its LR bound
+-(Section~\ref{sec:events}). The event label therefore identifies the
+-correspondence between a particular machine transition and its service
+-obligation. This coupling is the critical link between the inductive
+-invariant and the numerical time bound.
+-
+-
+-\paragraph{An actual certificate fragment.}
+-The archived LR certificate is a source-bound, version-3 numeric packet.
+-Decoding its finite annotation, coverage and graph fields gives the following
+-entry-row fragment, using zero-based indices:
++\subsection{Producer stage I: value annotations and independent count evidence}
++\label{sec:example-value}
++The producer first searches for architectural value annotations. It obtains
++\emph{five} value rows (not one joined row per source PC):
+ \begin{center}
+-\small
+-\begin{tabular}{@{}p{0.31\linewidth}p{0.58\linewidth}@{}}
+-\toprule
+-Certificate component & Decoded value \\
+-\midrule
+-Entry annotation $a_0$ & $\mathsf{pc}=0$, $r_0\in[3,3]$, fetch cursor $0$; three reusable pipeline slots; empty instruction cache; next-issue and next-request counters both $0$ \\
+-Coverage references & $\mathsf{cover}[0]=[1,2]$ \\
+-Graph dimensions & $\mathsf{dimensions}[0]=[0,1]$, $\mathsf{project}[0]=0$ \\
+-Graph edge $0$ & $(\mathsf{src},\mathsf{dst},u,c)=(0,1,59,1)$ \\
+-Graph edge $1$ & $(\mathsf{src},\mathsf{dst},u,c)=(0,2,59,3)$ \\
+-\bottomrule
++\begin{tabular}{@{}ccl@{}}\toprule
++Source PC & Interval for $r_0$ & Role \\\midrule
++0 & $[1,3]$ & Loop head \\
++4 & $[0,2]$ & After subtraction \\
++8 & $[1,2]$ & Positive comparison case \\
++8 & $[0,0]$ & Zero comparison case \\
++12 & $[0,0]$ & Declared exit \\\bottomrule
+ \end{tabular}
+ \end{center}
+-The actual successor rows also expose the effect of the alternative
+-machine preparations. Both represent the first instruction occurrence
+-(serial number $0$, saved instruction address $0$, next PC $4$),
+-advance the fetch cursor to $4$, and have next-issue counter $1$.
+-They differ in the prepared task phase and the next-request counter:
+-\begin{center}
+-\small
+-\begin{tabular}{@{}lccccc@{}}
+-\toprule
+-Covered row & Slot $0$ phase & Next request & Reference & Edge dimension & Charge \\
+-\midrule
+-$a_1$ & $1$ & $0$ & $1$ & $0$ & $1$ \\
+-$a_2$ & $0$ & $1$ & $2$ & $1$ & $3$ \\
+-\bottomrule
++The full rows also contain the comparison-flag abstraction. The split at PC 8
++is important: program labels index architectural locations, but the finite
++invariant can contain several rows at the same label.
++
++Separately, the producer finds a count potential $\Phi(s)=r_0$ at the
++represented source steps, a selected counted site PC 0, an initial count
++upper bound $U=3$, and bounded progress ranks $R=2$ (rank 2 at PC 4, rank
++1 at PC 8, rank 0 at PC 0 and exit). The potential decreases at counted
++subtractions; rank descent prevents indefinitely many uncounted source
++steps. These are \emph{program progress} witnesses, not the number of
++iterations of the producer's worklist. Using the existing pipeline
++round-accounting theorem gives the conservative global allowance
++\begin{equation}\label{eq:examplecapacity}
++ K=5((R+1)U+R)+4=5((2+1)\cdot3+2)+4=59.
++\end{equation}
++The number $59$ is subsequently a checked \emph{capacity} for each timing
++edge; it is neither an instruction latency nor a search-iteration limit.
++
++\subsection{Producer stage II: the paired pipeline/cache invariant}
++\label{sec:example-worklist}
++For each architectural value description the combined analysis also retains
++possible cache and pipeline/core configurations. A \emph{paired annotation}
++$a=(\widehat s,\widehat q)$ has an exact architectural PC in
++$\widehat s$ and a finite collecting description $\widehat q$ of complete
++three-slot core configurations. The three slots are storage positions,
++not three pipeline stages; the task phases include fetch, DI, EX and MEM.
++The abstract PC of the retiring instruction and the \emph{fetch cursor}
++need not coincide.
++
++Starting from the cold, drained entry annotation $A_0$, the producer uses a
++worklist. It removes a row $a_i$, calculates the abstract machine-round
++successors $b_{i1},\ldots,b_{ik}$, and either reuses an existing row
++$a_j$ satisfying $b_{ih}\sqsubseteq a_j$ or inserts a new row and queues
++it. It records the covering references $j$. Once the queue is empty, every
++calculated successor is covered by a row in the final finite table. This is
++\emph{post-fixpoint construction}, not unrolling the countdown a fixed
++number of times; the producer does not claim leastness or convergence for
++all inputs. The present run produced \textbf{125} paired rows: 49 at PC 0,
++36 at PC 4, 36 at PC 8 and four at PC 12.
++
++A subtlety occurs immediately. The abstract cache is a \emph{must-cache}:
++absence of an address from its guaranteed-resident set means ``not proved
++present'', \emph{not} ``proved absent''. Although the actual cold initial
++cache cannot hit on its first fetch, the larger abstract meaning of $A_0$
++contains other caches. Thus its abstract transfer admits \emph{both} a hit
++and a miss. They are overapproximating alternatives, not two concrete
++first-step outcomes of the cold initial machine.
++
++Table~\ref{tab:measured-rows} follows seven actual annotated states.
++For example the architectural PC stays at 0 during the five-round sequence
++$A_0,A_2,A_6,A_{14},A_{19},A_{23}$, even as fetching, pipeline advancement
++and eventually subtraction retirement take place. The entry $A_{23}$ has
++architectural PC 4 because the subtraction has retired; at that time
++later instruction occurrences are already in the slots.
++\begin{table}[tb]
++\centering\scriptsize
++\setlength{\tabcolsep}{3.5pt}
++\begin{tabular}{@{}rccclll@{}}\toprule
++Row & Arch. PC & $r_0$ & Fetch PC & Slot 0 & Slot 1 & Slot 2\\\midrule
++$A_0$ &0&3&0&Ready&Ready&Ready\\
++$A_1$ &0&3&4&0:DI&Ready&Ready\\
++$A_2$ &0&3&4&0:MissFI&Ready&Ready\\
++$A_6$ &0&3&8&0:DI&4:MissFI&Ready\\
++$A_{14}$ &0&3&12&0:EX&4:DI&8:MissFI\\
++$A_{19}$ &0&3&12&0:MEM&4:DI&8:DI\\
++$A_{23}$ &4&2&12&OldDone&4:DI&8:DI\\\bottomrule
+ \end{tabular}
+-\end{center}
+-Thus the certificate supplies two distinct, concrete-format obligations
+-from $a_0$: a covered successor at row $1$ associated with timing edge
+-$0:(0,1)$, and a covered successor at row $2$ associated with edge
+-$1:(0,2)$. The request counter in the second row records the additional
+-fetch request; its LR edge carries cost $3$ under the selected service
+-parameters. The edge of cost $1$ represents the corresponding
+-no-request round. In the formal argument, the machine's labelled
+-preparation semantics supplies these event labels and the checked graph
+-binding fixes their targets and costs. The serialized packet records
+-annotation and graph references, while the checker reconstructs the
+-labelled obligations from the machine model.
+-
+-The references direct the two generated successor obligations to rows $1$
+-and $2$, respectively; the dimensions bind them to separate timing edges.
+-The charges coincide with the idle-round charge $1$ and a unit-request
+-charge $\max(1,\Theta+1/\rho)=3$ for this contract. The underlying
+-successor generator determines each event label from its machine preparation,
+-while the graph-binding check associates that label and its covered target
+-with the submitted edge. The two rows represent alternative abstract
+-outcomes; the coverage check validates them jointly as an overapproximation.
+-The capacity $59$ comes from the independently checked count upper bound
+-$U=3$, rank cap $R=2$, and the five-stage round-accounting result explained
+-in Section~\ref{sec:capacity}:
+-\begin{equation}\label{eq:examplecapacity}
+-5((R+1)U+R)+4=5(3\cdot3+2)+4=59.
+-\end{equation}
+-The packet, decoder, field manifest and SHA-256 checksums are supplied with
+-the reproducibility materials. The fragment is directly extracted from the
+-archived accepted certificate; the simplified three-edge graph in
+-Figure~\ref{fig:example} is retained to explain architectural traversal
+-counts.
+-
+-The archived source-level LR run for this countdown program, with
+-$\Theta=1$ and $\rho=1/2$, provides a concrete witness. The producer
+-reported 125 structural annotations, 128 timing edges and a counted
+-bound of three; its rational timing claim was $37/1$. In a separate process,
+-the consumer reported \texttt{CHECK\_RESULT=Accepted} and
+-\texttt{ACCEPTED\_BOUND=37/1}. These are recorded executable outputs;
+-the compact graph in Figure~\ref{fig:example} illustrates the mathematical
+-structure of the richer certificate.
++\caption{Abbreviated projections of \emph{actual} paired annotations in
++\texttt{decoded.json}. Slot phases and saved instruction addresses are shown;
++complete operand snapshots, counters and cache descriptions remain in the
++certificate. ``Ready'' and ``OldDone'' are distinct reusable-slot states.}
++\label{tab:measured-rows}
++\end{table}
++
++\subsection{Producer stage III: one normalized timing graph}
++\label{sec:example-timing}
++The producer now makes a separate \emph{pass over the completed annotation
++table}. It computes \emph{labelled} abstract machine-round successors
++$\bigl(b_{ih},\lambda_{ih}\bigr)$, where
++$\lambda\in\{\mathsf{Hit},\mathsf{Miss},\mathsf{NoAccess}\}$.
++The structural and labelled versions are projections of the \emph{same}
++abstract preparation: erasing labels returns the structural successor list
++(\texttt{cfg\_timing\_successor\_projection}). For each output position,
++the recorded coverage index identifies a row that contains its successor;
++a graph edge is emitted between the projected vertices with the calculated
++charge. The producer does \emph{not} build a separate graph per row, and
++it does not discard the table after graph construction.
++
++The measured graph has 126 vertices (one more than the annotation count),
++entry vertex 0, sink vertex 125, and \textbf{128 edges}. Nonterminal
++annotation index $i$ maps to graph vertex $i$; terminal rows
++$A_{120},A_{121},A_{122},A_{124}$ all map to the common sink 125.
++Each edge has stored capacity $K=59$ in this producer run.
++
++\begin{figure}[tb]
++\centering
++\includegraphics[width=.96\linewidth]{figures/2026-timing-fragment.pdf}
++\caption{Actual labelled timing-graph fragment, showing alternative cache
++outcomes and several successive machine rounds. The displayed subgraph
++omits other edges of the same 128-edge graph. Repeated PC 0 illustrates
++architectural stuttering during pipeline activity.}
++\label{fig:timing-fragment}
++\end{figure}
++
++At $A_0$, the generated successor list has two outputs:
++\begin{equation}\label{eq:measured-first-pair}
++\begin{aligned}
++(A_0\rightsquigarrow A_1,\ \mathsf{Hit})&\mapsto e_0:(0,1),\\
++(A_0\rightsquigarrow A_2,\ \mathsf{Miss})&\mapsto e_1:(0,2).
++\end{aligned}
++\end{equation}
++The references are $\mathsf{cover}[0]=[1,2]$ and
++$\mathsf{dimensions}[0]=[0,1]$. The fixed request size is $s=1$.
++The LR-normalized rational charge of a miss is
++$\max(1,\Theta+s/\rho)=\max(1,3/2)=3/2$; the integer graph cost is
++\emph{rounded up} to 2. The hit cost is 1. Thus
++\begin{equation}\label{eq:measured-edges}
++ e_0=(0,1,u=59,c=1),\qquad
++ e_1=(0,2,u=59,c=2).
++\end{equation}
++The later rounds $e_5:A_2\to A_6$ and $e_{13}:A_6\to A_{14}$
++are misses of cost 2; $e_{21}:A_{14}\to A_{19}$ and
++$e_{26}:A_{19}\to A_{23}$ have label $\mathsf{NoAccess}$ and cost 1.
++Hence the first five selected rounds have charges $2+2+2+1+1=8$,
++while the architectural PC has advanced only from 0 to 4.
++\emph{No} instruction-constant cost is being assigned to SUB.
++
++\subsection{Producer stage IV: network optimization}
++The producer proposes a flow optimum on the graph with incidence balance,
++edge capacities and integer costs. An external GLPK invocation is untrusted.
++For this instance the proposed rational primal and dual objectives coincide
++at \textbf{$34/1$}. The nonzero primal edge variables form a 31-edge
++entry-to-sink path with three cost-2 misses and 28 cost-1 rounds:
++\begin{equation}\label{eq:measured-objective}
++ 34=3\cdot2+28\cdot1.
++\end{equation}
++The selected path is an \emph{optimization witness}, not a verified trace
++of the concrete cold-cache machine; the graph may admit paths absent from
++concrete executions. Nor is 34 asserted to be the exact concrete WCET.
++The full selected path and certificate fields are reproduced in the
++supplementary example material (Appendix~\ref{app:measured-example}).
++
++\subsection{Consumer stage: independent validation}
++\label{sec:example-consumer}
++The producer and consumer have deliberately different tasks. The consumer
++receives the independently supplied source and model plus the proposed
++finite packet. It does not repeat either the value/pipeline worklist or the
++GLPK search. It checks source binding, initial inclusion, immutable
++annotations and generated successor inclusion; calculates each labelled
++successor from the declared abstract semantics; verifies its per-output
++coverage and edge references, projected endpoints and sufficient integer
++charge; validates potential/rank bounds and capacities; and checks exact
++rational primal and dual feasibility and objective agreement.
++
++The 26 November source-bound run reports
++\texttt{CHECK\_RESULT=Accepted}, $B=34/1$, with six negative packets
++rejected. These are native replay records, not new Rocq kernel checks.
++The LP arithmetic in the supplied decoded evidence has separately been
++recomputed with exact rational operations; the 126 vertex balances, 128
++dual equalities, sign constraints and matching objectives all hold. The
++numeric result certifies the submitted \emph{graph} optimum, not an
++unobserved physical execution time. Later sections explain the universal
++semantic implication of acceptance.
+ 
+ \section{The ACC certification architecture}
+ \label{sec:architecture}
+@@ -348,10 +407,26 @@
+ \label{fig:acc}
+ \end{figure}
+ 
+-A certificate is a tuple $C=(I,K,G,u,D)$, where $I$ stores immutable
+-structural annotations, $K$ provides counted-progress and rank information,
+-$G=(V,E,c)$ is a labelled graph with timing charges, $u$ gives flow
+-capacities, and $D$ carries rational optimization evidence. The consumer
++\paragraph{Two computations, one formal meaning.}
++The producer first calculates architectural value and count/rank evidence,
++then performs an inclusion-based worklist over paired abstract annotations.
++Once that worklist terminates, it calculates labelled successors over the
++\emph{finished} table, projects their endpoints, constructs one timing
++network and asks an external optimizer for primal/dual witnesses. The
++consumer does not reconstruct those searches: it recomputes the local
++successors for each \emph{submitted} row and checks the stored references,
++charges, counts and rational witnesses. The acceptance theorem concerns
++arbitrary submitted evidence, including evidence from a different producer.
++
++A certificate is schematically a tuple
++$C=(I_{\rm val},I_{\rm core},J,K,G,u,D)$, where the first two components
++are finite architectural-value and paired pipeline/cache annotation tables;
++$J$ contains per-output inclusion and graph-dimension references; $K$
++contains counted-progress and rank information; $G=(V,E,c)$ is the
++normalized costed flow graph with projection from annotation IDs; $u$
++provides independent edge capacities; and $D$ carries exact rational
++optimization witnesses. This is a mathematical decomposition, not a new
++serialized certificate format. The consumer
+ reconstructs structural obligations from the machine semantics and validates
+ each piece as summarized in Table~\ref{tab:obligations}.
+ 
+@@ -442,6 +517,37 @@
+ contains the service clock and envelope information; its labels preserve the
+ order and identity of machine-generated requests. Write $T(\tau)$ for the
+ elapsed service clock between the beginning and end of the trace.
++
++\paragraph{Synchronized machine round and source-running guard.}
++The modeled core has three reusable storage slots whose active tasks advance
++through fetch (including a miss phase), decode/issue, execute and memory/retire
++phases. A normalized round can fetch a new instruction and retire a distinct
++older occurrence. The slot-selection and publication operation may also
++select a branch, flush other slots at \emph{selection}, and suppress new
++issue; the fetch cursor is redirected when the selected branch subsequently
++\emph{retires}. These are not a single instantaneous branch event.
++The running source relation adds a guard that the architectural source image
++at the current PC is present. A primitive idle round of the core can exist
++at a terminal address, but such a round is not appended to a source-running
++trace after the declared exit. This distinction is necessary when defining
++maximality and finite termination. The complete synchronized phase cases are
++recorded in Appendix~\ref{app:source-semantics-cases}; they describe the
++existing \texttt{cfg\_prepare}-based formal model rather than a newly
++postulated independent operational semantics.
++
++\paragraph{The full LR coherence premise.}
++The scalar envelope inequality \eqref{eq:LRcompletion} alone is not the
++entire operational LR contract needed by the finite execution proof. The
++indexed \texttt{machine\_path\_resource} and
++\texttt{machine\_coherent\_resource} interfaces require consistent
++per-request global delivered-service accounting, FIFO order, and pending
++service for each generated request in every admitted reachable prefix;
++when sufficient delivered service is reached, a matching departure exists,
++is unique, and cannot predate the current service clock. These are
++\emph{external semantic premises} for the generic LR instance; neither
++certificate acceptance nor its LP objective proves them. The operational
++RR corollary below has a separate proof route and does not claim to
++instantiate every field of this raw indexed LR record.
+ 
+ The register/control profile includes immediate arithmetic, comparisons and
+ admitted branches. A second profile adds aligned Word32 loads and stores.
+@@ -601,9 +707,9 @@
+ The first implication uses the verified count and progress discipline;
+ the second uses a specific property of the modeled pipeline; the third is
+ an independently checked comparison of every graph-edge capacity with
+-$L(U,R)$. For the real countdown fragment in Section~\ref{sec:example},
+-$U=3$, $R=2$ and the graph stores $u_0=u_1=59$, exactly the value of
+-\eqref{eq:roundcap}. The same reasoning applies to every edge in the
++$L(U,R)$. For the measured 26 November countdown in Section~\ref{sec:example},
++$U=3$, $R=2$ and every edge of the graph stores capacity 59, exactly the
++value of \eqref{eq:roundcap}. The same reasoning applies to every edge in the
+ complete accepted graph.
+ 
+ 
+@@ -616,93 +722,101 @@
+ round. Soundness therefore depends on a correspondence among three different
+ representations of the \emph{same} transition.
+ 
+-\subsection{Event-coherent successor coverage}
+-
+-Suppose an abstract successor generator for a row $a$ returns a finite
+-family of pairs
++\subsection{Three representations of one prepared round}
++\label{sec:event-projections}
++A source-level instruction address, a dynamic fetch occurrence, the full
++resource request, the service label and the \emph{coarse} timing class are
++different objects. Identifying them would make the semantic correspondence
++look stronger than the implementation actually establishes. Let a successful
++concrete round preparation $\pi$ determine its architectural/core successor
++$m'$, its optional emitted request
++\[
++ R_t(\pi)=\mathsf{None}\quad\text{or}\quad
++ R_t(\pi)=(\mathit{id},\mathit{owner},a,s),
++\]
++where $a$ is rebased to the authoritative resource clock; the service
++event $S(\pi)$ (idle or request size); and the finite timing class
++$L(\pi)\in\{\mathsf{Hit},\mathsf{Miss},\mathsf{NoAccess}\}$.
++The final timing label does \emph{not} encode a request identity or an
++arrival time. The external resource semantics and its coherent history,
++not the graph label, retain the request-specific information.
++
++For a paired annotation $a_i$, let
+ \begin{equation}\label{eq:pairedsuccessors}
+- \mathsf{Succ}^{\sharp}(a)=\{(a'_j,e_j):j\in J\}.
+-\end{equation}
+-Its labelled soundness obligation is
+-\begin{equation}\label{eq:pairedevent}
+- m\in\gamma_M(a)\ \land\ m\xrightarrow{e}_M m'
+- \quad\Longrightarrow\quad
+- \exists j\in J:\ e=e_j\ \land\ m'\in\gamma_M(a'_j).
+-\end{equation}
+-The service update is then applied using the event $e_j$ selected by this
+-very successor. This gives an event-coupled abstraction rather than two
+-independently chosen alternatives. For the hit/miss split in
+-\eqref{eq:examplepaired}, the miss successor is paired with its fetch request
+-and the hit successor with its idle-service observation. For example,
+-$\Theta=1$, $\rho=1/2$ and $s=1$ give a request charge of $3$,
+-whereas an idle round carries charge $1$. The pairing condition is what
+-assigns the former to the miss edge and the latter to the hit edge.
+-
+-\begin{proposition}[Event-coherent timing coverage]
++ \widehat{\mathsf{Post}}_{\mathrm{tim}}(a_i)
++     =[(b_{ih},\lambda_{ih})]_{h\in H_i}
++\end{equation}
++be the finite generated labelled successors. The structural generator
++is their label-erasure projection. The accepted coverage map
++$h\mapsto j(i,h)$ and flow dimension map $h\mapsto d(i,h)$ are
++\emph{not freely chosen in the proof}: the consumer has checked them
++against the immutable table, the projected graph endpoints and the
++charge $c_{d(i,h)}$.
++
++\begin{proposition}[Paired-round and graph correspondence]
+ \label{prop:paired}
+-Assume \eqref{eq:pairedevent} and a sound abstract service transformer
+-$T_{e}^{\sharp}$ for each event $e$. For every coherent concrete joint step
+-$(m,z)\xrightarrow{e}(m',z')$ represented by $(a,D)$, there is an index $j$
+-such that $e=e_j$ and
+-\[
+- m'\in\gamma_M(a'_j),\qquad
+- z'\in\gamma_{\LR}(T_{e_j}^{\sharp}(D)).
+-\]
+-Consequently the family of \emph{paired} successors
+-$\{(a'_j,T_{e_j}^{\sharp}(D),e_j):j\in J\}$ covers that joint step.
++Fix an admitted initialized, supported concrete machine/core state $m$
++represented by paired annotation $a_i$. Suppose its successful normalized
++preparation $\pi$ yields successor $m'$ and timing class $L(\pi)$; assume
++abstract-transfer soundness, accepted successor coverage and accepted
++timing-edge binding for $a_i$. Then for some output position $h\in H_i$,
++\begin{equation}\label{eq:paired-conclusion}
++\begin{gathered}
++ \lambda_{ih}=L(\pi),\qquad m'\in\gamma(b_{ih})\subseteq\gamma(a_{j(i,h)}),\\
++ (\mathsf{src}(d(i,h)),\mathsf{dst}(d(i,h)))
++   =(p(i),p(j(i,h))),\\
++ c_{d(i,h)}\ge\chi(\lambda_{ih}),
++\end{gathered}
++\end{equation}
++where $p$ is the checked annotation-to-vertex projection and $\chi$ is
++the justified LR or local charge for the selected service model.
++For the coherent raw LR interface, the request and service histories
++additionally arise from $R_t(\pi)$ and $S(\pi)$ for this \emph{same}
++preparation, under the explicit indexed resource contract.
+ \end{proposition}
+ \begin{proof}
+-By \eqref{eq:pairedevent}, choose $j$ for which $e=e_j$ and
+-$m'\in\gamma_M(a'_j)$. The initial service state is represented by $D$.
+-Soundness of $T_{e_j}^{\sharp}$ for the service step labelled $e_j$ then
+-places $z'$ in $\gamma_{\LR}(T_{e_j}^{\sharp}(D))$. Both inclusions use
+-the same event $e_j$, establishing containment in the corresponding paired
+-successor. Induction over a coherent execution gives event-coherent coverage
+-of every prefix.
++The sound labelled abstract-transfer theorem selects a generated output
++$(b_{ih},\lambda_{ih})$ containing the actual normalized successor and
++with timing class equal to that observed in the preparation. This is a
++single witness $h$ for both the state and timing observations; it is not
++permissible to select one output for coverage and an unrelated output for
++timing. The checked invariant supplies $j(i,h)$ and verifies the inclusion
++$b_{ih}\sqsubseteq a_{j(i,h)}$. The graph-binding check for this same
++output position supplies dimension $d(i,h)$ and verifies the projected
++source and target and the cost comparison. These are exactly the two
++lines of \eqref{eq:paired-conclusion}.
++
++For the raw LR route, the operational preparation also generates its full
++request at the current resource clock. The identity/owner/arrival/size
++record, the service event and the normalized local timing label are
++projections of that single preparation. The resource-to-coherent lemma
++uses the \emph{external} coherence contract to relate the recorded
++departure to the service-step envelope; no claim of indexed-request
++identity is deduced from a coarse graph label. This completes the
++correspondence for the stated contract.\qedhere
+ \end{proof}
+ 
+-The compositional proposition has a short proof once its premises are
+-established. For the implemented machine, three compatibility facts make
+-those premises available.
+-
+-First, \emph{machine preparation determines the event}. The prepared
+-instruction-fetch round retains an occurrence identity, actual arrival,
+-request size, cache alternative, and the resulting machine state. The
+-sound labelled successor generator covers precisely that prepared round.
+-Second, \emph{the referenced annotation is also a timing-graph successor}.
+-For each successful local coverage reference, the graph-binding validator
+-checks a dimension whose source is the projection of the originating
+-annotation and whose target is the projection of its covered successor.
+-The label and corresponding charge are derived from that same prepared
+-round. Third, \emph{LR service advances the same execution clock}.
+-The residual timing lemma associates the service step with the
+-machine-produced request and bounds the new clock/envelope by the
+-origin plus the graph-edge charge. These facts yield the concrete
+-one-round interface
+-\begin{equation}\label{eq:concrete-edgebinding}
+-\begin{gathered}
+-(m,z)\xrightarrow{e}(m',z')\text{ represented at annotation }i\\
+-\Longrightarrow\ \exists j,d:\quad
+-  m'\in\gamma_M(a_j),\quad
+-  (\pi(i),\pi(j))=(\mathsf{src}(d),\mathsf{dst}(d)),\\
+-  z'\in\gamma_{LR}(D_{O+c_d}),\qquad c_d\ge\chi(e).
+-\end{gathered}
+-\end{equation}
+-Here $\pi$ is the certificate's graph projection, $d$ is its checked edge
+-dimension, and $D_{O+c_d}=\downarrow(O+c_d,O+c_d)$ denotes the
+-zero-residual lower set of clock/envelope observations bounded by
+-$O+c_d$. Applying
+-\eqref{eq:concrete-edgebinding} inductively gives a path in the checked
+-graph and a cumulative timing bound for one and the same machine execution.
+-
+-These are concrete machine/certificate compatibility obligations: they
+-connect task identities and normalized pipeline states, local coverage
+-references and graph dimensions, and actual generated requests and
+-LR origin charges. The implemented structural checker stores finite value,
+-cache and pipeline rows; the LR origin is accumulated along the matched
+-trace. The proof uses the recorded transition labels rather than a
+-new timed-state table.
+-
++The first line is supported by the labelled successor soundness in
++\texttt{CfgTimingCoverage.v}. The covering annotation and graph dimension
++are related by \texttt{CfgTimingPaths.v}, \texttt{CfgFlowBinding.v} and
++\texttt{LabelledFlow.v}; the LR per-round charge follows from
++\texttt{CfgLRGraph.v}. The optional full indexed request-history
++refinement is stated separately in
++\texttt{CfgLRResourceRefinement.v}. These source theorems have distinct
++premise lists; the proposition makes their intended composition explicit
++without claiming that all three data types are equal.
++
++\subsection{Operational and service histories are not graph state}
++\label{sec:history}
++A timing-graph vertex need not store the external service clock or a
++busy-period envelope. Indeed, two different executions can reach the same
++paired annotation with different request histories and elapsed times.
++The proof maintains a path-specific \emph{calculated origin} $C$ outside
++the finite structural table, while the resource semantics tracks its
++actual clock $t$ and completion envelope $v$. The required invariant is
++$t\le C$ and $v\le C$; the graph-edge charges increase $C$.
++This prevents both a false per-instruction timing interpretation and a
++false requirement to store every LR history in the producer worklist.
+ 
+ \subsection{Cumulative LR timing}
+ 
+@@ -989,6 +1103,55 @@
+ preserved because the machine states and retirement observations agree.
+ \end{proof}
+ 
++\begin{theorem}[Constructive operational RR certification]
++\label{thm:rr-exists}
++Assume the source-bound finite LR checker accepts a certificate with value
++$B$ at the RR population-derived parameters
++$\Theta=N-1$, $\rho=1/N$. Assume the initial register and both
++comparison-flag values lie in the corresponding admitted regions, the
++client population is a finite duplicate-free list containing the selected
++core, the natural-number request amount is positive, and that amount
++agrees with the independent machine fetch-request size. Competitor
++readiness may vary arbitrarily according to the specified operational RR
++interface. Then there exist a finite initialized operational RR trace
++$\tau_{\RR}$ and a final resource state such that $\tau_{\RR}$ is
++source-running maximal, ends at the declared drained exit, and
++$T_{\RR}(\tau_{\RR})\le B$.
++\end{theorem}
++\begin{proof}
++Certificate acceptance and the initial-region premises yield a finite
++uniform machine-round capacity $K=L(U,R)$ for every initialized RR prefix:
++project the operational RR prefix to the established LR-observed structural
++trace, then apply the checked count/round theorem. Every initialized
++nonterminal RR prefix has a one-round successor, by successful structural
++preparation followed by \emph{operational} RR service totality. These
++successors retain the current rotation and previous completion state;
++other clients' readiness values are not restricted to a constant pattern.
++Starting from the empty initial prefix, induct on the remaining allowance
++$n$, maintaining $K\le\lvert\tau\rvert+n$. If the source at the current
++architectural PC is absent, return the prefix. If it is present and $n>0$,
++append the operational successor, increase $\lvert\tau\rvert$ by one and
++invoke the induction hypothesis at $n-1$. The case where the source is
++present and $n=0$ is impossible: a successor would create $K+1$ rounds,
++contradicting the uniform prefix bound. The returned prefix ends where
++the source is absent; the transition rules forbid a further source-running
++round there, so the trace is maximal. The existing finite-maximal RR WCET
++bound supplies the drained exit and final clock bound $B$. Because the
++initial RR clock is zero, the final clock equals elapsed modeled time.
++This is a logical existence proof in \emph{Prop}, not an extracted RR
++scheduler, and it needs no caller-supplied execution or generic indexed LR
++coherence premise.
++\end{proof}
++
++The last theorem is represented by
++\nolinkurl{CfgRoundRobinExistence.cfg_rr_finite_exists_and_bounded}.
++Its source-level proof reuses \nolinkurl{cfg_rr_initialized_nonterminal_successor},
++\texttt{cfg\_rr\_trace\_projects} and the unchanged finite-maximal theorem.
++The newer generic constructive raw LR theorem is a \emph{different}
++result: it constructs a trace while retaining the independent
++\texttt{machine\_coherent\_resource} premise. The operational RR proof does
++not establish equivalence with that raw indexed departure interface.
++
+ This resource instance illustrates how an arbiter-specific correctness
+ argument can discharge the generic timing contract. The current formal RR
+ model treats competitor readiness as an input to the resource relation;
+@@ -1008,9 +1171,9 @@
+ 
+ \paragraph{Scope of the verified semantics.}
+ The theorem applies to the admitted register/control instruction profile and
+-to the aligned Word32 memory extension. Their machine model is a five-stage,
+-in-order, non-predicting pipeline with a cold instruction cache and a drained
+-initial pipeline. The shared service model applies to instruction fetching;
++to the aligned Word32 memory extension. Their machine model has five task phases, three task-storage slots,
++in-order retirement, no branch prediction, a cold initial instruction
++cache and a drained initial pipeline. Slots are not identified with stages. The shared service model applies to instruction fetching;
+ architectural Word32 data-memory behavior is handled by the corresponding
+ memory profile. The formal RR resource supplies one service instance with
+ specified client population and competitor readiness. The guarantees concern
+@@ -1058,13 +1221,16 @@
+ optimization-witness checking. Their machine-level source inputs and archived
+ outputs are identified in the supporting artifact manifest.
+ 
+-A separate countdown witness under local fetch delay $d=3/2$ and LR
+-parameters $\Theta=1$, $\rho=1/2$ yielded accepted bounds $34$ and $37$,
+-respectively, with 125 annotations and 128 timing edges. The two service
+-configurations intentionally use different timing contracts. The independent
+-consumer accepted the resulting source-bound certificates in a separate
+-process, illustrating the architectural separation of evidence discovery and
+-validation.
++The newly packaged \emph{26 November LR} countdown example has
++$\Theta=1/2$, $\rho=1$ and a source-bound accepted claim $34/1$.
++Its 125 rows, 128 graph edges and 31-edge primal path are presented in
++Section~\ref{sec:example} and Appendix~\ref{app:measured-example}.
++A \emph{different historical} LR configuration with
++$\Theta=1$, $\rho=1/2$ led to the value $37/1$ in the earlier checkpoint;
++these are different resource contracts and must not be interchanged.
++Likewise a local-delay result of 34 under a specified local model is not
++an LR theorem at the earlier parameters. None of these numbers is a
++measurement of exact concrete WCET.
+ 
+ \paragraph{Meaning of the measurements.}
+ The experiments answer a feasibility question: can the implemented pipeline
+@@ -1102,9 +1268,12 @@
+ This provides an inspectable local research archive with exact source bytes,
+ certificate fields, a theorem-correspondence index and replay commands.
+ The archive is distributed with the manuscript as supplementary material;
+-a stable public release and archival DOI remain publication-deployment steps. The recorded build logs are historical
+-checks from the checkpoint; this manuscript revision has not executed a
+-new Rocq kernel replay. Native extracted execution continues to depend on
++a stable public release and archival DOI remain publication-deployment steps. The recorded build logs are historical checks from the frozen
++checkpoints. The 26 November example includes a new source-bound runtime
++acceptance and six recorded negative replays, but no fresh Rocq kernel
++replay. Separately recalculating exact LP equalities from the decoded
++certificate checks arithmetic/data consistency; it is not a fresh proof
++build or an independent re-execution of the abstract successor generator. Native extracted execution continues to depend on
+ the documented numerical, array and runtime bindings.
+ 
+ \section{Related work}
+@@ -1206,8 +1375,11 @@
+ an explicit bound on structural validation work. The mechanized checker
+ visits the finite invariant and its coverage references with
+ $O(N+E)$ counted work, while its result is connected to admissible
+-machine traces through event and capacity correspondences. The archived
+-countdown fragment makes these links visible at the certificate-field level.
++machine traces through event and capacity correspondences. The measured 26 November countdown makes these links visible from its five
++value annotations through 125 paired machine-state rows, 128 labelled
++graph edges and a rational primal--dual optimum of 34. The optimizer's
++path is a finite overapproximation witness, not necessarily a feasible
++physical execution and not exact concrete WCET.
+ The resulting contribution is a proof of compatibility for a particular
+ formal machine and a reusable service contract, together with a small,
+ inspectable checking implementation whose acceptance admits a mathematical
+@@ -1216,6 +1388,7 @@
+ \clearpage
+ \appendix
+ \input{appendices/expanded-mathematics}
++\input{appendices/2026-semantics-and-example}
+ \input{appendices/rocq-interfaces}
+ 
+ {\small\input{references}}

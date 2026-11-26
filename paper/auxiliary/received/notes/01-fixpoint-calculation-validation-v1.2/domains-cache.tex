@@ -1,0 +1,225 @@
+\subsection{The must-cache abstract domain}
+\label{sec:domain-cache}
+
+Fix an address set \(\mathsf{Addr}\), a value set \(\mathsf{Val}\), a
+capacity \(\kappa\in\N\), and an immutable image
+\(\iota:\mathsf{Addr}\to\mathsf{Val}\). A concrete cache is a finite
+sequence of distinct addresses, in most-recent-first order, of length at
+most \(\kappa\). This is a fully associative LRU cache, equivalently one
+LRU set; no set-indexing or replacement policy beyond this profile is
+implicit. Let \(U_{\mathsf C}\) be the set of these caches.
+The age \(\operatorname{age}_C(x)\) of a resident address is its zero-based
+position; a nonresident address has no age. Its stored value is \(\iota(x)\).
+Thus occupied ages form a contiguous prefix, and two different residents
+cannot have the same exact age.
+We identify a sequence \(C\) with its partial age/value map:
+\(C(x)=\mathsf{Some}(\operatorname{age}_C(x),\iota(x))\) for a resident
+and \(C(x)=\mathsf{None}\) otherwise.
+
+\begin{sourcebox}{Source and adaptation: must-cache information}
+The must-cache terminology and interpretation by residency and upper-age
+information follow Ferdinand et al.\ \cite[\S5.2, Definitions~5--6,
+p.~168; \S5.3, pp.~169--170]{ferdinand1999}. We use zero-based ages and
+the explicit semantic completion defined above. The conservative access
+operation below has its own containment proof; it is not asserted to be
+identical to, or as precise as, the published abstract access operation.
+\end{sourcebox}
+
+\subsubsection{Elements, concretization and order}
+
+A must-cache promise map has type
+\(M:\mathsf{Addr}\to\operatorname{option}(\N\times\mathsf{Val})\).
+The entry \(M(x)=\mathsf{Some}(u,v)\) promises that \(x\) is resident,
+has value \(v\), and has age at most \(u\). First define containment
+against an arbitrary concrete age/value map \(c\):
+\begin{equation}
+ \operatorname{Contains}_{\mathsf C}(M,c)
+ \quad\Longleftrightarrow\quad
+ \forall x,u,v,\ M(x)=\mathsf{Some}(u,v)
+ \Rightarrow\exists r\le u:\ c(x)=\mathsf{Some}(r,v).
+ \label{eq:domain-cache-raw-containment}
+\end{equation}
+This predicate alone does not assert exact-cache well-formedness. The
+cache-domain concretization restricts it to the independent exact universe:
+\begin{equation}
+ g_{\mathsf C}(M)=
+ \{C\in U_{\mathsf C}\mid\operatorname{Contains}_{\mathsf C}(M,C)\}.
+ \label{eq:domain-cache-meaning}
+\end{equation}
+A missing entry makes no assertion about residency. In a supported finite
+representation, keys are distinct, promised ages are below \(\kappa\),
+and values agree with the immutable image. Different promises may have
+the same upper age: an upper bound is not an exact position. These
+representation conditions alone need not make every collection of promises
+jointly satisfiable.
+
+Let \(M_{\varnothing}(x)=\mathsf{None}\) for every address. Then
+\begin{equation}
+ g_{\mathsf C}(M_{\varnothing})=U_{\mathsf C}.
+ \label{eq:domain-cache-empty-top}
+\end{equation}
+This is absence of information. It differs from a concrete cold cache,
+which is the single empty sequence, and from unreachable bottom, whose
+meaning is the empty set. Cold initialization must be specified in the
+concrete initial set.
+
+The representation information order is
+\begin{equation}
+ M\sqsubseteq_{\mathrm{info}}N
+ \quad\Longleftrightarrow\quad
+ \forall x,u,v,\ N(x)=\mathsf{Some}(u,v)
+ \Rightarrow\exists u'\le u:\ M(x)=\mathsf{Some}(u',v).
+ \label{eq:domain-cache-information-order}
+\end{equation}
+Smaller elements carry at least the same promises with at least as precise
+age bounds. In particular, extra promises in \(M\) are allowed.
+
+\begin{lemma}[Sound information comparison]
+\label{lem:domain-cache-order}
+If \(M\sqsubseteq_{\mathrm{info}}N\), then
+\(g_{\mathsf C}(M)\subseteq g_{\mathsf C}(N)\).
+\end{lemma}
+\begin{proof}
+For any promise \(N(x)=\mathsf{Some}(u,v)\), the comparison supplies a
+promise \(M(x)=\mathsf{Some}(u',v)\) with \(u'\le u\). Every cache
+represented by \(M\) contains \(x\) with value \(v\) and age at most
+\(u'\), hence at most \(u\). This discharges every promise of \(N\).
+\end{proof}
+
+The comparison is sufficient for semantic inclusion. It is not assumed to
+recognize every inclusion between possibly inconsistent promise maps.
+
+\subsubsection{The completed semantic domain and its Galois connection}
+
+Use the basis
+\(B_{\mathsf C}=\{\mathsf{None}\}\cup
+\{\mathsf{Some}(M)\mid M\text{ is a promise map}\}\).
+Its meaning function assigns \(\varnothing\) to \(\mathsf{None}\)
+and \(g_{\mathsf C}(M)\) to \(\mathsf{Some}(M)\). Apply the preceding
+completion construction to this basis and universe \(U_{\mathsf C}\).
+Write \(h_{\mathsf C}\) for the resulting closure and
+\(D_{\mathsf C}\) for its closed subsets, ordered by inclusion. Its
+abstraction, concretization, joins and meets are
+\begin{equation}
+ \begin{aligned}
+ \alpha_{\mathsf C}(X)&=h_{\mathsf C}(X),&
+ \gamma_{\mathsf C}(Y)&=Y,\\
+ \bigsqcup_{j\in J}^{\mathsf C}Y_j
+   &=h_{\mathsf C}\!\left(\bigcup_{j\in J}Y_j\right),&
+ \bigsqcap_{j\in J}^{\mathsf C}Y_j
+   &=\bigcap_{j\in J}Y_j.
+ \end{aligned}
+ \label{eq:domain-cache-completed-operations}
+\end{equation}
+For an empty index set, the intersection is \(U_{\mathsf C}\).
+Every basis meaning is closed and therefore embeds in this domain. The
+completion theorem gives
+\begin{equation}
+ \alpha_{\mathsf C}(X)\subseteq Y
+ \quad\Longleftrightarrow\quad
+ X\subseteq\gamma_{\mathsf C}(Y)
+ \qquad(X\subseteq U_{\mathsf C},\ Y\in D_{\mathsf C}).
+ \label{eq:domain-cache-adjunction}
+\end{equation}
+Bottom is \(\varnothing\), represented by \(\mathsf{None}\); top is
+\(U_{\mathsf C}\), represented by \(\mathsf{Some}(M_{\varnothing})\).
+Completeness and the adjunction concern \(D_{\mathsf C}\), not the finite
+encoding of promise maps.
+
+\subsubsection{Executable join}
+
+The must join retains common, compatible promises:
+\begin{equation}
+ (M\sqcup_{\mathrm{must}}N)(x)=
+ \begin{cases}
+ \mathsf{Some}(\max(u,w),v),&
+ M(x)=\mathsf{Some}(u,v),\ N(x)=\mathsf{Some}(w,v),\\
+ \mathsf{None},&\text{otherwise}.
+ \end{cases}
+ \label{eq:domain-cache-must-join}
+\end{equation}
+
+\begin{lemma}[Must join]
+\label{lem:domain-cache-join}
+This operation is a least upper bound in the information order. Its meaning
+is a sound upper bound of both input meanings in the semantic domain.
+\end{lemma}
+\begin{proof}
+Every output promise is present in each input, with an input bound at most
+the output maximum. Thus each input is below the output in
+\(\sqsubseteq_{\mathrm{info}}\).
+Suppose an upper bound \(P\) promises \((x,t,v)\). Its upper-bound
+property supplies promises in \(M\) and \(N\) with the same value and
+bounds \(u,w\le t\). Their join retains that value with
+\(\max(u,w)\le t\), proving
+\(M\sqcup_{\mathrm{must}}N\sqsubseteq_{\mathrm{info}}P\).
+Lemma~\ref{lem:domain-cache-order} proves containment of both input meanings.
+Because the output meaning is closed, it also contains the closure of their
+union, which is their semantic join.
+\end{proof}
+
+For capacity two and distinct addresses \(a,b\), the exact caches
+\([a,b]\) and \([b,a]\) have opposite ages. Joining their corresponding
+exact promises retains both addresses with upper age one. The result says
+both are resident while leaving their relative recency uncertain. In
+general, the executable must join is only asserted to cover the completed
+semantic join; equality with that best semantic join is not needed here.
+
+\subsubsection{Sound access and preserved outcomes}
+
+Concrete LRU access to \(x\) removes its old occurrence, puts \(x\) at
+the front and retains the first \(\kappa\) entries. Write this operation
+as \(\operatorname{access}_x\). Define the conservative must update by
+\begin{equation}
+ U_x(M)(y)=
+ \begin{cases}
+ \mathsf{Some}(0,\iota(x)),&y=x,\ \kappa>0,\\
+ \mathsf{Some}(u+1,v),&y\ne x,\ M(y)=\mathsf{Some}(u,v),\ u+1<\kappa,\\
+ \mathsf{None},&\text{otherwise}.
+ \end{cases}
+ \label{eq:domain-cache-must-access}
+\end{equation}
+Thus every other promised age increases, even on a hit. Exact LRU leaves
+some older residents unchanged on a hit, so this abstract update can be
+less precise than the best abstract transformer.
+
+\begin{lemma}[Sound must access]
+\label{lem:domain-cache-access}
+For every represented cache,
+\begin{equation}
+ C\in g_{\mathsf C}(M)
+ \quad\Longrightarrow\quad
+ \operatorname{access}_x(C)\in g_{\mathsf C}(U_x(M)).
+ \label{eq:domain-cache-access-sound}
+\end{equation}
+\end{lemma}
+\begin{proof}
+The updated concrete sequence remains distinct and has length at most
+\(\kappa\). An output promise for \(x\) has bound zero and is satisfied
+by its new most-recent position and immutable value. For any other output
+promise of bound \(u+1<\kappa\), the initial meaning gives an actual
+resident age \(r\le u\). Exact LRU changes its age to at most \(r+1\),
+whether the access hits or misses. Consequently the resident remains
+within capacity, retains its value, and has new age at most \(u+1\).
+These cases cover every output promise, including the empty-output case
+when capacity is zero.
+\end{proof}
+
+Let \(\operatorname{hit}(C,x)\) mean that \(x\) is resident. The abstract
+classification, made before updating the cache, is
+\begin{equation}
+ \operatorname{outcomes}(M,x)=
+ \begin{cases}
+ \{\mathsf{hit}\},&M(x)\ne\mathsf{None},\\
+ \{\mathsf{hit},\mathsf{miss}\},&M(x)=\mathsf{None}.
+ \end{cases}
+ \label{eq:domain-cache-outcomes}
+\end{equation}
+Any represented concrete cache has its actual classification in this set:
+a promise implies residence by definition, while the other case retains
+both possibilities. Pairing each listed outcome with \(U_x(M)\), the
+access lemma therefore supplies a matching outcome and a sound post-cache
+for every represented concrete access. The pipeline transfer must retain
+the corresponding successor configurations. This argument neither treats
+missing must information as a definite miss nor selects successors by their
+elapsed cost.

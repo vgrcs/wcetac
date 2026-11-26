@@ -1,0 +1,1183 @@
+% Full mathematical derivations preserved from the validated service-parameterized account.
+% This is mathematical prose, not source code; exact Rocq declarations follow separately.
+\providecommand{\sem}[1]{\left[\!\left[ #1 \right]\!\right]}
+\providecommand{\powerset}{\mathcal P}
+\providecommand{\lfp}{\operatorname{lfp}}
+\providecommand{\Down}{\operatorname{Down}}
+\providecommand{\obs}{\operatorname{obs}}
+\providecommand{\code}[1]{\nolinkurl{#1}}
+\noindent\textit{Notation.} The symbols $\Init$, $\Post$, $\Reach$ and $\Cov$
+retain their meanings from the article. The auxiliary constructions below
+expand the mathematical treatment of those semantics; the Rocq interfaces are
+reproduced separately in Appendix~\ref{app:rocq-excerpts}.
+\section{Static invariants and independent traversal bounds}\label{supp:sec:structural}
+Architectural values use signed-word intervals with modular Word32 operations.
+The interval hull and concretization satisfy
+$\alpha(X)\sqsubseteq a\Longleftrightarrow X\subseteq\gamma(a)$.
+Backward-calculated guards filter possible predecessors while preserving the
+meaning of captured comparisons. Unknown and unreachable are distinct.
+
+For $F(X)=\mathrm{Init}\cup\mathrm{Post}(X)$, immutable local checking establishes
+$F(\gamma(I))\subseteq\gamma(I)$. Fixed-point induction then gives
+$\lfp F\subseteq\gamma(I)$. Nonleast invariants are allowed. The consumer
+checks closure; it does not reproduce producer convergence.
+
+In the program-level count/rank instantiation, the transition
+$a\xrightarrow{P}_{\!A}a'$ denotes an \emph{architectural instruction
+step} (a successful admitted source update), not an individual
+completed pipeline round.  The combined invariant is instead closed
+under a separate machine-round relation $m\to_M m'$.  A round
+may preserve the architectural state, so the architectural rank is
+\emph{not} required to decrease in each such round.  Retirement
+projection (Lemma~\ref{lem:retire-projection-expanded}) and the
+five-round bound (Lemma~\ref{lem:five-rounds-expanded}) transfer the
+architectural count guarantee to machine-round capacities.  In the
+following generic potential lemma, $s_k\to s_{k+1}$ is instantiated
+by the architectural relation for the WCETAC count checker.
+
+Traversal evidence instead uses a potential, for example
+$\Phi(s)=\sum_r c_r s(r)+k(\operatorname{PC}(s))$. For represented transitions
+it checks $\Phi\geq0$, $\Phi(s_0)\leq U$ and
+$\Phi(s')+\delta(s,s')\leq\Phi(s)$. Telescoping bounds counted visits on
+every prefix. A separate bounded rank handles uncounted transitions and yields
+control progress. Neither interval stabilization nor pipeline iteration supplies
+an execution count. Word wraparound must be respected in checking every local
+inequality.
+
+
+\subsection{Semantic abstraction and finite evidence}
+Let $S_M$ be the set of concrete architectural, cache and pipeline configurations
+at the admitted observation boundaries. We distinguish an abstract \emph{semantic}
+carrier from the finite rows that encode parts of it. Signed-word interval
+abstraction uses the interval hull. For cache and collecting-pipeline descriptions,
+let $B_i$ be a basis of descriptions, with meaning $m_i:B_i\to\powerset(U_i)$.
+Put
+\begin{equation}\label{supp:eq:moore}
+ h_i(X)=\bigcap\{m_i(b):b\in B_i,\ X\subseteq m_i(b)\},\qquad
+ D_i=\{Y\subseteq U_i:h_i(Y)=Y\}.
+\end{equation}
+Empty intersections are interpreted as $U_i$. The domain $D_i$ contains the
+closed \emph{meanings}, not the finite syntax. It includes an abstract top even
+if no finite row can encode that top. A finite list of alternative pipeline rows
+denotes the union of their whole-row meanings; no canonical or complete-lattice
+structure is assumed for such lists.
+
+\begin{lemma}[Semantic-domain completion]\label{supp:lem:moore}
+For each basis in \eqref{supp:eq:moore}, $D_i$ is a complete lattice under inclusion,
+with meet $\bigcap_jY_j$, join $h_i(\bigcup_jY_j)$, bottom $h_i(\varnothing)$
+and top $U_i$. Abstraction $\alpha_i=h_i$ and inclusion concretization
+$\gamma_i(Y)=Y$ form a Galois insertion.
+\end{lemma}
+\begin{proof}
+Every set in the defining intersection contains $X$, proving
+$X\subseteq h_i(X)$. If $X\subseteq X'$, the basis meanings containing $X'$
+are among those containing $X$, giving $h_i(X)\subseteq h_i(X')$.
+For any $b$ with $X\subseteq m_i(b)$, also $h_i(X)\subseteq m_i(b)$;
+conversely extensivity gives $X\subseteq h_i(X)$. Hence $h_i(h_i(X))=h_i(X)$.
+Closed sets are therefore closed under arbitrary intersections, and the stated
+meet and hull-of-union join follow. For closed $Y$, monotonicity and
+extensivity give
+$h_i(X)\subseteq Y\iff X\subseteq Y$; the closure of a closed set is itself.
+These are exactly the adjunction and insertion laws.
+\end{proof}
+
+\begin{proposition}[Invariant validation, not reconstruction]\label{supp:prop:closure}
+Let $\gamma_R$ interpret a finite immutable annotation table $I=(a_j)_{j<N}$,
+with $\Cov(I)=\bigcup_{j<N}\gamma_R(a_j)$. Assume independently derived
+initial seeds cover $\Init$, the checker accepts only sound row inclusions,
+and every successful successor generator covers $\Post(\gamma_R(a_j))$ by
+its generated obligations. If every generated obligation has a checked
+covering reference into $I$, then
+\[
+ \Init\cup\Post(\Cov(I))\subseteq\Cov(I),\qquad
+ \Reach\subseteq\Cov(I).
+\]
+\end{proposition}
+\begin{proof}
+Each initial configuration belongs to an independently derived seed and,
+by its checked reference, to a table row. Thus $\Init\subseteq\Cov(I)$.
+If $s\in\Cov(I)$ and $s\to s'$, choose a row containing $s$. Successor
+coverage places $s'$ in a generated row, and its checked reference places
+$s'$ in $\Cov(I)$. Hence $\Post(\Cov(I))\subseteq\Cov(I)$.
+Induction on the length of a finite execution prefix gives the second inclusion.
+No convergence history or leastness of the supplied table is required.
+\end{proof}
+
+\begin{lemma}[Counted progress is separate from invariant iteration]
+\label{supp:lem:rank}
+Suppose a finite execution $s_0\to\cdots\to s_n$ admits a nonnegative
+integer potential $\Phi$, with $\Phi(s_0)\le U$ and
+$\Phi(s_{k+1})+\delta_k\le\Phi(s_k)$, where $\delta_k\in\{0,1\}$.
+Then $\sum_{k<n}\delta_k\le U$. If a rank in $\{0,\ldots,R\}$ strictly
+decreases on every $\delta_k=0$ step, there are at most
+$U+(U+1)R$ transitions in such an execution.
+\end{lemma}
+\begin{proof}
+Summing the potential inequalities telescopes to
+$\Phi(s_n)+\sum_{k<n}\delta_k\le\Phi(s_0)\le U$.
+There are at most $U$ counted steps, leaving at most $U+1$ maximal
+blocks of uncounted steps. Each such block has at most $R$ steps by
+strict decrease of the finite rank. Summing yields the claimed bound.
+The particular machine checker uses its own validated count/rank interface;
+this lemma states the elementary mathematical argument behind it.
+\end{proof}
+
+\begin{theorem}[Certified structural coverage and traversal constraints]
+\label{supp:thm:certifiedstructural}
+Fix the admitted transition relation and independently specified initial
+configurations. Suppose the finite checker accepts (i) an immutable
+annotation table with sound initial seeds, positive inclusion tests and
+complete labelled successor obligations, and (ii) potential and bounded-rank
+evidence satisfying the local inequalities of Lemma~\ref{supp:lem:rank} on
+every represented admitted transition. Then all finite initialized
+execution prefixes are covered by the annotation meaning, and their
+counted and uncounted transitions satisfy the corresponding checked
+capacity/progress bounds. In particular, for a common nonnegative
+integer potential bounded initially by $U$ and a rank in $[0,R]$ that
+strictly decreases on each uncounted transition, every finite running
+prefix has at most $U+(U+1)R$ transitions.
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{supp:prop:closure}, initial coverage and all checked
+successor obligations imply $\Reach\subseteq\Cov(I)$. Every concrete
+transition from a represented state therefore matches a soundly covered
+successor and inherits the checked local potential/rank obligation. For
+any finite prefix, telescope the potential inequalities as in
+Lemma~\ref{supp:lem:rank}; this bounds counted steps by $U$. Between counted
+steps, each uncounted transition strictly decreases a nonnegative
+rank at most $R$, so a block contains at most $R$ such steps. At most
+$U+1$ blocks occur, giving the stated bound. This argument uses the
+accepted execution-evidence contracts, not the iteration count or
+convergence history of the producer. The finite-machine instance
+applies its validated, profile-specific capacity interfaces; the
+uniform $U,R$ statement is their elementary mathematical pattern.
+\end{proof}
+
+
+
+\section{Collecting timing analysis and composition}\label{supp:sec:collecting}
+A must-cache fact can establish a hit. Where it cannot, the collecting
+transformer retains both admitted hit and miss alternatives. Abstract operands
+and cache facts therefore coexist with explicit timing-relevant configurations;
+this is not enumeration of all concrete register states. Coverage, rather than
+selection of the largest elapsed cost, determines which successors survive.
+
+CFG annotations retain phases, pending effects and snapshots. Occurrence
+normalization preserves relative order and ownership. Accumulated calculated
+time is accounted for outside structural invariant rows; this does not erase
+future-relevant timing information or guarantee compact certificates.
+
+Under local fetch delay $d$, completed round labels have charges one for idle
+or hit and $\max(1,d)$ for miss. These are round charges, not opcode constants.
+Under LR, the clock/envelope update is (proved in Section~\ref{supp:sec:lrabstraction})
+\[
+ V'=\max(A+\Theta,V)+s/\rho,\qquad A'=\max(A+1,V').
+\]
+The initialized LR zero-residual profile maintains $t\leq O$ and $v\leq O$
+for an external calculated origin $O$ (Lemma~\ref{supp:lem:principalresidual});
+this is a property of the service observation, not an added component of the
+producer's structural worklist. A request increases that origin by
+$\max(1,\Theta+s/\rho)$; an idle round increases it by one. This cumulative
+interpretation does not assert that every actual response is bounded by the
+same increment. Conservative integer graph charges use outward rounding.
+
+Scheduling progress connects retirements to logical rounds. Independently
+checked counts then bound graph traversals. The supported bridge must be used;
+a generic assumption of five cycles per instruction would be invalid.
+
+
+
+\section{LP relaxation and exact certificates}
+For the checked timing graph, let $A$ be the directed incidence matrix, $b$ the
+entry/exit balance, $u$ independent capacities and $c$ justified charges.
+Execution projection establishes
+\[
+ Ax_\tau=b,\quad 0\leq x_\tau\leq u,\quad
+ \operatorname{elapsed}(\tau)\leq c^Tx_\tau.
+\]
+The producer maximizes $c^Tx$ over the rational relaxation. The consumer checks
+primal feasibility and dual witnesses satisfying
+$A^Tp-\ell+y=c$, $\ell,y\geq0$, with unrestricted $p$.
+For any feasible $z$,
+\[
+ c^Tz=p^TAz-\ell^Tz+y^Tz\leq p^Tb+y^Tu.
+\]
+The WCET upper bound already follows from weak duality and any feasible
+dual witness. If a feasible primal witness has the same objective, weak
+duality additionally proves optimality of both witnesses and equality of
+the optimal LP values. The checker does not invoke strong duality as an
+assumption or run an optimizer.
+
+Incidence constraints with independent integer bounds have a TU matrix and an
+integral optimum when feasible. TU does not imply that all optimal points are
+integral: two equal-cost parallel edges admit the optimum $(1/2,1/2)$.
+Nor does it survive arbitrary coupled constraints. Integrality is separate from
+the upper-bound argument, which remains valid for a sound rational relaxation.
+LP optimality does not establish equality with concrete program WCET.
+
+
+
+\section{One-pass validation and acceptance}\label{supp:sec:validation}
+The consumer binds the certificate to independently decoded inputs, derives
+successor obligations and checks coverage references against immutable
+annotations. It validates independent count/progress evidence, justified charges,
+capacities and exact sparse LP witnesses. Missing successors cannot be hidden
+by an incomplete evidence graph. No step in this acceptance argument assumes
+that the producer's search is sound as an algorithm or that it terminates:
+for any submitted evidence, acceptance supplies the necessary checked premises.
+
+\paragraph{Two distinct proof interfaces.}
+The source-acceptance bridge establishes independent decoding, source/model
+binding and acceptance by the typed finite checker. It does \emph{not} itself
+prove RR execution timing. The selected-core RR result is applied separately,
+using accepted typed evidence together with the profile-specific initialization,
+resource population, positive request size, request-size agreement and
+finite-maximal execution premises. Likewise, the no-infinite-running theorem
+has its own initialized-sequence hypotheses and does not construct a run.
+
+\noindent The selected-core mathematical statement, with the precise resource,
+initialization and finite-maximal hypotheses, is given and proved in
+Proposition~\ref{supp:prop:RRwcet}. The standalone blocking-fetch constructive
+existence theorem has a different resource semantics and is not a claim of
+constructive existence for the RR/LR profiles.
+Initial register/flag containment and, for the memory profile, initial
+memory containment remain separate from public acceptance. Neither source
+binding nor the checked LP witness alone proves a machine execution-time bound.
+The selected-core RR guarantees do not construct a joint all-core execution.
+\paragraph{Constructive local blocking-fetch example.}
+For the admitted register/control source profile, matching independent decoding,
+initial-region membership and nonnegative fixed rational fetch delay, a
+one-entry blocking resource operationally supplies the local pending-service
+contract. Accepted source/model/certificate evidence then yields a \emph{finite
+blocking execution} from the specified cold, drained initial state to the
+declared drained exit, with elapsed time at most the accepted bound $B$.
+Separate theorems bound all finite maximal blocking executions and exclude
+infinite blocking running sequences of this admitted instance. Their public
+statements do not require a caller-supplied departure relation or pending-service
+premise. The construction is not extended here to RR, LR or the memory profile;
+the operational blocking resource is a mathematical model, not a physical-device
+refinement.
+
+\begin{lemma}[Operational completion of a blocking fetch]
+\label{supp:lem:blocking}
+For any request identity $k$, starting time $a$ and rational $d\ge0$,
+the one-entry blocking model admits a finite episode
+\[
+ \mathrm{Idle}(a)\ \to\ \mathrm{Queued}(k,a)\ \to\
+ \mathrm{Ready}(k,a,a+d)\ \to\ \mathrm{Idle}(a+d).
+\]
+No second request is accepted while this episode is pending. Its departure
+has the original identity and finishes at $a+d$. For an initialized program,
+composing such idle-to-idle episodes discharges its per-pending-fetch
+completion requirement in the formal blocking instance.
+\end{lemma}
+\begin{proof}
+Submission is enabled only in $\mathrm{Idle}$ and stores $(k,a)$.
+The processing transition, enabled when $d\ge0$, computes $a+d$ without
+changing the request identity. Departure consumes that ready entry and
+returns to $\mathrm{Idle}(a+d)$. None of the intermediate states admits
+submission. Concatenation is legal because each episode ends idle, and
+inter-round idle waiting is monotone. This supplies an actual finite episode
+for each selected pending request rather than postulating its departure.
+The existing initialized progress and certified retirement allowance then
+construct finite maximal program executions by induction on remaining
+retirements; their WCET bound follows from the separately validated
+finite-maximal timing theorem. Neither this argument nor the service resource
+claims behavior of a physical processor.
+\end{proof}
+One-pass means local checking without convergence search or loop unfolding.
+Proposition~\ref{supp:prop:linearwork} gives a proved upper bound on counted structural work;
+source transport, nested domain operations, exact-number arithmetic and sparse
+LP work are priced separately. It is not a full bit-complexity or wall-clock
+theorem. Extraction,
+exact-number and array runtime bindings belong to the documented trust boundary.
+
+
+\subsection{A proved bound on validation structure}
+\label{supp:sec:invariantwork}
+We make the counted operations and the induction explicit. Fix a program and
+immutable evidence table $e$. Write $N=\operatorname{annotationCount}(e)$ and,
+for each $0\le i<N$, let
+\[
+ E_i=\begin{cases}
+   |R_i|,&\operatorname{coverageAt}(e,i)=\mathsf{Some}(R_i),\\
+   0,&\operatorname{coverageAt}(e,i)=\mathsf{None},
+ \end{cases}
+ \qquad E=\sum_{i=0}^{N-1}E_i.
+\]
+The $E_i$ count \emph{supplied coverage-reference slots}, not abstract
+successors discovered by the producer. The instrumented checker records a
+vector $\omega\in\mathbb N^7$ of attempted row visits, reference visits,
+lookups, initializations, admissions, transfer invocations and inclusion
+invocations. Define its structural work by
+\[
+ \|\omega\|_1=\sum_{k=1}^7\omega_k.
+\]
+An invocation counts as one unit independently of the cost of carrying it
+out. In particular, neither array-access time nor the bit complexity of
+abstract operations or rational arithmetic is asserted to be constant.
+
+For a list $O$ of optional independently generated successors and a supplied
+list $R$ of optional references, let $C(O,R)$ be the work of the instrumented
+coverage check, and let $\mathsf{cov}(O,R)$ and
+$\widehat{\mathsf{cov}}(O,R)$ be the ordinary and instrumented Boolean
+results, respectively.
+
+\begin{lemma}[Coverage-list work and result preservation]
+\label{supp:lem:coveragework}
+For all finite $O,R$,
+\[
+ C(O,R)\le 3|R|,
+ \qquad \widehat{\mathsf{cov}}(O,R)=\mathsf{cov}(O,R).
+\]
+\end{lemma}
+\begin{proof}
+We induct on $O$ and split on the shape of $R$. When either list is empty,
+the instrumented checker performs no reference operations and has work zero
+(the pair of empty lists also succeeds). For two nonempty lists, their heads
+have the following exhaustive cases, with tails $O',R'$:
+\[
+\begin{array}{@{}ll@{\qquad}l@{}}
+\text{heads}&\text{condition}&\text{counted work}\\[2pt]
+(\mathsf{None},\mathsf{None})&\text{both omitted}&1+C(O',R')\\
+(\mathsf{Some}(a),\mathsf{Some}(j))&\text{lookup}(j)\text{ succeeds}&3+C(O',R')\\
+(\mathsf{Some}(a),\mathsf{Some}(j))&\text{lookup}(j)\text{ fails}&2\\
+\text{incompatible heads}& &1.
+\end{array}
+\]
+The three units in a successful indexed-coverage case are one reference
+visit, one bounded lookup, and one inclusion invocation. Importantly, the
+instrumented checker may recurse after a \emph{false} inclusion result; the
+bound does not depend on assuming short-circuit evaluation there. By the
+induction hypothesis $C(O',R')\le 3|R'|$. The two recursive cases therefore
+satisfy
+\[
+ 1+C(O',R')\le 1+3|R'|\le 3|R|,
+ \qquad
+ 3+C(O',R')\le 3+3|R'|=3|R|.
+\]
+The nonrecursive cases cost at most two units, hence at most $3|R|$ since
+$R$ has a head. Thus the work bound holds. For result preservation, the
+same case split gives identical success, failure and head-inclusion tests
+in the two checks. The recursive cases use the induction hypothesis; the
+other cases return the same Boolean result directly.
+\end{proof}
+
+Let $A_i$ be the work of checking row $i$. Let $S(i,n)$ be the work of
+checking at most $n$ successive rows starting at index $i$, stopping when
+the first row reports invalid or unsupported. Extend $E_j$ by the same
+lookup definition for indices outside $[0,N)$ when necessary.
+
+\begin{lemma}[Row-list work and three-valued refinement]
+\label{supp:lem:rowswork}
+For every index $i$ and $n\in\mathbb N$,
+\[
+ A_i\le 5+3E_i,
+ \qquad
+ S(i,n)\le 5n+3\sum_{j=i}^{i+n-1}E_j.
+\]
+The instrumented row check returns the same result in
+$\{\mathsf{Valid},\mathsf{Invalid},\mathsf{Unsupported}\}$ as the
+ordinary row check.
+\end{lemma}
+\begin{proof}
+The row accounts for one attempted row visit and at most two lookups
+(annotation and reference-list access), one admission test and one
+successor-generation invocation: at most five units. If successor generation
+succeeds, the only additional units are those of the coverage check,
+bounded by $3E_i$ by Lemma~\ref{supp:lem:coveragework}; otherwise no coverage
+recursion is performed. The admission and unsupported cases can only omit
+operations. This proves the first inequality and, by comparing the branch
+results and invoking Lemma~\ref{supp:lem:coveragework}, preserves the row result.
+
+For the second inequality, induct on $n$. We have $S(i,0)=0$. For $n+1$,
+the ordinary and instrumented checks follow the same three-valued branch.
+When row $i$ is valid, they continue with the suffix; otherwise they stop.
+Thus, with $\mathbf 1_{\!\mathsf{Valid}}$ denoting the indicator of the
+first outcome,
+\[
+ S(i,n+1)
+ =A_i+\mathbf 1_{\!\mathsf{Valid}}\, S(i+1,n)
+ \le (5+3E_i)+\left(5n+3\sum_{j=i+1}^{i+n}E_j\right).
+\]
+For the nonvalid case the omitted suffix work is nonnegative, so the same
+inequality holds. This proves the bound for $n+1$. Result equality follows
+by the same induction: both versions return the first nonvalid result, or
+$\mathsf{Valid}$ after an entirely valid list.
+\end{proof}
+
+\begin{proposition}[Linear structural work of invariant checking]
+\label{supp:prop:linearwork}
+The instrumented immutable invariant validator returns exactly the same
+three-valued validation result as the ordinary validator. With $N$ supplied
+annotation rows and $E$ supplied coverage-reference slots, its counted work
+satisfies
+\[
+ \boxed{W_{\mathrm{inv}}\le 3+5N+3E.}
+\]
+\end{proposition}
+\begin{proof}
+The initial check performs at most three counted operations: the bounded
+entry lookup, initial-annotation construction and initial inclusion. If it
+fails, no rows are visited. If it succeeds, both validators check the
+$N$-row sequence starting at zero. Lemma~\ref{supp:lem:rowswork} gives
+\[
+\begin{aligned}
+ W_{\mathrm{inv}}
+ &\le 3+S(0,N)\\
+ &\le 3+5N+3\sum_{i=0}^{N-1}E_i\\
+ &=3+5N+3E.
+\end{aligned}
+\]
+The initial lookup and inclusion branches return the same result in both
+implementations. In the successful branch, the result-refinement part of
+Lemma~\ref{supp:lem:rowswork} supplies equality of the three-valued outcomes.
+\end{proof}
+
+The result bounds \emph{instrumented structural work}, not total elapsed
+checking time: allocation and materialization of evidence, index-lookup
+implementation, abstract inclusion and transfer computation, exact-number
+operations, and full source/byte transport require their own prices. In
+particular, the proof neither bounds certificate size by program size nor
+establishes producer convergence or a linear-time WCET analysis algorithm.
+
+
+
+
+\section{Operational service, timing correspondence and certification}
+\label{supp:sec:lrabstraction}
+The classical latency--rate completion theorem provides an upper deadline
+for a coherent FIFO request history with latency $\Theta\ge0$, rate $\rho>0$,
+positive request sizes, pending service, and delivery-to-departure
+accounting. Its recurrence is Equation~\eqref{supp:eq:LRrec}; the detailed
+service hypotheses and a self-contained derivation are retained in
+Appendix~\ref{supp:app:service}. We do not claim novelty for this recurrence.
+
+Our proof obligation is different: show that the \emph{requests actually
+emitted by the modeled machine} receive service represented by this
+recurrence, that the resulting clocks are bounded by the graph charges,
+and that those charges are attached to the same execution transitions
+validated by the structural checker. The operational RR machine is not
+run inside the structural invariant worklist. Section~\ref{supp:sec:structural}
+accounts for its independent state coverage and traversal bounds.
+
+\subsection{Timing observations and sound service steps}
+Let $Z_{LR}$ be the states of the admitted LR service semantics, and write
+$\omega(z)=(t(z),v(z))$ for actual service clock and virtual completion
+envelope. On $\Q^2$ use componentwise order $\preceq$ and the lower-set
+representation $\mathcal D$ with $\alpha_{LR}(X)=\downarrow\omega[X]$ and
+$\gamma_{LR}(D)=\{z:\omega(z)\in D\}$. These maps form a Galois
+connection, proved independently in Appendix~\ref{supp:app:representation}.
+That representation theorem is \emph{not} an algorithm for calculating a
+service-state fixpoint, and the selected-core checker does not iterate
+such a fixpoint.
+
+\paragraph{Principal lower sets and the residual timing assertion.}
+For $O,r\in\Q$, let
+\begin{equation}\label{supp:eq:LRprincipal}
+ D_{O,r}=\downarrow(O,O+r)
+ =\{(A,V)\in\Q^2:A\le O\ \land\ V\le O+r\}.
+\end{equation}
+\begin{lemma}[Principal interpretation of residual timing]
+\label{supp:lem:principalresidual}
+For any admitted service state $z$ with clock $t(z)$ and deadline envelope
+$v(z)$,
+\begin{equation}\label{supp:eq:LRresidual}
+ z\in\gamma_{LR}(D_{O,r})
+ \quad\Longleftrightarrow\quad
+ t(z)\le O\ \land\ v(z)\le O+r.
+\end{equation}
+In particular $D_{O,0}=\downarrow(O,O)$ interprets exactly the
+zero-residual assertion used in the timing ledger.
+\end{lemma}
+\begin{proof}
+By the definition of concretization,
+$z\in\gamma_{LR}(D_{O,r})$ iff
+$\omega(z)\in D_{O,r}$. Membership of the rational pair
+$\omega(z)=(t(z),v(z))$ in the principal lower set is the conjunction
+of the two displayed inequalities, proving both directions.
+\end{proof}
+The complete lattice records the semantic meanings of service
+observations; the checker uses the much smaller family of numerical
+origin/residual assertions. Neither the adjunction nor this principal
+interpretation requires iterating the LR domain to a fixpoint.
+
+\subsection{Sound service observation transfer}
+For an admitted event $e$, let $z\xrightarrow{e}_{LR}z'$ be the concrete
+service transition and write $T_e:\Q^2\to\Q^2$ for the numerical observation
+update. For idle events and requests of size $s>0$, respectively, put
+\begin{align}
+ T_{\mathrm{idle}}(A,V)&=(A+1,V),\label{supp:eq:idleT}\\
+ V'&=\max(A+\Theta,V)+s/\rho,\nonumber\\
+ T_{\mathrm{req}(s)}(A,V)&=(\max(A+1,V'),V').\label{supp:eq:reqT}
+\end{align}
+These functions are monotone in the componentwise order when $\rho>0$:
+addition by a fixed rational, $\max$, and division of a fixed size by a
+positive rate preserve order in $(A,V)$.
+
+\begin{lemma}[Service-to-observation step]\label{supp:lem:obsstep}
+For $\Theta\ge0$, $\rho>0$, every admitted LR service step
+$z\xrightarrow e_{LR}z'$ satisfying the coherent busy-period,
+completion and ownership contracts obeys
+\begin{equation}\label{supp:eq:LRlocal}
+ \omega(z')\preceq T_e(\omega(z)).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $t=t(z)$ and $v=v(z)$. On an idle step the operational rule
+advances the clock by one and retains the busy-period envelope, so
+$\omega(z')=(t+1,v)=T_{\mathrm{idle}}(t,v)$.
+For a request of size $s$, the coherent block extension gives the new
+virtual deadline
+$v'=\max(t+\Theta,v)+s/\rho$ by
+Lemma~\ref{supp:lem:historyrec}.  The associated service and
+completion premises bound its actual departure $f$ by $v'$.
+The next operational clock is $t'=\max(t+1,f)$, hence
+\[
+ t'\le\max(t+1,v'),\qquad
+ v(z')=v'.
+\]
+This is precisely the componentwise inequality
+\eqref{supp:eq:LRlocal}. The argument does not equate the mathematical LR
+curve with measured physical service or assert an independent bound on
+each response interval.
+\end{proof}
+Define the abstract transformer on lower sets by
+\[
+ T_e^\sharp(D)=\downarrow\{T_e(p):p\in D\}.
+\]
+
+
+The complete lower-set transformer and its soundness theorem are given
+in Appendix~\ref{supp:app:representation}. For the timing certificate below,
+we use only the concrete one-step bound of
+Lemma~\ref{supp:lem:obsstep} and its cumulative consequence.
+
+\subsection{Event-paired structural and service transitions}
+Let $S$ be a coherent machine/service state universe. Write
+$\gamma_M(a)$ for the meaning of a structural description of registers,
+cache and full pipeline state, and $\gamma_{LR}(D)$ for the meaning of
+a service observation. Coherence enforces agreement on machine-generated
+request identity, timing label and service event; it does not assert
+independence between the two components. The product of the semantic
+component adjunctions is itself a Galois connection
+(Appendix~\ref{supp:app:product}), but the \emph{actual} certificate checker
+validates structural annotations and separately justifies timing labels.
+
+The collecting interpretation retains a finite \emph{disjunction
+of whole alternatives} $R=\{(a_j,D_j,e_j)\}_{j<m}$. Let $s=(s_M,z)\in S$
+be a coherent joint state, and let $E$ be the admitted set of event labels.
+On labelled outputs its meaning is
+\[
+ \sem R=\bigcup_{j<m}\{((s_M,z),e_j): (s_M,z)\in S,\
+ s_M\in\gamma_M(a_j),\ z\in\gamma_{LR}(D_j)\}.
+\]
+The event $e_j$ is derived from the machine round: certificates cannot
+choose an unrelated request history.
+
+\begin{proposition}[Sound event-paired transition lifting]
+\label{supp:prop:compose}
+Let $a$ be a structural input description and $D\in\mathcal D$ an LR
+service description. Suppose a structural successor generator returns a
+finite family $\{(a'_j,e_j)\}_{j<m}$ such that \emph{every}
+coherent concrete machine/service round from a state represented by $a$
+has a corresponding machine successor represented by some $a'_j$, with
+$e_j$ equal to the event actually generated by that round. Suppose also
+that the coupled service step satisfies Lemma~\ref{supp:lem:obsstep} for that
+same event. Then the family
+\begin{equation}\label{supp:eq:pairedlift}
+ \bigl\{(a'_j,T_{e_j}^\sharp(D),e_j):j<m\bigr\}
+\end{equation}
+soundly covers every corresponding coherent labelled successor from a
+joint input represented by $(a,D)$. Along a finite coherent execution,
+initial joint containment and repeated applications of this rule
+propagate both structural coverage and service-observation bounds.
+The current finite checker validates the \emph{structural} annotations;
+this mathematical paired representation does not assert that it checks
+an invariant table of timed pairs.
+\end{proposition}
+\begin{proof}
+Fix one represented coherent input and one actual round with label $e$
+and successor $(s',z')$. By the structural coverage hypothesis, there is
+an index $j$ for which $e_j=e$ and
+$s'\in\gamma_M(a'_j)$. The service input belongs to $\gamma_{LR}(D)$, hence its observation
+$\omega(z)$ is in $D$. By the service-step inequality of
+Lemma~\ref{supp:lem:obsstep}, $\omega(z')\preceq T_{e_j}(\omega(z))$.
+Therefore $\omega(z')$ belongs to the lower closure
+$T_{e_j}^\sharp(D)$, which is exactly
+$z'\in\gamma_{LR}(T_{e_j}^\sharp(D))$.
+Both inclusions concern the \emph{same} actual successor, so the
+labelled successor belongs to the whole alternative indexed by $j$ in
+\eqref{supp:eq:pairedlift}. Taking the union covers every possible round.
+Starting from coherent initial containment, induction on the number of
+machine/service rounds propagates the paired upper descriptions.
+Proposition~\ref{supp:prop:closure} independently supplies the structural
+coverage used at each prefix; LR service transfer is propagated through
+the \emph{same} sequence of machine-derived event labels. No joint timed
+fixpoint is calculated or validated. Choosing an arbitrary structural
+alternative and an unrelated service alternative would not satisfy the
+shared-event hypothesis.
+\end{proof}
+
+
+This is the essential event-coupling law: each labelled structural
+successor is coupled to its \emph{own} service update. Arbitrary pairing of structural and
+service alternatives would not respect the event correspondence. The
+mathematical lifted family is a proof instrument, not a claim that the
+current producer stores $D$ in each invariant row. In the executable CFG
+route, structural annotations are checked first, and service-origin charges
+are justified along the matched event trace. Neither this construction nor
+the product adjunction entails a timed-state worklist or finite
+representability of arbitrary lower sets.
+
+\subsection{External-origin normalization and cumulative charges}
+\label{supp:sec:residual}
+The executable structural worklist retains value, cache and pipeline rows.
+It does not store an unbounded accumulated LR clock in those rows. Instead,
+a separate origin $O$ is an upper ledger. By
+Lemma~\ref{supp:lem:principalresidual}, its zero-residual assertion is the
+principal lower-set membership
+\[
+ z\in\gamma_{LR}(D_{O,0})
+ \quad\Longleftrightarrow\quad t(z)\le O\ \land\ v(z)\le O.
+\]
+for the admitted initialized zero-residual service profile. For idle and
+request labels define, respectively,
+\[
+ \chi(\mathrm{idle})=1,\qquad
+ \chi(\mathrm{req}(s))=\max(1,\Theta+s/\rho),\qquad
+ O'=O+\chi(e).
+\]
+
+\begin{lemma}[Principal zero-residual transfer and accumulated time]
+\label{supp:lem:origin}
+Let $D_O=D_{O,0}=\downarrow(O,O)$, and assume
+$\Theta\ge0$, $\rho>0$ and the service-step premises of
+Lemma~\ref{supp:lem:obsstep}. For any admitted event $e$,
+\begin{equation}\label{supp:eq:LRzero}
+ \alpha_{LR}\bigl(\Post_e(\gamma_{LR}(D_O))\bigr)
+ \subseteq D_{O+\chi(e)}.
+\end{equation}
+Hence a coherent actual step from $z\in\gamma_{LR}(D_O)$
+ends in $\gamma_{LR}(D_{O+\chi(e)})$. For an initialized finite run
+$z_0\xrightarrow{e_1}\cdots\xrightarrow{e_n}z_n$ with
+$t(z_0)=v(z_0)=O_0$, its elapsed service time satisfies
+\begin{equation}\label{supp:eq:LRtracecost}
+ t(z_n)-t(z_0)\le\sum_{j=1}^n\chi(e_j).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take any $p=(A,V)\in D_O$. Since $p\preceq(O,O)$ and the numerical
+transfer is monotone,
+$T_e(p)\preceq T_e(O,O)$. In the idle case,
+$T_e(O,O)=(O+1,O)\preceq(O+1,O+1)$. In the request case,
+\[
+ T_{\mathrm{req}(s)}(O,O)
+ =\bigl(O+\max(1,\Theta+s/\rho),\;
+          O+\Theta+s/\rho\bigr)
+ \preceq(O+\chi(e),O+\chi(e)).
+\]
+Thus $T_e^\sharp(D_O)\subseteq D_{O+\chi(e)}$ in either case.
+For any actual step $z\xrightarrow{e}z'$ from
+$z\in\gamma_{LR}(D_O)$, Lemma~\ref{supp:lem:obsstep} gives
+$\omega(z')\preceq T_e(\omega(z))$ with $\omega(z)\in D_O$;
+hence $\omega(z')\in D_{O+\chi(e)}$. This proves concrete
+successor containment directly. Taking the lower closure of all such
+observations gives Equation~\eqref{supp:eq:LRzero}. Starting with $O_0=t(z_0)=v(z_0)$, iterate this
+containment with $O_j=O_{j-1}+\chi(e_j)$.
+Lemma~\ref{supp:lem:principalresidual} then gives $t(z_n)\le O_n$;
+subtracting $t(z_0)=O_0$ proves \eqref{supp:eq:LRtracecost}.
+\end{proof}
+
+The displayed increment is a bound on \emph{accumulated calculated origin},
+not a uniform bound on the actual response time of every request. For
+example, $\Theta=1$, $\rho=1/2$ and unit arrivals at $0,1$ yield
+virtual deadlines $3,5$; an admissible second response can last $4$ although
+its individual origin increment is $3$. This does not contradict
+Lemma~\ref{supp:lem:origin}. Outward rounding to integer graph charges preserves
+these cumulative inequalities. Reuse of structural annotations across local
+and LR timing instances requires the additional proved fact that their
+normalized successor projection is unchanged; it is not an automatic
+consequence of the Galois connection.
+
+
+
+\begin{theorem}[Service-parameterized LR execution-to-flow domination]
+\label{supp:thm:LRflow}
+Assume a finite initialized LR-observed execution $\tau$ is covered by
+admitted, independently checked structural and count evidence, with a
+finite-maximal terminal state. Let the checked timing graph have edge costs $c$,
+incidence matrix $A$, balance $b$ and validated capacities $u$. Under the
+coherent labelled-transition obligations, there exists a nonnegative
+edge-multiplicity vector $x_\tau$ such that
+\begin{equation}\label{supp:eq:LRflowbridge}
+ T_{LR}(\tau)\le c^Tx_\tau,\qquad
+ Ax_\tau=b,\qquad 0\le x_\tau\le u.
+\end{equation}
+Here $T_{LR}$ is elapsed modeled LR-observed time from the specified initial
+clock. The graph bounds are not obtained from state-invariant closure alone.
+\end{theorem}
+\begin{proof}
+For every labelled concrete round, the checked structural successor coverage
+identifies an abstract edge representing that same round; Proposition~\ref{supp:prop:compose}
+ensures that its service event is the one produced by the machine, rather than
+an independently chosen hit or miss. The zero-residual timing transfer of
+Lemma~\ref{supp:lem:origin}, composed along this event sequence, bounds elapsed LR
+time by the sum of rational charges; conservative outward rounding produces the
+checked integer edge costs. Let $x_\tau(e)$ be the number of times the
+corresponding graph edge occurs. Then the cumulative bound is
+$T_{LR}(\tau)\le c^Tx_\tau$.
+
+Since the path starts at the independently specified entry and ends at
+the certified terminal point, edge multiplicities satisfy the directed
+balance equations $Ax_\tau=b$. The independent checked potential/rank
+and graph-capacity obligations supply $x_\tau\le u$. These are the
+execution-to-flow and count correspondences applied to the actual
+trace; neither follows from weak duality or from an LR Galois connection.
+\end{proof}
+
+\begin{theorem}[Service-parameterized LR WCET soundness]
+\label{supp:thm:LRwcet}
+Suppose an admitted program/model/certificate is independently accepted
+at bound $B$ and an admitted initialized LR-observed execution is finite maximal.
+Then its final state is the declared drained exit and its elapsed LR-observed
+clock is at most $B$. Under the distinct initialized infinite-sequence premises,
+no infinite running LR-observed sequence of the specified operational relation
+exists.
+\end{theorem}
+\begin{proof}
+The typed certificate-acceptance result establishes independent initial and
+successor coverage, admissible traversal evidence, a bound on completed
+execution counts, justified timing-graph costs and a feasible rational dual
+witness. Theorem~\ref{supp:thm:certifiedstructural} supplies machine-state coverage
+and count/progress bounds without using the producer's worklist convergence.
+For the admitted finite maximal LR-observed trace, Theorem~\ref{supp:thm:LRflow}
+supplies a feasible graph-flow vector $x_\tau$ with
+$T_{LR}(\tau)\le c^Tx_\tau$.
+
+The accepted dual witness $(p,\ell,y)$ satisfies
+$A^Tp-\ell+y=c$, $\ell,y\ge0$ and the checked objective equality
+$p^Tb+y^Tu=B$. Therefore weak duality gives
+\[
+ T_{LR}(\tau)\le c^Tx_\tau
+ =p^TAx_\tau-\ell^Tx_\tau+y^Tx_\tau
+ \le p^Tb+y^Tu=B.
+\]
+The separate initialized-progress and finite-maximality correspondence
+shows that a final state with a remaining admitted instruction would
+have a successor; hence finite maximality entails the declared
+architectural exit, drained pipeline and aligned fetch cursor.
+
+For the no-infinite conclusion, use its \emph{own} initialized resource
+and state-sequence premises. Every finite prefix of a hypothetical
+infinite running sequence satisfies the checked retirement and
+bounded-rank inequalities, yielding a uniform finite bound on running
+steps, contradicting existence of arbitrarily long prefixes. This
+conclusion does not itself construct a finite operational execution.
+\end{proof}
+
+\subsection{Operational RR application and selected-core guarantee}
+Let a fixed, duplicate-free RR population contain $N\ge1$ clients and the
+selected client $k$. Suppose it stays continuously pending during $c$
+unit-grant cycles and receives $g$ units. Let $r_j\in\{0,\ldots,N-1\}$
+be its position in the retained rotation after cycle $j$.
+
+\begin{lemma}[Discrete RR service credit]\label{supp:lem:RRcredit}
+For a work-conserving one-unit RR resource whose rotation advances after
+the winner, and with arbitrary readiness of other clients,
+\[
+ c+r_c\le r_0+Ng\qquad\text{and hence}\qquad
+ \max\!\left(0,\frac{c-(N-1)}N\right)\le g.
+\]
+\end{lemma}
+\begin{proof}
+In a cycle where another client wins, the selected pending client is not
+in the skipped prefix and moves at least one position closer to the front;
+thus $1+r_{j+1}\le r_j$. When the selected client wins, the rotation
+places it somewhere within $N$ positions, giving
+$1+r_{j+1}\le r_j+N$. Summing these inequalities over $c$ cycles gives
+the first bound. Since $r_0\le N-1$ and $r_c\ge0$, it follows that
+$c\le N-1+Ng$, which implies the second bound after division by $N$.
+\end{proof}
+
+This proves the \emph{discrete backlogged} rate $\rho=1/N$ and latency
+$\Theta=N-1$ at integer completion boundaries. It does not identify
+completion-at-boundary credits with a continuous dense-time lower service
+curve. Under the distinct dense-credit premise, the proven conservative
+latency is $\Theta=N$, with its own interval and accounting hypotheses.
+
+For the actual operational machine, a successful preparation fixes whether
+an instruction-fetch request exists and fixes its identity, arrival at the
+machine clock, and positive integral size. The continuing RR resource
+maintains the rotation and prior finish across preparations. The per-step RR
+completion calculation and Lemma~\ref{supp:lem:RRcredit} support a matching LR
+service step. Idle machine rounds advance both clocks by one.
+
+\begin{proposition}[One-way RR-to-LR trace projection]
+\label{supp:prop:RRprojection}
+Assume the finite population and request-size hypotheses above and the
+operational RR per-step completion bound. Every finite initialized
+selected-core RR trace admits an LR-observed trace preserving its machine
+state sequence, event labels and retirement observations, with corresponding
+resource clocks and an LR envelope dominating the retained prior RR finish.
+\end{proposition}
+\begin{proof}
+Induct on the number of completed RR machine rounds, maintaining the
+following correspondence: the machine states, labels and observations
+agree; the LR service clock equals the operational RR clock; the retained
+RR previous finish does not exceed the LR envelope; and the RR population
+is a permutation of its initial duplicate-free population. Initially
+these properties hold by the matched resource constructors.
+
+For an idle round, append an LR idle step. Both clocks increase by one,
+the pending-work envelope is unchanged, and the population correspondence
+is preserved. For a fetch round, the \emph{successful machine preparation}
+fixes the request identity, actual arrival $a$ (the current machine clock),
+and positive size $s$. The operational RR resource grants this request
+with finish $f$ and carries forward its rotation and previous finish.
+The RR-to-LR completion bound under
+$\Theta=N-1$, $\rho=1/N$ ensures
+\[
+ f\le v'=\max(a+\Theta,v)+s/\rho.
+\]
+Consequently the RR round clock $\max(a+1,f)$ can be used as the
+actual LR step clock and is bounded by $\max(a+1,v')$. The LR history
+preserves the request identity, and the RR result retains the established
+population and finish-envelope invariants. The CFG before/after machine
+states, instruction addresses, and retirement observations are identical
+because the resource adapter changes only the timing witness. Thus the
+extended prefix satisfies the induction hypotheses. This is a one-way
+trace projection, not a reverse simulation or a global multicore run.
+\end{proof}
+
+\begin{theorem}[Operational RR execution-to-flow domination]
+\label{supp:thm:RRflow}
+Assume a finite initialized operational RR execution $\tau$ is
+covered by admitted, independently checked structural and count evidence,
+with a finite-maximal terminal state; assume also positive, model-matched
+fetch request sizes and a duplicate-free RR population containing the
+target. Let the checked timing graph have edge costs $c$, incidence matrix
+$A$, balance $b$ and validated capacities $u$. Under the coherent LR
+completion and matching labelled-transition obligations, there exists a
+finite LR-observed execution corresponding to $\tau$ and a nonnegative
+edge-multiplicity vector $x_\tau$ such that
+\begin{equation}\label{supp:eq:RRflowbridge}
+ T_{RR}(\tau)\le c^Tx_\tau,\qquad
+ Ax_\tau=b,\qquad 0\le x_\tau\le u.
+\end{equation}
+Here $T_{RR}$ is elapsed modeled RR resource time from the specified
+initial clock; the LR-observed clock agrees with it. The graph bounds
+are not obtained from state-invariant closure alone.
+\end{theorem}
+\begin{proof}
+Proposition~\ref{supp:prop:RRprojection} projects the operational RR trace
+to a coherent LR-observed trace with equal resource clocks and identical
+machine labels and retirement observations. For every labelled concrete
+round, the checked structural successor coverage identifies an abstract
+edge representing that same round; Proposition~\ref{supp:prop:compose} ensures
+that its service event is the one produced by the machine, rather than
+an independently chosen hit or miss. The zero-residual timing transfer
+of Lemma~\ref{supp:lem:origin}, composed along this event sequence, bounds
+elapsed LR time by the sum of rational charges; conservative outward
+rounding produces the checked integer edge costs. Let $x_\tau(e)$ be
+the number of times the corresponding graph edge occurs. Then the
+cumulative bound is $T_{RR}(\tau)\le c^Tx_\tau$.
+
+Since the path starts at the independently specified entry and ends at
+the certified terminal point, edge multiplicities satisfy the directed
+balance equations $Ax_\tau=b$. The independent checked potential/rank
+and graph-capacity obligations supply $x_\tau\le u$. These are the
+execution-to-flow and count correspondences applied to the actual
+trace; neither follows from weak duality or from an LR Galois connection.
+\end{proof}
+
+\begin{theorem}[Selected-core RR WCET soundness]
+\label{supp:prop:RRwcet}
+Suppose an admitted program/model/certificate is independently accepted
+at bound $B$, the actual initial registers, flags, and (for the memory
+profile) initial memory belong to their declared regions; the RR
+population is finite and duplicate-free and includes the selected core;
+request units are positive and agree with the model; and the initialized
+operational RR execution is finite maximal. Then its final state is the
+declared drained exit and its elapsed RR clock is at most $B$.
+Under the distinct initialized infinite-sequence premises, no infinite
+running RR sequence of the specified operational relation exists.
+\end{theorem}
+\begin{proof}
+The typed certificate-acceptance result establishes independent initial
+and successor coverage, admissible traversal evidence, a bound on
+completed execution counts, justified timing-graph costs and a feasible
+rational dual witness. Theorem~\ref{supp:thm:certifiedstructural} supplies
+machine-state coverage and count/progress bounds without using the
+producer's worklist convergence. For the admitted finite maximal RR
+trace, Theorem~\ref{supp:thm:RRflow} supplies a matching LR-observed execution
+and a feasible graph-flow vector $x_\tau$ with
+$T_{RR}(\tau)\le c^Tx_\tau$.
+
+The accepted dual witness $(p,\ell,y)$ satisfies
+$A^Tp-\ell+y=c$, $\ell,y\ge0$ and the checked objective equality
+$p^Tb+y^Tu=B$. Therefore weak duality gives
+\[
+ T_{RR}(\tau)\le c^Tx_\tau
+ =p^TAx_\tau-\ell^Tx_\tau+y^Tx_\tau
+ \le p^Tb+y^Tu=B.
+\]
+The separate initialized-progress and finite-maximality correspondence
+shows that a final state with a remaining admitted instruction would
+have a successor; hence finite maximality entails the declared
+architectural exit, drained pipeline and aligned fetch cursor.
+
+For the no-infinite conclusion, use its \emph{own} initialized resource
+and state-sequence premises. Every finite prefix of a hypothetical
+infinite running sequence satisfies the checked retirement and
+bounded-rank inequalities, yielding a uniform finite bound on running
+steps, contradicting existence of arbitrarily long prefixes. This
+conclusion does not itself construct a finite operational RR execution.
+\end{proof}
+
+
+The historical global-history service condition is not silently equated
+with this coherent online trace relation. Shared RR service concerns
+instruction fetch, not data-memory contention, and the source-acceptance
+bridge alone does not establish RR timing. A separately proved
+single-client blocking-fetch model establishes constructive termination for
+its more restricted operational setting; that theorem does not transfer
+unconditionally to LR/RR or to the memory extension.
+Separate constructive results are available for generic raw LR service
+under its coherent-resource contract and for operational RR
+(Theorem~\ref{thm:rr-exists}), for the register/control profile.
+These results do not follow from an unconditional transfer of the
+blocking-fetch theorem.
+
+
+
+\section{Supporting latency--rate completion mathematics}\label{supp:app:service}
+The following mathematical details make the service assumptions explicit.
+They are established latency--rate principles used as supporting
+mathematics; their mechanized instantiation is not presented as a new
+LR-server theorem.
+
+\subsection{Completion of a busy-period service obligation}
+Fix $\Theta\ge0$, $\rho>0$, and ordered requests with distinct identities,
+nonnegative arrivals, positive sizes $s_k$, and FIFO delivery accounting.
+For a selected request $k$, take a coherent owned list
+$L=L_{<k}\mathbin{+\!+}[k]\mathbin{+\!+}L_{>k}$ and write
+$W=\sum_{i\in L_{<k}}s_i+s_k$. Let
+$D_i(t)$ be delivered service, $0\le D_i(t)\le s_i$, and
+$S_L(t)=\sum_{i\in L}D_i(t)$.
+The busy-period service premise, valid \emph{while the owned prefix remains
+incomplete}, is
+\begin{equation}\label{supp:eq:pending}
+ b\le t\ \land\ S_L(t)<W
+ \quad\Longrightarrow\quad
+ \rho(t-b-\Theta)^+\le S_L(t),
+ \qquad z^+=\max(0,z).
+\end{equation}
+Full delivery of $k$ entails an actual departure no later than the
+observation time. This is a separate delivery/departure premise; it does
+not follow from a service curve by itself.
+
+\begin{lemma}[Pending service implies completion]\label{supp:lem:pending}
+Under the accounting, FIFO, pending-service and delivery-to-departure
+assumptions above, request $k$ departs by
+$T=b+\Theta+W/\rho$.
+\end{lemma}
+\begin{proof}
+If request $k$ is not fully delivered, FIFO prevents all younger requests
+in $L_{>k}$ from receiving service. Accounting therefore gives
+$S_L(t)\le\sum_{i\in L_{<k}}s_i+D_k(t)<W$.
+At $T$ we have $T\ge b$ and
+$\rho(T-b-\Theta)^+=W$. Assuming $S_L(T)<W$ would imply
+$W\le S_L(T)<W$ by \eqref{supp:eq:pending}, a contradiction.
+Thus $S_L(T)\ge W$, forcing full delivery of $k$ by the preceding FIFO
+argument. The delivery-to-departure premise supplies the departure witness
+$f_k\le T$.
+\end{proof}
+
+For a coherent history, let $u_{k-1}$ be the end of its current
+\emph{virtual busy period before adding latency}, so that
+$v_{k-1}=u_{k-1}+\Theta$.  An arriving request $k$ either starts a new
+virtual period if $u_{k-1}<a_k$, or extends the current period if
+$a_k\le u_{k-1}$.  This yields
+\begin{equation}\label{supp:eq:LRrec}
+ v_0=0,\qquad
+ v_k=\max(a_k+\Theta,v_{k-1})+\frac{s_k}{\rho},\qquad f_k\le v_k.
+\end{equation}
+\begin{lemma}[Coherent busy-period recurrence]\label{supp:lem:historyrec}
+Assume ordered arrivals, positive sizes, FIFO ownership of the selected
+busy-period prefix, and the pending-service and departure premises of
+Lemma~\ref{supp:lem:pending} for each prefix. Then the recurrence in
+\eqref{supp:eq:LRrec} is an upper bound on every selected request's
+completion time.
+\end{lemma}
+\begin{proof}
+Induct on the finite request history. The initial empty virtual period
+has deadline $v_0=0$. If $u_{k-1}<a_k$, the next period has base $a_k$
+and work $s_k$, hence deadline $a_k+\Theta+s_k/\rho$; moreover
+$a_k+\Theta>v_{k-1}$. Otherwise the same period acquires work $s_k$,
+with deadline $v_{k-1}+s_k/\rho$; now
+$v_{k-1}\ge a_k+\Theta$. These are precisely the two branches of
+\eqref{supp:eq:LRrec}. In either branch the enlarged prefix belongs to the
+stipulated coherent service history. Lemma~\ref{supp:lem:pending} applied to
+that prefix yields $f_k\le v_k$. Equality at a virtual-period boundary
+belongs to the continuation case, which produces the same numerical
+bound. The algebraic recurrence alone does not establish the FIFO,
+service or departure premises.
+\end{proof}
+
+
+
+
+\section{LR and product representation lemmas}\label{supp:app:representation}
+These representation results explain the semantic organization of the
+clock/envelope observations and of the coherent structural/service
+state space. The final selected-core WCET argument uses the concrete
+service-step and event-correspondence lemmas directly; no LR fixpoint
+is calculated by the executable structural producer.
+
+\subsection{The LR Galois connection}
+Let $P=\Q^2$ with componentwise order
+$(t,v)\preceq(t',v')$ iff $t\le t'$ and $v\le v'$.
+Write $\downarrow p=\{q\in P:q\preceq p\}$ and let
+\[
+ \mathcal D=\{D\subseteq P:\ q\preceq p\in D\Longrightarrow q\in D\}
+\]
+be the downward-closed subsets of $P$. Ordered by inclusion,
+$\mathcal D$ is a complete lattice: arbitrary unions and intersections
+remain downward closed, with $\bot=\varnothing$ and $\top=P$.
+
+Let $Z_{LR}$ be the concrete states of the admitted LR service semantics.
+The observation $\omega_{\Theta,\rho}:Z_{LR}\to P$ records the current
+service clock and virtual completion envelope. Define
+\begin{equation}\label{supp:eq:LRgalois}
+ \alpha_{LR}(X)=\bigcup_{z\in X}\downarrow\omega_{\Theta,\rho}(z),
+ \qquad
+ \gamma_{LR}(D)=\{z\in Z_{LR}:\downarrow\omega_{\Theta,\rho}(z)\subseteq D\}.
+\end{equation}
+Since $D$ is downward closed, the condition for $\gamma_{LR}$ is
+equivalent to $\omega_{\Theta,\rho}(z)\in D$.
+
+\begin{theorem}[LR observation Galois connection]
+\label{supp:thm:LRgalois}
+For $X\subseteq Z_{LR}$ and $D\in\mathcal D$,
+\[
+ \alpha_{LR}(X)\subseteq D
+ \quad\Longleftrightarrow\quad X\subseteq\gamma_{LR}(D).
+\]
+Consequently $\alpha_{LR}(X)$ is the least lower set that represents $X$.
+The relation is not asserted to be a Galois \emph{insertion} on concrete
+service states.
+\end{theorem}
+\begin{proof}
+By \eqref{supp:eq:LRgalois},
+$\alpha_{LR}(X)\subseteq D$ means that every
+$\downarrow\omega_{\Theta,\rho}(z)$ with $z\in X$ is contained in $D$.
+This is equivalent, member by member, to
+$z\in\gamma_{LR}(D)$ for all $z\in X$.
+Taking $D=\alpha_{LR}(X)$ proves representation soundness;
+applying the forward implication to any other representing $D$ proves
+leastness. An insertion would additionally require
+$\alpha_{LR}(\gamma_{LR}(D))=D$ for every lower set $D$, which need not
+hold when not every rational pair is an observation of a service state.
+\end{proof}
+
+For pairs themselves, taking $Z_{LR}=P$ and $\omega$ to be the identity
+gives the usual lower-set Galois insertion. This distinction prevents
+semantic completion from being confused with a claim that finite lists of
+principal pairs encode every lower set.
+
+\subsection{General lower-set transformer containment}
+Define the abstract transformer on lower sets by
+\[
+ T_e^\sharp(D)=\downarrow\{T_e(p):p\in D\}.
+\]
+
+\begin{theorem}[Transformer containment]\label{supp:thm:LRtransfer}
+For $\Theta\ge0$, $\rho>0$, and service transitions satisfying
+\eqref{supp:eq:LRlocal},
+\[
+ \alpha_{LR}\bigl(\Post_e(\gamma_{LR}(D))\bigr)
+ \subseteq T_e^\sharp(D),\qquad D\in\mathcal D.
+\]
+The same conclusion holds after any finite sequence of admitted events.
+\end{theorem}
+\begin{proof}
+If $z\in\gamma_{LR}(D)$ then $\omega(z)\in D$.
+For $z\xrightarrow e z'$, \eqref{supp:eq:LRlocal} gives
+$\omega(z')\preceq T_e(\omega(z))$. Hence
+$\omega(z')\in T_e^\sharp(D)$, so
+$z'\in\gamma_{LR}(T_e^\sharp(D))$.
+Theorem~\ref{supp:thm:LRgalois} yields the displayed inclusion.
+Induction over the event sequence proves the finite-trace statement.
+Monotonicity of $T_e$ also gives
+$T_e^\sharp(\downarrow p)=\downarrow T_e(p)$: for
+$q\preceq p$ we have $T_e(q)\preceq T_e(p)$, and $p$ itself
+belongs to its lower set. This principal-image identity will be used
+below to justify the numerical origin ledger.
+\end{proof}
+
+
+
+
+\section{Coherent structural/service product}\label{supp:app:product}
+\subsection{Composition with value, cache and pipeline abstractions}
+\label{supp:sec:product}
+A product theorem explains the meaning of simultaneously imposed
+structural and service constraints. It is a semantic representation result,
+\emph{not} the domain actually iterated by the producer. Let $S$ be a \emph{common} concrete state space including
+architectural values, cache contents, complete pipeline state, and a coherent
+service state. For
+$i\in\{V,C,P,L\}$, let $\eta_i:S\to U_i$ be the corresponding
+observation or projection, and suppose
+$\alpha_i:\powerset(U_i)\rightleftarrows A_i:\gamma_i$
+is a Galois connection. For $L$, take the LR connection of
+Theorem~\ref{supp:thm:LRgalois}; for $V$, take interval/register projection;
+for $C,P$, use the semantic completions of Lemma~\ref{supp:lem:moore}.
+Here $V$ observes the architectural register file and saved flags; $C$
+observes exact cache residency/age data; $P$ observes slot phases, task
+identities, captured operands, buffered results and saved cache snapshots;
+$L$ observes the coherent LR service history through $(t,v)$.
+Because cache and committed-register information appears in more than one
+projection, a concrete state is coherent only when the shared components
+agree. These are semantic domains: finite certificates use sound encodings
+of selected elements, not necessarily arbitrary members of $A_i$.
+For an operational RR trace, $S$ means its \emph{LR-observed} coherent image
+under the one-way projection of Proposition~\ref{supp:prop:RRprojection}, rather than an arbitrary raw RR
+resource state. For clarity, put $A_M=A_V\times A_C\times A_P$ and let
+$\gamma_M(a)$ be the conjunction of the three structural component
+concretizations on a concrete machine state. When the coherent joint state
+is written $(s_M,z)$, the service state is $z$ and the machine state is
+$s_M$; only joint states in $S$ are considered. The component
+conjunction is a \emph{may} abstraction and does not recreate
+correlations lost inside an abstract row.
+
+\begin{theorem}[Joint-state product adjunction]
+\label{supp:thm:product}
+On the componentwise ordered product $A_\times=\prod_i A_i$, set
+\begin{align*}
+ \alpha_\times(X)_i&=\alpha_i(\eta_i[X]),\\
+ \gamma_\times((a_i)_i)&=\{s\in S:\ \forall i,\ \eta_i(s)\in\gamma_i(a_i)\}.
+\end{align*}
+Then $\alpha_\times:\powerset(S)\rightleftarrows A_\times:\gamma_\times$
+is a Galois connection:
+\[
+ \alpha_\times(X)\sqsubseteq (a_i)_i
+ \quad\Longleftrightarrow\quad X\subseteq\gamma_\times((a_i)_i).
+\]
+\end{theorem}
+\begin{proof}
+The product inequality holds iff, for every component $i$,
+$\alpha_i(\eta_i[X])\sqsubseteq_i a_i$. By the component adjunction,
+this is equivalent to $\eta_i[X]\subseteq\gamma_i(a_i)$ for every $i$.
+Equivalently, every $s\in X$ satisfies every component constraint, which
+is exactly $X\subseteq\gamma_\times((a_i)_i)$.
+\end{proof}
+
+Notice that the same $s$ witnesses every component. The concrete state
+space $S$ already enforces agreement between architectural and committed
+registers and between emitted requests and service events. No assumption of
+statistical or semantic independence of cache, pipeline and LR histories is
+made. The simple product can nevertheless \emph{lose} correlations when
+abstract joins are taken separately.
+
+

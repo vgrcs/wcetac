@@ -1,0 +1,158 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\ifdefined\pdfmapfile
+  \pdfmapfile{+symbols.map}
+  \pdfmapfile{+lm.map}
+  \pdfmapfile{+cm.map}
+\fi
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx,booktabs,longtable,array}
+\usepackage[table]{xcolor}
+\usepackage{microtype,fancyhdr,fancyvrb}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit}
+\usepackage{hyperref}
+\definecolor{inkblue}{HTML}{193A52}
+\definecolor{paleblue}{HTML}{F1F5F8}
+\definecolor{softgreen}{HTML}{EAF2EC}
+\hypersetup{colorlinks=true,linkcolor=inkblue,citecolor=inkblue,urlcolor=inkblue,
+pdftitle={Fixpoint Calculation and Fixpoint Validation in Abstract Interpretation},
+pdfauthor={WCET project},pdfsubject={A self-contained mathematical technical note}}
+\newtcolorbox{sourcebox}[2][]{enhanced,breakable,colback=paleblue,
+colframe=inkblue,boxrule=0.5pt,arc=0pt,left=8pt,right=8pt,top=6pt,bottom=6pt,
+title={#2},fonttitle=\bfseries\small,coltitle=white,#1}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Pow}{\mathcal P}
+\newcommand{\C}{\mathcal C}
+\newcommand{\Post}{\operatorname{Post}}
+\newcommand{\Reach}{\operatorname{Reach}}
+\newcommand{\lfp}{\operatorname{lfp}}
+\newcommand{\Id}{\operatorname{id}}
+\newcommand{\Int}{\mathbb I}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Fbest}{F_{\mathrm{best}}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\bigsqcap}{\mathop{\sqcap}\displaylimits}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.5em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Fixpoint calculation and fixpoint validation}
+\fancyhead[R]{\small Mathematical note}
+\fancyfoot[C]{\thepage}
+\title{\sffamily\bfseries\color{inkblue}Fixpoint Calculation and Fixpoint Validation\\[5pt]
+\large in Abstract Interpretation}
+\author{WCET project\quad\textbullet\quad Standalone technical note}
+\date{Version 1.2\quad\textbullet\quad 19 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+An abstract invariant may be calculated by iteration and subsequently
+validated without repeating that calculation. This note gives complete
+mathematical arguments for both tasks. Starting from a transition relation,
+it defines collecting semantics, Galois connections, sound abstract
+transformers, and finite annotation evidence. Explicit domains describe
+word values and register environments, must-cache information, and
+collecting pipeline configurations with buffered resources. Their
+semantic complete lattices are distinguished from finite representations.
+The note proves least-fixpoint
+enclosure, states the separate assumptions needed for finite calculation,
+and proves soundness of validation against independently generated initial
+and successor obligations. Widening and finite threshold calculation are
+treated separately from the leastness of an exact solution. Validation
+checks finite evidence against obligations covering every transition,
+including loop backedges. Value and cache/pipeline examples explain the
+state abstractions; an integer-interval loop illustrates calculation and
+checking. The exported result is
+coverage of all finitely reachable configurations; traversal bounds,
+program termination and execution time require additional arguments.
+\end{abstract}
+
+\section{Purpose and scope}
+\label{sec:scope}
+\begin{sourcebox}{Assumptions and objective in the WCET project}
+\textbf{Objective.} Establish value, cache and pipeline invariants by
+\emph{fixpoint calculation} and \emph{fixpoint validation}, so later
+reasoning can use coverage of every configuration reached in a finite
+execution prefix. These are state properties, not traversal counts.
+
+\textbf{Semantic assumptions.} Fix a concrete transition relation and an
+independently specified initial set. The abstract calculation uses a Galois
+connection \(\alpha:\C\rightleftarrows A:\gamma\), with
+\(\alpha(c)\sqsubseteq a\) exactly when \(c\subseteq\gamma(a)\).
+Abstract-transformer soundness is a separate obligation. Finite calculation
+additionally requires a chain condition, an appropriate widening, or another
+explicit termination argument.
+
+\textbf{Validation assumptions.} The immutable evidence is checked against
+sound initial seeds, sound local inclusion tests and complete coverage of
+program-derived successors. These contracts, and the application's initial
+inclusion, must be established for the selected program and machine profile.
+
+\textbf{Export.} Successful validation yields an inductive enclosure of
+finite reachability. Independent count/progress evidence, machine and LR
+service premises, cumulative timing charges and the optimization argument
+compose with this result in the WCET project. Analysis stabilization does
+not supply those premises.
+\end{sourcebox}
+
+The question addressed here is precise: when does an annotation calculated
+over an abstract domain, or supplied as evidence, safely enclose concrete
+execution? The two tasks have different proof obligations. Calculation
+constructs a candidate and may be expensive, incomplete or fuel limited.
+Validation checks a fixed candidate and has a conditional acceptance theorem.
+Its correctness does not depend on the candidate having been produced by a
+particular algorithm.
+
+The analysis is not limited to loop-bound inference. A value invariant
+constrains registers and saved branch information; a cache invariant
+constrains guaranteed residence and age; a pipeline invariant covers
+possible configurations, including captured operands, buffered results
+and saved cache states. Such facts can support later traversal or timing
+arguments. Neither the number of calculation steps nor the mere existence
+of an invariant proves a bound on concrete traversals.
+
+This organization follows the semantics-first, calculational approach of
+Rodrigues's thesis: define the concrete meaning, calculate an abstract
+approximation, and then check a supplied inductive result independently
+\cite[\S3.7, p.~38; \S7.2.5, p.~154]{rodrigues2012}.
+The note retains that philosophy while making the hypotheses of each
+mathematical step explicit. It uses ordinary mathematical definitions,
+lemmas, proofs and finite algorithms.
+
+Section~\ref{sec:foundations} fixes the common language and completion
+construction. Section~\ref{sec:domains} gives the explicit project domains,
+their meanings, orders, operations and abstraction relations. The following
+semantic sections establish the general results used with those domains.
+Section~\ref{sec:calculation} treats fixpoint
+calculation. Section~\ref{sec:fixpoint-validation} treats fixpoint validation.
+Section~\ref{sec:example} supplies a fully specified example, and
+Section~\ref{sec:composition} states exactly what can be exported to the
+larger project. The formula ledger reproduces every numbered display in
+plain text for readers whose PDF extraction loses mathematical symbols.
+
+\input{foundations}
+\input{domains}
+\input{semantics}
+\input{calculation}
+\input{validation}
+\input{example-composition}
+\input{source-locators}
+\input{references}
+\appendix
+\input{formula-ledger}
+\end{document}
