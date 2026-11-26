@@ -67,7 +67,8 @@
         "PotentialLookup, OrderCountLookup and MemoryCountLookup: prepared sparse count tables; exact local-obligation correspondence; CfgLRIndexed reuses existing indexed value/flow refinements",
         "IntegerLookup.positive_add_work_refines and integer_table_work_refines reuse PositiveMap.add; exact construction inspection count composed over list length and encoded key bits",
         "ArrayConstructionWork, FlowShapeWork and FlowConversionWork: counted conversions refine CountArray/FlowArray; native-array assumptions unchanged; requested initialization slots distinguished from list/write visits",
-        "FlowCheckWork: combines exact conversion counts, existing flow_array_scan_visits and count_scan_with_work_uniform; boolean equality with check_flow_indexed; bounded requested scan-buffer slots"
+        "FlowCheckWork: combines exact conversion counts, existing flow_array_scan_visits and count_scan_with_work_uniform; boolean equality with check_flow_indexed; bounded requested scan-buffer slots",
+        "LRIndexedDeparture reuses indexed_contract_all_departures_bounded, pending-service horizon and unit_prefix_threshold to cover the actual recorded departure. MachineResourceTrace adds only proof-side observations of unchanged preparations. CfgLRResourceRefinement reuses machine_derived_pending_contract, coherent history/identity lemmas, normalized CFG coverage, residual-ledger charges and flow binding. CfgLRResourceFinite instantiates the unchanged coherent finite acceptance theorem. Explicit accounting/FIFO/pending-service and unique causal delivery premises remain; no resource guarantee is inferred from a graph binding. BSD-3-Clause project adapters, baseline 65c4a17 plus preserved frozen 2026-11-20 checkpoint; no new external code."
       ]
     },
     {
@@ -2915,6 +2916,115 @@
         "memory_source_lr_accepted_refines"
       ],
       "hypotheses": "Only bracketed register base with optional immediate offset; supported aligned Word32 accesses checked by existing machine admission. No writeback or post-indexing. Source image base zero, independent initial entry, source-derived exit. Existing local or fetch-only LR service premises unchanged."
+    },
+    {
+      "project": "Coherent LR resource-prefix refinement",
+      "revision": "project-local review repair, 2026-11-19",
+      "reuse": "Existing machine LR trace composition, indexed request completion and rational arithmetic; no new external imports",
+      "license": "BSD-3-Clause",
+      "used": [
+        "machine_lr_trace_append",
+        "cfg_lr_next_fetch_realized",
+        "memory_lr_next_fetch_realized",
+        "machine_lr_idle_realized",
+        "rr_completed_unit"
+      ],
+      "adapters": [
+        "machine_lr_coherent_projects",
+        "machine_path_resource_implies_coherent",
+        "cfg_coherent_fetch_extends",
+        "memory_coherent_fetch_extends",
+        "machine_coherent_idle_extends",
+        "rr_completion_credit_not_dense_pending"
+      ],
+      "hypotheses": "Coherent prefixes agree with fixed resource departures; service/accounting/FIFO/delivery/uniqueness/causality remain explicit and apply only to coherent prefixes. No RR dense-time service or final coherent consumer instantiation is claimed. Boundary witness concerns completion-only credit."
+    },
+    {
+      "project": "Coherent LR consumer and explicit dense RR time adapter",
+      "revision": "project-local continuation, 2026-11-19",
+      "reuse": "Existing observation append, architectural progress, terminal timing bound, finite checker refinements, no-infinite results, and RR owner service",
+      "license": "BSD-3-Clause",
+      "used": [
+        "machine_lr_observed_append",
+        "cfg_initialized_update_progress",
+        "memory_initialized_update_progress",
+        "cfg_lr_terminal_bound_indexed",
+        "memory_lr_terminal_bound_indexed",
+        "cfg_lr_finite_refines",
+        "memory_lr_finite_refines",
+        "rr_original_stream_owner_service",
+        "lr_cycle_owner_prefix_pending"
+      ],
+      "adapters": [
+        "cfg_coherent_finite_maximal_bound",
+        "memory_coherent_finite_maximal_bound",
+        "cfg_coherent_finite_no_infinite",
+        "memory_coherent_finite_no_infinite",
+        "lr_discrete_dense_one_tick",
+        "rr_dense_owner_pending_service"
+      ],
+      "hypotheses": "Consumer keeps coherent-resource assumptions, independent input inclusion and checked certificates. Dense adapter explicitly increases latency by one tick using monotone nonnegative credits; no analyzer defaults changed. RR stream-to-machine arrival/size/owner/departure alignment remains open."
+    },
+    {
+      "project": "Operational RR resource-to-consumer application",
+      "revision": "project-local integration, 2026-11-19",
+      "reuse": "Existing RR FIFO completion theorem, LR service relation, observed machine rounds, count capacities and finite checker refinements; no external imports",
+      "license": "BSD-3-Clause",
+      "used": [
+        "rr_fifo_completion",
+        "machine_lr_observed_append",
+        "cfg_lr_terminal_bound_indexed",
+        "memory_lr_terminal_bound_indexed",
+        "cfg_lr_finite_refines",
+        "memory_lr_finite_refines"
+      ],
+      "adapters": [
+        "lr_positive_completion_embeds",
+        "rr_machine_service_embeds",
+        "machine_rr_trace_projects",
+        "cfg_rr_finite_maximal_bound",
+        "memory_rr_finite_maximal_bound",
+        "cfg_rr_finite_no_infinite",
+        "memory_rr_finite_no_infinite"
+      ],
+      "hypotheses": "Finite distinct client population containing target; unit grants; positive integral fetch size matching independent model; arbitrary other-client readiness; initialized blocking machine and resource. Actual arrivals come from machine clock and rotation persists. Derived completion recurrence at rho=1/N, theta=N-1 embeds through a mathematical witness curve, not physical completion credits. No global-history or pending-service premise is assumed in these RR application theorems. Shared resource covers instruction fetches only."
+    },
+    {
+      "project": "Existing WCETAC constructive progress and resource refinement",
+      "revision": "23 November 2026 source checkpoint; hashes in audit/2026-11-23/lr-termination/baseline.json",
+      "reuse": "Direct theorem reuse with natural-number induction; no external proof imports",
+      "license": "BSD-3-Clause",
+      "used": [
+        "cfg_resource_trace_coherent",
+        "cfg_coherent_initialized_nonterminal_successor",
+        "machine_coherent_trace_erases",
+        "cfg_lr_checked_round_capacity",
+        "cfg_resource_finite_maximal_bound"
+      ],
+      "adapters": [
+        "cfg_resource_initialized_finite_terminal",
+        "cfg_resource_finite_exists_and_bounded"
+      ],
+      "hypotheses": "Accepted finite register/control evidence; concrete initial region membership; initialized pipeline; valid theta/rho; unchanged independent machine_coherent_resource. No supplied maximal trace, memory extension or hardware claim."
+    },
+    {
+      "project": "Existing WCETAC operational RR and count/progress proofs",
+      "revision": "Current pre-task source hashes in audit/2026-11-23/rr-termination/baseline.json",
+      "reuse": "Direct reuse; natural-number construction adapted from constructive LR termination",
+      "license": "BSD-3-Clause",
+      "used": [
+        "rr_machine_service_total",
+        "cfg_rr_initialized_nonterminal_successor",
+        "cfg_rr_trace_projects",
+        "cfg_lr_checked_round_capacity",
+        "cfg_rr_finite_maximal_bound"
+      ],
+      "adapters": [
+        "cfg_rr_round_capacity",
+        "cfg_rr_initialized_finite_terminal",
+        "cfg_rr_finite_exists_and_bounded"
+      ],
+      "hypotheses": "Accepted finite register/control evidence and initial region membership; duplicate-free finite population containing target; positive integral units matching request size; arbitrary others readiness. No generic resource contract or supplied trace."
     }
   ],
   "dependency_boundaries": "proof_layers.json is enforced transitively against compiled Rocq .glob references by build.py; generic checking, independent LR mathematics and upper-bound independence from TU are audited separately."

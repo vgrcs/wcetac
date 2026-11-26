@@ -31,7 +31,7 @@ extra-source-files: README README.md ocaml/README.md docs/manual.pdf docs/REPROD
                     docs/LR_COMPOSITION_ARGUMENT.md
                     docs/CALCULATIONAL_PIPELINE_AUDIT.md
                     docs/COLLECTING_NUMERIC_USAGE.md docs/COLLECTING_ASSEMBLY_USAGE.md
-                    formal/README.md formal/LR_EMBEDDING.md formal/LR_MACHINE_EVENTS.md
+                    formal/README.md formal/LR_RESOURCE_REFINEMENT.md formal/LR_CONSTRUCTIVE_TERMINATION.md formal/RR_CONSTRUCTIVE_TERMINATION.md formal/LOCAL_SOURCE_SOUNDNESS.md formal/LR_EMBEDDING.md formal/LR_MACHINE_EVENTS.md
                     formal/ORDER_EVIDENCE.md formal/PRODUCT_BOUNDS.md formal/ASSEMBLY_DOMAIN_REVIEW.md formal/INTERVAL_ADJUNCTION.md formal/CACHE_PIPELINE_DOMAINS.md formal/ASSEMBLY_TIMING_BRIDGE.md
                     examples/assembly-counts/*.s examples/assembly-counts/*.py
                     examples/assembly-counts/*.json examples/assembly-counts/README.md

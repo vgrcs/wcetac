@@ -1,5 +1,11 @@
 # Mechanized semantics and certificate components
 
+For the local register/control source acceptance corollaries, their precise
+initial-state and service premises, see [local source soundness](LOCAL_SOURCE_SOUNDNESS.md).
+
+For the resource-departure to CFG refinement and its explicit LR premises, see
+[LR resource refinement](LR_RESOURCE_REFINEMENT.md). The frozen local route is unchanged.
+
 This project includes a **fully instantiated byte-level checker theorem
 for the minimal collecting numeric model**, exposed as `--profile collecting-numeric`. See
 [the collecting profile](COLLECTING_PROFILE.md) for its exact scope and proof
@@ -1254,3 +1260,7 @@ checked evidence with collecting timing acceptance for the same execution.
 The separate `assembly_capacity_check` route now derives conservative timing-graph
 capacities from checked whole-program traversal bounds and the machine progress
 rank. General loop CFGs and per-edge refinement remain outside this profile.
+
+Constructive LR resource termination is documented in [LR_CONSTRUCTIVE_TERMINATION.md](LR_CONSTRUCTIVE_TERMINATION.md). The accepted-certificate theorem constructs its finite maximal execution witness.
+
+[RR_CONSTRUCTIVE_TERMINATION.md](RR_CONSTRUCTIVE_TERMINATION.md) gives constructive operational RR termination without an assumed LR resource contract or supplied execution.

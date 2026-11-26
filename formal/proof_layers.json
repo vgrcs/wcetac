@@ -964,6 +964,9 @@
       "roots": [
         "CfgAssemblyInput",
         "CfgAssemblyCheck",
+        "CfgSourceSoundness",
+        "CfgSourceTermination",
+        "CfgSourceBlocking",
         "MemoryAssemblySource",
         "MemoryAssemblyInput",
         "MemoryAssemblyCheck"
@@ -1160,6 +1163,127 @@
         "LR",
         "RoundRobin",
         "WcetPolyhedra"
+      ]
+    },
+    {
+      "name": "coherent LR consumer independent of arbiter, integrality and inference",
+      "roots": [
+        "CfgLRCoherentFinite"
+      ],
+      "forbidden_prefixes": [
+        "RoundRobin",
+        "TU",
+        "WcetPolyhedra.",
+        "AssemblyOrderInference",
+        "AssemblyOrderValueInference",
+        "AssemblyAffineInference",
+        "AssemblyPolynomialInference"
+      ]
+    },
+    {
+      "name": "discrete dense adapter independent of machine and checker",
+      "roots": [
+        "LRDiscreteDense",
+        "RoundRobinDenseService"
+      ],
+      "forbidden_prefixes": [
+        "Machine",
+        "Cfg",
+        "MemoryPipeline",
+        "Invariant",
+        "Flow"
+      ]
+    },
+    {
+      "name": "RR consumer application independent of integrality and producer inference",
+      "roots": [
+        "CfgRoundRobinFinite"
+      ],
+      "forbidden_prefixes": [
+        "TU",
+        "WcetPolyhedra.",
+        "AssemblyOrderInference",
+        "AssemblyOrderValueInference",
+        "AssemblyAffineInference",
+        "AssemblyPolynomialInference"
+      ]
+    },
+    {
+      "name": "completion embedding independent of resource implementation and checker",
+      "roots": [
+        "LRCompletionEmbedding"
+      ],
+      "forbidden_prefixes": [
+        "RoundRobin",
+        "Machine",
+        "Cfg",
+        "MemoryPipeline",
+        "Invariant",
+        "Flow"
+      ]
+    },
+    {
+      "name": "indexed actual-departure refinement independent of machine and checker",
+      "roots": [
+        "LRIndexedDeparture"
+      ],
+      "forbidden_prefixes": [
+        "Machine",
+        "Cfg",
+        "MemoryPipeline",
+        "Invariant",
+        "Flow",
+        "RoundRobin"
+      ]
+    },
+    {
+      "name": "resource-to-CFG refinement independent of arbiter, integrality and inference",
+      "roots": [
+        "CfgLRResourceRefinement",
+        "CfgLRResourceFinite"
+      ],
+      "forbidden_prefixes": [
+        "RoundRobin",
+        "TU",
+        "WcetPolyhedra.",
+        "AssemblyOrderInference",
+        "AssemblyOrderValueInference",
+        "AssemblyAffineInference",
+        "AssemblyPolynomialInference"
+      ]
+    },
+    {
+      "name": "constructive LR termination independent of arbiter, integrality and inference",
+      "roots": [
+        "CfgLRResourceTermination",
+        "CfgLRResourceExistence"
+      ],
+      "forbidden_prefixes": [
+        "RoundRobin",
+        "TU",
+        "WcetPolyhedra.",
+        "AssemblyOrderInference",
+        "AssemblyOrderValueInference",
+        "AssemblyAffineInference",
+        "AssemblyPolynomialInference"
+      ]
+    },
+    {
+      "name": "constructive operational RR independent of generic resource contract, integrality and inference",
+      "roots": [
+        "CfgRoundRobinTermination",
+        "CfgRoundRobinExistence"
+      ],
+      "forbidden_prefixes": [
+        "MachineLRCoherent",
+        "MachineResourceTrace",
+        "CfgLRResource",
+        "TU",
+        "WcetPolyhedra.",
+        "AssemblyOrderInference",
+        "AssemblyOrderValueInference",
+        "AssemblyAffineInference",
+        "AssemblyPolynomialInference"
       ]
     }
   ]
