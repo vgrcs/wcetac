@@ -5,6 +5,7 @@ Run in the pinned switch after the proof build. GLPK is required for production;
 the individual tests independently check evidence without an optimizer on PATH.
 This complements build.py and the Haskell regression suite, not replaces them.
 """
+from runtime_paths import runtime_source, runtime_sources
 import argparse
 import hashlib
 import json
@@ -83,7 +84,7 @@ def main():
     # Include helper scripts, extraction directives and fixtures, not only the
     # top-level test. Record compiled proof inputs separately from source tests.
     source_paths = [*ROOT.glob("*.py"),
-                    *(ROOT / "runtime").glob("*.ml"), *(ROOT / "runtime").glob("*.py"),
+                    *runtime_sources(),
                     *(ROOT / "extraction").glob("*.v"), *(ROOT / "examples").rglob("*"),
                     ROOT.parent / "scripts/check_cfg_cli.py",
                     ROOT.parent / "scripts/check_cfg_runtime_cli.py"]

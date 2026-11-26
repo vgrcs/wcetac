@@ -427,7 +427,7 @@ the concrete reachability theorem:** whole-round containment, progress, and
 normalization correspondence for this integrated CFG transition remain open.
 The declared exit is terminal only with reusable pipeline slots.
 
-`runtime/cfg_closure_demo.ml` is an untrusted worklist producer. It grows a
+`../ocaml/producer/cfg_closure_demo.ml` is an untrusted worklist producer. It grows a
 collecting set by union, using existing inclusion to reuse covering entries,
 until its queue is empty. There is no iteration budget or traversal-count input.
 It then freezes annotation and coverage arrays; the extracted checker computes

@@ -15,7 +15,7 @@ data-files: bs.c bs.s bsort.c bsort.s cnt.c cnt.s cover.c cover.s
             mainwhile.c mainwhile.s matmult.c matmult.s minmax.c minmax.s
             nested.c nested.s prime.c prime.s ud.c ud.s
 data-dir: data
-extra-source-files: README docs/manual.pdf docs/REPRODUCIBILITY.md docs/RECOVERY_RESULTS.md
+extra-source-files: README README.md ocaml/README.md docs/manual.pdf docs/REPRODUCIBILITY.md docs/RECOVERY_RESULTS.md
                     docs/MANUSCRIPT_REVIEW.md docs/PROOF_CODE_MAP.md
                     docs/LP_CERTIFICATE_ARGUMENT.md docs/LOOP_BOUND_AUDIT.md
                     docs/LOOP_COUNT_CONTRACT.md
@@ -44,7 +44,7 @@ extra-source-files: README docs/manual.pdf docs/REPRODUCIBILITY.md docs/RECOVERY
                     formal/dependencies.lock formal/reuse.json formal/assumptions.json
                     formal/proof_layers.json
                     formal/*.py formal/theories/*.v formal/tests/*.v
-                    formal/extraction/*.v formal/runtime/*.ml formal/runtime/*.py formal/notices/*.txt
+                    formal/extraction/*.v ocaml/producer/*.ml ocaml/producer/*.py ocaml/consumer/*.ml ocaml/shared/*.ml ocaml/tests/*.ml formal/notices/*.txt
                     formal/notices/index.json
                     formal/vendor/coq-polyhedra/*.v formal/vendor/coq-polyhedra/PORT.md
                     formal/vendor/coq-polyhedra/LICENSE formal/vendor/coq-polyhedra/COPYRIGHT.yaml

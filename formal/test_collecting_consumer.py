@@ -6,6 +6,7 @@ producer explores the supported straight-line profile and emits format 3.
 Malformed files, independent-input mismatches and resource failures are tested
 at the actual executable boundary. All generated files stay in the build tree.
 """
+from runtime_paths import runtime_source
 import argparse
 import hashlib
 import json
@@ -125,8 +126,8 @@ def main():
         parser.error("runtime artifacts must stay outside formal sources")
     workspace.mkdir(parents=True, exist_ok=True)
     sources = [ROOT / "extraction/ExtractCollectingConsumer.v",
-               ROOT / "runtime/collecting_driver.ml", ROOT / "runtime/collecting_producer.ml",
-               ROOT / "runtime/collecting_producer_core.ml"]
+               runtime_source('collecting_driver.ml'), runtime_source('collecting_producer.ml'),
+               runtime_source('collecting_producer_core.ml')]
     for source in sources:
         shutil.copy2(source, workspace / source.name)
     load = ["-Q", str(build), "WcetProof", "-Q", str(build / "polyhedra"), "WcetPolyhedra"]
@@ -310,7 +311,8 @@ def main():
         "passed": True, "checks": len(records), "records": records,
         "producer_search_excluded_from_consumer": True,
         "runtime_directory": str(workspace),
-        "source_sha256": {str(source.relative_to(ROOT)): hashlib.sha256(source.read_bytes()).hexdigest()
+        "source_path_base": "repository-root",
+        "source_sha256": {str(source.relative_to(ROOT.parent)): hashlib.sha256(source.read_bytes()).hexdigest()
                           for source in sources + [Path(__file__).resolve()]},
         "generated_sha256": {name: hashlib.sha256((workspace / name).read_bytes()).hexdigest()
                              for name in ["collecting_consumer.ml", "collecting_consumer.mli",

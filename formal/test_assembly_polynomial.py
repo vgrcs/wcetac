@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Extract the general polynomial evidence checker and run independent fixtures."""
+from runtime_paths import runtime_source
 import argparse
 import json
 import os
@@ -20,7 +21,7 @@ def main():
     if work == ROOT or ROOT in work.parents:
         parser.error('build must be external to formal sources')
     work.mkdir(parents=True, exist_ok=True)
-    for source in [ROOT/'extraction/ExtractAssemblyPolynomial.v', ROOT/'runtime/assembly_polynomial_tests.ml', ROOT/'runtime/assembly_polynomial_dense_tests.ml', ROOT/'runtime/assembly_polynomial_reflected_tests.ml', ROOT/'runtime/assembly_polynomial_search.ml', ROOT/'runtime/assembly_polynomial_search_tests.ml', ROOT/'runtime/polynomial_template_solver.py', ROOT/'extraction/ExtractAssemblyPolynomialValues.v', ROOT/'runtime/assembly_polynomial_solver.ml', ROOT/'runtime/assembly_polynomial_driver.ml', ROOT/'runtime/assembly_polynomial_evidence.ml', ROOT/'runtime/assembly_polynomial_verify.ml', ROOT/'runtime/assembly_polynomial_evidence_mutations.ml']:
+    for source in [ROOT/'extraction/ExtractAssemblyPolynomial.v', runtime_source('assembly_polynomial_tests.ml'), runtime_source('assembly_polynomial_dense_tests.ml'), runtime_source('assembly_polynomial_reflected_tests.ml'), runtime_source('assembly_polynomial_search.ml'), runtime_source('assembly_polynomial_search_tests.ml'), runtime_source('polynomial_template_solver.py'), ROOT/'extraction/ExtractAssemblyPolynomialValues.v', runtime_source('assembly_polynomial_solver.ml'), runtime_source('assembly_polynomial_driver.ml'), runtime_source('assembly_polynomial_evidence.ml'), runtime_source('assembly_polynomial_verify.ml'), runtime_source('assembly_polynomial_evidence_mutations.ml')]:
         shutil.copy2(source, work/source.name)
     subprocess.run([os.environ.get('WCETAC_ROCQ', 'rocq'), 'c', '-Q', str(build), 'WcetProof',
                     '-R', str(build/'menhirlib'), 'MenhirLib', 'ExtractAssemblyPolynomial.v'], cwd=work, check=True)

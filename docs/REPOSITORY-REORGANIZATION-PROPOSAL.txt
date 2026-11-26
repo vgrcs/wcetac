@@ -1,5 +1,5 @@
 WCETAC repository reorganization proposal — 26 November 2026
-Status: proposal only; no code/proof moves implemented.
+Status: staged migration; see implementation status at the end.
 
 Objective
 Make the current analyzer, its trust boundary, publication sources and historical
@@ -140,3 +140,14 @@ provided by formal/runtime/README.md. In particular cfg_order_search.ml is a
 generated adaptation of assembly_order_search.ml; do not move it as if it were
 an independently maintained source. formal/build_cfg_producer.py is a migration
 entry point and must be updated with all test/build/package consumers.
+
+Implementation status, 26 November 2026
+- Journal moved to paper/journal; rebuilt with unchanged extracted PDF text.
+- Selected note sources moved to paper/companions/fixpoint and flows.
+- Maintained runtime sources moved to ocaml/producer, consumer, shared and tests;
+  extraction definitions remain under formal/extraction. All 45 code files
+  preserve their previous bytes. Builders use formal/runtime_paths.py.
+- Generated document/runtime outputs use ignored build/ locations.
+- Historical audits remain in place; releases/manifests/path-map.json records
+  relocations. Older proof changes are deliberately outside migration commits.
+- Destructive history cleanup and moving Haskell remain optional, unperformed.

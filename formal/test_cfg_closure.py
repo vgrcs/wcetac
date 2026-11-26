@@ -8,6 +8,7 @@ The OCaml worklist calls the extracted transformer until stabilization, then
 freezes evidence for independent local checking. Accepted evidence covers concrete successful prefixes. Progress, termination
 and WCET remain outside this checker result.
 """
+from runtime_paths import runtime_source
 import argparse
 import hashlib
 import json
@@ -27,7 +28,7 @@ def main():
     args = parser.parse_args()
     build = args.build_dir.resolve()
     proofs = [build / "CfgLocalClosure.vo", build / "CfgCollectingTests.vo", build / "CfgCheckedInvariant.vo", build / "CfgTimingCoverage.vo", build / "CfgFlowBindingTests.vo", build / "CfgRoundCapacity.vo", build / "CfgFlowCapacityTests.vo", build / "CfgBoundCompositionTests.vo", build / "CfgPositiveBoundFixture.vo", build / "CfgInputAdmissionTests.vo", build / "CfgFiniteCertificateTests.vo", build / "CfgUnconditionalTests.vo", build / "CfgCertificateWire.vo", build / "CfgCertificateWireTests.vo", build / "CfgInputWireTests.vo", build / "CfgBoundWireTests.vo", build / "CfgBudgetTests.vo", build / "CfgDiagnosticBytes.vo"]
-    sources = [ROOT / "extraction" / "ExtractCfgClosure.v", ROOT / "runtime" / "cfg_bound_proposal.ml", ROOT / "runtime" / "cfg_closure_demo.ml"]
+    sources = [ROOT / "extraction" / "ExtractCfgClosure.v", runtime_source('cfg_bound_proposal.ml'), runtime_source('cfg_closure_demo.ml')]
     for source in proofs + sources:
         if not source.is_file():
             parser.error(f"missing source: {source}")

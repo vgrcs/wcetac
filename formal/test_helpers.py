@@ -4,6 +4,7 @@
 Run through the locked opam switch after formal/build.py. Test-only interface
 instances exercise extraction; they are not machine semantics or a WCET claim.
 """
+from runtime_paths import runtime_source
 import argparse
 import hashlib
 import json
@@ -21,7 +22,7 @@ def main():
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
     sources = [args.build_dir.resolve() / name for name in ("kernel.mli", "kernel.ml")]
-    sources += [ROOT / "runtime" / "helper_tests.ml"]
+    sources += [runtime_source('helper_tests.ml')]
     for source in sources:
         if not source.is_file():
             parser.error(f"missing source: {source}")

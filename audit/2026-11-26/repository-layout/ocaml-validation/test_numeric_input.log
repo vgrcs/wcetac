@@ -1,0 +1,10 @@
+Warning: /home/victorr/Workspace/WcetAI/wcetac/build/ocaml/proofs/polyhedra
+was previously bound to WcetProof.polyhedra; it is remapped to WcetPolyhedra
+[overriding-logical-loadpath,filesystem,default]
+File "./ExtractNumericInput.v", line 25, characters 0-79:
+Warning: Setting extraction output directory by default to
+"/tmp/wcetac-numeric-input-9oj5bus2". Use "Set Extraction Output Directory"
+or command line option "-output-directory" to set a different directory for
+extracted files to appear in.
+[extraction-default-directory,extraction,default]
+numeric input extraction smoke: 26 checks passed

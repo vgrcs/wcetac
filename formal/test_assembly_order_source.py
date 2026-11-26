@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Source ordering inference and independent exact checking; prefix counts and separately checked termination."""
+from runtime_paths import runtime_source
 import argparse
 import hashlib
 import json
@@ -19,7 +20,7 @@ def main():
     if work==ROOT or ROOT in work.parents:
         parser.error("build artifacts must remain outside formal sources")
     work.mkdir(parents=True,exist_ok=True)
-    for f in [ROOT/"extraction/ExtractAssemblyOrderSource.v",ROOT/"runtime/assembly_order_source_driver.ml",ROOT/"runtime/assembly_order_evidence.ml",ROOT/"runtime/assembly_order_verify.ml",ROOT/"runtime/assembly_order_search.ml",ROOT/"runtime/assembly_order_search_tests.ml",ROOT/"runtime/assembly_order_source_checker_tests.ml"]:
+    for f in [ROOT/"extraction/ExtractAssemblyOrderSource.v",runtime_source('assembly_order_source_driver.ml'),runtime_source('assembly_order_evidence.ml'),runtime_source('assembly_order_verify.ml'),runtime_source('assembly_order_search.ml'),runtime_source('assembly_order_search_tests.ml'),runtime_source('assembly_order_source_checker_tests.ml')]:
         shutil.copy2(f,work/f.name)
     subprocess.run([os.environ.get("WCETAC_ROCQ","rocq"),"c","-Q",str(build),"WcetProof","-R",str(build/"menhirlib"),"MenhirLib","ExtractAssemblyOrderSource.v"],cwd=work,check=True)
     kernel=(work/"assembly_order_source_checker.ml").read_text()

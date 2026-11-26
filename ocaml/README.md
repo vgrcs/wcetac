@@ -1,8 +1,8 @@
 # Maintained OCaml runtime sources
 
-This directory contains handwritten producer code, command-line wrappers and
+These directories contain handwritten producer code, command-line wrappers and
 tests. Generated Rocq extraction kernels belong to the selected build directory,
-not here. Being located under `formal/` does not make handwritten OCaml verified.
+not here. Directory placement does not make handwritten OCaml verified.
 
 | Role | Maintained sources | Generated dependency |
 |---|---|---|
@@ -23,9 +23,9 @@ in the independent certificate-acceptance theorem.
 
 ## Build ownership
 
-[`../build_cfg_producer.py`](../build_cfg_producer.py) copies maintained sources
+[`../formal/build_cfg_producer.py`](../formal/build_cfg_producer.py) copies maintained sources
 into a requested output directory and invokes
-[`../extraction/ExtractCfgProducer.v`](../extraction/ExtractCfgProducer.v).
+[`../formal/extraction/ExtractCfgProducer.v`](../formal/extraction/ExtractCfgProducer.v).
 It creates both producer and independent consumer kernels, then compiles the
 separate executables. It also generates `cfg_order_search.ml` from
 `assembly_order_search.ml` by adapting its imported extracted module. Edit the
@@ -55,9 +55,16 @@ contents. Unsupported inputs and checking limits do not authorize acceptance.
 The statistical output describes its stated operation model, not unconditional
 native wall-clock or arithmetic bit complexity.
 
-## Reorganization boundary
+## Directory ownership
 
-The proposed eventual `ocaml/producer`, `ocaml/consumer`, and `ocaml/tests`
-layout separates maintained OCaml from `formal/extraction` and `build/extracted`.
-No move has occurred yet. Builders, scripts, source packages and evidence
-locators must be updated and tested together before changing these paths.
+- `producer/`: untrusted search, evidence generation and proposal drivers,
+  including the Python GLPK and polynomial-template bridges.
+- `consumer/`: checking command-line wrappers, including component-only routes.
+- `shared/`: evidence serialization and common helpers. Shared code is not
+  automatically trusted or verified; inspect each executable's dependencies.
+- `tests/`: handwritten regression harnesses and malformed-evidence fixtures.
+
+Rocq extraction stays in `formal/extraction`. `formal/runtime_paths.py` maps
+maintained source names for builders and tests. Generated kernels belong to
+build outputs. The source relocation preserved the maintained code bytes;
+historical paths are recorded in `releases/manifests/path-map.json`.

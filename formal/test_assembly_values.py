@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Extract and test the standalone sequential value analyzer (not WCET/counts)."""
+from runtime_paths import runtime_source
 import argparse
 import json
 import os
@@ -20,7 +21,7 @@ def main():
     if workspace == ROOT or ROOT in workspace.parents:
         parser.error("runtime artifacts must remain outside formal sources")
     workspace.mkdir(parents=True, exist_ok=True)
-    for source in [ROOT / "extraction/ExtractAssemblyValues.v", ROOT / "runtime/assembly_values_driver.ml"]:
+    for source in [ROOT / "extraction/ExtractAssemblyValues.v", runtime_source('assembly_values_driver.ml')]:
         shutil.copy2(source, workspace / source.name)
     subprocess.run([os.environ.get("WCETAC_ROCQ", "rocq"), "c", "-Q", str(build), "WcetProof",
                     "-R", str(build / "menhirlib"), "MenhirLib", "ExtractAssemblyValues.v"],

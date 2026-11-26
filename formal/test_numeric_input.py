@@ -8,6 +8,7 @@ No WCET certificate is accepted by this decoder. All extraction and OCaml
 artifacts are generated in a temporary directory; the reference component
 kernel and supplied proof-build directory are not modified.
 """
+from runtime_paths import runtime_source
 import argparse
 import hashlib
 import json
@@ -28,7 +29,7 @@ def main():
     build = args.build_dir.resolve()
     proof = build / "NumericInputWire.vo"
     sources = [ROOT / "extraction" / "ExtractNumericInput.v",
-               ROOT / "runtime" / "numeric_input_tests.ml"]
+               runtime_source('numeric_input_tests.ml')]
     for source in [proof] + sources:
         if not source.is_file():
             parser.error(f"missing source: {source}")

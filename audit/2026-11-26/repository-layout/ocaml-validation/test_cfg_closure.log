@@ -1,0 +1,40 @@
+Warning: /home/victorr/Workspace/WcetAI/wcetac/build/ocaml/proofs/polyhedra
+was previously bound to WcetProof.polyhedra; it is remapped to WcetPolyhedra
+[overriding-logical-loadpath,filesystem,default]
+Warning: /home/victorr/Workspace/WcetAI/wcetac/build/ocaml/proofs/menhirlib
+was previously bound to WcetProof.menhirlib; it is remapped to MenhirLib
+[overriding-logical-loadpath,filesystem,default]
+File "./ExtractCfgClosure.v", line 14, characters 0-990:
+Warning: Setting extraction output directory by default to
+"/tmp/wcetac-collecting-consumer-9cmp455h". Use
+"Set Extraction Output Directory" or command line option "-output-directory"
+to set a different directory for extracted files to appear in.
+[extraction-default-directory,extraction,default]
+Derived flow capacity: 89 accepted; 88 rejected.
+Flow binding: fractional charge covered; understated charge and swapped edges rejected.
+Uncertain fetch: hit and miss labels retained.
+Present instruction at declared exit: omitted successors rejected.
+Countdown [1,3]: stabilized, 145 annotations, 152 local obligations.
+Independent local closure: passed; omitted successors and invalid references: rejected.
+No traversal bound or iteration budget supplied. Concrete prefix coverage proved; progress, termination and timing not certified.
+Nonleast entry [1,4] covering [1,3]: stabilized, 149 annotations, 160 local obligations.
+Independent local closure: passed; omitted successors and invalid references: rejected.
+No traversal bound or iteration budget supplied. Concrete prefix coverage proved; progress, termination and timing not certified.
+Stationary positive loop: stabilized, 113 annotations, 120 local obligations.
+Independent local closure: passed; omitted successors and invalid references: rejected.
+No traversal bound or iteration budget supplied. Concrete prefix coverage proved; progress, termination and timing not certified.
+Increasing loop combined evidence: stabilized, 205 annotations, 208 local obligations.
+Independent local closure: passed; omitted successors and invalid references: rejected.
+No traversal bound or iteration budget supplied. Concrete prefix coverage proved; progress, termination and timing not certified.
+Byte/structural budgets enforced; exact structural budget accepted.
+Diagnostic consumer: accepted bound; encoding, identity, shape, timing, LP and resource-limit classifications checked.
+Bound certificate accepted; program metadata mismatch, changed model and unbound certificate rejected.
+Independent program/model bytes decoded and checked; changed program rejected.
+CFG certificate bytes roundtrip accepted: 35289 tokens; trailing data and incompatible profile rejected.
+Finite certificate accepted without callbacks; malformed projection, register region and delay rejected.
+Combined increasing-loop components accepted: 208 timing edges, exact LP claim 54.
+Understated claim/capacities and omitted graph/invariant obligations rejected.
+Typed and byte input checks passed; default CLI migration remains pending.
+Unconditional self-loop: stabilized, 10 annotations, 11 local obligations.
+Independent local closure: passed; omitted successors and invalid references: rejected.
+No traversal bound or iteration budget supplied. Concrete prefix coverage proved; progress, termination and timing not certified.

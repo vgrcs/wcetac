@@ -1,0 +1,54 @@
+{
+  "passed": true,
+  "independent_source_loading": true,
+  "cases": [
+    {
+      "program": "countdown",
+      "lr": false,
+      "producer": "GLPK evidence: annotations=125 edges=128 count=3 bound=34/1",
+      "checker": "PROFILE=cfg-assembly-local-v3\nCHECK_RESULT=Accepted\nACCEPTED_BOUND=34/1"
+    },
+    {
+      "program": "countdown",
+      "lr": true,
+      "producer": "GLPK evidence: annotations=125 edges=128 count=3 bound=34/1",
+      "checker": "PROFILE=cfg-assembly-lr-v3\nCHECK_RESULT=Accepted\nACCEPTED_BOUND=34/1"
+    },
+    {
+      "program": "increasing",
+      "lr": false,
+      "producer": "GLPK evidence: annotations=205 edges=208 count=5 bound=54/1",
+      "checker": "PROFILE=cfg-assembly-local-v3\nCHECK_RESULT=Accepted\nACCEPTED_BOUND=54/1"
+    },
+    {
+      "program": "increasing",
+      "lr": true,
+      "producer": "GLPK evidence: annotations=205 edges=208 count=5 bound=54/1",
+      "checker": "PROFILE=cfg-assembly-lr-v3\nCHECK_RESULT=Accepted\nACCEPTED_BOUND=54/1"
+    },
+    {
+      "program": "forward",
+      "lr": false,
+      "producer": "GLPK evidence: annotations=10 edges=9 count=1 bound=6/1",
+      "checker": "PROFILE=cfg-assembly-local-v3\nCHECK_RESULT=Accepted\nACCEPTED_BOUND=6/1"
+    },
+    {
+      "program": "forward",
+      "lr": true,
+      "producer": "GLPK evidence: annotations=10 edges=9 count=1 bound=6/1",
+      "checker": "PROFILE=cfg-assembly-lr-v3\nCHECK_RESULT=Accepted\nACCEPTED_BOUND=6/1"
+    },
+    {
+      "program": "straight",
+      "lr": false,
+      "producer": "GLPK evidence: annotations=24 edges=24 count=2 bound=10/1",
+      "checker": "PROFILE=cfg-assembly-local-v3\nCHECK_RESULT=Accepted\nACCEPTED_BOUND=10/1"
+    },
+    {
+      "program": "straight",
+      "lr": true,
+      "producer": "GLPK evidence: annotations=24 edges=24 count=2 bound=10/1",
+      "checker": "PROFILE=cfg-assembly-lr-v3\nCHECK_RESULT=Accepted\nACCEPTED_BOUND=10/1"
+    }
+  ]
+}

@@ -6,6 +6,7 @@ is produced by Rocq itself, rather than inferred from a text search.
 """
 from __future__ import annotations
 
+from runtime_paths import runtime_source
 import argparse
 import hashlib
 import json
@@ -287,7 +288,7 @@ def main():
         if extraction.is_file():
             shutil.copy2(extraction, build / "Extract.v")
             run([rocq, "c"] + load_path + ["Extract.v"], cwd=build, log=log)
-            shutil.copy2(ROOT / "runtime" / "driver.ml", build / "driver.ml")
+            shutil.copy2(runtime_source('driver.ml'), build / "driver.ml")
             run(["ocamlfind", "ocamlopt", "-thread", "-package", "zarith,rocq-runtime.kernel", "-linkpkg",
                  "kernel.mli", "kernel.ml", "driver.ml", "-o", "wcetac-proof-components"],
                 cwd=build, log=log)
@@ -339,37 +340,37 @@ def main():
             "scope": "format-3 collecting numeric and assembly byte/indexed consumers, with a verified soundness-only assembly parser and separate reference components; inspect COLLECTING_PROFILE.md for model and migration limits",
             "assumption_policy_sha256": hashlib.sha256((ROOT / "assumptions.json").read_bytes()).hexdigest(),
             "tooling_sha256": {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
-                               for name in ["build.py", "bootstrap.py", "test_runtime.py", "reuse.json",
+                               for name in ["build.py", "runtime_paths.py", "bootstrap.py", "test_runtime.py", "reuse.json",
                                             "test_consumer_work.py", "test_consumer_statistics.py", "test_budget_scan_work.py", "test_table_construction_work.py", "test_wire_consumer_packet_work.py", "test_wire_input_work.py", "test_labelled_flow_work.py", "test_wire_binding_work.py", "test_invariant_detailed_work.py", "test_wire_memory_certificate_work.py", "test_wire_cfg_certificate_work.py", "test_wire_pipeline_core_work.py", "test_wire_pipeline_fields_work.py", "test_wire_cfg_value_work.py", "test_wire_cfg_tags_work.py", "test_wire_cfg_count_work.py", "test_wire_count_work.py", "test_wire_flow_work.py", "test_wire_scalar_work.py", "test_wire_parser_composition.py", "test_wire_parser_work.py", "test_wire_decode_work.py", "test_wire_integers.py", "test_wire_words.py", "test_count_list_work.py", "test_count_calculation_work.py", "test_lookup_height.py", "test_order_count_work.py", "test_memory_count_work.py",
                                             "proof_layers.py", "proof_layers.json", "test_proof_layers.py",
                                             "test_numeric_input.py", "extraction/ExtractNumericInput.v",
                                             "test_memory_values.py", "extraction/ExtractMemoryValueTests.v",
-                                            "runtime/memory_value_tests.ml",
-                                            "runtime/numeric_input_tests.ml",
+                                            "../ocaml/tests/memory_value_tests.ml",
+                                            "../ocaml/tests/numeric_input_tests.ml",
                                             "test_assembly_capacity.py", "extraction/ExtractAssemblyCapacity.v",
-                                            "runtime/assembly_capacity_tests.ml",
+                                            "../ocaml/tests/assembly_capacity_tests.ml",
                                             "test_assembly_timing.py", "extraction/ExtractAssemblyTiming.v",
-                                            "runtime/assembly_timing_tests.ml",
-                                            "test_cfg_closure.py", "extraction/ExtractCfgClosure.v", "runtime/cfg_closure_demo.ml",
+                                            "../ocaml/tests/assembly_timing_tests.ml",
+                                            "test_cfg_closure.py", "extraction/ExtractCfgClosure.v", "../ocaml/producer/cfg_closure_demo.ml",
                                             "test_collecting.py", "extraction/ExtractCollecting.v",
-                                            "runtime/collecting_tests.ml",
+                                            "../ocaml/tests/collecting_tests.ml",
                                             "test_collecting_consumer.py", "extraction/ExtractCollectingConsumer.v",
-                                            "runtime/collecting_driver.ml", "runtime/collecting_producer.ml",
-                                            "runtime/collecting_producer_core.ml",
+                                            "../ocaml/consumer/collecting_driver.ml", "../ocaml/producer/collecting_producer.ml",
+                                            "../ocaml/producer/collecting_producer_core.ml",
                                             "test_assembly_consumer.py", "extraction/ExtractAssemblyConsumer.v",
-                                            "runtime/assembly_driver.ml", "runtime/assembly_producer.ml",
+                                            "../ocaml/consumer/assembly_driver.ml", "../ocaml/producer/assembly_producer.ml",
                                             "test_assembly_values.py", "extraction/ExtractAssemblyValues.v",
-                                            "runtime/assembly_values_driver.ml",
+                                            "../ocaml/producer/assembly_values_driver.ml",
                                             "test_assembly_potential.py", "extraction/ExtractAssemblyPotential.v",
-                                            "runtime/assembly_potential_driver.ml", "runtime/assembly_potential_checker_tests.ml",
+                                            "../ocaml/producer/assembly_potential_driver.ml", "../ocaml/tests/assembly_potential_checker_tests.ml",
                                             "test_assembly_order.py", "extraction/ExtractAssemblyOrder.v",
-                                            "runtime/assembly_order_checker_tests.ml",
-                                            "test_assembly_polynomial.py", "extraction/ExtractAssemblyPolynomial.v", "runtime/assembly_polynomial_tests.ml", "runtime/assembly_polynomial_dense_tests.ml", "runtime/assembly_polynomial_reflected_tests.ml", "runtime/assembly_polynomial_search.ml", "runtime/assembly_polynomial_search_tests.ml", "runtime/polynomial_template_solver.py", "extraction/ExtractAssemblyPolynomialValues.v", "runtime/assembly_polynomial_solver.ml", "runtime/assembly_polynomial_driver.ml", "runtime/assembly_polynomial_evidence.ml", "runtime/assembly_polynomial_verify.ml", "runtime/assembly_polynomial_evidence_mutations.ml", "test_polynomial_evidence.py", "../examples/assembly-counts/check-polynomial.py", "../examples/assembly-counts/nested-input.s",
-                                            "test_assembly_product.py", "extraction/ExtractAssemblyProduct.v", "runtime/assembly_product_driver.ml",
+                                            "../ocaml/tests/assembly_order_checker_tests.ml",
+                                            "test_assembly_polynomial.py", "extraction/ExtractAssemblyPolynomial.v", "../ocaml/tests/assembly_polynomial_tests.ml", "../ocaml/tests/assembly_polynomial_dense_tests.ml", "../ocaml/tests/assembly_polynomial_reflected_tests.ml", "../ocaml/producer/assembly_polynomial_search.ml", "../ocaml/tests/assembly_polynomial_search_tests.ml", "../ocaml/producer/polynomial_template_solver.py", "extraction/ExtractAssemblyPolynomialValues.v", "../ocaml/producer/assembly_polynomial_solver.ml", "../ocaml/producer/assembly_polynomial_driver.ml", "../ocaml/shared/assembly_polynomial_evidence.ml", "../ocaml/consumer/assembly_polynomial_verify.ml", "../ocaml/tests/assembly_polynomial_evidence_mutations.ml", "test_polynomial_evidence.py", "../examples/assembly-counts/check-polynomial.py", "../examples/assembly-counts/nested-input.s",
+                                            "test_assembly_product.py", "extraction/ExtractAssemblyProduct.v", "../ocaml/consumer/assembly_product_driver.ml",
                                             "test_assembly_order_source.py", "extraction/ExtractAssemblyOrderSource.v",
-                                            "runtime/assembly_order_source_driver.ml", "runtime/assembly_order_source_checker_tests.ml",
-                                            "runtime/assembly_order_search.ml", "runtime/assembly_order_search_tests.ml",
-                                            "runtime/assembly_order_evidence.ml", "runtime/assembly_order_verify.ml", "test_assembly_order_evidence.py",
+                                            "../ocaml/producer/assembly_order_source_driver.ml", "../ocaml/tests/assembly_order_source_checker_tests.ml",
+                                            "../ocaml/producer/assembly_order_search.ml", "../ocaml/tests/assembly_order_search_tests.ml",
+                                            "../ocaml/shared/assembly_order_evidence.ml", "../ocaml/consumer/assembly_order_verify.ml", "test_assembly_order_evidence.py",
                                             "vendor/coq-polyhedra/provenance.json",
                                             "vendor/coq-menhirlib/provenance.json", "menhir_generation.py",
                                             "grammar/AssemblyParser.vy", "notices/index.json"]},

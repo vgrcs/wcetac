@@ -1,0 +1,27 @@
+{
+  "updated_build_and_test_scripts": [
+    "formal/build.py",
+    "formal/build_cfg_producer.py",
+    "formal/build_memory_consumer.py",
+    "formal/test_assembly_capacity.py",
+    "formal/test_assembly_consumer.py",
+    "formal/test_assembly_order.py",
+    "formal/test_assembly_order_source.py",
+    "formal/test_assembly_polynomial.py",
+    "formal/test_assembly_potential.py",
+    "formal/test_assembly_product.py",
+    "formal/test_assembly_timing.py",
+    "formal/test_assembly_values.py",
+    "formal/test_cfg_closure.py",
+    "formal/test_collecting.py",
+    "formal/test_collecting_consumer.py",
+    "formal/test_helpers.py",
+    "formal/test_lr_runtime.py",
+    "formal/test_memory_values.py",
+    "formal/test_numeric_input.py",
+    "formal/validate_cfg_profiles.py"
+  ],
+  "path_resolver": "formal/runtime_paths.py",
+  "source_package": "wcetac.cabal",
+  "extraction_definitions_changed": false
+}

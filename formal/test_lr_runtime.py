@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Rebuild the standalone extracted LR consumer and run independent-process tests."""
+from runtime_paths import runtime_source
 import argparse
 from pathlib import Path
 import shutil
@@ -12,7 +13,7 @@ parser.add_argument("build", type=Path, help="external extraction/build director
 args = parser.parse_args()
 build = args.build.resolve()
 build.mkdir(parents=True, exist_ok=True)
-for source in (ROOT / "extraction/ExtractLRConsumer.v", ROOT / "runtime/lr_verify.ml"):
+for source in (ROOT / "extraction/ExtractLRConsumer.v", runtime_source('lr_verify.ml')):
     shutil.copy2(source, build / source.name)
 subprocess.run(["rocq", "c", "-Q", str(args.proofs.resolve()), "WcetProof",
                 "ExtractLRConsumer.v"], cwd=build, check=True)

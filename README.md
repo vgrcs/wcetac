@@ -10,7 +10,7 @@ Haskell application. Their roles and guarantees are distinct.
   invariant/count/timing/LP proofs and profile-specific acceptance theorems.
   This document also retains historical milestone descriptions; use exact
   theorem/profile records when assessing present scope.
-- [Maintained OCaml sources and build map](formal/runtime/README.md): producers,
+- [Maintained OCaml sources and build map](ocaml/README.md): producers,
   CLI wrappers, tests and their generated-kernel dependencies.
 - [Extraction definitions](formal/extraction): generate OCaml kernels into build
   directories. Generated copies are not the source to edit.

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build and test the extracted recognized-loop symbolic product checker."""
+from runtime_paths import runtime_source
 import argparse
 import json
 import os
@@ -15,7 +16,7 @@ def main():
     build=args.build_dir.resolve();work=build/'assembly-product-runtime'
     if work==ROOT or ROOT in work.parents: p.error('build must be external to formal sources')
     work.mkdir(parents=True,exist_ok=True)
-    for f in [ROOT/'extraction/ExtractAssemblyProduct.v',ROOT/'runtime/assembly_product_driver.ml']: shutil.copy2(f,work/f.name)
+    for f in [ROOT/'extraction/ExtractAssemblyProduct.v',runtime_source('assembly_product_driver.ml')]: shutil.copy2(f,work/f.name)
     subprocess.run([os.environ.get('WCETAC_ROCQ','rocq'),'c','-Q',str(build),'WcetProof','-R',str(build/'menhirlib'),'MenhirLib','ExtractAssemblyProduct.v'],cwd=work,check=True)
     extracted=(work/'assembly_product.ml').read_text()
     for forbidden in ['order_value_iterate','order_value_expand','order_infer','affine_candidates','nested_step','nested_rank']:

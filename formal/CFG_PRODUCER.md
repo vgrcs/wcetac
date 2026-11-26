@@ -806,7 +806,7 @@ Failure diagnostics may repeat checks; successful validation does not run the
 diagnostic fallback. Final operation accounting and detailed component/work
 reporting remain pending.
 
-`ExtractLRConsumer.v` and `runtime/lr_verify.ml` build an independent OCaml
+`ExtractLRConsumer.v` and `../ocaml/consumer/lr_verify.ml` build an independent OCaml
 consumer with exact integers/rationals and the existing primitive-array
 bindings. The wrapper handles file I/O, profile selection and result output.
 It contains no producer or optimizer linkage.

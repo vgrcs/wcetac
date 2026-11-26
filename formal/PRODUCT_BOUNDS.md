@@ -326,7 +326,7 @@ introduced.
 
 ## Restricted automatic product-template inference
 
-`runtime/assembly_polynomial_search.ml` now constructs potentials and rewrite
+`../ocaml/producer/assembly_polynomial_search.ml` now constructs potentials and rewrite
 witnesses automatically from the source and independently checked value rows.
 It does not inspect labels, recognize an instruction sequence, or receive
 potential expressions. The interface is a producer library with a solver
@@ -356,7 +356,7 @@ are passed to the unchanged reflected source checker. Its result alone permits
 constraints and checked by the existing progress checker when totality is
 requested. Count-only inference does not require those ranks.
 
-`runtime/polynomial_template_solver.py` uses the installed GLPK shared library
+`../ocaml/producer/polynomial_template_solver.py` uses the installed GLPK shared library
 through Python ctypes; neither Python nor GLPK enters the proof dependency chain.
 Floating solver output is rounded into integer proposals, first checked against
 exact coefficient equations, then independently checked semantically by the

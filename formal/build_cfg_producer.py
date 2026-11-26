@@ -2,6 +2,7 @@
 """Build the untrusted CFG producer and independent extracted consumer.
 Run in the pinned opam switch, after compiling required proof modules.
 """
+from runtime_paths import runtime_source
 import argparse
 from pathlib import Path
 import shutil
@@ -13,10 +14,10 @@ ROOT=Path(__file__).resolve().parent
 def build(proofs, output):
     output.mkdir(parents=True, exist_ok=True)
     shutil.copy2(ROOT/'extraction/ExtractCfgProducer.v',output/'ExtractCfgProducer.v')
-    search=(ROOT/'runtime/assembly_order_search.ml').read_text().replace('open Assembly_order_source','open Cfg_producer_kernel',1)
+    search=(runtime_source('assembly_order_search.ml')).read_text().replace('open Assembly_order_source','open Cfg_producer_kernel',1)
     (output/'cfg_order_search.ml').write_text(search)
     for f in ['cfg_producer_common.ml','cfg_producer.ml','memory_producer.ml','cfg_verify.ml','cfg_source_verify.ml','memory_source_verify.ml','memory_verify.ml','cfg_glpk.py']:
-        shutil.copy2(ROOT/'runtime'/f,output/f)
+        shutil.copy2(runtime_source(f),output/f)
     subprocess.run(['rocq','c','-Q',str(proofs),'WcetProof','-R',str(proofs/'menhirlib'),'MenhirLib','ExtractCfgProducer.v'],cwd=output,check=True)
     for consumer in ['cfg_verified.ml', 'memory_verified.ml', 'cfg_source_verified.ml', 'memory_source_verified.ml']:
         kernel=(output/consumer).read_text()

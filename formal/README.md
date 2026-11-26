@@ -1115,7 +1115,7 @@ These are graph-derived algorithm bounds, not user-selected rounds or loop
 unfolding. A detected abstract cycle prevents this progress certificate; it
 does not establish concrete nontermination.
 
-The producer lives in `runtime/assembly_order_search.ml`. Every returned
+The producer lives in `../ocaml/producer/assembly_order_search.ml`. Every returned
 proposal passes the existing extracted source checker. The older fuelled Rocq
 proposal functions remain as development references; they do not control this
 CLI. Coefficient selection is still a restricted search, and there is no

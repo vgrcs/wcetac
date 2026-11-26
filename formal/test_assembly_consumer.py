@@ -7,6 +7,7 @@ comments and metadata with the same image do not change that meaning. The
 separate untrusted producer reuses existing collecting exploration. Nothing in
 this test script supplies parser output, semantic successors or checking facts.
 """
+from runtime_paths import runtime_source
 import argparse
 import hashlib
 import json
@@ -37,8 +38,8 @@ def main():
         parser.error("runtime artifacts must stay outside formal sources")
     workspace.mkdir(parents=True, exist_ok=True)
     sources = [ROOT / "extraction/ExtractAssemblyConsumer.v",
-               ROOT / "runtime/assembly_driver.ml", ROOT / "runtime/assembly_producer.ml",
-               ROOT / "runtime/collecting_producer_core.ml"]
+               runtime_source('assembly_driver.ml'), runtime_source('assembly_producer.ml'),
+               runtime_source('collecting_producer_core.ml')]
     for source in sources:
         shutil.copy2(source, workspace / source.name)
     load = ["-Q", str(build), "WcetProof", "-Q", str(build / "polyhedra"), "WcetPolyhedra",
@@ -273,7 +274,8 @@ def main():
         "passed": True, "checks": len(records), "records": records,
         "producer_search_excluded_from_consumer": True,
         "runtime_directory": str(workspace),
-        "source_sha256": {str(source.relative_to(ROOT)): hashlib.sha256(source.read_bytes()).hexdigest()
+        "source_path_base": "repository-root",
+        "source_sha256": {str(source.relative_to(ROOT.parent)): hashlib.sha256(source.read_bytes()).hexdigest()
                           for source in sources + [Path(__file__).resolve(), ROOT / "test_collecting_consumer.py"]},
         "generated_sha256": {name: hashlib.sha256((workspace / name).read_bytes()).hexdigest()
                              for name in ["assembly_consumer.ml", "assembly_consumer.mli",

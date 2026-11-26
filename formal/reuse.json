@@ -499,7 +499,7 @@
         "AssemblyOrderSourceTermination.order_source_total_check"
       ],
       "adapters": [
-        "runtime/assembly_order_search.ml: finite-threshold stabilization and synchronous Bellman-Ford offset/progress proposals"
+        "../ocaml/producer/assembly_order_search.ml: finite-threshold stabilization and synchronous Bellman-Ford offset/progress proposals"
       ],
       "hypotheses": "Producer convergence argument documented in README; not a new mechanized theorem. All output passes the existing extracted checker. Coefficient search remains restricted; positive constraint cycles establish infeasibility of these proposals, not concrete nontermination. No checker dependency on the OCaml solver."
     },
@@ -513,8 +513,8 @@
         "AssemblyOrderSourceTermination.order_source_total_sound"
       ],
       "adapters": [
-        "runtime/assembly_order_evidence.ml",
-        "runtime/assembly_order_verify.ml"
+        "../ocaml/shared/assembly_order_evidence.ml",
+        "../ocaml/consumer/assembly_order_verify.ml"
       ],
       "hypotheses": "The existing theorems quantify over decoded mathematical inputs. Text decoding, conversion, independent input binding and flag-union maximum handling remain runtime assumptions, not new mechanized byte-level claims."
     },
@@ -694,8 +694,8 @@
         "Nonnegative rewrite combinations"
       ],
       "adapters": [
-        "runtime/assembly_polynomial_search.ml: infer",
-        "runtime/polynomial_template_solver.py: solve",
+        "../ocaml/producer/assembly_polynomial_search.ml: infer",
+        "../ocaml/producer/polynomial_template_solver.py: solve",
         "AssemblyPolynomialReflectedSource.reflected_source_total_check / reflected_source_count_check"
       ],
       "hypotheses": "Supplied value invariants independently checked; extracted nonwrap substitution; every candidate passes unchanged source checker. Affine search then distinct-register product bases; helper coefficient range 0..2. Generic arbitrary-integer checker remains unrestricted. Value inference separate; no pattern recognition or producer correctness premise.",
@@ -713,8 +713,8 @@
       ],
       "adapters": [
         "extraction/ExtractAssemblyPolynomialValues.v",
-        "runtime/assembly_polynomial_driver.ml",
-        "runtime/assembly_polynomial_solver.ml"
+        "../ocaml/producer/assembly_polynomial_driver.ml",
+        "../ocaml/producer/assembly_polynomial_solver.ml"
       ],
       "hypotheses": "Independent source parsing and row checks in receiving consumer; exact field conversion; each initial flag checked before union maximum reported. No value-convergence, polynomial-search or solver correctness premise. Tests run source files without supplied rows or potentials.",
       "remaining": "Polynomial evidence serialization and standalone evidence-file verifier."
@@ -729,8 +729,8 @@
         "Independent source/initial-assumption binding from the existing affine evidence workflow"
       ],
       "adapters": [
-        "runtime/assembly_polynomial_evidence.ml",
-        "runtime/assembly_polynomial_verify.ml",
+        "../ocaml/shared/assembly_polynomial_evidence.ml",
+        "../ocaml/consumer/assembly_polynomial_verify.ml",
         "test_polynomial_evidence.py"
       ],
       "hypotheses": "The proved consumer accepts typed inputs; the OCaml text decoder and CLI wrapper are explicit runtime assumptions. All supplied rows and identities checked. No producer, solver or value convergence linked into standalone verifier. Initial alternatives must match independent requested assumptions.",
@@ -2238,9 +2238,9 @@
       ],
       "adapters": [
         "formal/build_cfg_producer.py",
-        "formal/runtime/cfg_producer.ml",
-        "formal/runtime/cfg_glpk.py",
-        "formal/runtime/cfg_verify.ml"
+        "ocaml/producer/cfg_producer.ml",
+        "ocaml/producer/cfg_glpk.py",
+        "ocaml/consumer/cfg_verify.ml"
       ],
       "hypotheses": "GLPK output and all producer search remain untrusted; the separate extracted consumer checks exact rational evidence with unchanged machine/service assumptions.",
       "remaining": "Main Haskell CLI promotion, broader assembly frontend, full completion audit and deferred checker cost accounting."

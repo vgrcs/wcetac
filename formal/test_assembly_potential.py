@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Test separate value production, potential inference and pure count checking."""
+from runtime_paths import runtime_source
 import argparse
 import json
 import os
@@ -21,8 +22,8 @@ def main():
         parser.error("runtime artifacts must stay outside formal sources")
     workspace.mkdir(parents=True, exist_ok=True)
     for source in [ROOT / "extraction/ExtractAssemblyPotential.v",
-                   ROOT / "runtime/assembly_potential_driver.ml",
-                   ROOT / "runtime/assembly_potential_checker_tests.ml"]:
+                   runtime_source('assembly_potential_driver.ml'),
+                   runtime_source('assembly_potential_checker_tests.ml')]:
         shutil.copy2(source, workspace / source.name)
     subprocess.run([os.environ.get("WCETAC_ROCQ", "rocq"), "c", "-Q", str(build), "WcetProof",
                     "-R", str(build / "menhirlib"), "MenhirLib", "ExtractAssemblyPotential.v"],

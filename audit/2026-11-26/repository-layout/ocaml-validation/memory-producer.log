@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "independent_consumer_without_solver": true,
+  "cases": [
+    {
+      "program": "store-load",
+      "lr": false,
+      "producer": "GLPK memory evidence: values=3 annotations=24 edges=24 count=2 bound=8/1",
+      "checker": "PROFILE=cfg-memory-local-v3\nCHECK_RESULT=Accepted\nACCEPTED_BOUND=8/1\nAccepted 8/1 profile=cfg-memory-local-v3"
+    },
+    {
+      "program": "store-load",
+      "lr": true,
+      "producer": "GLPK memory evidence: values=3 annotations=24 edges=24 count=2 bound=10/1",
+      "checker": "PROFILE=cfg-memory-lr-v3\nCHECK_RESULT=Accepted\nACCEPTED_BOUND=10/1"
+    },
+    {
+      "program": "countdown-store-load",
+      "lr": false,
+      "producer": "GLPK memory evidence: values=11 annotations=598 edges=765 count=3 bound=45/1",
+      "checker": "PROFILE=cfg-memory-local-v3\nCHECK_RESULT=Accepted\nACCEPTED_BOUND=45/1\nAccepted 45/1 profile=cfg-memory-local-v3"
+    },
+    {
+      "program": "countdown-store-load",
+      "lr": true,
+      "producer": "GLPK memory evidence: values=11 annotations=598 edges=765 count=3 bound=60/1",
+      "checker": "PROFILE=cfg-memory-lr-v3\nCHECK_RESULT=Accepted\nACCEPTED_BOUND=60/1"
+    }
+  ]
+}

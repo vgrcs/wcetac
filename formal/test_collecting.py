@@ -8,6 +8,7 @@ Fixtures are precomputed in Rocq. The OCaml harness supplies immutable typed
 data and mutations; it generates neither successors nor inclusion decisions.
 This artifact has no byte decoder and does not replace the public CLI.
 """
+from runtime_paths import runtime_source
 import argparse
 import hashlib
 import json
@@ -27,7 +28,7 @@ def main():
     args = parser.parse_args()
     build = args.build_dir.resolve()
     proofs = [build / "CollectingFiniteCertificate.vo", build / "CollectingCertificateTests.vo"]
-    sources = [ROOT / "extraction" / "ExtractCollecting.v", ROOT / "runtime" / "collecting_tests.ml"]
+    sources = [ROOT / "extraction" / "ExtractCollecting.v", runtime_source('collecting_tests.ml')]
     for source in proofs + sources:
         if not source.is_file():
             parser.error(f"missing source: {source}")

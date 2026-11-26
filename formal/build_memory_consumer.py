@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build the independent extracted memory CFG consumer in the pinned switch."""
+from runtime_paths import runtime_source
 import argparse
 from pathlib import Path
 import shutil
@@ -9,7 +10,7 @@ ROOT = Path(__file__).resolve().parent
 def build(proofs, output):
     output.mkdir(parents=True, exist_ok=True)
     shutil.copy2(ROOT / 'extraction/ExtractMemoryConsumer.v', output)
-    shutil.copy2(ROOT / 'runtime/memory_verify.ml', output)
+    shutil.copy2(runtime_source('memory_verify.ml'), output)
     subprocess.run(['rocq', 'c', '-Q', str(proofs), 'WcetProof',
                     'ExtractMemoryConsumer.v'], cwd=output, check=True)
     kernel = (output / 'memory_verified.ml').read_text()

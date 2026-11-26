@@ -1,0 +1,7 @@
+File "./ExtractAssemblyOrder.v", line 10, characters 0-90:
+Warning: Setting extraction output directory by default to
+"/home/victorr/Workspace/WcetAI/wcetac/build/ocaml/proofs/assembly-order-runtime".
+Use "Set Extraction Output Directory" or command line option
+"-output-directory" to set a different directory for extracted files to
+appear in. [extraction-default-directory,extraction,default]
+ordering backward checker: 8 checks passed
