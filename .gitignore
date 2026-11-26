@@ -10,3 +10,7 @@ dependency.graphm
 dependency.graphml
 benchmark-results/
 __pycache__/
+
+# Repository-local generated output; retained audit evidence lives outside these.
+/build/
+/artifacts/

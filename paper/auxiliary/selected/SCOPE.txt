@@ -3,4 +3,4 @@ Read ../READING-GUIDE.txt for qualifications and publication-cover requirements.
 They are mathematical background, not current producer or whole-project status
 specifications. The worked example remains at
 ../../../audit/2026-11-26/presentation-example/WALKTHROUGH.pdf.
-Journal: ../../wcetac-journal-current/article.pdf.
+Journal: ../../journal/article.pdf.

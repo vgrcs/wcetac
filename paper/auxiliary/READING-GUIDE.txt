@@ -6,7 +6,7 @@ all intermediate documents as equally current accounts of the implementation.
 Preserve every received source as historical material; delete none.
 
 Primary reading order
-1. Journal: paper/wcetac-journal-current/article.pdf.
+1. Journal: paper/journal/article.pdf.
 2. Worked producer/consumer example: the existing WALKTHROUGH.pdf under
    audit/2026-11-26/presentation-example, together with its certificate, decoded
    states, graph figures, exact LP arithmetic and independent replay evidence.
@@ -146,3 +146,6 @@ manifests were checked (93 and 50 files respectively). Rebuilt the journal and
 the two primary notes successfully; final logs contain no Warning, Overfull,
 undefined-reference or Missing-character matches. No proof/checker/producer
 source changed, and no fresh Rocq kernel or bibliographic audit is claimed.
+
+PATH UPDATE: the integrated journal moved to paper/journal; the integration
+record above retains its historical path. See releases/manifests/path-map.json.

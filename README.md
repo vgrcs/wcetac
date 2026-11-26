@@ -17,7 +17,7 @@ Haskell application. Their roles and guarantees are distinct.
 - `app/`, `src/`, `tests/`, `wcetac.cabal`: existing Haskell application and tests;
   see the [original application README](README). Haskell is not the extracted
   consumer kernel.
-- [Current journal](paper/wcetac-journal-current/CURRENT-STATUS.txt): authoritative
+- [Current journal](paper/journal/CURRENT-STATUS.txt): authoritative
   working manuscript, with its editorial provenance and rebuilt PDF.
 - [Auxiliary reading guide](paper/auxiliary/READING-GUIDE.txt): selected companions
   versus historical reports and superseded reconstructions.
@@ -41,3 +41,9 @@ Dated `audit/` records describe their own source checkpoints and validation
 scope. Build logs, document hashes and theorem locators are not substitutes for
 kernel validation. A reports-only archive or reader supplement does not contain
 the complete proof evidence unless its own manifest explicitly says so.
+
+## Journal build
+
+Run `python3 scripts/build_journal.py`. Generated output goes to
+`build/paper/journal/`; the retained reviewed PDF remains in `paper/journal/`.
+Historical paths are mapped in `releases/manifests/path-map.json`.

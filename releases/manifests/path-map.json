@@ -1,0 +1,10 @@
+{
+  "scope": "Working-tree source relocations; historical logs remain unchanged",
+  "moves": [
+    {
+      "old": "paper/wcetac-journal-current",
+      "new": "paper/journal",
+      "evidence": "audit/2026-11-26/repository-layout/journal-relocation.json"
+    }
+  ]
+}
