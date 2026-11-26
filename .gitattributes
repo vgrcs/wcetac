@@ -6,3 +6,9 @@ audit/2026-10-29/lr-reassessment/consensus-review.md -whitespace
 formal/vendor/coq-menhirlib/Interpreter.v whitespace=-blank-at-eol
 # Preserve the exact compiler/assumption audit capture, including printed spaces.
 audit/2026-11-03/collecting-assembly/*.log whitespace=-blank-at-eof,-blank-at-eol
+# Preserve the selected example's captured tables and extracted source identity.
+audit/2026-11-26/presentation-example/example/*.tsv whitespace=cr-at-eol
+audit/2026-11-26/presentation-example/runtime/*_kernel.ml whitespace=-blank-at-eol
+audit/2026-11-26/presentation-example/runtime/*_kernel.mli whitespace=-blank-at-eol
+audit/2026-11-26/presentation-example/runtime/*_verified.ml whitespace=-blank-at-eol
+audit/2026-11-26/presentation-example/runtime/*_verified.mli whitespace=-blank-at-eol

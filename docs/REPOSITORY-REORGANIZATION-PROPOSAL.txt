@@ -130,7 +130,7 @@ No new proof theorem, analyzer semantics, instruction support, service model,
 repository split, public upload, or destructive history cleanup is part of this
 proposal. Migration should be small, reviewable commits with functional gates.
 
-OCaml clarification following source inspection
+Historical OCaml clarification before migration
 The maintained code currently lives under formal/runtime; generated kernels are
 emitted into builder-selected output directories. The eventual second-stage
 layout should expose maintained OCaml at ocaml/producer, ocaml/consumer and
@@ -151,3 +151,14 @@ Implementation status, 26 November 2026
 - Historical audits remain in place; releases/manifests/path-map.json records
   relocations. Older proof changes are deliberately outside migration commits.
 - Destructive history cleanup and moving Haskell remain optional, unperformed.
+
+Closure, 26 November 2026
+- The previously uncommitted source/LR/RR proof baseline is now separately
+  committed as 5a1e3a4 after fresh acceptance-chain kernel/assumption checking.
+- Selected worked-example sources and recorded replay inputs are committed as
+  c93b3cf; source checkouts rebuild their runtime binaries.
+- Review packaging includes ocaml/, current journal/companions and release maps;
+  archive hashes, required payloads and executable permissions were checked.
+- Scope is source organization and auxiliary selection, not a new proof milestone
+  or public release. Unique historical folders and local binaries are preserved;
+  their deletion, Haskell relocation and publication are optional future work.
