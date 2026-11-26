@@ -1,0 +1,11 @@
+Retained worked-example checkpoint
+
+The narrative, figures, input packets, recorded results and runtime source
+snapshot are versioned together. Runtime source copies are historical evidence,
+not maintained sources: current maintained code lives under ocaml/.
+Compiled executables and object files are not required in Git; rebuild them
+using REPRODUCE.md before replay. runtime-provenance.json records the original
+run, including binaries that may be absent in a source-only checkout.
+The 25 November closure audit mentioned by the original narrative is historical;
+the current independent acceptance audit is ../baseline-closure/acceptance/.
+Neither document builds nor archive hash checks re-establish semantic theorems.

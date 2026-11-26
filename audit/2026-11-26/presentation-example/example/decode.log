@@ -1,0 +1,20 @@
+tokens 21807 sha256 38443e677e752a74a72ec5520fd5ed0dfc81e3346509273689d534fb8cb7d190 entry 0 annotations 125 edges 128
+witness [34, 1] count upper 3 rank cap 2 flow entry/exit 0 125
+entry row: {'value': {'pc': 0, 'registers': [(3, 3), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0)], 'zero': 0, 'signed': 0, 'unsigned': 0}, 'core': {'registers': [(3, 3), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0)], 'fetch_pc': 0, 'slots': [{'tag': 0, 'task': None}, {'tag': 0, 'task': None}, {'tag': 0, 'task': None}], 'next_issue': 0, 'next_request': 0, 'cache': []}}
+entry coverage refs [1, 2] dim refs [0, 1] project 0
+entry edges: [{'source': 0, 'target': 1, 'capacity': 59, 'cost': 1}, {'source': 0, 'target': 2, 'capacity': 59, 'cost': 2}]
+first 5 rows:
+0 v.pc 0 fetch pc 0 issue 0 request 0 cache [] slot-tags [0, 0, 0] refs [1, 2] dim [0, 1] edges [{'source': 0, 'target': 1, 'capacity': 59, 'cost': 1}, {'source': 0, 'target': 2, 'capacity': 59, 'cost': 2}]
+1 v.pc 0 fetch pc 4 issue 1 request 0 cache [[0, 0]] slot-tags [2, 0, 0] refs [3, 4] dim [2, 3] edges [{'source': 1, 'target': 3, 'capacity': 59, 'cost': 1}, {'source': 1, 'target': 4, 'capacity': 59, 'cost': 2}]
+2 v.pc 0 fetch pc 4 issue 1 request 1 cache [[0, 0]] slot-tags [2, 0, 0] refs [5, 6] dim [4, 5] edges [{'source': 2, 'target': 5, 'capacity': 59, 'cost': 1}, {'source': 2, 'target': 6, 'capacity': 59, 'cost': 2}]
+3 v.pc 0 fetch pc 8 issue 2 request 0 cache [[0, 1], [4, 0]] slot-tags [2, 2, 0] refs [7, 8] dim [6, 7] edges [{'source': 3, 'target': 7, 'capacity': 59, 'cost': 1}, {'source': 3, 'target': 8, 'capacity': 59, 'cost': 2}]
+4 v.pc 0 fetch pc 8 issue 2 request 1 cache [[0, 1], [4, 0]] slot-tags [2, 2, 0] refs [9, 10] dim [8, 9] edges [{'source': 4, 'target': 9, 'capacity': 59, 'cost': 1}, {'source': 4, 'target': 10, 'capacity': 59, 'cost': 2}]
+first candidates with branch or request cost>1:
+0 pc 0 fetch 0 refs [1, 2] dims [0, 1] edges [{'source': 0, 'target': 1, 'capacity': 59, 'cost': 1}, {'source': 0, 'target': 2, 'capacity': 59, 'cost': 2}] slots [0, 0, 0]
+1 pc 0 fetch 4 refs [3, 4] dims [2, 3] edges [{'source': 1, 'target': 3, 'capacity': 59, 'cost': 1}, {'source': 1, 'target': 4, 'capacity': 59, 'cost': 2}] slots [2, 0, 0]
+2 pc 0 fetch 4 refs [5, 6] dims [4, 5] edges [{'source': 2, 'target': 5, 'capacity': 59, 'cost': 1}, {'source': 2, 'target': 6, 'capacity': 59, 'cost': 2}] slots [2, 0, 0]
+3 pc 0 fetch 8 refs [7, 8] dims [6, 7] edges [{'source': 3, 'target': 7, 'capacity': 59, 'cost': 1}, {'source': 3, 'target': 8, 'capacity': 59, 'cost': 2}] slots [2, 2, 0]
+4 pc 0 fetch 8 refs [9, 10] dims [8, 9] edges [{'source': 4, 'target': 9, 'capacity': 59, 'cost': 1}, {'source': 4, 'target': 10, 'capacity': 59, 'cost': 2}] slots [2, 2, 0]
+5 pc 0 fetch 8 refs [11, 12] dims [10, 11] edges [{'source': 5, 'target': 11, 'capacity': 59, 'cost': 1}, {'source': 5, 'target': 12, 'capacity': 59, 'cost': 2}] slots [2, 2, 0]
+6 pc 0 fetch 8 refs [13, 14] dims [12, 13] edges [{'source': 6, 'target': 13, 'capacity': 59, 'cost': 1}, {'source': 6, 'target': 14, 'capacity': 59, 'cost': 2}] slots [2, 2, 0]
+wrote audit/2026-11-26/presentation-example/example/decoded.json
