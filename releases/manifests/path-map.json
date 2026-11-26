@@ -5,6 +5,61 @@
       "old": "paper/wcetac-journal-current",
       "new": "paper/journal",
       "evidence": "audit/2026-11-26/repository-layout/journal-relocation.json"
+    },
+    {
+      "old": "paper/auxiliary/received/notes/01-fixpoint-calculation-validation-v1.2",
+      "new": "paper/companions/fixpoint",
+      "source_hashes": {
+        "validation.tex": "d18c02dcaa5295a18368419ddd05754f708a0d01e937c2b64704d38db16f89f1",
+        "validation-contracts.tex": "e74c33309242f41ac8945ac8e8ea3e3608747b1931d99366e0b771f3bdf0730f",
+        "source-locators.tex": "742002c7e39a0dc2f7f7ec782a0088e61fa7418cbd18c4006963aed3abb3a1cd",
+        "semantics.tex": "5e973e2ea0c9e7a785177a4e24ed2843f921c54f1cd8a57c87590cb9f278cc0a",
+        "references.tex": "903b7eb24a013efa2071a2cd4e4d8019c9e74015874b19bc910d2d541af3cd5a",
+        "foundations.tex": "32df50ce70dd7471e1dec1e560af0077e5201b44f57c9eef54454ab2dd691730",
+        "formula-ledger.txt": "546025921a93475de65bca1cd1abab2182a2f4cb2a8ea8df9b2266ce4ca03d57",
+        "formula-ledger.tex": "31c9293cf1486c09eec131da0213ae0aa8190bd356cd67df51b42f463e56ade0",
+        "formula-ledger.json": "db4f4f9ff0d8dc18dcb4e20bf3bf6d96317c0286ed189a65ce418af37646bc8d",
+        "fixpoint-calculation-validation.tex": "cd413305c32acfcb9d067df80d17536df3c9e2d151c32b5e0b5653f23c51a370",
+        "example-composition.tex": "3556b469eef4e3c5e2c53deeffc0079045b2a9c7f3e3d52466fc06ea418260cc",
+        "domains.tex": "e4b9363062010c2bff151a8afefaec029da8fa34b172625788ba5cbe77812100",
+        "domains-values.tex": "e12cb8aba1f815e75dd6cad6ff509873e234cea705e4ec5352b4861501fa6f3e",
+        "domains-pipeline.tex": "18994f01883d31c2382b9e321da011d0767eef44ac3c8a627f59cd1f0d922381",
+        "domains-cache.tex": "4ccab66728be267fba481843c4fb0e91327e0bc70019bfdcbcdcecdf4db4be99",
+        "domain-foundations.tex": "9fd27eab63453aabcb5c263737dbde0ecff927fc6bbaa3733ff868df3dc077d1",
+        "consensus-review-prompt-v1.2.txt": "49f5d28bf76444fe94a5c08951c47a44bfecbbdc392fe64eb9bf8e38ca5a432a",
+        "changes-v1.1-to-v1.2.patch": "ad963b226136cf6448452625c64c2079f2d79632c8ca089a71d78244c813d46c",
+        "calculation.tex": "3703defce3fc2c751ffb5dbf1916c051d52e055dbb5e7ec438c92c534541fa96",
+        "build_ledger.py": "9c5ebc277e81e0ebeaf902692244f41df616f17ce46bf428054b5d870cd92a96",
+        "build.py": "34d0849b37ec97bbaa708912cb121a6565f848e08878e78de931cdbfbe5b2350",
+        "REVISION-NOTES-v1.2.txt": "b15b8e7be06b66c6768173d9530218f16eba978b141f14980e5740c4d39eeac7",
+        "REVIEW-AND-VALIDATION.txt": "41118e19c1cc40fa08f36704e839dc1632c4c60f1577e589e0e9752f499a2530",
+        "README.txt": "bfa2cbecabf815e0ab47a1a885f086080cf1f92520ac202180c8c358beef5ae2",
+        "FORMAL-CORRESPONDENCE.txt": "24c0043a6be994c90728531612ea6cc0b2474aea4017219ec67bbafd4fc024ce",
+        "provenance/value-domains.md": "ebc01181fc1ab95600cd4cafba7e2dffcd1a1cf58b96529866eb1e224f3904f1",
+        "provenance/thesis-domains.md": "a9a10b8842d69823e407c4b4d9917abb0e86d36e1b586aa24f4966d4ff309fb1",
+        "provenance/thesis-background.md": "8be83b82293cb5e57d221e7a3b13e15078f010392f9fe272d0eddcecc41a0beb",
+        "provenance/review-validation-v1.1.txt": "fba5a25bcc3c12cf2643ad98886cec25a924eeaf74503bf61c67986026958d41",
+        "provenance/primary-sources.md": "a50260cd63f9a8e81da50a83c848ad4e4f0684b03770d4564466b2fa01601701",
+        "provenance/formal-correspondence.md": "81eb74de86383e324851eb373d387c19e82cb5c469a53d0a000f22ee1dc935f6",
+        "provenance/domains-source-locators.md": "da2f0706afcb03a8a878ecad5bdb00eb6236eeaa6d5a0332f3a6e2c3e95ce644",
+        "provenance/consensus-domains-research.md": "5bc6fcef9ec58e939e7f87b9867de8d64c03dc5f13514f4e972be7a11d8dd30d",
+        "provenance/cache-pipeline-domains.md": "c00b27c698613b0e503ddf4971a8930adf30f804a07c4b567c600238fe2f1684",
+        "compiled/build-validation.json": "5958205084a64cc7e07bc5e8304b15043777d044c462dc0fff9ced5f4a07bf6b"
+      }
+    },
+    {
+      "old": "paper/auxiliary/received/notes/02-capacitated-network-flows-v1.1",
+      "new": "paper/companions/flows",
+      "source_hashes": {
+        "review-transcript.json": "ba302322fe16590d240144693e81b3667000dea3f814bea743808375c06b7672",
+        "plot_feasible_sets.py": "238d6cd5de939b00b673b4f2b91fcdfff48a694c58aebb55688825c1b42b8bb0",
+        "consensus-review-prompt-10000.txt": "d49b8ad24ccdf00c519f9258ca5edde68274666de42759cb60dc7b2df15cb488",
+        "capacitated-flows.tex": "7201bb391883a5882ac8f60895a0e784997b844cb5c58573dc75d462a7ce916b",
+        "build_appendix.py": "1dd98465e4667fc84d93ccc71b744a7debc13273f67dd6065f50dc5af713c43a",
+        "build.py": "fcefad23341d9b92f1c6119154163edcbcf79e6f1fe367a977852c9a85290157",
+        "README.txt": "54438189b0fc9e3299dc92aa2772b45cf02cf5267137d1c83d6d5be2d13483bf",
+        "figures/feasible-sets.pdf": "7fc17e36a893fe086072f940c519fbce0039792702f109408399a7efdb4febe7"
+      }
     }
   ]
 }

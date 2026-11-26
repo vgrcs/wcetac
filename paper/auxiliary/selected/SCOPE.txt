@@ -1,6 +1,1 @@
-These two PDFs were freshly built from unchanged received companion sources.
-Read ../READING-GUIDE.txt for qualifications and publication-cover requirements.
-They are mathematical background, not current producer or whole-project status
-specifications. The worked example remains at
-../../../audit/2026-11-26/presentation-example/WALKTHROUGH.pdf.
-Journal: ../../journal/article.pdf.
+The selected PDFs and editable sources moved to paper/companions/fixpoint and paper/companions/flows. Read ../../companions/README.md and ../READING-GUIDE.txt for scope and historical qualifications. The journal is at ../../journal/article.pdf.

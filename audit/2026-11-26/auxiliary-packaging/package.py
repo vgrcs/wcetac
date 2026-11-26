@@ -79,12 +79,10 @@ files['REVIEW-PROMPT.txt']=b'Review only the actual contents and their historica
 results=[package('wcetac-reports-historical-corrected-guide-2026-11-26.zip',files)]
 # Reader-facing companion collection: independently usable primary notes and example.
 files={}
-notes=R/'paper/auxiliary/received/notes'
-for folder in ['01-fixpoint-calculation-validation-v1.2','02-capacitated-network-flows-v1.1']:
- for p in (notes/folder).rglob('*'):
-  if p.is_file(): files['companions/'+p.relative_to(notes).as_posix()]=p.read_bytes()
-for folder,pdf in [('01-fixpoint-calculation-validation-v1.2','fixpoint-calculation-validation.pdf'),('02-capacitated-network-flows-v1.1','capacitated-flows.pdf')]:
- files['companions/'+folder+'/'+pdf]=(R/'paper/auxiliary/selected'/pdf).read_bytes()
+for folder in ['fixpoint','flows']:
+ for p in (R/'paper/companions'/folder).rglob('*'):
+  if p.is_file() and p.suffix not in ['.aux','.out','.log','.fls','.fdb_latexmk']:
+   files['companions/'+folder+'/'+p.relative_to(R/'paper/companions'/folder).as_posix()]=p.read_bytes()
 example=R/'audit/2026-11-26/presentation-example'
 for p in example.rglob('*'):
  if p.is_file() and p.suffix not in ['.aux','.out','.o','.cmx','.cmi','.pyc'] and '__pycache__' not in p.parts:
@@ -97,9 +95,9 @@ files['START-HERE.txt']=b'''WCETAC selected auxiliaries, 26 November 2026
 Reading order:
 1. worked-example/WALKTHROUGH.pdf and SOURCE-MAP.md: producer, annotations,
    graph, independent checker, path-specific LR charges and exact LP witnesses.
-2. companions/01-fixpoint-calculation-validation-v1.2/
+2. companions/fixpoint/
    fixpoint-calculation-validation.pdf: domain and invariant foundations.
-3. companions/02-capacitated-network-flows-v1.1/capacitated-flows.pdf:
+3. companions/flows/capacitated-flows.pdf:
    standalone flow/duality/integrality mathematics.
 
 Read SELECTION-AND-QUALIFICATIONS.txt before treating a note as an implementation

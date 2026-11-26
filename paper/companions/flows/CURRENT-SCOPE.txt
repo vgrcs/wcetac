@@ -1,0 +1,8 @@
+Current use: standalone mathematical companion to journal Appendix L.
+The received v1.1 source is unchanged. Its incidence D is the journal's A;
+M denotes its generic constraint matrix. TU/integrality requires the stated
+network structure, integral balances/capacities and nonempty feasibility.
+Weak duality supports skeptical checking; strong duality and TU have distinct
+roles. No flow optimum is thereby identified with exact concrete WCET.
+These prose lemmas are not all claimed as identically named Rocq declarations.
+The optional conversation-transcript appendix is historical, not required reading.

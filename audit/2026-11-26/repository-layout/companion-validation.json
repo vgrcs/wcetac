@@ -1,0 +1,16 @@
+[
+  {
+    "companion": "fixpoint",
+    "build": "passed",
+    "extracted_text_unchanged": true,
+    "retained_pdf_sha256": "257389b58c1f5228612dbfe39fee62c441cb3a1d0e46d72374706e182fb5795b",
+    "rebuilt_pdf_sha256": "e5ddedd80d6fc297d5c1f3ccd2a68ea9824b902929832afece7efb9ceb15b9a7"
+  },
+  {
+    "companion": "flows",
+    "build": "passed",
+    "extracted_text_unchanged": true,
+    "retained_pdf_sha256": "4e5cac7416ad220761e52c9f58bfa08f994b86d1de1ff2edf16a0f1bc0ea90b8",
+    "rebuilt_pdf_sha256": "1b63e14f14bd53827b58b58ca2ddcf2713583fd2e3e8ef38adb40c4e452d230c"
+  }
+]

@@ -19,6 +19,8 @@ Haskell application. Their roles and guarantees are distinct.
   consumer kernel.
 - [Current journal](paper/journal/CURRENT-STATUS.txt): authoritative
   working manuscript, with its editorial provenance and rebuilt PDF.
+- [Selected companion sources](paper/companions/README.md): fixpoint and flow
+  notes, scope covers and build instructions.
 - [Auxiliary reading guide](paper/auxiliary/READING-GUIDE.txt): selected companions
   versus historical reports and superseded reconstructions.
 - [Reorganization proposal](docs/REPOSITORY-REORGANIZATION-PROPOSAL.txt): staged

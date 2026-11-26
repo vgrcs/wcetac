@@ -149,3 +149,7 @@ source changed, and no fresh Rocq kernel or bibliographic audit is claimed.
 
 PATH UPDATE: the integrated journal moved to paper/journal; the integration
 record above retains its historical path. See releases/manifests/path-map.json.
+
+COMPANION PATH UPDATE: selected editable notes and retained PDFs now live in
+paper/companions/fixpoint and paper/companions/flows. Historical descriptions
+of received/ identify original archive locations, not current file paths.
