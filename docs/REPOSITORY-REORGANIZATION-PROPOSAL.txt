@@ -129,3 +129,14 @@ Non-goals
 No new proof theorem, analyzer semantics, instruction support, service model,
 repository split, public upload, or destructive history cleanup is part of this
 proposal. Migration should be small, reviewable commits with functional gates.
+
+OCaml clarification following source inspection
+The maintained code currently lives under formal/runtime; generated kernels are
+emitted into builder-selected output directories. The eventual second-stage
+layout should expose maintained OCaml at ocaml/producer, ocaml/consumer and
+ocaml/tests, retaining Rocq extraction commands under formal/extraction and
+placing generated kernels under build/extracted. First-stage navigation is
+provided by formal/runtime/README.md. In particular cfg_order_search.ml is a
+generated adaptation of assembly_order_search.ml; do not move it as if it were
+an independently maintained source. formal/build_cfg_producer.py is a migration
+entry point and must be updated with all test/build/package consumers.
