@@ -1,3 +1,0 @@
-Loaded package environment from /tmp/wcetac-build/tmp/environment.-3/.ghc.environment.x86_64-linux-9.8.4
-[1 of 2] Compiling Main             ( benchmarks/proof-audit/loop-bound/AnalyzeLoopBounds.hs, /tmp/wcetac-soundness-count-probe-build/Main.o )
-[2 of 2] Linking /tmp/wcetac-soundness-count-probe

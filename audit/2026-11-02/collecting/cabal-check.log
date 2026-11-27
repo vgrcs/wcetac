@@ -1,3 +1,0 @@
-Command: cabal --config-file=/tmp/wcetac-cabal/config check
-Exit status: 0
-No errors or warnings could be found in the package.

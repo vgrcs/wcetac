@@ -1,5 +1,0 @@
-
-READING ASSEMBLER /home/victorr/Workspace/WcetAI/wcetac/benchmarks/proof-audit/loop-bound/memory5.s
-
-USING THE LR-SERVER ABSTRACTION
-wcetac: user error (LOOP BOUND UNKNOWN: exploration budget exhausted after 2000 transfers)

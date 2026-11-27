@@ -1,3 +1,0 @@
-target classification before branch retirement=(HR1,DontKnow)
-nextpc before branch retirement=32
-pending stages=[MEM,FI,FI]

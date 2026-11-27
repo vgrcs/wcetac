@@ -1,6 +1,0 @@
-Warning: /home/victorr/Workspace/WcetAI/wcetac/build/ocaml/proofs/polyhedra
-         was previously bound to WcetProof.polyhedra; it is remapped to
-         WcetPolyhedra
-Warning: /home/victorr/Workspace/WcetAI/wcetac/build/ocaml/proofs/menhirlib
-         was previously bound to WcetProof.menhirlib; it is remapped to
-         MenhirLib

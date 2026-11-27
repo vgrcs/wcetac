@@ -1,8 +1,0 @@
-{
-  "journal_build": "passed",
-  "extracted_pdf_text_unchanged": true,
-  "retained_pdf_sha256": "360d4fef125e377d53edfcd6d9f8b74120c69ebc8e9290e5e2ee8ae5915342ae",
-  "rebuilt_pdf_sha256": "5d3b90c81be8b0cee4569e465fdbf1bdfdee2fc681bc7908957dba26e6690e8b",
-  "documentation_links": "passed",
-  "fresh_kernel_check": false
-}

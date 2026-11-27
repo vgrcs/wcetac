@@ -1,8 +1,0 @@
-{
-  "passed": true,
-  "archive": "/tmp/wcetac-collecting-consumer-final-sdist/wcetac-1.0.0.tar.gz",
-  "archive_sha256": "9af682b67a9d931d0e5cfb6bedc1ca0c2d933c318e408160221d068a65ed5ed5",
-  "proof_sources_verified": 282,
-  "total_files_hash_verified": 343,
-  "scope": "All proof sources, runtime/extraction/tooling, explicit CLI integration, profile documentation and final audit evidence hash-match the current source. This source-package report is generated after packaging and excluded from its own hash check."
-}

@@ -1,2 +1,0 @@
-Transfer timing witness: first completion clock=11, retired=7, charged=11; two-instruction charge=18.
-Transfer timing checks passed (clock coverage, retirement charges, exact composition, resource import, internal pseudo-instructions, alternatives).

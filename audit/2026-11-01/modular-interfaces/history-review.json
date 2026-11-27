@@ -1,9 +1,0 @@
-{
-  "reviewer": "/root/round_totality",
-  "files": {
-    "formal/theories/MachineHistoryNormalization.v": "28e7d9a635a64c48c7ee9f1ec1e968293d6c2c61164da721c6c19530fffc82da",
-    "formal/tests/MachineHistoryNormalizationTests.v": "f99cbb4f7190782e4663efbae0d71a10ab5f2a4511171ffe5ddf520d0bf671b8"
-  },
-  "finding": "No blocking issue found. All eight legacy history-invariant fields are transported to the explicit-origin relation; coherent departures supply rational observation-time extensionality. Full pending-contract transport and operational bisimulation are not claimed.",
-  "disclosure": "Reviewer authored LRRoundNormalization dependency, but not the two reviewed MachineHistoryNormalization files."
-}

@@ -1,5 +1,0 @@
-
-READING ASSEMBLER /tmp/wcetac-soundness-cli-evidence-mvzz9e3y/inputs/constantloop.s
-
-USING THE LR-SERVER ABSTRACTION
-wcetac: user error (LOOP BOUND UNKNOWN: exploration budget exhausted after 30 transfers)
