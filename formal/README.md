@@ -1,5 +1,11 @@
 # Mechanized semantics and certificate components
 
+Current execution uses the standalone [OCaml tools](../ocaml/README.md).
+The Haskell prototype, Cabal tests and CLI adapters were retired from Git on
+27 November 2026. References to their flags below describe historical milestones,
+not current commands. Use `python3 formal/validate_cfg_profiles.py PROOFS OUTPUT`
+for standalone profile validation in the pinned toolchain.
+
 For the local register/control source acceptance corollaries, their precise
 initial-state and service premises, see [local source soundness](LOCAL_SOURCE_SOUNDNESS.md).
 

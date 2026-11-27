@@ -19,12 +19,11 @@ import tempfile
 import zipfile
 
 
-ROOT_FILES = {"README", "README.md", "Setup.lhs", "wcetac.cabal", "cabal.project",
-              "cabal.project.freeze", ".gitignore", ".gitattributes"}
-SOURCE_DIRS = {"app", "src", "tests", "docs", "scripts", "data", "benchmarks", "audit", "formal", "ocaml", "releases"}
+ROOT_FILES = {"README.md", ".gitignore", ".gitattributes"}
+SOURCE_DIRS = {"examples", "scripts", "formal", "ocaml", "releases"}
 PUBLICATION_PREFIXES = ("paper/journal/", "paper/companions/", "paper/auxiliary/")
 ARGUMENT_ORDER = [
-    "README.md", "ocaml/README.md", "README", "formal/README.md", "docs/CHATGPT_REVIEW_GUIDE.md", "docs/CALCULATIONAL_PIPELINE_AUDIT.md",
+    "README.md", "ocaml/README.md", "formal/README.md", "docs/CHATGPT_REVIEW_GUIDE.md", "docs/CALCULATIONAL_PIPELINE_AUDIT.md",
     "docs/LR_COMPOSITION_ARGUMENT.md",
     "docs/LR_ABSTRACTION_REASSESSMENT.md", "docs/FETCH_TIMING_ARGUMENT.md",
     "docs/ONE_PASS_CERTIFICATE_CONTRACT.md", "docs/INVARIANT_DOMAIN_CONTRACT.md",
@@ -116,8 +115,7 @@ def main():
     for command in ["git", "pdftotext", "pdfinfo"]:
         if not shutil.which(command):
             parser.error("required command not found: " + command)
-    model = re.search(r'certificateModelId = "([^"]+)"',
-                      (root / "src/Analyzer/Serializer.hs").read_text()).group(1)
+    model = "wcetac-rocq-ocaml-multi-profile"
     date = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     name = args.name or model.split(":", 1)[0] + "-review-" + date
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name):
@@ -153,7 +151,7 @@ def main():
                         "Rodrigues et al., Certifying execution time in multicores, SCP 111 (2015) 505-534, DOI 10.1016/j.scico.2015.06.006",
                         args.paper.name),
         ]
-        guide = prototype / "docs/CHATGPT_REVIEW_GUIDE.md"
+        guide = prototype / "README.md"
         shutil.copyfile(guide, bundle / "REVIEW_PROMPT.txt")
         if assessment is not None:
             (bundle / "REVIEW_ASSESSMENT.txt").write_bytes(assessment)
@@ -161,10 +159,7 @@ def main():
         arguments += [p for p in names if p.startswith("docs/") and p.endswith(".md") and p not in arguments]
         reading_file(bundle / "REVIEW_ARGUMENTS.txt", prototype, arguments,
                      "WCETAC review: proof documents and claim map. These are claims to review independently.")
-        code = [p for p in names if p.split("/", 1)[0] in {"app", "src", "tests"}
-                and Path(p).suffix in {".hs", ".lhs", ".c"}]
-        code += [p for p in ["wcetac.cabal", "cabal.project", "cabal.project.freeze", "Setup.lhs"] if p in names]
-        code += [p for p in names if p.startswith("ocaml/") and Path(p).suffix in {".ml", ".mli", ".py"}]
+        code = [p for p in names if p.startswith("ocaml/") and Path(p).suffix in {".ml", ".mli", ".py"}]
         reading_file(bundle / "REVIEW_SOURCE.txt", prototype, code,
                      "WCETAC review: current source and tests. Line-numbered copies; prototype/ contains original bytes.")
         evidence = [p for p in names if p.startswith((
@@ -174,9 +169,9 @@ def main():
         reading_file(bundle / "REVIEW_EVIDENCE.txt", prototype, evidence,
                      "WCETAC review: prior validation evidence. Passing tests do not establish the quantified theorem.")
         patch = run(["git", "diff", "--no-ext-diff", "--binary", "HEAD", "--",
-                     "src", "app", "tests", "docs", "scripts", "audit", "formal", "ocaml",
+                     "scripts", "formal", "ocaml", "examples",
                      "paper/journal", "paper/companions", "paper/auxiliary", "releases",
-                     "README", "README.md", "wcetac.cabal"], root)
+                     "README.md"], root)
         (bundle / "CHANGES_FROM_BASE.patch").write_bytes(patch)
         assessment_entry = ("  REVIEW_ASSESSMENT.txt: prior assistant assessment to review independently.\n"
                             if assessment is not None else "")
@@ -207,8 +202,8 @@ user's review request. Historical audits retain their original model scope.
 
 Scope: consult the profile-specific theorem declarations and assumptions in
 prototype/formal/. Local service, generic LR service and operational RR results
-have different premises. The legacy Haskell model identifier below does not
-identify all extracted consumer profiles or establish their validation status.
+have different premises. The bundle identifier below does not select a certificate model or establish
+validation status; each consumer profile retains its independent model input.
 
 Snapshot content SHA-256: {snapshot_hash}
 Prepared Git tree: {tree or 'not supplied; use per-file hashes'}

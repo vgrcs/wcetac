@@ -14,3 +14,21 @@ __pycache__/
 # Repository-local generated output; retained audit evidence lives outside these.
 /build/
 /artifacts/
+
+# Retired Haskell prototype: local copies retained, no longer tracked.
+/app/
+/src/
+/tests/
+/benchmarks/
+/data/
+/README
+/Setup.lhs
+/cabal.project
+/cabal.project.freeze
+/formal/test_cli.py
+/scripts/benchmark.py
+/scripts/check_cfg_cli.py
+/scripts/check_cfg_runtime_cli.py
+/scripts/check_collecting_cli.py
+/scripts/check_collecting_runtime_cli.py
+/wcetac.cabal

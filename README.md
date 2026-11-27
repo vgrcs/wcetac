@@ -1,8 +1,9 @@
 # WCETAC
 
 WCETAC contains a Rocq development for supported WCET certificate profiles,
-OCaml evidence producers and independent checking executables, and the existing
-Haskell application. Their roles and guarantees are distinct.
+OCaml evidence producers and independent checking executables. Their roles and
+guarantees are distinct. The retired Haskell prototype is available in Git
+history through commit 8944261; it is no longer part of the tracked build.
 
 ## Source map
 
@@ -14,9 +15,6 @@ Haskell application. Their roles and guarantees are distinct.
   CLI wrappers, tests and their generated-kernel dependencies.
 - [Extraction definitions](formal/extraction): generate OCaml kernels into build
   directories. Generated copies are not the source to edit.
-- `app/`, `src/`, `tests/`, `wcetac.cabal`: existing Haskell application and tests;
-  see the [original application README](README). Haskell is not the extracted
-  consumer kernel.
 - [Current journal](paper/journal/CURRENT-STATUS.txt): authoritative
   working manuscript, with its editorial provenance and rebuilt PDF.
 - [Selected companion sources](paper/companions/README.md): fixpoint and flow

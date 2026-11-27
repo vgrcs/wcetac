@@ -3,7 +3,7 @@
 
 Run in the pinned switch after the proof build. GLPK is required for production;
 the individual tests independently check evidence without an optimizer on PATH.
-This complements build.py and the Haskell regression suite, not replaces them.
+This complements the proof build and uses the standalone OCaml executables.
 """
 from runtime_paths import runtime_source, runtime_sources
 import argparse
@@ -25,13 +25,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("proofs", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("wcetac", type=Path, help="built Haskell CLI")
     args = parser.parse_args()
-    proofs, output, cli = (p.resolve() for p in (args.proofs, args.output, args.wcetac))
+    proofs, output = (p.resolve() for p in (args.proofs, args.output))
     if output == ROOT.parent or ROOT.parent in output.parents:
         parser.error("generated artifacts must be outside the checkout")
-    if not cli.is_file():
-        parser.error("missing Haskell CLI: " + str(cli))
     output.mkdir(parents=True, exist_ok=True)
     producer, lr = output / "producer", output / "lr"
     checker = lr / "lr-verify"
@@ -75,19 +72,14 @@ def main():
         ("register-count-work", ROOT / "test_order_count_work.py", proofs),
         ("memory-count-work", ROOT / "test_memory_count_work.py", proofs),
         ("flow-work", ROOT / "test_flow_conversion_work.py", proofs),
-        ("cli-dispatch", ROOT.parent / "scripts/check_cfg_cli.py", cli),
-        ("cli-runtime", ROOT.parent / "scripts/check_cfg_runtime_cli.py", cli, producer, checker),
     ]
     report = {"scope": "extraction and exposed CFG profile integration",
-              "passed": False, "proofs": str(proofs), "steps": [],
-              "cli_sha256": hashlib.sha256(cli.read_bytes()).hexdigest()}
+              "passed": False, "proofs": str(proofs), "steps": []}
     # Include helper scripts, extraction directives and fixtures, not only the
     # top-level test. Record compiled proof inputs separately from source tests.
     source_paths = [*ROOT.glob("*.py"),
                     *runtime_sources(),
-                    *(ROOT / "extraction").glob("*.v"), *(ROOT / "examples").rglob("*"),
-                    ROOT.parent / "scripts/check_cfg_cli.py",
-                    ROOT.parent / "scripts/check_cfg_runtime_cli.py"]
+                    *(ROOT / "extraction").glob("*.v"), *(ROOT / "examples").rglob("*")]
     proof_paths = list(proofs.rglob("*.vo"))
     if not proof_paths:
         parser.error("no compiled proof artifacts in " + str(proofs))
@@ -116,8 +108,7 @@ def main():
             print(Path(entry["log"]).read_text()[-8000:], file=sys.stderr)
             raise SystemExit(result.returncode)
     if (file_hashes(source_paths, ROOT.parent) != report["source_inputs_sha256"] or
-            file_hashes(proof_paths, proofs) != report["proof_artifacts_sha256"] or
-            hashlib.sha256(cli.read_bytes()).hexdigest() != report["cli_sha256"]):
+            file_hashes(proof_paths, proofs) != report["proof_artifacts_sha256"]):
         report["error"] = "validation inputs changed during the run"
         save()
         raise SystemExit(report["error"])

@@ -1,9 +1,0 @@
-
-READING ASSEMBLER /home/victorr/Workspace/WcetAI/wcetac/data/matmult.s
-
-REFERENCE REPLAY VALIDATION (recomputes abstract evidence)
-REFERENCE ANALYSIS=  : 0.188 sec
-LP CERTIFICATE CHECK=  : 0.003 sec
-REFERENCE VALIDATION TIME= : 5.624 sec
-CERTIFICATE VALIDATION: OK (reference replay)
-

@@ -1,9 +1,0 @@
-
-READING ASSEMBLER /home/victorr/Workspace/WcetAI/wcetac/data/fdct.s
-
-FIXPOINT SOLVER=  : 2.097 sec
-LP SOLVER=  : 0.265 sec
-WCET= 9887.0
-COMPLETE CERTIFICATE SIZE= 689804 bytes
-GENERATION TIME SUPPLIER= : 9.581 sec
-
