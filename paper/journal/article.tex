@@ -5,6 +5,7 @@
 \usepackage{amsmath,amssymb,amsthm,booktabs,array,graphicx,mathtools}
 \usepackage{xcolor,microtype}
 \usepackage{listings}
+\usepackage{float}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage[hidelinks]{hyperref}
@@ -51,7 +52,7 @@
 \begin{document}
 \title{From Accepted Certificates to Execution-Time Bounds:\\Mechanized WCET Certification under Shared-Resource Interference}
 \author{}
-\date{Working mathematical manuscript --- 26 November 2026}
+\date{Revised mathematical manuscript --- 1 December 2026}
 \maketitle
 
 \begin{abstract}
@@ -63,7 +64,7 @@ separate traversal/count evidence, finite paired pipeline/cache annotations,
 a normalized machine-round timing graph and rational optimization witnesses.
 An independent consumer validates the submitted evidence; its acceptance
 establishes bounds on admitted executions without verifying the producer's
-search or optimization algorithms. The mathematical proof separates
+search or optimization algorithms. The new result is the mechanized compatibility of these independently checked obligations with one specified execution semantics, rather than a new ACC, LR, or LP algorithm. The mathematical proof separates
 post-fixpoint coverage, retirement and round-count bounds, a correspondence
 between machine-generated requests and checked graph transitions, cumulative
 latency--rate (LR) timing, feasible execution flows and exact rational
@@ -136,6 +137,28 @@ The first inequality relates elapsed time to machine-generated events; the
 second follows from checked traversal capacities and an exact rational dual
 witness. Round-robin arbitration supplies a formally defined example of a
 resource whose traces admit the required LR observations.
+
+\paragraph{What is inherited, and what is established here.}
+Table~\ref{tab:novelty} locates the theorem-level contribution before the
+implementation details. This is not a claim to be the first formally verified
+WCET estimator or to introduce ACC, LR scheduling, or LP duality.
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.225\linewidth}>{\raggedright\arraybackslash}p{.325\linewidth}>{\raggedright\arraybackslash}p{.37\linewidth}@{}}
+\toprule
+Established foundation & Existing guarantee or technique & This paper's separate, model-specific result \\\midrule
+WCETAC 2012/2015 \cite{orig12,original} & ACC-style WCET evidence, LP-duality certificates and LR-based compositional analysis & Rocq-checked \emph{acceptance-to-execution} implication for a specified in-order cache/pipeline model, including its event-to-flow binding (Theorem~\ref{thm:wcet}) \\
+Verified WCET estimation \cite{verifiedwcet14} & CompCert-connected verified loop-bound analysis and IPET generation, with validated untrusted components & Untrusted invariant/graph/LP \emph{discovery}; verified validation and its semantic connection to machine-generated fetch events (Theorem~\ref{thm:check}, Proposition~\ref{prop:paired}) \\
+Abstract interpretation, LR service and network optimization \cite{cc77,sv98,ipet} & Invariant induction, service guarantees and primal--dual optimization mathematics & Checked architectural-to-round capacity transfer and cumulative resource-clock-to-edge-charge correspondence (Proposition~\ref{prop:capacity}, Lemma~\ref{lem:clock}) \\
+Formal timing interfaces \cite{roux22,refinedprosa,minplus} & Verified links between timing theories, implementations or skeptical numerical computations & A different verified object: the program's accepted finite certificate implies a selected-core \emph{execution-time} bound; an operational RR instance additionally constructs termination (Theorem~\ref{thm:rr-exists}) \\
+\bottomrule
+\end{tabular}
+\caption{Inherited foundations versus the result proved in this article.
+The last column describes \emph{this formal machine and its stated service
+premises}, not hardware conformance or exact concrete WCET.}
+\label{tab:novelty}
+\end{table}
 
 The principal proofs are presented mathematically in the article. Expanded
 mathematical derivations, including the linear-work induction, service
@@ -347,6 +370,46 @@ $\max(1,\Theta+s/\rho)=\max(1,3/2)=3/2$; the integer graph cost is
  e_0=(0,1,u=59,c=1),\qquad
  e_1=(0,2,u=59,c=2).
 \end{equation}
+\paragraph{One certificate obligation, traced end to end.}
+The actual first-round data allow us to follow the \emph{miss} obligation
+without assuming that the LP's selected path is a concrete execution:
+\begin{equation}\label{eq:example-walkthrough}
+\underbrace{A_0}_{\text{initial paired row}}
+\xrightarrow[\substack{\mathsf{cover}[0][1]=2\\
+                         \mathsf{dimensions}[0][1]=1}]
+             {\mathsf{Miss}}
+\underbrace{A_2}_{\text{covering row}},
+\quad e_1:0\to2,\quad c_1=2,\quad u_1=59.
+\end{equation}
+The initial program fetch address is PC~0. The concrete specified initial
+cache is cold, so its successful first fetch is a miss; the larger
+\emph{abstract} meaning of $A_0$ also permits a hit. For the miss output,
+the generated structural successor is contained in $A_2$, and the recorded
+output index~1 selects \emph{both} the coverage reference~2 and edge
+dimension~1. That dimension has the required projected endpoints and an
+integer charge dominating its rational LR charge~$3/2$.
+
+The service and structural labels must not be identified. For a coherent
+LR-observed first round the concrete preparation generates a full request
+$(\mathit{id},\mathit{owner},a,1)$, with $a$ the actual service-clock
+arrival; the request identity is \emph{not} stored in $e_1$.
+At the specified zero-clock initial service state, the virtual completion
+envelope for this request satisfies
+\[
+ v_1=\max\{0+\tfrac12,0\}+1=\tfrac32,
+ \qquad t_1\le\max\{1,v_1\}=\tfrac32\le O_1=2.
+\]
+The departure and time inequalities are conditional on the appropriate
+coherent LR service contract; the certificate does not itself supply a
+particular observed departure. The path-side ledger therefore stays sound
+after adding the checked cost $c_1=2$. Repeating the \emph{same}
+label/coverage/edge argument on subsequent rounds produces an entry-to-sink
+path when a modeled execution actually terminates. Its edge multiplicities
+satisfy the flow and timing obligations of Lemma~\ref{lem:flow}, and the
+accepted dual witness gives the final upper bound. This is the single-step
+instance of the general compatibility proof, not a reconstruction of a
+concrete path from the LP optimum.
+
 The later rounds $e_5:A_2\to A_6$ and $e_{13}:A_6\to A_{14}$
 are misses of cost 2; $e_{21}:A_{14}\to A_{19}$ and
 $e_{26}:A_{19}\to A_{23}$ have label $\mathsf{NoAccess}$ and cost 1.
@@ -916,6 +979,31 @@ transitions.
 \section{The certification theorem}
 \label{sec:theorem}
 
+\paragraph{The four interfaces used in the proof.}
+Table~\ref{tab:theorem-interfaces} makes the logical boundaries visible.
+The certificate-checking premises belong to the \emph{left} side of the
+acceptance theorem; initialization, traces and LR resource coherence are
+independent execution-side premises. Each row is an interface already
+proved in the cited sections, not a newly postulated assumption.
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.37\linewidth}>{\raggedright\arraybackslash}p{.36\linewidth}@{}}
+\toprule
+Interface & Exact relevant premises & Consequence used downstream \\\midrule
+State/count & Accepted immutable rows; sound local transformer and inclusions; admitted initialized architectural steps; checked potential/rank $(U,R)$ & $\Reach\subseteq\Cov(I)$ and $n_{\rm ret}\le(R+1)U+R$; the \emph{separate} pipeline argument gives $n_{\rm round}\le5n_{\rm ret}+4$ (Proposition~\ref{prop:closure}, Lemma~\ref{lem:count}) \\
+Round/edge & A represented successful normalized round; matching labelled output $h$; accepted coverage and binding for that \emph{same} $h$; per-edge capacity $u_e\ge L(U,R)$ & One checked graph dimension has the projected endpoints, covering successor, matching coarse label and adequate charge; occurrences are at most $u_e$ (Propositions~\ref{prop:paired}, \ref{prop:capacity}) \\
+Coherent LR timing & The specified LR service transition and its full resource contract; machine-generated request; initial $t_0=v_0=O_0=0$ & Path-side induction gives $T(\tau)\le\sum_j\chi(e_j)\le\sum_jc_{e_j}$ (Lemma~\ref{lem:clock}); neither identity nor arrival is recovered from a coarse graph label \\
+Terminal flow and LP & A \emph{terminal} graph path from checked entry to checked sink; accepted primal and dual feasibility and equal objectives & $Ax_\tau=b$, $0\le x_\tau\le u$ and $T(\tau)\le c^\mathsf T x_\tau\le B$ (Lemma~\ref{lem:flow}; Theorems~\ref{thm:check}, \ref{thm:wcet}) \\
+\bottomrule
+\end{tabular}
+\caption{The semantic and numerical interfaces composed by certification.
+An arbitrary nonterminal prefix does \emph{not} satisfy the final entry--exit
+balance; the generic observed-LR theorem additionally requires
+\texttt{machine\_path\_resource}.}
+\label{tab:theorem-interfaces}
+\end{table}
+
 We can now express the proof obligation that gives a checked numerical claim
 its semantic meaning. Write $\iota=(P,M,\Theta,\rho)$ and
 $\Valid_{\LR}(\iota,C,B)$ for the following \emph{mathematical} conjunction:
@@ -1264,7 +1352,7 @@ Operational round-robin & Register/control; aligned Word32 & Both profiles, sepa
 \label{tab:profile-scope}
 \end{table}
 
-\paragraph{Executable evidence.}
+\paragraph{Executable evidence and the obligations it probes.}
 The retained source-level suite exercises straight-line execution, forward
 branches, loops, architectural memory, and combinations of loops and memory.
 For each case a producer-generated certificate was independently accepted
@@ -1279,7 +1367,7 @@ configurations.
 \centering\small
 \begin{tabular}{@{}p{0.22\linewidth}p{0.25\linewidth}rrrr@{}}
 \toprule
-Program & Evidence exercised & Rows & Edges & Local & LR\\
+Program & Distinctive interface stressed & Rows & Edges & Local & LR\\
 \midrule
 Straight-line & Sequencing, terminal flow & 24 & 24 & $10$ & $10$\\
 Forward branch & Coverage and target binding & 10 & 9 & $6$ & $6$\\
@@ -1290,20 +1378,29 @@ Countdown with store/load & Memory and progress & 598 & 765 & $45$ & $60$\\
 \bottomrule
 \end{tabular}
 \caption{Archived executable producer--consumer witnesses for admitted
-source programs. Bounds are parameter-specific accepted rational claims;
-annotation and edge counts describe the submitted finite evidence.}
+source programs. Every accepted row exercises source binding, invariant
+coverage, count/capacity, timing-edge and exact LP checks; the second column
+isolates the \emph{distinctive} interface stressed by each input. Bounds are
+parameter-specific accepted rational claims; rows/edges describe evidence
+size, not proof completeness or WCET tightness.}
 \label{tab:suite}
 \end{table}
 
-The straight-line program exercises instruction sequencing and terminal
-flow; the forward branch exercises separated successors and coverage
-references; the countdown and increasing loops exercise source-count
-potentials, ranks and repeated source addresses/loop iterations; the store/load example exercises
-aligned Word32 memory abstraction; and the combined loop/store case exercises
-both memory and progress obligations. All six cases pass source/model binding,
-structural checking, timing-graph binding, capacity validation and exact
-optimization-witness checking. Their machine-level source inputs and archived
-outputs are identified in the supporting artifact manifest.
+The straight-line input stresses the terminal path and exact flow balance;
+the forward branch stresses source-dependent successor coverage and endpoint
+binding; the two loops stress potential/rank evidence, backedges and the
+architectural-to-round count bridge; store/load stresses aligned Word32
+state abstraction, \emph{not} a modeled external data-memory service; the
+combined input stresses its composition with progress evidence. All six
+accepted runs exercise the same mandatory source/model, structural, timing,
+capacity and exact optimization checks. Thus the results are \emph{positive
+witnesses for supported input features}, not tests proving universal
+semantic soundness. The six separately rejected altered packets in the
+countdown artifact probe failures of charge, coverage, endpoint, covered
+state, claimed objective and capacity; they do not establish completeness
+of negative testing. The precise proof interfaces are listed in
+Table~\ref{tab:theorem-interfaces}, while the universal results are
+Theorems~\ref{thm:check} and~\ref{thm:wcet}.
 
 The newly packaged \emph{26 November LR} countdown example has
 $\Theta=1/2$, $\rho=1$ and a source-bound accepted claim $34/1$.
@@ -1336,29 +1433,35 @@ capacity scans and LP verification. These measurements report the work of
 the concrete checking route under its declared accounting convention;
 they are not substitutes for the separate machine-execution timing theorem.
 
-\paragraph{Reproduction and trust boundary.}
-The supplementary package contains the frozen source checkpoint
-\texttt{wcetac-single-core-blocking-checkpoint-2026-11-20.zip}, its
-\texttt{REPRODUCE.txt}, pinned dependency lock, build/audit scripts and
-records of the earlier clean proof checks. A separate
-\texttt{ARTIFACT-REPRODUCTION.md} specifies how to bootstrap the isolated
-Rocq/OCaml toolchain, replay the kernel/dependency audit, extract the
-source consumer, and check the included countdown evidence. The LR
-certificate fragment is supplied with an independent, format-based decoder
-and SHA-256 manifest. The reproducible file identity is recorded in the
-artifact manifest, allowing the frozen source revision to be distinguished
-from this manuscript's edits.
+\paragraph{Reproduction route and trust boundary.}
+Two named supplementary archives accompany this manuscript. The editable
+paper source and measured example are in
+\texttt{WCETAC-journal-referee-revision-2026-12-01-source.zip}; the
+separate proof-chain package is
+\texttt{wcetac-proof-chain-closure-review-2026-11-25.zip}.
+The former includes \texttt{article.tex}, all mathematical appendices,
+figures, the bibliography, the source-bound countdown files under
+\texttt{evidence/}, and \texttt{ARTIFACT-REPRODUCTION.md}. Its
+\texttt{ARTIFACT-MANIFEST.sha256} gives content hashes of the included
+files. The latter preserves Rocq proof sources and recorded dependency,
+assumption and kernel-validation evidence; it also contains the frozen
+20 November single-core checkpoint and historical reproduction material.
+The two file names distinguish \emph{manuscript build/evidence validation}
+from \emph{Rocq proof replay}. The artifact handoff's
+\texttt{START-HERE.md} specifies the order of operations and identifies
+what is actually packaged. A stable public archival URL or DOI has
+\emph{not yet been assigned}; it must be inserted in the release metadata
+before formal submission rather than inferred from a local archive name.
 
-This provides an inspectable local research archive with exact source bytes,
-certificate fields, a theorem-correspondence index and replay commands.
-The archive is distributed with the manuscript as supplementary material;
-a stable public release and archival DOI remain publication-deployment steps. The recorded build logs are historical checks from the frozen
-checkpoints. The 26 November example includes a new source-bound runtime
-acceptance and six recorded negative replays, but no fresh Rocq kernel
-replay. Separately recalculating exact LP equalities from the decoded
-certificate checks arithmetic/data consistency; it is not a fresh proof
-build or an independent re-execution of the abstract successor generator. Native extracted execution continues to depend on
-the documented numerical, array and runtime bindings.
+The archived checks are not a fresh end-to-end kernel replay for this
+editorial revision. The source-bound example includes a recorded accepted
+consumer replay and six rejected modifications. The stand-alone
+rational-arithmetic verifier checks 126 balance equations, 128 dual
+constraints and the objective equality $34=34$; it does not rerun Rocq,
+re-execute the abstract successor generator or validate physical hardware.
+Native extracted execution continues to depend on the documented numerical,
+array and runtime bindings. These claims are deliberately narrower than a
+publicly archived, independently repeated proof-system evaluation.
 
 \section{Related work}
 \label{sec:related}
@@ -1375,26 +1478,26 @@ reasoning provides a complementary foundation for traversal evidence
 present work supplies its machine- and timing-specific proof obligations.
 
 \paragraph{Earlier certifying WCET and verified estimators.}
-The original \emph{Certifying Execution Time in Multicores} already combines
-ACC, latency--rate resource models and LP-duality certification
-\cite{original}. The additional result established here is a mechanized
-acceptance-to-execution argument: invariant closure, control progress,
-machine-generated service events, timing charges, flow feasibility and
-optimization witnesses are related to a single formal execution. The
-principal compatibility issue is the coupling of timing evidence to the
-same machine transition that the abstract checker covers.
+The 2015 \emph{Certifying Execution Time in Multicores} introduced the
+combination of ACC-style evidence, LP duality and LR-based compositional
+resource reasoning for WCET \cite{original}. We inherit that architecture;
+our additional \emph{verified object} is the implication from an
+independently accepted finite packet to actual finite maximal executions of
+one specified cache/pipeline and shared-fetch machine. The new compatibility
+steps are the checked retirement-to-round capacity, common-origin pairing of
+machine request and coarse graph label, cumulative LR clock charges and
+terminal execution-to-flow projection. They do not prove physical-machine
+refinement or exact concrete WCET.
 
-Maroneze et al. verify substantial WCET estimation algorithms over a
-CompCert-based semantics, including loop-bound analysis and IPET construction
-\cite{verifiedwcet14}. Their system also validates outputs from an untrusted
-program slicer and an external optimizer. Both developments combine verified
-reasoning with independently validated computations. Their verified
-components differ: Maroneze et al. establish properties of substantial
-estimator construction stages, while the present development formalizes an
-acceptance boundary around replaceable evidence discovery and connects its
-results to a detailed pipeline and shared-fetch service semantics. This
-locates the methodological comparison in the established guarantees, rather
-than in whether the analysis uses an external solver.
+Maroneze et al. prove substantial WCET estimator \emph{construction}
+stages, including CompCert-linked loop-bound estimation and IPET generation
+\cite{verifiedwcet14}. That work also validates outputs of untrusted
+components; it would be incorrect to characterize it as wholly trusting an
+external optimizer. Here the producer's fixpoint search, graph assembly
+and solver remain replaceable and unverified, while the consumer's
+\emph{acceptance judgment} is tied to pipeline fetch events and a modeled
+LR/RR resource. The distinction is the proof boundary and the machine
+semantics, not the mere use of an external solver (Table~\ref{tab:novelty}).
 
 \paragraph{Resource-service and microarchitectural analysis.}
 Latency--rate servers supply the abstract service discipline
@@ -1409,23 +1512,23 @@ certificate} through event-coherent machine semantics to its final
 upper-bound inequality.
 
 \paragraph{Mechanized semantic bridges and skeptical computation.}
-Roux, Quinton and Boyer establish a formal link between response-time
-analysis and network calculus, mechanically comparing notions whose
-compatibility would otherwise be assumed \cite{roux22}. RefinedProsa
-connects verification of C scheduler traces to the hypotheses of a
-mechanized response-time analysis, with WCETs of basic actions as parameters
-\cite{refinedprosa}. Both illustrate the value of checking the interface
-between an execution semantics and a timing theory. WCETAC instead connects
-machine-generated instruction-fetch events, abstract pipeline successors,
-execution-count constraints and costed flow edges for a selected program.
-Rakotomalala, Roux and Boyer verify min-plus computations by using an
-existing implementation as an untrusted oracle and checking its outputs
-in Coq \cite{minplus}. This is a closely related producer/checker methodology,
-with a different semantic object being certified. Tockman et al. prove
-running-time bounds through a verified compilation and execution-cost route
-\cite{tockman26}; WCETAC's execution cost is specified by a microarchitectural
-machine and parameterized resource service, and its evidence is checked
-independently of analysis construction.
+Roux, Quinton and Boyer mechanize an equivalence between selected notions of
+response-time analysis and network calculus \cite{roux22}; their object is
+compatibility \emph{between timing theories}, not a program certificate.
+RefinedProsa connects verified \emph{C scheduler traces} to Prosa's
+response-time bounds, with the costs of basic actions among its external
+parameters \cite{refinedprosa}. WCETAC instead bounds the modeled elapsed
+time of a selected program using machine-generated \emph{fetch events} and
+a checked graph. The present work does not verify C scheduler code, while
+RefinedProsa does not establish our machine-to-timing-graph correspondence.
+Rakotomalala, Roux and Boyer verify \emph{min-plus numerical computations}
+by checking results produced by an untrusted implementation \cite{minplus}.
+This shares the skeptical-computation principle but differs in the object:
+WCETAC checks a mixed structural, progress, timed-event and LP certificate,
+then connects acceptance to executions. Tockman et al. take a
+verified-compilation/execution-cost route to running-time bounds
+\cite{tockman26}; our trust boundary deliberately does not include
+compilation correctness or physical-machine conformance.
 
 \paragraph{Complexity of certificate validation.}
 Foundational ACC work supplies the principle that an abstract model computed
@@ -1465,8 +1568,12 @@ graph edges and a rational primal--dual optimum of 34. The optimizer's
 path is a finite overapproximation witness, not necessarily a feasible
 physical execution and not exact concrete WCET.
 The resulting contribution is a proof of compatibility for a particular
-formal machine and a reusable service contract, together with a small,
-inspectable checking implementation whose acceptance admits a mathematical
+formal machine and a reusable service contract, rather than a new ACC,
+LR-service or LP algorithm. Its independent checker and the
+constructive operational RR instance make that compatibility explicit;
+concrete hardware refinement, benchmark tightness, and whole-consumer
+wall-clock complexity remain outside the established claims. The finite
+checking implementation's acceptance admits a mathematical
 interpretation.
 
 \clearpage

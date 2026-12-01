@@ -237,9 +237,13 @@ has its own initialized-sequence hypotheses and does not construct a run.
 
 \noindent The selected-core mathematical statement, with the precise resource,
 initialization and finite-maximal hypotheses, is given and proved in
-Proposition~\ref{supp:prop:RRwcet}. The standalone blocking-fetch constructive
-existence theorem has a different resource semantics and is not a claim of
-constructive existence for the RR/LR profiles.
+Proposition~\ref{supp:prop:RRwcet}. The standalone blocking-fetch
+construction has a different resource semantics. Independently, the newer
+operational RR theorem constructs a terminating RR execution under its own
+population and request-size premises, and the newer raw LR theorem constructs
+one conditional on its full coherent-resource contract. These are three
+\emph{distinct} constructive routes, not an unconditional transfer of the
+blocking-fetch construction between resources.
 Initial register/flag containment and, for the memory profile, initial
 memory containment remain separate from public acceptance. Neither source
 binding nor the checked LP witness alone proves a machine execution-time bound.
@@ -254,9 +258,10 @@ declared drained exit, with elapsed time at most the accepted bound $B$.
 Separate theorems bound all finite maximal blocking executions and exclude
 infinite blocking running sequences of this admitted instance. Their public
 statements do not require a caller-supplied departure relation or pending-service
-premise. The construction is not extended here to RR, LR or the memory profile;
-the operational blocking resource is a mathematical model, not a physical-device
-refinement.
+premise. This particular single-client construction does not by itself prove
+the separate RR or raw LR existence theorems (nor their Word32-memory
+extensions). The operational blocking resource is a mathematical model, not
+a physical-device refinement.
 
 \begin{lemma}[Operational completion of a blocking fetch]
 \label{supp:lem:blocking}
@@ -943,11 +948,6 @@ bridge alone does not establish RR timing. A separately proved
 single-client blocking-fetch model establishes constructive termination for
 its more restricted operational setting; that theorem does not transfer
 unconditionally to LR/RR or to the memory extension.
-Separate constructive results are available for generic raw LR service
-under its coherent-resource contract and for operational RR
-(Theorem~\ref{thm:rr-exists}), for the register/control profile.
-These results do not follow from an unconditional transfer of the
-blocking-fetch theorem.
 
 
 

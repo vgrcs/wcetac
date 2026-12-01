@@ -1,1 +1,0 @@
-The unchanged fixpoint and flow source projects moved to paper/companions/fixpoint and paper/companions/flows. RECEIVED-SHA256SUMS.txt describes the original archive paths, not this partial historical directory. See releases/manifests/path-map.json. The remaining two notes are historical reconstructions.

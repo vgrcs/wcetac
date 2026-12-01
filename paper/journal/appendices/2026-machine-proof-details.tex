@@ -40,14 +40,12 @@ active task
 The instruction occurrence is the \emph{pair} $\mathit{occ}=(k,pc_{\rm issue})$:
 $k$ is its dynamic serial number, and $pc_{\rm issue}$ is the saved
 instruction address used for instruction lookup.  The separate
-$pc_{\rm next}$ is the saved sequential successor address and is also retained across stages; it is not an
+$pc_{\rm next}$ is the sequential PC (the value of the PC operand after
+this instruction) and is also retained across stages; it is not an
 alias for $pc_{\rm issue}$ or for the core's current fetch cursor.
-Operand capture uses the occurrence's saved instruction address with the
-declared PC-operand convention; a branch target and the current
-architectural PC are separate quantities.
 The active phase is
 $\varphi\in\{\mathsf{MissFI},\mathsf{DI},\mathsf{EX},\mathsf{MEM}\}$
-.  The stored operands, computed result writes and
+is the active phase.  The stored operands, computed result writes and
 cache snapshot belong to the individual task.  There are exactly
 \emph{three slots}, with no more than one admitted MissFI, EX, MEM,
 or OldDone slot of each such class in the core admission predicate.
@@ -629,9 +627,9 @@ arbitrarily.
 \end{proof}
 
 \paragraph{Fresh extension and transition compatibility.}
-A successful issue assigns the current fresh occurrence number to the new
-task and increments the fresh counter. The renaming must therefore also
-respect the incremented counter before we compare successor states.  For any order-preserving naming map $f$ on
+A successful issue creates the next occurrence after the current
+fresh number.  Therefore the rank map must be extended before
+comparing transitions.  For any order-preserving naming map $f$ on
 $S(q)$ put
 \begin{equation}\label{eq:extend-names}
  f^+_q(n)=

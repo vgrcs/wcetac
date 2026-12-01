@@ -22,13 +22,14 @@ The extracted byte consumer is exposed explicitly as `--profile collecting-numer
 It validates format-3 evidence using checked array indices, exact arithmetic
 and bounded input/structural work. Its theorem composes the existing typed
 reference theorem with verified parsing and the indexed semantic checker.
-The Haskell v21 and extracted numerical component routes retain their existing
-status and remain the default. See [usage and file formats](../docs/COLLECTING_NUMERIC_USAGE.md).
+The Haskell dispatcher has been retired. Standalone extraction and replay are
+exercised by [test_collecting_consumer.py](test_collecting_consumer.py).
 
 The same theorem is also instantiated through a verified restricted assembly
 frontend as `--profile collecting-assembly`. Its lexer, Menhir parser, full
 consumption check and loader execute inside the extracted consumer. See
-[assembly scope, format and proof boundary](../docs/COLLECTING_ASSEMBLY_USAGE.md).
+[test_assembly_consumer.py](test_assembly_consumer.py) for standalone assembly
+replay and `CollectingAssemblyConsumer.v` for the frontend definitions.
 This frontend preserves the machine and timing contract below.
 
 `CollectingJoint.collecting_bytes_accepted_joint_sound` and

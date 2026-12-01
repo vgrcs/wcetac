@@ -1,1 +1,0 @@
-The selected PDFs and editable sources moved to paper/companions/fixpoint and paper/companions/flows. Read ../../companions/README.md and ../READING-GUIDE.txt for scope and historical qualifications. The journal is at ../../journal/article.pdf.

@@ -1,20 +1,16 @@
-# Selected journal companions
+# Mathematical companion notes
 
-Read the [journal](../journal/article.pdf), then the
-[worked example](../../audit/2026-11-26/presentation-example/WALKTHROUGH.pdf).
-The example's dated directory owns its source, figures, certificates and replay
-provenance; it is not duplicated here.
+These notes supplement the [journal](../journal/article.pdf). For the concrete
+producer/checker example, use the journal's [evidence and replay instructions](../journal/ARTIFACT-REPRODUCTION.md).
 
 - [Fixpoint calculation and validation](fixpoint/fixpoint-calculation-validation.pdf):
-  semantic domains, invariant calculation and immutable checking. See its
-  [scope](fixpoint/CURRENT-SCOPE.txt) before interpreting historical status claims.
-- [Capacitated flows](flows/capacitated-flows.pdf): mathematical LP, strong-duality,
-  TU and exact-certificate foundations. See its [scope](flows/CURRENT-SCOPE.txt).
+  domains, invariant calculation and immutable checking. Read its
+  [scope](fixpoint/CURRENT-SCOPE.txt) alongside the journal's precise model.
+- [Capacitated flows](flows/capacitated-flows.pdf): LP, strong duality,
+  total unimodularity and exact certificate checking. See its
+  [scope](flows/CURRENT-SCOPE.txt).
 
-The [selection evaluation](../auxiliary/READING-GUIDE.txt) explains why other
-reports remain historical and why TR2/TR6 are candidates for focused updates.
-Essential theorem assumptions remain in the journal, not only in companions.
-
-Build: `python3 scripts/build_companions.py` from the repository root.
-Generated files go to `build/paper/companions/`. The PDFs beside these sources
-are retained reviewed artifacts, not automatically replaced by a local build.
+Build both notes with `python3 scripts/build_companions.py` from the repository
+root. Generated output goes to `build/paper/companions/`. The retained PDFs are
+supplied reference documents; mathematical assumptions remain explicit in the
+journal and Rocq definitions.

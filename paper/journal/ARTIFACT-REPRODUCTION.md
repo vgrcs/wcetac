@@ -1,99 +1,48 @@
-# WCETAC proof and executable-checker reproduction
+# Reproduce the manuscript and example
 
-The source revision used by the manuscript is the provided frozen checkpoint:
+Run commands below from the repository root.
 
-`wcetac-single-core-blocking-checkpoint-2026-11-20.zip`
-SHA-256: `8a58e117bd8b207ec2d2cfb0259fc9dedb1f4ec0d64261950ca822d0704ab339`
-
-The separately preserved source-level technical manuscript is
-`wcetac-service-parameterized-clear-diagrams-2026-11-22.pdf`
-SHA-256: `7f66592d11972935fc956920e341097b1aec38ca865fafd16bd9ca18ca787cb4`.
-
-Both files are included in the supporting package. The scientific article
-uses their previously validated formal material; the article and the Python
-decoder modify **no** proof definitions.
-
-## Requirements
-
-A persistent Linux environment, Python 3, `opam`, a C compiler, GMP
-development files and `libglpk` (for producer tests). The complete list of
-pinned versions is contained in the checkpoint (`dependencies.lock` and
-`system-prerequisites.json`). Network access may be required to fetch the
-locked packages.
-
-## Replay source proofs and all checks
-
-Unpack the checkpoint into a fresh directory, then follow its authoritative
-`REPRODUCE.txt`. The documented clean bootstrap is:
+## Build the paper and check the explanatory data
 
 ```sh
-unzip wcetac-single-core-blocking-checkpoint-2026-11-20.zip -d checkpoint
-cd checkpoint
-review_root="$(pwd)"
-python3 formal/bootstrap.py \
-  --root "$review_root/.review-toolchain/opam" \
-  --build-dir "$review_root/.review-toolchain/build" --jobs 4
+python3 scripts/build_journal.py
+python3 paper/journal/evidence/verify_example.py
 ```
 
-The command installs the isolated toolchain, compiles the formal modules,
-replays kernel checks, assumption and dependency audits, and the runtime
-tests. The checkpoint's `REPRODUCE.txt` also gives the separate consumer
-re-extraction instructions and a 7-case negative/acceptance replay.
-The reported successful verification is the archive's frozen audit record;
-we have not performed a fresh kernel replay in this article revision.
+The first command builds the LaTeX manuscript. The second checks exact rational
+arithmetic and consistency of the supplied tables; it is not the semantic
+certificate checker and does not establish a Rocq theorem.
 
-## Replay extracted source-level consumer
+To check manuscript file integrity, run `sha256sum -c ARTIFACT-MANIFEST.sha256`
+from `paper/journal/`.
 
-After installing the pinned toolchain, follow step 3 of the checkpoint's
-`REPRODUCE.txt`, which compiles `ExtractCfgProducer.v` and
-`cfg_source_verify.ml` into `wcetac-cfg-source-verify`. For the archived
-local countdown (present in the checkpoint):
+## Build the proofs and executable consumer
+
+Follow [the proof build guide](../../formal/README.md), then activate that opam
+switch and extract the standalone tools:
 
 ```sh
-PATH=/nonexistent ./fresh-runtime/wcetac-cfg-source-verify \
-    examples/countdown.s examples/local.model examples/local.cert
+python3 formal/build_cfg_producer.py /tmp/wcetac-formal-build build/ocaml/cfg
 ```
 
-Expected historical output: `PROFILE=cfg-assembly-local-v3`,
-`CHECK_RESULT=Accepted`, `ACCEPTED_BOUND=34/1`.
-
-The journal supporting witness provides a separate LR packet and model in
-`supplement/countdown-witness/`. With a compatible freshly extracted source
-consumer, copy the supplied LR witness into the checkout before checking:
+Check the supplied source-bound LR certificate without an optimizer on PATH:
 
 ```sh
-# From the checkpoint directory, set JOURNAL_DIR to the unpacked article root.
-mkdir -p supplement/countdown-witness
-cp "$JOURNAL_DIR"/supplement/countdown-witness/{countdown.s,lr.model,lr.cert} supplement/countdown-witness/
-PATH=/nonexistent ./fresh-runtime/wcetac-cfg-source-verify --lr \
-    supplement/countdown-witness/countdown.s \
-    supplement/countdown-witness/lr.model \
-    supplement/countdown-witness/lr.cert
+PATH=/nonexistent build/ocaml/cfg/wcetac-cfg-source-verify --lr \
+  paper/journal/evidence/countdown.s \
+  paper/journal/evidence/lr.model \
+  paper/journal/evidence/lr.cert
 ```
 
-The archived log (included as `results.json`) records `Accepted` and
-`37/1`. The source-bound LR consumer re-run has not been performed here.
+Expected result: `PROFILE=cfg-assembly-lr-v3`, `CHECK_RESULT=Accepted`,
+`ACCEPTED_BOUND=34/1`. This is the current evidence directory's example;
+it must not be confused with the older 37/1 example in historical archives.
 
-## Inspect the certificate fragment
+Generate and check new evidence using the [producer guide](../../formal/CFG_PRODUCER.md)
+and [OCaml interfaces](../../ocaml/README.md). GLPK is required for production,
+not independent validation.
 
-The supplied Python decoder reads the frozen packet in accordance with the
-wire-format definitions. Its output is an explanatory witness and does
-not validate the certificate: only the extracted source consumer carries
-the acceptance theorem.
-
-```sh
-cd supplement/countdown-witness
-python3 decode_cfg_lr_certificate.py lr.cert complete-decoding.json
-```
-
-The archived raw certificate, `DECODED-ENTRY-FRAGMENT.json` and the
-work-statistics log preserve the numerical claims used in the paper.
-
-## Trust and publication boundary
-
-Rocq kernel checking concerns the formal definitions and proofs.
-Execution of the extracted consumer additionally depends on compiler
-versions, runtime libraries, integer/array bindings, and I/O. The RR
-proof concerns the formal arbiter transition relation. Hardware-service
-refinement and long-term public archival identifiers are separate steps.
-This local package has exact byte-level identity but no assigned public DOI.
+The source build performs kernel, assumption and dependency checks according
+to the build script. The extracted consumer additionally relies on its compiler,
+runtime and I/O bindings. The original paper's historical measurements and
+separately named proof archives are not reproduced by a document build.

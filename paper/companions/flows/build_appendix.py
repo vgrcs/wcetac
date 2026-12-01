@@ -20,7 +20,7 @@ root = Path(__file__).resolve().parent
 main_pdf = root / "capacitated-flows.pdf"
 main_pages = len(PdfReader(main_pdf).pages)
 aux = (root / "capacitated-flows.aux").read_text(encoding="utf-8")
-data = json.loads((root / "review-transcript.json").read_text(encoding="utf-8"))
+data = json.loads((root / "mathematical-transcript.json").read_text(encoding="utf-8"))
 build = root / "build"
 build.mkdir(exist_ok=True)
 

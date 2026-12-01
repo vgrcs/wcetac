@@ -370,9 +370,9 @@ The executable checker, certificate format and producer are unchanged by
 this proof development; its source regressions add witnesses without changing
 runtime behavior. No fully instantiated verified WCET result is added.
 
-The [audit manifest](../audit/2026-11-01/lr-control-timing/status.json) records
-the kernel-checked source snapshot, individual theorem assumptions and the
-remaining semantic premises.
+Historical audit logs are not distributed in this source tree. Re-run the
+[proof build](README.md) to check the current source, theorem assumptions and
+dependency boundaries.
 
 
 ## Prefix-native scheduling and structural admission

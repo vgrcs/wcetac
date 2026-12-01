@@ -1,49 +1,47 @@
 # WCETAC
 
-WCETAC contains a Rocq development for supported WCET certificate profiles,
-OCaml evidence producers and independent checking executables. Their roles and
-guarantees are distinct. The retired Haskell prototype is available in Git
-history through commit 8944261; it is no longer part of the tracked build.
+WCETAC provides mechanized worst-case execution-time certificate checking,
+OCaml evidence producers, and examples for supported assembly programs.
 
-## Source map
+Based on V. Rodrigues, B. Akesson, M. Florido, S. Melo de Sousa, J. P. Pedroso
+and P. Vasconcelos, *Certifying execution time in multicores*, Science of
+Computer Programming 111, 505–534 (2015),
+[doi:10.1016/j.scico.2015.06.006](https://doi.org/10.1016/j.scico.2015.06.006).
+The original Haskell prototype and complete original experimental dataset are
+not included in the current source tree. This repository provides the later
+Rocq/OCaml development and its supported examples.
 
-- [Rocq development](formal/README.md): semantics, abstract operations,
-  invariant/count/timing/LP proofs and profile-specific acceptance theorems.
-  This document also retains historical milestone descriptions; use exact
-  theorem/profile records when assessing present scope.
-- [Maintained OCaml sources and build map](ocaml/README.md): producers,
-  CLI wrappers, tests and their generated-kernel dependencies.
-- [Extraction definitions](formal/extraction): generate OCaml kernels into build
-  directories. Generated copies are not the source to edit.
-- [Current journal](paper/journal/CURRENT-STATUS.txt): authoritative
-  working manuscript, with its editorial provenance and rebuilt PDF.
-- [Selected companion sources](paper/companions/README.md): fixpoint and flow
-  notes, scope covers and build instructions.
-- [Auxiliary reading guide](paper/auxiliary/READING-GUIDE.txt): selected companions
-  versus historical reports and superseded reconstructions.
-- [Reorganization proposal](docs/REPOSITORY-REORGANIZATION-PROPOSAL.txt): staged
-  migration; the source paths above remain in force.
+## Read the paper
 
-## Scope and evidence
+- [Reviewed journal manuscript](paper/journal/article.pdf), with
+  [LaTeX sources and reproduction instructions](paper/journal/README.md).
+- [Mathematical companion notes](paper/companions/README.md): fixed-point
+  calculation and validation, and capacitated-flow optimization.
 
-Invariant coverage, traversal bounds, service timing and exact LP validation
-are separate obligations. Local and LR services have different assumptions;
-shared service currently concerns instruction fetch. The register/control and
-aligned Word32 memory profiles must not be conflated with every earlier numeric
-profile or with the scope of constructive LR/RR execution-existence theorems.
+## Build and use
 
-Handwritten producer search and GLPK generate untrusted evidence. The extracted
-consumer checks independently; its CLI wrapper, extraction/runtime and input
-handling have their documented trust boundaries. Acceptance does not certify
-physical hardware correspondence or exact concrete WCET.
+Start with the [proof build instructions](formal/README.md) to install the pinned
+Rocq/OCaml environment. Then follow the [executable build and usage guide](ocaml/README.md)
+to generate certificates and run the independent checkers.
 
-Dated `audit/` records describe their own source checkpoints and validation
-scope. Build logs, document hashes and theorem locators are not substitutes for
-kernel validation. A reports-only archive or reader supplement does not contain
-the complete proof evidence unless its own manifest explicitly says so.
+- `formal/`: semantics, proofs, extraction, regression tests and model inputs.
+- `ocaml/`: maintained producers, checker wrappers and supporting code.
+- `examples/assembly-counts/`: standalone value/count examples.
+- `paper/journal/evidence/`: the paper's countdown certificate and numerical data.
 
-## Journal build
+The producer uses GLPK to propose optimization witnesses. The consumer checks
+exact evidence independently and does not invoke an optimizer. Invariant
+coverage, traversal bounds, service timing and LP validation are separate checks.
 
-Run `python3 scripts/build_journal.py`. Generated output goes to
-`build/paper/journal/`; the retained reviewed PDF remains in `paper/journal/`.
-Historical paths are mapped in `releases/manifests/path-map.json`.
+## Supported scope
+
+The supported CFG profiles cover register/control operations and aligned Word32
+loads/stores. Local service and LR service have separate model assumptions;
+shared service currently concerns instruction fetch. Consult each theorem's
+hypotheses and the [service documentation](formal/LR_RESOURCE_REFINEMENT.md).
+Acceptance is relative to the declared machine model, not a physical-hardware
+refinement or an assertion of exact concrete WCET.
+
+The mathematical guarantees concern the proved definitions. Extracted execution
+also depends on the OCaml compiler/runtime, numerical bindings and I/O wrappers.
+See the [license](formal/LICENSE) and [dependency notices](formal/notices/index.json).
