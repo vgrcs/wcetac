@@ -13,10 +13,12 @@ Rocq/OCaml development and its supported examples.
 
 ## Read the paper
 
-- [Reviewed journal manuscript](paper/journal/article.pdf), with
-  [LaTeX sources and reproduction instructions](paper/journal/README.md).
-- [Mathematical companion notes](paper/companions/README.md): fixed-point
-  calculation and validation, and capacitated-flow optimization.
+- [Reviewed journal manuscript](paper/journal/article.pdf).
+- [Fixpoint calculation and validation](paper/companions/fixpoint/fixpoint-calculation-validation.pdf).
+- [Capacitated flows](paper/companions/flows/capacitated-flows.pdf).
+
+Publications are distributed as PDFs only. The [journal example](examples/journal/README.md)
+contains runnable evidence and checking instructions.
 
 ## Build and use
 
@@ -27,7 +29,7 @@ to generate certificates and run the independent checkers.
 - `formal/`: semantics, proofs, extraction, regression tests and model inputs.
 - `ocaml/`: maintained producers, checker wrappers and supporting code.
 - `examples/assembly-counts/`: standalone value/count examples.
-- `paper/journal/evidence/`: the paper's countdown certificate and numerical data.
+- `examples/journal/`: the paper's countdown certificate and numerical data.
 
 The producer uses GLPK to propose optimization witnesses. The consumer checks
 exact evidence independently and does not invoke an optimizer. Invariant

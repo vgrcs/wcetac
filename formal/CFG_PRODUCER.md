@@ -37,7 +37,7 @@ With assembly input, check with `wcetac-cfg-source-verify` or
 `wcetac-memory-source-verify`. For typed input use `wcetac-cfg-verify` or
 `wcetac-memory-verify`. Each takes `PROGRAM MODEL CERTIFICATE`; add `--lr`
 consistently for LR service, and optionally `--statistics` to inspect work counts.
-For example, the paper's [LR replay](../paper/journal/ARTIFACT-REPRODUCTION.md)
+For example, the paper's [LR replay](../examples/journal/README.md)
 checks the supplied countdown certificate independently of GLPK.
 
 ## What the producer calculates

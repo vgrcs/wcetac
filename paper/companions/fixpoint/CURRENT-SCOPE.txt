@@ -1,8 +1,0 @@
-Current use: mathematical companion to the journal, not a producer specification.
-The received v1.2 source is unchanged. Its 19-Nov correspondence/status refers
-to that checkpoint; the current journal and exact Rocq declarations determine
-present machine-profile and proof-completion claims. The optional upper-clock
-domain is not the normalized CFG certificate layout: accumulated charges stay
-outside structural invariant rows. Finite-threshold convergence assumes a fixed
-finite component family. The worked integer example is not Word32 execution.
-Historical formula ledgers/build records are not fresh kernel evidence.

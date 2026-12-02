@@ -74,3 +74,10 @@ __pycache__/
 *.fdb_latexmk
 *.fls
 *.synctex.gz
+
+# Publications are PDF-only; source copies stay local.
+/paper/**/*
+!/paper/**/
+!/paper/**/*.pdf
+/scripts/build_journal.py
+/scripts/build_companions.py
